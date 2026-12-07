@@ -222,6 +222,7 @@ details.more .in{display:grid;gap:16px;margin-top:16px}
 .pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;background:var(--fill-2);font-size:12px;font-weight:500;white-space:nowrap;letter-spacing:-.005em}
 .pill.good{background:light-dark(rgba(36,138,61,.1),rgba(48,209,88,.16));color:var(--green)}
 .pill.watch{background:light-dark(rgba(201,52,0,.09),rgba(255,159,10,.16));color:var(--orange)}
+.glist{display:grid;gap:10px;margin-top:6px}.glist .g{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(60px,1fr) auto;gap:12px;align-items:center}.glist .n{font-size:14px;line-height:1.25}.glist .n small{display:block;font-size:12px;color:var(--ink-3)}.glist .g.as .n{font-weight:600}.glist .b{height:6px;border-radius:3px;background:var(--fill);overflow:hidden}.glist .b i{display:block;height:100%;border-radius:3px;background:var(--ink-3)}.glist .g.as .b i{background:var(--blue)}
 .pill.bad{background:light-dark(rgba(215,0,21,.08),rgba(255,69,58,.16));color:var(--red)}
 .pill.info{background:light-dark(rgba(0,113,227,.09),rgba(41,151,255,.18));color:var(--blue)}
 /* minis (supporting sections) */
@@ -418,14 +419,50 @@ body.pdf .band,body.pdf .chap{padding-top:48px;padding-bottom:48px}
  .chap{break-before:page}}
 
 </style>
+<script>
+/* SF Symbols on Apple devices. Any <svg data-sf="name"> is redrawn with the real
+   SF Symbols glyph from the system's SF Pro font when that font can draw it;
+   everywhere else the drawn lookalike stays. No Apple files are shipped. */
+const SF = {paintbrush: 0x100391, "square.grid.2x2": 0x1001f7, "list.bullet": 0x1002f2, map: 0x10064a, "mappin.and.ellipse": 0x1003ab, eye: 0x1002ed,
+  "person.2": 0x10026b, mappin: 0x1003aa, xmark: 0x100184, "chevron.left": 0x100189, "chevron.right": 0x10018a, "chevron.down": 0x100188,
+  "arrow.up.right.square": 0x100114, link: 0x100263, checkmark: 0x100185, "exclamationmark.triangle": 0x1001fe, sparkles: 0x1001bf,
+  "arrow.clockwise": 0x100148, "bubble.left.and.bubble.right": 0x1004a4, paperplane: 0x10021f, "square.and.arrow.up": 0x100202,
+  "square.and.arrow.down": 0x100204, table: 0x1003e3, plus: 0x10017c, minus: 0x10017d, location: 0x1002d1, magnifyingglass: 0x1002ab,
+  "slider.horizontal.3": 0x100306, "doc.on.doc": 0x100241, "checkmark.circle.fill": 0x100063, "exclamationmark.triangle.fill": 0x1001ff,
+  "arrow.down.doc": 0x10023d, "doc.text": 0x10023f, "plus.circle": 0x10004c, "location.fill": 0x1002d2, "arrow.down.circle": 0x100078, "checkmark.circle": 0x100062, "arrow.up": 0x100128, house: 0x10039e};
+const SF_FONT = '"SF Pro", "SF Pro Text", -apple-system, system-ui';
+const SF_OK = (() => { try {
+  const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d");
+  const ink = cp => { x.clearRect(0, 0, 40, 40); x.font = "28px " + SF_FONT; x.fillText(String.fromCodePoint(cp), 4, 30); return Array.from(x.getImageData(0, 0, 40, 40).data.filter((v, i) => i % 4 === 3 && v > 128)).length + ":" + Math.round(x.measureText(String.fromCodePoint(cp)).width); };
+  const none = ink(0x10fffd);
+  return [0x10017c, 0x1002ab, 0x10064a].every(cp => ink(cp) !== none);
+} catch { return false; } })();
+function sfUp(root) {
+  if (!SF_OK) return;
+  for (const s of (root.querySelectorAll ? root.querySelectorAll("svg[data-sf]:not([data-sfd])") : [])) {
+    const cp = SF[s.dataset.sf]; if (!cp) continue;
+    const vb = (s.getAttribute("viewBox") || "0 0 24 24").split(/[\s,]+/).map(Number), cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2;
+    const sw = parseFloat(getComputedStyle(s).strokeWidth) || 1.7, w = sw <= 1.5 ? 300 : sw <= 1.9 ? 400 : sw <= 2.25 ? 500 : 600;
+    const sz = +(s.dataset.sfSize || Math.min(vb[2], vb[3]) * 0.78);
+    s.setAttribute("data-sfd", "");
+    s.innerHTML = `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family='${SF_FONT}' font-size="${sz}" font-weight="${w}" fill="currentColor" stroke="none">${String.fromCodePoint(cp)}</text>`;
+  }
+}
+if (SF_OK) {
+  document.documentElement.classList.add("sf");
+  const go = () => sfUp(document);
+  new MutationObserver(go).observe(document.documentElement, {childList: true, subtree: true});
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go();
+}
+</script>
 </head>
 <body>
 <header class="gnav"><div class="wrap">
  <a class="brand" href="#top">Site Atlas</a>
  <nav class="chapters" id="chapters" aria-label="Chapters"></nav>
- <button class="btn ib" id="cusBtn" hidden aria-label="Customize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span>Customize</span></button>
- <button class="btn ib" id="insBtn" hidden aria-label="Readers"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5c-5.3 0-8.7 4.9-9.4 6-.1.3-.1.7 0 1 .7 1.1 4.1 6 9.4 6s8.7-4.9 9.4-6c.1-.3.1-.7 0-1-.7-1.1-4.1-6-9.4-6z"/><circle cx="12" cy="12" r="3.2"/></svg><span>Readers</span></button>
- <button class="btn blue ib" data-pdf hidden aria-label="Download PDF"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg><span>Download PDF</span></button>
+ <button class="btn ib" id="cusBtn" hidden aria-label="Customize"><svg data-sf="slider.horizontal.3" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span>Customize</span></button>
+ <button class="btn ib" id="insBtn" hidden aria-label="Readers"><svg data-sf="eye" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5c-5.3 0-8.7 4.9-9.4 6-.1.3-.1.7 0 1 .7 1.1 4.1 6 9.4 6s8.7-4.9 9.4-6c.1-.3.1-.7 0-1-.7-1.1-4.1-6-9.4-6z"/><circle cx="12" cy="12" r="3.2"/></svg><span>Readers</span></button>
+ <button class="btn blue ib" data-pdf hidden aria-label="Download PDF"><svg data-sf="arrow.down.doc" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg><span>Download PDF</span></button>
 </div></header>
 <main id="app"><div class="loading">Loading report</div></main>
 <div class="tip" id="tip" role="tooltip"></div>
@@ -731,7 +768,7 @@ const segbar = parts => `<div class="segbar">${parts.filter(p => p.v > 0).map(p 
 const pips = (n, of = 5) => `<div class="pips">${Array.from({length: of}, (_, i) => `<i class="${i < n ? "on" : ""}"${i < n ? ` style="background:${n >= 4 ? "var(--green)" : n === 3 ? "var(--ink-3)" : n === 2 ? "var(--amber)" : "var(--red)"}"` : ""}></i>`).join("")}</div>`;
 const minibars = vals => { const hi = Math.max(...vals.map(v => +v || 0)) || 1; return `<div class="minibars">${vals.map(v => `<i style="height:${Math.max(4, (+v || 0) / hi * 100)}%"></i>`).join("")}</div>`; };
 const toneTag = t => t && t !== "neutral" ? `<span class="tone ${t}"><i></i>${{good: "Good", watch: "Watch", bad: "Concern"}[t]}</span>` : "";
-const chev = `<svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 6.5 6.5 1.5 11.5"/></svg>`;
+const chev = `<svg data-sf="chevron.right" data-sf-size="11" width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 6.5 6.5 1.5 11.5"/></svg>`;
 const metricTone = (v, good, watch, lowGood = true) => v == null ? "" : lowGood ? (v <= good ? "good" : v <= watch ? "watch" : "bad") : (v >= good ? "good" : v >= watch ? "watch" : "bad");
 const stat = (v, l, t = "") => { const plain = String(v).replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, "x");
   return `<div class="stat ${t}"><b class="${plain.length > 12 && /[a-z]{4}/i.test(plain) ? "wrapv" : plain.length > 11 ? "sm" : ""}">${v}</b><span>${esc(l)}</span></div>`; };
@@ -1116,6 +1153,12 @@ function build() {
   const nb = D("nearby"), cats = nb.categories || {}, sc = D("schools"), gro = D("grocery"), od = D("outdoors"), wk = D("walkability"), rl = D("rail"), stp = D("road_projects");
   const rated = rok("school_ratings") ? RS("school_ratings") : null;
   const rateOf = n => (rated?.ratings || []).find(r => r.name && n && r.name.toLowerCase() === n.toLowerCase());
+  const isAssigned = s => !!(rated?.ratings || []).find(r => /assigned/i.test(r.rating || "") && r.name && s.name && r.name.toLowerCase() === s.name.toLowerCase());
+  const gradeTone = g => /^A/.test(g) ? "good" : /^B/.test(g) ? "good" : /^C/.test(g) ? null : /^D/.test(g) ? "watch" : "bad";
+  const gradePill = g => `<span class="pill ${gradeTone(g) || "info"}">${esc(g)}</span>`;
+  const gradeList = list => { const all = [...list].filter(s => s.dpi && s.type === "Public").sort((a, b) => a.miles - b.miles), xs = all.filter((s, i) => i < 7 || isAssigned(s));
+    return `<div class="glist">${xs.map(s => `<div class="g${isAssigned(s) ? " as" : ""}"><span class="n">${esc(s.name)}<small>${esc(s.level || "")} · ${mi(s.miles)}${isAssigned(s) ? " · assigned" : ""}</small></span><span class="b"><i style="width:${Math.max(4, Math.min(100, +s.dpi.score || 0))}%"></i></span>${gradePill(s.dpi.grade)}</div>`).join("")}</div><p class="note">Bar is the school's 0 to 100 performance score.</p>`; };
+  const schoolHead = sc => { const a = sc.schools.filter(isAssigned).filter(s => s.dpi); if (sc.grades && a.length) { const g = a.map(s => s.dpi.grade); return new Set(g).size === 1 ? `${a.length > 1 ? ["", "", "Both", "All three", "All four"][a.length] || "All" : "The"} assigned school${a.length > 1 ? "s" : ""} ${a.length > 1 ? "rate" : "rates"} ${g[0]} with the state` : `Assigned schools grade ${g.slice(0, -1).join(", ")} and ${g.at(-1)} with the state`; } return `${(sc.schools || []).filter(s => s.drive_min && s.drive_min <= 10).length} schools within a 10-minute drive`; };
   const locParts = [
     ok("access") ? sec("access", "Access", interstate?.drive_min ? `${esc(interstate.road)} is ${fi(interstate.drive_min)} minutes away${airport ? `, the airport ${fi(airport.drive_min)}` : ""}` : `${airport ? esc(airport.code || airport.name) + " is " + fi(airport.drive_min) + " minutes away" : "Access"}`, {
       vis: `<div class="vis two">${mapHTML("access")}<div class="panel"><h4>Drive times</h4>${bars([...(ac.interstate || []).slice(0, 1).map(i => ({l: `${i.road} ${i.name}`, v: i.drive_min, mi: i.drive_mi})), ...(ac.hospitals || []).filter(h => h.emergency === "yes").slice(0, 1).map(h => ({l: "Emergency room", v: h.drive_min, tip: h.name, mi: h.drive_mi})),
@@ -1134,8 +1177,10 @@ function build() {
       details: table([{l: ""}, {l: "1 mi", n: 1}, {l: "3 mi", n: 1}, {l: "5 mi", n: 1}, {l: "Nearest"}], Object.values(cats).map(c => [esc(c.label), fi(c.count_1mi), fi(c.count_3mi), fi(c.count_5mi), c.nearest?.[0] ? `${esc(c.nearest[0].name)} <span class="note">${mi(c.nearest[0].miles)}</span>` : "–"]), {stack: false}) +
         (ok("grocery") ? table([{l: "Supermarket"}, {l: "Drive", n: 1}, {l: "Miles", n: 1}], (gro.nearest || []).map(g => [esc(title(g.name)) + `<br><span class="note">${esc(title(g.address || ""))}</span>`, fi(g.drive_min) + " min", f1(g.drive_miles)]), {title: "Nearest supermarkets (USDA)"}) : ""),
       sources: [...(S("nearby").sources || []), ...(S("grocery").sources || [])]}) : "",
-    ok("schools") && (sc.schools || []).length ? sec("schools", "Schools", `${(sc.schools || []).filter(s => s.drive_min && s.drive_min <= 10).length} schools within a 10-minute drive`, {
-      vis: `<div class="vis two">${mapHTML("schools")}<div class="panel"><h4>Assigned and nearest</h4>${table([{l: "School"}, {l: "Rating", n: 1}, {l: "Drive", n: 1}], [...sc.schools].sort((a, b) => (a.drive_min ?? 99) - (b.drive_min ?? 99)).slice(0, 6).map(s => { const r = rateOf(s.name); return [esc(s.name) + `<br><span class="note">${esc(s.level || "")} · ${esc(s.type)}</span>`, r ? `<span class="pill info">${esc(r.rating)}</span>` : "–", s.drive_min ? fi(s.drive_min) + " min" : mi(s.miles)]; }), {stack: false})}</div></div>`,
+    ok("schools") && (sc.schools || []).length ? sec("schools", "Schools", schoolHead(sc), {
+      vis: `<div class="vis two">${mapHTML("schools")}<div class="panel"><h4>${sc.grades ? `State grade by distance, ${esc(sc.grades.grade_year)}` : "Assigned and nearest"}</h4>${sc.grades ? gradeList(sc.schools) : table([{l: "School"}, {l: "Rating", n: 1}, {l: "Drive", n: 1}], [...sc.schools].sort((a, b) => (a.drive_min ?? 99) - (b.drive_min ?? 99)).slice(0, 6).map(s => { const r = rateOf(s.name); return [esc(s.name) + `<br><span class="note">${esc(s.level || "")} · ${esc(s.type)}</span>`, r ? `<span class="pill info">${esc(r.rating)}</span>` : "–", s.drive_min ? fi(s.drive_min) + " min" : mi(s.miles)]; }), {stack: false})}</div></div>`,
+      stats: sc.grades ? sc.schools.filter(isAssigned).sort((a, b) => ["Elementary", "Middle", "High"].indexOf(a.level) - ["Elementary", "Middle", "High"].indexOf(b.level)).slice(0, 3).map(s => [s.dpi ? s.dpi.grade : "–", `${esc(s.name)}, assigned`, s.dpi ? gradeTone(s.dpi.grade) : null]) : [],
+      details: sc.grades ? table([{l: "School"}, {l: "Grade", n: 1}, {l: "On grade level", n: 1}, {l: "Growth"}, {l: "Drive", n: 1}], [...sc.schools].filter(s => s.dpi).sort((a, b) => a.miles - b.miles).map(s => [esc(s.name) + `<br><span class="note">${esc(s.level || "")}${isAssigned(s) ? " · assigned" : ""}</span>`, `${gradePill(s.dpi.grade)} <span class="note">${fi(s.dpi.score)}</span>`, s.dpi.glp != null ? (typeof s.dpi.glp === "number" ? fi(s.dpi.glp) + "%" : esc(s.dpi.glp) + "%") : "–", esc(s.dpi.growth || "–"), s.drive_min ? fi(s.drive_min) + " min" : mi(s.miles)]), {title: `NC grades are ${esc(sc.grades.grade_year)}; grade level and growth are ${esc((sc.schools.find(s => s.dpi?.glp_year) || {}).dpi?.glp_year || "latest")}`}) : "",
       sources: [...(S("schools").sources || []), ...(rated?.sources || [])]}) : "",
   ];
   const locMinis = [
@@ -1182,7 +1227,7 @@ function build() {
   if (interstate || airport) tile("access", "Access", fi((interstate || airport).drive_min) + "<small>min</small>", `to ${esc(interstate ? interstate.road : airport.code)}${airport && interstate ? `. Airport ${fi(airport.drive_min)} min` : ""}${city ? `, ${esc(city.name)} ${fi(city.drive_min)}` : ""}.`, {viz: bars([interstate && {l: interstate.road, v: interstate.drive_min}, airport && {l: airport.code || "Airport", v: airport.drive_min}, city && {l: city.name, v: city.drive_min}].filter(Boolean), v => fi(v) + " min")});
   if (sa.land_large_median_per_acre || sa.land_median_per_acre || compsPerAcre()) tile(compsPerAcre() ? "r-land_comps" : "sales", "Land value", money(compsPerAcre() || sa.land_large_median_per_acre || sa.land_median_per_acre) + "<small>/ac</small>", compsPerAcre() ? `from the closest-matching land comps. All larger tracts nearby: ${money(sa.land_large_median_per_acre || sa.land_median_per_acre)}/ac.` : `recorded sales nearby${IN.value_gap ? `, ${f1(IN.value_gap.value)}× the assessed value` : ""}.`, {viz: (() => { const v = compsPerAcre() || sa.land_large_median_per_acre || sa.land_median_per_acre, a = ov.value_per_acre; return a ? `<div class="cmp"><div><span>${compsPerAcre() ? "Comps" : "Sales"}</span><b>${money(v)}</b>${meter(100, "var(--blue)")}</div><div><span>Assessed</span><b>${money(a)}</b>${meter(a / v * 100, "var(--ink-3)")}</div></div>` : ""; })()});
   if (ok("water") || ok("watershed")) tile("water", "Streams and watershed", wt.stream_on_site ? "Stream on site" : "Clear", ws.inside ? `Inside a ${esc(ws.in[0].class)} water supply watershed.` : (ws.nearest || []).length ? `Outside any water supply watershed (nearest ${mi(ws.nearest[0].miles)}).` : "No water supply watershed nearby.", {map: "water", tone: wt.stream_on_site || ws.inside ? "watch" : "good"});
-  if (ok("schools") && (sc.schools || []).length) { const s0 = [...sc.schools].sort((a, b) => (a.drive_min ?? 99) - (b.drive_min ?? 99))[0]; tile("schools", "Schools", fi(s0.drive_min) + "<small>min</small>", `to ${esc(s0.name)}. ${(sc.schools || []).filter(s => s.drive_min && s.drive_min <= 10).length} schools within 10 minutes.`); }
+  if (ok("schools") && (sc.schools || []).length) { const s0 = [...sc.schools].sort((a, b) => (a.drive_min ?? 99) - (b.drive_min ?? 99))[0]; const as = sc.grades ? sc.schools.filter(s => isAssigned(s) && s.dpi) : []; if (as.length) tile("schools", "Schools", esc(as.map(s => s.dpi.grade).join(" · ")), `State grades for the assigned ${as.map(s => esc(s.level || "").toLowerCase()).join(", ")} schools (${esc(sc.grades.grade_year)}).`); else tile("schools", "Schools", fi(s0.drive_min) + "<small>min</small>", `to ${esc(s0.name)}. ${(sc.schools || []).filter(s => s.drive_min && s.drive_min <= 10).length} schools within 10 minutes.`); }
   if (ok("incentives")) tile("incentives", "Incentives", incIn.length ? esc(incIn.map(k => k.toUpperCase()).join(" + ")) : "None", incIn.length ? incIn.map(k => esc(inc[k].label.replace(/\s*\(.*\)/, ""))).join(", ") + "." : "Not in an Opportunity Zone, QCT or DDA.", {tone: incIn.length ? "good" : ""});
   { let cells = 0; const isW = t => t.includes(" w2"); T.forEach(t => cells += isW(t) ? 2 : 1);
     for (let i = T.length - 1; cells % 4 && i >= 0; i--) if (!isW(T[i])) { T[i] = T[i].replace(/class="tile( map)?/, m => m + " w2"); cells++; } }
@@ -1208,8 +1253,8 @@ function build() {
     <div class="bento">${T.join("")}</div><h3 class="sub-h">Also checked</h3><div class="also">${CHK.join("")}</div></div></section>`;
 
   /* ---------- the verdict ---------- */
-  const check = `<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="var(--green)"/><path d="M5 9.2 7.7 12 13 6.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  const warn = `<svg width="18" height="18" viewBox="0 0 18 18"><path d="M7.6 2.3c.6-1.1 2.2-1.1 2.8 0l7 12.4c.6 1.1-.2 2.4-1.4 2.4H2c-1.2 0-2-1.3-1.4-2.4z" fill="var(--amber)"/><path d="M9 6.4v4.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="13.6" r="1.05" fill="#fff"/></svg>`;
+  const check = `<svg data-sf="checkmark.circle.fill" data-sf-size="17" style="color:var(--green)" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="var(--green)"/><path d="M5 9.2 7.7 12 13 6.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const warn = `<svg data-sf="exclamationmark.triangle.fill" data-sf-size="16" style="color:var(--amber)" width="18" height="18" viewBox="0 0 18 18"><path d="M7.6 2.3c.6-1.1 2.2-1.1 2.8 0l7 12.4c.6 1.1-.2 2.4-1.4 2.4H2c-1.2 0-2-1.3-1.4-2.4z" fill="var(--amber)"/><path d="M9 6.4v4.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="13.6" r="1.05" fill="#fff"/></svg>`;
   const verdictTitle = () => {
     if (story.verdict_title) return story.verdict_title;
     const sc = story.scores || [], weak = sc.filter(x => x.score <= 2).map(x => x.label.toLowerCase());

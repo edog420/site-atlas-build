@@ -968,7 +968,6 @@ DUKE_SPLIT = {
     "37021": ("Duke Energy Progress", "Buncombe County is in Duke Energy Progress's Asheville-area region."),
     "37089": ("Duke Energy Progress", "Henderson County is in Duke Energy Progress's Asheville-area region."),
     "37115": ("Duke Energy Progress", "Madison County is in Duke Energy Progress's Asheville-area region."),
-    "37175": ("Duke Energy Progress", "Transylvania County is in Duke Energy Progress's Asheville-area region."),
     "37087": ("Duke Energy Progress", "Most of Haywood County's Duke customers are in the Progress (Asheville-area) region."),
     "37149": ("Duke Energy Carolinas", "Polk County is in Duke Energy Carolinas's territory."),
     "37161": ("Duke Energy Carolinas", "Rutherford County is in Duke Energy Carolinas's territory."),

@@ -886,6 +886,9 @@ def schools(ctx):
     dt = drive_table((c["lon"], c["lat"]), [(s["lon"], s["lat"]) for s in out[:25]])
     for s, (mi, mn) in zip(out[:25], dt):
         s["drive_mi"], s["drive_min"] = (round(mi, 1) if mi else None), (round(mn) if mn else None)
+    grades = None
+    if ctx["site"].get("state", "").upper() in ("NC", "NORTH CAROLINA"):
+        grades = _nc_grades(out[:25], src)
     ms = ctx["maps"]
     ms.new("schools", "Schools", frame(c["lon"], c["lat"], 4.2), "light")
     ms.raster("schools", "Roads", BASES["transport"], opacity=0.55)
@@ -893,7 +896,31 @@ def schools(ctx):
         ms.add("schools", "point", [s["lon"], s["lat"]], style="school-pub" if s["type"] == "Public" else "school-pvt", label=s["name"] if s["miles"] < 4 else None)
     ms.legend("schools", "Public school", "school-pub"); ms.legend("schools", "Private school", "school-pvt")
     ms.add("schools", "point", [c["lon"], c["lat"]], style="site-pin", label="Site")
-    return R(data={"schools": out[:25], "needs_ratings": True}, sources=src)
+    data = {"schools": out[:25], "needs_ratings": not grades}
+    if grades:
+        data["grades"] = grades
+    return R(data=data, sources=src)
+
+
+def _nc_grades(schools, src):
+    """NC DPI letter grades for nearby public schools. None when the state site can't be read."""
+    from . import nc_dpi
+    ids = [s["id"] for s in schools if s["type"] == "Public" and s.get("id")]
+    if not ids:
+        return None
+    try:
+        f = arc_query("https://services1.arcgis.com/Ua5sjt3LWTPigjyD/arcgis/rest/services/School_Characteristics_Current/FeatureServer/1",
+                      where="NCESSCH IN (%s)" % ",".join("'%s'" % i for i in ids), fields="NCESSCH,LEA_NAME", ttl=90 * 86400)
+        lea = {x["attributes"]["NCESSCH"]: x["attributes"]["LEA_NAME"] for x in f}
+        n, t = nc_dpi.match(schools, lea)
+    except Exception:
+        return None
+    if not n:
+        return None
+    gy = max((s["dpi"].get("grade_year", "") for s in schools if s.get("dpi")), default="")
+    src.append(S(f"NC DPI School Performance Grades ({gy})", nc_dpi.SRC_PAGE, t["built"]))
+    src.append(S("NC DPI School Assessment and Other Indicator Data", nc_dpi.SETS_PAGE, t["built"]))
+    return {"matched": n, "grade_year": gy}
 
 
 def outdoors(ctx):

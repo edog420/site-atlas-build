@@ -333,6 +333,12 @@ body.desk .side button,body.desk .side input,body.desk .side label,body.desk .ba
 .quick .qa svg.i{color:var(--accent);flex:none;width:20px;height:20px}
 .quick .qa input{flex:1;min-width:0;font:inherit;font-size:17px;letter-spacing:-.01em;color:var(--ink);background:none;border:0;outline:none;padding:12px 0}
 .quick .qa input::placeholder,.quick .qc::placeholder{color:var(--ink-3)}
+.quick .qatt{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);cursor:pointer;transition:background .15s,color .15s}
+.quick .qatt:hover{background:var(--fill-2);color:var(--accent)}
+.quick .qatt input{display:none}
+.quick .qatt svg.i{color:inherit;width:19px;height:19px}
+.quick.over{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.quick.reading .qa{opacity:.55;pointer-events:none}
 .quick .qr{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 18px;border-top:1px solid var(--hair)}
 .quick .qr .lab{font-size:13px;color:var(--ink-2);margin-right:2px}
 .quick .qsel{position:relative;display:inline-flex}
@@ -382,18 +388,54 @@ body.desk .side button,body.desk .side input,body.desk .side label,body.desk .ba
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script>
+/* SF Symbols on Apple devices. Any <svg data-sf="name"> is redrawn with the real
+   SF Symbols glyph from the system's SF Pro font when that font can draw it;
+   everywhere else the drawn lookalike stays. No Apple files are shipped. */
+const SF = {paintbrush: 0x100391, "square.grid.2x2": 0x1001f7, "list.bullet": 0x1002f2, map: 0x10064a, "mappin.and.ellipse": 0x1003ab, eye: 0x1002ed,
+  "person.2": 0x10026b, mappin: 0x1003aa, xmark: 0x100184, "chevron.left": 0x100189, "chevron.right": 0x10018a, "chevron.down": 0x100188,
+  "arrow.up.right.square": 0x100114, link: 0x100263, checkmark: 0x100185, "exclamationmark.triangle": 0x1001fe, sparkles: 0x1001bf,
+  "arrow.clockwise": 0x100148, "bubble.left.and.bubble.right": 0x1004a4, paperplane: 0x10021f, "square.and.arrow.up": 0x100202,
+  "square.and.arrow.down": 0x100204, table: 0x1003e3, plus: 0x10017c, minus: 0x10017d, location: 0x1002d1, magnifyingglass: 0x1002ab,
+  "slider.horizontal.3": 0x100306, "doc.on.doc": 0x100241, "checkmark.circle.fill": 0x100063, "exclamationmark.triangle.fill": 0x1001ff,
+  "arrow.down.doc": 0x10023d, "doc.text": 0x10023f, "plus.circle": 0x10004c, "location.fill": 0x1002d2, "arrow.down.circle": 0x100078, paperclip: 0x100262, "checkmark.circle": 0x100062, "arrow.up": 0x100128, house: 0x10039e};
+const SF_FONT = '"SF Pro", "SF Pro Text", -apple-system, system-ui';
+const SF_OK = (() => { try {
+  const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d");
+  const ink = cp => { x.clearRect(0, 0, 40, 40); x.font = "28px " + SF_FONT; x.fillText(String.fromCodePoint(cp), 4, 30); return Array.from(x.getImageData(0, 0, 40, 40).data.filter((v, i) => i % 4 === 3 && v > 128)).length + ":" + Math.round(x.measureText(String.fromCodePoint(cp)).width); };
+  const none = ink(0x10fffd);
+  return [0x10017c, 0x1002ab, 0x10064a].every(cp => ink(cp) !== none);
+} catch { return false; } })();
+function sfUp(root) {
+  if (!SF_OK) return;
+  for (const s of (root.querySelectorAll ? root.querySelectorAll("svg[data-sf]:not([data-sfd])") : [])) {
+    const cp = SF[s.dataset.sf]; if (!cp) continue;
+    const vb = (s.getAttribute("viewBox") || "0 0 24 24").split(/[\s,]+/).map(Number), cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2;
+    const sw = parseFloat(getComputedStyle(s).strokeWidth) || 1.7, w = sw <= 1.5 ? 300 : sw <= 1.9 ? 400 : sw <= 2.25 ? 500 : 600;
+    const sz = +(s.dataset.sfSize || Math.min(vb[2], vb[3]) * 0.78);
+    s.setAttribute("data-sfd", "");
+    s.innerHTML = `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family='${SF_FONT}' font-size="${sz}" font-weight="${w}" fill="currentColor" stroke="none">${String.fromCodePoint(cp)}</text>`;
+  }
+}
+if (SF_OK) {
+  document.documentElement.classList.add("sf");
+  const go = () => sfUp(document);
+  new MutationObserver(go).observe(document.documentElement, {childList: true, subtree: true});
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go();
+}
+</script>
 </head>
 <body>
 <div class="app">
  <aside class="side">
   <div class="brand"><span class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><b>Site Atlas</b></div>
-  <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search sites"></label>
+  <label class="search"><svg class="i" viewBox="0 0 24 24" data-sf="magnifyingglass"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search sites"></label>
   <div class="grp">Library</div>
   <nav class="nav" id="nav1"></nav>
   <div class="grp">Activity</div>
   <nav class="nav" id="nav2"></nav>
   <div class="spacer"></div>
-  <button class="newbtn" data-new><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New report</button>
+  <button class="newbtn" data-new><svg class="i" viewBox="0 0 24 24" data-sf="plus"><path d="M12 5v14M5 12h14"/></svg>New report</button>
   <div class="upd" id="upd"></div>
  </aside>
  <div class="main" id="main">
@@ -405,7 +447,7 @@ body.desk .side button,body.desk .side input,body.desk .side label,body.desk .ba
  </div>
 </div>
 <nav class="tabbar" id="tabbar"></nav>
-<button class="fab" data-new aria-label="New report"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button class="fab" data-new aria-label="New report"><svg class="i" viewBox="0 0 24 24" data-sf="plus"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="dlg">
  <h2 id="mt">New site report</h2>
  <p>Fill this in and copy the request into a new chat in this project. Claude runs the report and adds it here.</p>
@@ -413,7 +455,7 @@ body.desk .side button,body.desk .side input,body.desk .side label,body.desk .ba
  <div class="row2"><div><label for="f-county">County</label><input id="f-county" placeholder="Henderson"></div><div><label for="f-state">State</label><select id="f-state"><option>NC</option><option>TN</option><option>SC</option><option>GA</option><option>VA</option></select></div></div>
  <label for="f-type">Project type</label><select id="f-type"><option>multifamily</option><option>townhomes</option><option>single-family lots</option><option>build-to-rent</option><option>retail</option><option>industrial</option><option>office</option><option>hospitality</option><option>self-storage</option><option>mixed use</option></select>
  <div class="out" id="f-out"></div>
- <div class="foot"><button class="btn" data-mclose>Cancel</button><button class="btn primary" data-mcopy><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>Copy request</button></div>
+ <div class="foot"><button class="btn" data-mclose>Cancel</button><button class="btn primary" data-mcopy><svg class="i" viewBox="0 0 24 24" data-sf="doc.on.doc"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>Copy request</button></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -445,9 +487,11 @@ const I = {brush: '<path d="M20 4c-1.2-.4-6.2 3.7-8.6 7.1l1.5 1.5C16.3 10.2 20.4
   refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/>',
   chat: '<path d="M12 4.5c-4.7 0-8.5 3.1-8.5 7 0 2.1 1.1 4 2.9 5.3-.2 1.2-.8 2.3-1.6 3.2 1.8-.1 3.4-.8 4.6-1.8.8.2 1.7.3 2.6.3 4.7 0 8.5-3.1 8.5-7s-3.8-7-8.5-7z"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>', upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/>', sheet: '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 9h16M4 14.5h16M10 3.5v17"/>', down: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   locate: '<path d="M19.6 4.4 4.9 10.6c-.7.3-.6 1.3.1 1.5l6.1 1.7 1.7 6.1c.2.7 1.2.8 1.5.1l6.2-14.7c.2-.6-.4-1.1-.9-.9z"/>',
-  minus: '<path d="M5.5 12h13"/>'
+  minus: '<path d="M5.5 12h13"/>',
+  clip: '<path d="M16.5 7.5 9.3 14.7a1.8 1.8 0 0 0 2.5 2.5l7.4-7.4a3.6 3.6 0 0 0-5.1-5.1l-7.6 7.6a5.4 5.4 0 0 0 7.6 7.6l6.4-6.4"/>'
 };
-const ic = (k, c = "i") => `<svg class="${c}" viewBox="0 0 24 24">${I[k]}</svg>`;
+const SFN = {"brush": "paintbrush", "grid": "square.grid.2x2", "list": "list.bullet", "map": "map", "sites": "house", "eye": "eye", "people": "person.2", "pin": "mappin", "x": "xmark", "back": "chevron.left", "open": "arrow.up.right.square", "link": "link", "check": "checkmark.circle", "warn": "exclamationmark.triangle", "spark": "sparkles", "refresh": "arrow.clockwise", "chat": "bubble.left.and.bubble.right", "send": "arrow.up", "upload": "square.and.arrow.up", "sheet": "table", "down": "square.and.arrow.down", "plus": "plus", "locate": "location", "minus": "minus", "clip": "paperclip"};
+const ic = (k, c = "i") => `<svg class="${c}" viewBox="0 0 24 24" data-sf="${SFN[k] || ""}" aria-hidden="true">${I[k]}</svg>`;
 const LS = (() => { try { return localStorage; } catch { return null; } })();
 const pref = (k, d) => (LS && LS.getItem("atlas." + k)) || d;
 const save = (k, v) => { try { LS && LS.setItem("atlas." + k, v); } catch {} };
@@ -498,7 +542,7 @@ function go(v) {
   const apply = () => { view = v; if (innerWidth <= 760 || !["sites", "map"].includes(view)) { sel = null; $("#main").classList.remove("open"); } render(); };
   if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(apply); else apply();
 }
-const msearch = () => `<label class="msearch search" style="position:relative">${`<svg class="i" viewBox="0 0 24 24" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ink-3)"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>`}<input data-q type="search" placeholder="Search sites" value="${esc(q)}" aria-label="Search sites"></label>`;
+const msearch = () => `<label class="msearch search" style="position:relative">${`<svg class="i" viewBox="0 0 24 24" data-sf="magnifyingglass" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ink-3)"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>`}<input data-q type="search" placeholder="Search sites" value="${esc(q)}" aria-label="Search sites"></label>`;
 const img = p => blobs[p] || p;
 const empty = (icon, h, p, prompt) => `<div class="empty fade"><div class="ic">${ic(icon)}</div><b>${h}</b><p>${p}</p>${prompt ? `<button class="btn" data-copytext="${esc(prompt)}" data-msg="Copied. Paste it into a chat with Claude.">${ic("chat")}Copy a request for Claude</button><span class="ask-q">“${esc(prompt)}”</span>` : ""}</div>`;
 
@@ -525,12 +569,12 @@ function card(r) {
 }
 const TYPES = ["multifamily", "townhomes", "single-family lots", "build-to-rent", "retail", "industrial", "office", "hospitality", "self-storage", "mixed use"];
 function quickBar() {
-  return `<form class="quick" data-quick autocomplete="off"><div class="qa">${ic("plus")}<input name="a" placeholder="Address or parcel, county and state" aria-label="Address or parcel for a new report"></div>
+  return `<form class="quick" data-quick autocomplete="off"><div class="qa">${ic("plus")}<input name="a" placeholder="${CAP.sample ? "Address or parcel, county and state, or drop a listing" : "Address or parcel, county and state"}" aria-label="Address or parcel for a new report">${CAP.sample ? `<label class="qatt" title="Read a listing, screenshot, PDF or spreadsheet" aria-label="Fill in from a file">${ic("clip")}<input type="file" id="qfile" accept="image/*,.pdf,.csv,.tsv,.txt,.xlsx,.xls,.json,.md,.html"></label>` : ""}</div>
     <div class="qr"><span class="lab">For</span><span class="qsel"><select name="t" aria-label="Project type">${TYPES.map(t => `<option value="${esc(t)}">${esc(title(t))}</option>`).join("")}</select></span>
     <input name="c" class="qc" placeholder="Client, optional" aria-label="Client name, optional"><span class="sp"></span><button class="btn primary" type="submit">Build report</button></div></form><p class="qnote" id="qnote">${QNOTE}</p>${jobsStrip()}`;
 }
 /* ---------- one-click reports: the request goes to Claude through a comment on this page; progress lives in db jobs/ ---------- */
-let JOBS = [], QNOTE = "", jobT = 0;
+let JOBS = [], QNOTE = "", jobT = 0, QFACTS = null;
 const JOB_LABEL = {sent: "Sent to Claude", running: "Building", done: "Ready", failed: "Needs a look"};
 function jobsStrip() {
   const js = JOBS.filter(j => j.status !== "done" || Date.now() - new Date(j.updated || j.at).getTime() < 36e5).slice(0, 6);
@@ -546,11 +590,66 @@ async function loadJobs() {
     if (JOBS.some(j => j.status === "done" && !H.reports.some(r => r.id === j.report_id)) && Date.now() - lastLive > 20000) goLive();
   } catch {}
 }
+/* ---------- fill the new-report bar from a file: listing screenshot, PDF, spreadsheet or text ---------- */
+let PDFp;
+const loadPDF = () => PDFp ||= import(new URL("lib/pdf.min.mjs", location.href).href).then(m => { m.GlobalWorkerOptions.workerSrc = new URL("lib/pdf.worker.min.mjs", location.href).href; return m; });
+async function fileToInput(file) {
+  const n = file.name.toLowerCase(), imgs = [];
+  let text = "";
+  if (file.type.startsWith("image/")) imgs.push(file);
+  else if (/\.pdf$/.test(n) || file.type === "application/pdf") {
+    const pdf = await (await loadPDF()).getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise;
+    for (let p = 1; p <= Math.min(pdf.numPages, 4); p++) {
+      const pg = await pdf.getPage(p), tc = await pg.getTextContent();
+      text += tc.items.map(i => i.str).join(" ") + "\n";
+      if (p <= 2) { const v = pg.getViewport({scale: 1.6}), c = document.createElement("canvas"); c.width = v.width; c.height = v.height;
+        await pg.render({canvasContext: c.getContext("2d"), viewport: v}).promise; imgs.push(await new Promise(ok => c.toBlob(ok, "image/jpeg", .85))); }
+    }
+  } else if (/\.(xlsx|xls|csv|tsv)$/.test(n)) {
+    const X = await loadXLSX(), wb = X.read(await file.arrayBuffer(), {type: "array"});
+    for (const sn of wb.SheetNames.slice(0, 3)) text += `# ${sn}\n` + X.utils.sheet_to_csv(wb.Sheets[sn]).split("\n").slice(0, 120).join("\n") + "\n";
+  } else text = await file.text();
+  return {text: text.replace(/[ \t]+/g, " ").slice(0, 24000), imgs};
+}
+async function readListing(file) {
+  const f = $("[data-quick]"); if (!f || !CAP.sample || !file) return;
+  const note = m => { QNOTE = m; const el = $("#qnote"); if (el) el.textContent = m; };
+  if (file.size > 25e6) return note("That file is over 25 MB. Try a screenshot of the property details instead.");
+  f.classList.add("reading"); note(`Reading ${file.name}…`);
+  try {
+    const {text, imgs} = await fileToInput(file);
+    let images = [];
+    if (imgs.length) { const lim = await CAP.sample.limits?.().catch(() => null); if (lim?.images) images = imgs; else if (!text.trim()) throw new Error("Pictures can't be read here yet. Try a PDF or spreadsheet, or type the address."); }
+    const prompt = `Find the one property this file describes (a listing, a CoStar or MLS details card, a tax card, a survey, a spreadsheet row, notes). Reply with JSON only:
+{"address": street address with city, or "" if none, "parcel": parcel or APN or PIN, or "", "county": county name without the word County, or "", "state": two-letter state, or "", "acres": number or null, "zoning": zoning code or "", "type": one of ${JSON.stringify(TYPES)} if the file says what will be built or the property's best use, else "", "client": a buyer or client name only if the file names one, else "", "price": asking price as text or "", "other": one short line of other useful facts (year built, units, square feet, utilities) or ""}
+Use only what the file shows: never guess a value. If the county is missing but the city and state are clear, give the county that city is in.
+${text.trim() ? "FILE TEXT:\n" + text : "The file is the attached picture."}`;
+    const res = await (CAP.sample.json ? CAP.sample.json(prompt, {modelTier: "default", cache: false, images}) : CAP.sample(prompt, {modelTier: "default", cache: false, images}).then(r => JSON.parse(r.text.replace(/^[^{]*/, "").replace(/[^}]*$/, ""))));
+    const v = k => String(res?.[k] ?? "").replace(/\s+/g, " ").trim().slice(0, 160);
+    const where = [v("county") && v("county") + " County", v("state")].filter(Boolean).join(", ");
+    const place = v("address") || (v("parcel") ? "Parcel " + v("parcel") : "");
+    if (!place) throw new Error("No address or parcel number found in it.");
+    const a = place + (where && !place.toLowerCase().includes(v("county").toLowerCase()) ? ", " + where : "");
+    f.a.value = a;
+    if (v("type") && TYPES.includes(v("type"))) f.t.value = v("type");
+    if (v("client") && !f.c.value) f.c.value = v("client");
+    const bits = [v("address") && v("parcel") ? "parcel " + v("parcel") : "", res.acres ? `${res.acres} acres` : "", v("zoning") ? "zoned " + v("zoning") : "", v("price") ? "asking " + v("price") : "", v("other")].filter(Boolean);
+    QFACTS = {a, file: file.name.replace(/[^\w .()-]/g, "").slice(0, 80) || "file", note: bits.join(", ") + (bits.length ? "." : "")};
+    const ready = place && v("county") && v("state");
+    note(ready ? `Read ${file.name}: ${a}${bits.length ? ". " + bits.join(", ") : ""}. Starting the report.` : `Read ${file.name}. ${!v("state") || !v("county") ? "Add the county and state, then press Build report." : ""}`);
+    f.classList.remove("reading");
+    if (ready) startReport(f); else f.a.focus();
+  } catch (e) {
+    f.classList.remove("reading");
+    note(e?.code === "not_granted" ? "Claude isn't available on this page, so type the address instead." : `Couldn't read ${file.name}. ${e?.message || ""}`.trim());
+  }
+}
 async function startReport(f) {
   const a = f.a.value.trim(), c = f.c.value.trim(), t = f.t.value;
   if (!a) { QNOTE = "Type an address or a parcel number, with the county and state."; const n = $("#qnote"); if (n) n.textContent = QNOTE; f.a.focus(); f.querySelector(".qa")?.animate([{transform: "translateX(0)"}, {transform: "translateX(-6px)"}, {transform: "translateX(6px)"}, {transform: "translateX(0)"}], {duration: 280}); return; }
   const id = "j" + Date.now().toString(36), job = {address: a.slice(0, 200), client: c.slice(0, 120), type: t, status: "sent", at: new Date().toISOString()};
-  const txt = `Run a site report for ${job.address}, for ${t}.${job.client ? ` Client: ${job.client}.` : ""} Job ${id}.`;
+  const facts = QFACTS && QFACTS.a === a ? QFACTS.note : "";
+  const txt = `Run a site report for ${job.address}, for ${t}.${job.client ? ` Client: ${job.client}.` : ""}${facts ? ` From the uploaded ${QFACTS.file}: ${facts}` : ""} Job ${id}.`;
   const btn = f.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Sending";
   const note = m => { QNOTE = m; const n = $("#qnote"); if (n) n.textContent = m; };
   let sent = false;
@@ -871,6 +970,11 @@ document.addEventListener("input", e => {
   if (e.target.closest(".dlg")) $("#f-out").textContent = req();
   if (e.target.matches("[data-askin]")) { e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; }
 });
+document.addEventListener("change", e => { if (e.target.id === "qfile" && e.target.files[0]) { readListing(e.target.files[0]); e.target.value = ""; } });
+for (const ev of ["dragover", "dragenter"]) document.addEventListener(ev, e => { const q = e.target.closest?.("[data-quick]"); if (q && CAP.sample) { e.preventDefault(); q.classList.add("over"); } });
+document.addEventListener("dragleave", e => e.target.closest?.("[data-quick]")?.classList.remove("over"));
+document.addEventListener("drop", e => { const q = e.target.closest?.("[data-quick]"); if (!q || !CAP.sample) return; e.preventDefault(); q.classList.remove("over"); const fl = e.dataTransfer.files[0]; if (fl) readListing(fl); });
+document.addEventListener("paste", e => { const q = e.target.closest?.("[data-quick]"); const fl = [...(e.clipboardData?.files || [])][0]; if (q && fl && CAP.sample) { e.preventDefault(); readListing(fl); } });
 document.addEventListener("submit", e => {
   const f = e.target.closest("[data-quick]"); if (!f) return; e.preventDefault(); startReport(f);
 });
