@@ -41,8 +41,8 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--ink-3)}
 .search input{width:100%;height:var(--ctl);font:inherit;font-size:14px;color:var(--ink);background:var(--fill-2);border:0;border-radius:10px;padding:0 10px 0 30px;outline:none}
 .search input:focus{box-shadow:0 0 0 3px var(--accent-soft)}
-.search kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:500 11px/1 inherit;color:var(--ink-3);border:1px solid var(--hair);border-radius:5px;padding:3px 5px}
-.grp{font-size:11px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;padding:14px 10px 6px}
+.search kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:500 12px/1 inherit;color:var(--ink-3);opacity:.8;transition:opacity .15s}.search input:focus~kbd,.search input:not(:placeholder-shown)~kbd{opacity:0}
+.grp{font-size:12px;font-weight:600;color:var(--ink-3);letter-spacing:0;padding:16px 10px 6px}
 .nav{display:flex;flex-direction:column;gap:1px}
 .nav button{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;font-size:14px;color:var(--ink);transition:background .15s}
 .nav button svg{color:var(--accent)}
@@ -75,8 +75,10 @@ h1{font-size:34px;line-height:1.12;font-weight:700;letter-spacing:-.025em}
 .head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:4px 0 24px}
 
 /* stats */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 28px}
-.stat{background:var(--card);border:1px solid var(--hair);border-radius:var(--r);padding:16px 18px}
+.page{container-type:inline-size}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:0 0 28px;background:var(--hair);border:1px solid var(--hair);border-radius:var(--r);overflow:hidden}
+.stat{background:var(--card);padding:16px 18px;min-width:0}
+@container (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
 .stat b{display:block;font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
 .stat span{font-size:13px;color:var(--ink-2)}
 
@@ -120,7 +122,7 @@ button.lrow.sel{background:var(--accent-soft)}
 .lrow .n{text-align:right}
 
 /* map */
-.mapwrap{position:relative;width:min(100%,calc(64vh * 1.6));border-radius:var(--r);overflow:hidden;border:1px solid var(--hair);background:var(--card-2);box-shadow:var(--shadow)}
+.mapwrap{position:relative;width:100%;border-radius:var(--r);overflow:hidden;border:1px solid var(--hair);background:var(--card-2);box-shadow:var(--shadow)}
 .mapwrap .stage{position:relative;aspect-ratio:16/10}
 .mapwrap .stage{overflow:hidden;cursor:grab;touch-action:none}
 .mapwrap .stage.drag{cursor:grabbing}
@@ -201,7 +203,7 @@ button.lrow.sel{background:var(--accent-soft)}
 .ifacts div{background:var(--card-2);padding:12px 14px}
 .ifacts b{display:block;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .ifacts span{font-size:12px;color:var(--ink-2)}
-.insp h3{font-size:13px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+.insp h3{font-size:17px;font-weight:600;color:var(--ink);letter-spacing:-.015em;margin:28px 0 10px;display:flex;align-items:center;gap:8px}
 .score{display:grid;grid-template-columns:84px 1fr;gap:4px 12px;align-items:center;padding:6px 0}
 .score .lb{font-size:14px;font-weight:500}
 .score .pp{display:flex;gap:4px}
@@ -261,22 +263,21 @@ button.lrow.sel{background:var(--accent-soft)}
 .dlg h2{font-size:22px;font-weight:700;letter-spacing:-.02em}
 .dlg p{color:var(--ink-2);margin:6px 0 16px}
 .dlg label{display:block;font-size:13px;font-weight:500;color:var(--ink-2);margin:12px 0 6px}
-.dlg input,.dlg select{width:100%;font:inherit;color:var(--ink);background:var(--fill);border:1px solid var(--hair);border-radius:10px;padding:10px 12px;outline:none}
-.dlg input:focus,.dlg select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.dlg input,.dlg select{width:100%;height:var(--ctl);font:inherit;font-size:14px;color:var(--ink);background:var(--fill-2);border:0;border-radius:10px;padding:0 12px;outline:none}
+.dlg input:focus,.dlg select:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .dlg .row2{display:grid;grid-template-columns:2fr 1fr;gap:10px}
 .dlg .out{margin-top:18px;background:var(--card-2);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
 .dlg .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 
 /* phone */
 .tabbar{display:none}
-@media (max-width:1100px){:root{--insp-w:380px}.stats{grid-template-columns:repeat(2,1fr)}.lrow{grid-template-columns:56px 1.5fr 1fr 90px}.lrow .c5,.lrow .c6{display:none}}
+@media (max-width:1100px){:root{--insp-w:380px}.lrow{grid-template-columns:56px 1.5fr 1fr 90px}.lrow .c5,.lrow .c6{display:none}}
 @media (max-width:760px){
  .app{grid-template-columns:1fr}
  .side{display:none}
  .bar{padding:10px 18px;min-height:48px}
  .page{padding:2px 18px 110px}
  h1{font-size:30px}
- .stats{gap:10px}
  .stat{padding:14px}
  .stat b{font-size:24px}
  .msearch{display:block!important;margin:12px 0 4px}
@@ -299,7 +300,7 @@ button.lrow.sel{background:var(--accent-soft)}
 .msearch{display:none}
 .msearch input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--fill-2);border:0;border-radius:10px;padding:9px 12px 9px 34px;outline:none}
 .fab{display:none}
-@media (max-width:760px){.fab{display:grid}}
+@media (max-width:760px){.fab{display:grid}body[data-view=sites] .fab{display:none}.quick .qa input{font-size:16px}}
 body.desk .side{padding-top:46px;background:transparent}
 body.desk .app{background:color-mix(in srgb,var(--side) 70%,transparent)}
 body.desk .main{background:var(--bg)}
@@ -330,7 +331,7 @@ body.desk .side button,body.desk .side input,body.desk .side label,body.desk .ba
 .quick .qr{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 18px;border-top:1px solid var(--hair)}
 .quick .qr .lab{font-size:13px;color:var(--ink-2);margin-right:2px}
 .quick .qsel{position:relative;display:inline-flex}
-.quick select,.quick .qc{height:var(--ctl);font:inherit;font-size:14px;font-weight:500;color:var(--ink);background:var(--fill-2);border:0;border-radius:99px;outline:none;transition:background .15s}
+.quick select,.quick .qc{height:var(--ctl);font:inherit;font-size:14px;font-weight:500;color:var(--ink);background:var(--fill-2);border:0;border-radius:10px;outline:none;transition:background .15s}
 .quick select{appearance:none;-webkit-appearance:none;padding:0 32px 0 14px;cursor:pointer}
 .quick .qsel::after{content:"";position:absolute;right:14px;top:50%;width:6px;height:6px;border-right:1.6px solid var(--ink-2);border-bottom:1.6px solid var(--ink-2);transform:translateY(-70%) rotate(45deg);pointer-events:none}
 .quick .qc{flex:0 1 220px;min-width:0;padding:0 14px;font-weight:400}
@@ -340,10 +341,12 @@ body.desk .side button,body.desk .side input,body.desk .side label,body.desk .ba
 .quick .btn.primary{height:var(--ctl);padding:0 18px}
 .quick .btn.primary:disabled{opacity:.6}
 .brandg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:900px){.brandg{grid-template-columns:1fr}}
-.fl{display:block;font-size:12px;color:var(--ink-2);margin:0 0 12px}.fl input{display:block;width:100%;margin-top:5px;padding:10px 12px;border-radius:10px;border:1px solid var(--hair);background:var(--fill-2);color:var(--ink);font:inherit;font-size:15px}
+.fl{display:block;font-size:12px;color:var(--ink-2);margin:0 0 12px}.fl{font-size:13px;font-weight:500}.fl input{display:block;width:100%;height:var(--ctl);margin-top:6px;padding:0 12px;border-radius:10px;border:0;background:var(--fill-2);color:var(--ink);font:inherit;font-size:14px;font-weight:400;outline:none}.fl input:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .logo-row{display:flex;align-items:center;gap:10px}.logo-row img{height:40px;max-width:160px;object-fit:contain;border-radius:8px;background:#fff;padding:4px}
-.sws{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sws button{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:transform .2s var(--ease)}.sws button:hover{transform:scale(1.1)}.sws button.on{border-color:var(--ink)}
-.bprev{overflow:hidden;padding:0;background:#fff;color:#1d1d1f}.bp-img{height:150px;background:linear-gradient(135deg,#9bb07a,#6f8a5a 40%,#c9b98f)}.bp-b{padding:20px 22px 24px}.bp-b img{height:30px;max-width:140px;object-fit:contain;display:block;margin-bottom:14px}
+.sws{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sws{gap:12px}.sws button{width:28px;height:28px;border-radius:50%;border:0;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s}.sws button:hover{transform:scale(1.1)}.sws button.on,.swc.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.swc{position:relative;width:28px;height:28px;border-radius:50%;cursor:pointer;background:conic-gradient(from 90deg,#ff453a,#ff9f0a,#ffd60a,#30d158,#64d2ff,#0a84ff,#bf5af2,#ff375f,#ff453a);transition:transform .2s var(--ease)}.swc:hover{transform:scale(1.1)}
+.swc.on::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--c)}.swc input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.bprev{overflow:hidden;padding:0;background:#fff;color:#1d1d1f}.bp-img{height:170px;background:linear-gradient(135deg,#9bb07a,#6f8a5a 40%,#c9b98f) center/cover}.bp-b{padding:20px 22px 24px}.bp-b img{height:30px;max-width:140px;object-fit:contain;display:block;margin-bottom:14px}
 .bp-b span{display:block;color:var(--ac);font-size:12px;font-weight:600}.bp-b b{display:block;font-size:26px;letter-spacing:-.03em;margin:4px 0 8px}.bp-b em{font-style:normal;font-size:13px;color:#6e6e73}
 .jobs{display:grid;gap:8px;margin:-8px 0 26px}
 .job{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--r);background:var(--card);border:1px solid var(--hair);animation:rise .45s var(--ease) both}
@@ -414,7 +417,7 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const fi = v => v == null || isNaN(+v) ? "–" : Math.round(+v).toLocaleString("en-US");
 const safe = u => /^https:\/\//i.test(String(u || "")) ? String(u) : null;
 const ago = s => { if (!s) return "–"; const d = (Date.now() - new Date(s)) / 1000; if (d < 90) return "Just now"; if (d < 3600) return Math.round(d / 60) + " min ago"; if (d < 86400) return Math.round(d / 3600) + " hr ago"; if (d < 86400 * 7) { const n = Math.round(d / 86400); return n === 1 ? "Yesterday" : n + " days ago"; } return new Date(s).toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"}); };
-const mins = s => { s = +s || 0; return s < 60 ? Math.round(s) + " sec" : (s / 60).toFixed(s < 600 ? 1 : 0) + " min"; };
+const mins = s => { s = +s || 0; return s === 0 ? "0 min" : s < 60 ? Math.round(s) + " sec" : (s / 60).toFixed(s < 600 ? 1 : 0) + " min"; };
 const title = s => String(s || "").replace(/[_-]/g, " ").replace(/\b\w/g, m => m.toUpperCase());
 const COLORS = ["#0a84ff", "#30d158", "#ff9f0a", "#bf5af2", "#ff375f", "#64d2ff", "#5e5ce6"];
 const hue = s => COLORS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
@@ -509,7 +512,7 @@ function card(r) {
 }
 const TYPES = ["multifamily", "townhomes", "single-family lots", "build-to-rent", "retail", "industrial", "office", "hospitality", "self-storage", "mixed use"];
 function quickBar() {
-  return `<form class="quick" data-quick autocomplete="off"><div class="qa">${ic("plus")}<input name="a" placeholder="Address or parcel, with county and state" aria-label="Address or parcel for a new report"></div>
+  return `<form class="quick" data-quick autocomplete="off"><div class="qa">${ic("plus")}<input name="a" placeholder="Address or parcel, county and state" aria-label="Address or parcel for a new report"></div>
     <div class="qr"><span class="lab">For</span><span class="qsel"><select name="t" aria-label="Project type">${TYPES.map(t => `<option value="${esc(t)}">${esc(title(t))}</option>`).join("")}</select></span>
     <input name="c" class="qc" placeholder="Client, optional" aria-label="Client name, optional"><span class="sp"></span><button class="btn primary" type="submit">Build report</button></div></form><p class="qnote" id="qnote">${QNOTE}</p>${jobsStrip()}`;
 }
@@ -625,12 +628,13 @@ function brandView() {
   const head = `<div class="head"><div><h1>Branding</h1><p class="lede">How your reports look to clients. New reports start with this, and you can change any single report with its Customize button.</p></div></div>`;
   if (!CAP.db) return head + empty("brush", "Branding needs the live app", "Open this page in Claude to save your branding.");
   const b = BRAND || {}, ac = /^#[0-9a-f]{6}$/i.test(b.accent || "") ? b.accent : "#0071e3";
+  const pv = [...(H?.reports || [])].sort((x, y) => String(y.created || "").localeCompare(String(x.created || "")))[0];
   return head + `<div class="brandg fade"><div class="box" style="padding:20px">
     <label class="fl">Your company<input data-br="firm" value="${esc(b.firm || "")}" placeholder="Shown as Prepared by"></label>
     <label class="fl">Logo</label><div class="logo-row">${okLogo(b.logo) ? `<img src="${okLogo(b.logo)}" alt="Logo">` : ""}<button class="btn sm" data-brlogo>${b.logo ? "Change" : "Upload logo"}</button>${b.logo ? `<button class="btn sm" data-brlogox>Remove</button>` : ""}<input type="file" id="brfile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></div>
-    <label class="fl" style="margin-top:16px">Accent color</label><div class="sws">${SW.map(c => `<button data-brac="${c}" class="${ac === c ? "on" : ""}" style="background:${c}" aria-label="Color ${c}"></button>`).join("")}<input type="color" id="bracc" value="${ac}" aria-label="Custom color"></div>
-    <p class="mt" id="brSt" style="margin-top:18px">${b.updated ? "Saved " + esc(ago(b.updated)) : "Changes save as you go."}</p></div>
-    <div class="box bprev" style="--ac:${ac}"><div class="bp-img"></div><div class="bp-b">${okLogo(b.logo) ? `<img src="${okLogo(b.logo)}" alt="">` : ""}<span>Multifamily site report</span><b>5620 Old Haywood Rd</b><em>Prepared for Your Client${b.firm ? " by " + esc(b.firm) : ""}</em></div></div></div>`;
+    <label class="fl" style="margin-top:16px">Accent color</label><div class="sws">${SW.map(c => `<button data-brac="${c}" class="${ac === c ? "on" : ""}" style="background:${c}" aria-label="Color ${c}"></button>`).join("")}<label class="swc${SW.includes(ac) ? "" : " on"}" title="Custom color" style="${SW.includes(ac) ? "" : `--c:${ac}`}"><input type="color" id="bracc" value="${ac}" aria-label="Custom color"></label></div>
+    <p class="fine" id="brSt" style="margin-top:18px">${b.updated ? "Saved " + esc(ago(b.updated)) : "Changes save as you go."}</p></div>
+    <div class="box bprev" style="--ac:${ac}"><div class="bp-img" style="${pv?.thumb ? `background-image:url('${esc(img(pv.thumb))}')` : ""}"></div><div class="bp-b">${okLogo(b.logo) ? `<img src="${okLogo(b.logo)}" alt="">` : ""}<span>${esc(title(pv?.type || "multifamily"))} site report</span><b>${esc((pv?.title || "Your next site").split(",")[0])}</b><em>Prepared for Your Client${b.firm ? " by " + esc(b.firm) : ""}</em></div></div></div>`;
 }
 function readImg(file) {
   return new Promise(ok => { const url = URL.createObjectURL(file), im = new Image();
@@ -809,6 +813,7 @@ function select(i) {
 function closeInsp() { sel = null; $("#main").classList.remove("open"); render(false); }
 function render(top = true) {
   if (!H) return;
+  document.body.dataset.view = view;
   chrome();
   $("#page").innerHTML = view === "map" ? mapView() : view === "ask" ? askView() : view === "readers" ? readers() : view === "clients" ? clients() : view === "brand" ? brandView() : sites();
   if (top) $("#content").scrollTop = 0;
