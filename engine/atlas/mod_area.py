@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 import math
 import time
 from collections import Counter, defaultdict
@@ -90,9 +91,26 @@ ESRI_LAYERS = {  # Living Atlas ACS 5-year, tract centroids (layer 2), keyless
 }
 
 
+_CK: list = []
+
+
+def key_env(name: str) -> bool:
+    from .core import key
+    return bool(key(name))
+
+
 def _census_key() -> str | None:
-    import os
-    return os.environ.get("CENSUS_API_KEY") or None
+    """The private Census key, once it answers. A key that has not been activated yet is skipped (keyless sources are used)."""
+    from .core import key
+    if not _CK:
+        k = key("CENSUS_API_KEY")
+        if k:
+            try:
+                get_json(f"https://api.census.gov/data/2022/acs/acs5?get=NAME&for=state:37&key={k}", ttl=0, timeout=20, retries=0)
+            except Exception:
+                k = None
+        _CK.append(k)
+    return _CK[0]
 
 
 def _esri_tracts(c) -> tuple[dict, dict, str]:
@@ -232,7 +250,8 @@ def demographics(ctx):
     srcs.append(S("US Census TIGERweb block groups") if unit == "block group" else
                 S("Esri Living Atlas, ACS tract centroids", "https://livingatlas.arcgis.com"))
     return R(data={"year": yr, "survey": f"ACS 5-year {span}".strip(), "unit": unit, "rings": rings,
-                   "method": "Census tracts split by the share of their land inside each ring" if unit == "tract" else "Census block groups whose center falls inside each ring"}, sources=srcs)
+                   "method": "Census tracts split by the share of their land inside each ring" if unit == "tract" else "Census block groups whose center falls inside each ring"}, sources=srcs,
+             note=("Uses census tracts, not block groups: the Census API key has not been activated yet." if unit == "tract" and key_env("CENSUS_API_KEY") else None))
 
 
 PEP = "https://www2.census.gov/programs-surveys/popest/datasets"
@@ -363,6 +382,24 @@ def housing_market(ctx):
     return R("done" if out else "unavailable", data=out, sources=src)
 
 
+_BK: list = []
+
+
+def _bls_key() -> dict:
+    """{"registrationkey": key} once the private BLS key is accepted, else {} (keyless works with lower limits)."""
+    from .core import key
+    if not _BK:
+        k = key("BLS_API_KEY")
+        if k:
+            try:
+                j = get_json(f"https://api.bls.gov/publicAPI/v2/timeseries/data/LAUCN370890000000003?registrationkey={k}", ttl=0, timeout=20, retries=0)
+                k = k if j.get("status") == "REQUEST_SUCCEEDED" else None
+            except Exception:
+                k = None
+        _BK.append(k)
+    return {"registrationkey": _BK[0]} if _BK[0] else {}
+
+
 def jobs(ctx):
     fips = ctx["site"].get("county_fips")
     if not fips:
@@ -371,7 +408,7 @@ def jobs(ctx):
     y = int(time.strftime("%Y"))
     try:
         sid = [f"LAUCN{fips}000000000{k}" for k in (3, 5, 6)]
-        j = get_json("https://api.bls.gov/publicAPI/v2/timeseries/data/", data=json.dumps({"seriesid": sid, "startyear": str(y - 10), "endyear": str(y), "annualaverage": True}).encode(),
+        j = get_json("https://api.bls.gov/publicAPI/v2/timeseries/data/", data=json.dumps({"seriesid": sid, "startyear": str(y - 10), "endyear": str(y), "annualaverage": True, **_bls_key()}).encode(),
                      headers={"Content-Type": "application/json"}, ttl=3 * 86400, timeout=60)
         series = {}
         for s in j.get("Results", {}).get("series", []):
@@ -465,6 +502,28 @@ def traffic(ctx):
         where = " ".join(str(at.get(k) or "").strip() for k in (a.get("approach"), a.get("location")) if k and at.get(k)).strip()
         rows.append({"route": str(at.get(a["route"]) or "").strip(), "where": where.title(), "miles": round(d, 2),
                      "aadt": cur["aadt"], "year": cur["year"], "history": hist[-12:], "lon": g["x"], "lat": g["y"]})
+    if not a.get("year_prefix"):  # one record per station per year (TDOT): fold into one row per station
+        by: dict = {}
+        for r in rows:
+            k = (r["where"], round(r["lon"], 5), round(r["lat"], 5))
+            if k not in by:
+                by[k] = r
+            else:
+                by[k]["history"] += r["history"]
+        rows = []
+        for r in by.values():
+            hist = sorted({h["year"]: h for h in r["history"] if h["year"]}.values(), key=lambda h: h["year"])
+            if not hist:
+                continue
+            r.update({"history": hist[-12:], "aadt": hist[-1]["aadt"], "year": hist[-1]["year"]})
+            m = re.fullmatch(r"(SR|I|US)0*(\d+)", r["route"])
+            if m:
+                r["route"] = f"I-{m.group(2)}" if m.group(1) == "I" else f"{m.group(1)} {m.group(2)}"
+            elif r["route"].isdigit():
+                r["route"] = f"Local road {r['route']}"
+            if re.fullmatch(r"\d+[A-Z]?", r["where"]):
+                r["where"] = f"Station {r['where']}"
+            rows.append(r)
     rows.sort(key=lambda r: r["miles"])
     for r in rows:
         h = [p for p in r["history"] if p["year"] >= r["year"] - 10]
@@ -483,8 +542,20 @@ def traffic(ctx):
                     best = (d, x)
             if best:
                 at = best[1]["attributes"]
-                front = {"route": at.get(seg["route"]), "aadt": at.get(seg["aadt"]), "year": at.get(seg["year"]), "feet": round(best[0] * 5280),
-                         "trucks_pct": round((at.get(seg.get("trucks_su")) or 0) + (at.get(seg.get("trucks_mu")) or 0), 1)}
+                tr = (at.get(seg.get("trucks_su")) or 0) + (at.get(seg.get("trucks_mu")) or 0)
+                tr = tr * 100 if tr < 1 else tr  # NCDOT SU_PCT / MU_PCT are fractions (0.02 = 2%)
+                front = {"route": at.get(seg["route"]), "route_id": at.get(seg["route"]), "aadt": at.get(seg["aadt"]), "year": at.get(seg["year"]),
+                         "feet": round(best[0] * 5280), "trucks_pct": round(tr, 1)}
+                # RouteID is an LRS code (e.g. 50098935088); name the road from a count station on the same segment
+                near = [r for r in rows if r["miles"] <= 0.3 and r["aadt"] == front["aadt"]] or [r for r in rows if r["miles"] <= best[0] + 0.05]
+                rid = str(front["route_id"] or "")
+                m = re.fullmatch(r"([1-4])(\d)(\d{6})(\d{3})", rid)  # NCDOT LRS: class, suffix (0 = mainline), route number, county
+                if near:
+                    front["route"] = near[0]["route"]
+                elif m:
+                    front["route"] = {"1": "I-", "2": "US ", "3": "NC ", "4": "SR "}[m.group(1)] + str(int(m.group(3))) + ("" if m.group(2) == "0" else " (business or alternate)")
+                else:
+                    front["route"] = "Road in front of site"
         except Exception:
             pass
     ms = ctx["maps"]
@@ -610,7 +681,7 @@ def access(ctx):
     c, ms = ctx["site"]["center"], ctx["maps"]
     o = (c["lon"], c["lat"])
     out, src = {}, [S("OpenStreetMap"), S("OSRM road routing (OpenStreetMap)")]
-    hosp = []
+    hosp, hosp_err = [], None
     try:
         els = overpass(f'[out:json][timeout:60];nwr(around:64000,{c["lat"]},{c["lon"]})["amenity"="hospital"];out center tags;')
         for e in els:
@@ -618,8 +689,8 @@ def access(ctx):
             nm = (t.get("name") or "").lower()
             if p and nm and "veterinar" not in nm and (t.get("emergency") == "yes" or t.get("beds") or any(w in nm for w in ("hospital", "medical center", "health system"))):
                 hosp.append({"name": t["name"], "lon": p[0], "lat": p[1], "beds": t.get("beds"), "emergency": t.get("emergency")})
-    except Exception:
-        pass
+    except Exception as e:
+        hosp_err = f"Hospital lookup failed (OpenStreetMap did not answer: {e}). Re-run access or add hospitals in research."
     for h in hosp:
         h["crow_mi"] = hav_mi(c["lat"], c["lon"], h["lat"], h["lon"])
     hosp.sort(key=lambda h: h["crow_mi"])
@@ -681,6 +752,9 @@ def access(ctx):
     if ix:
         ms.legend("access", "Interstate exit", "interchange")
     ms.legend("access", "Airport", "airport"); ms.legend("access", "Hospital", "hospital"); ms.legend("access", "City", "city")
+    if hosp_err:
+        out["needs_research"] = True
+        return R("partial", data=out, sources=src, note=hosp_err)
     return R(data=out, sources=src)
 
 

@@ -140,5 +140,27 @@
    "url": "https://services1.arcgis.com/dUkMSguHjSnNcU9J/arcgis/rest/services/BFZoning9_2017/FeatureServer/0",
    "last_edit": "2017-09-14"
   }
- ]
+ ],
+ "comps_sales": {
+  "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata/MapServer/1",
+  "stamps": "Stamps",
+  "date": "DeedDate",
+  "date_format": "yyyymmdd",
+  "where": "Stamps > 0",
+  "acres": "Acreage",
+  "address": [
+   "HouseNumber",
+   "StreetPrefix",
+   "StreetName",
+   "StreetType"
+  ],
+  "owner": "Owner",
+  "improved": "Improved",
+  "qual": "Reason",
+  "instrument": "Instrument",
+  "land_value": "LandValue",
+  "pin": "PIN",
+  "subdivision": "SubName",
+  "note": "Parcel layer holds each parcel's latest deed only. Price = excise stamps x 500. Reason codes are assessor sale flags."
+ }
 }

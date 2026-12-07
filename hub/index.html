@@ -327,8 +327,21 @@ body.desk .side button,body.desk .side input,body.desk .side label,body.desk .ba
 .quick input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:none;border:0;outline:none;padding:8px 4px}
 .quick select{font:inherit;font-size:14px;color:var(--ink);background:var(--fill-2);border:0;border-radius:10px;padding:8px 10px;cursor:pointer}
 .quick .btn{padding:9px 16px}
+.quick .qc{flex:0 1 170px;font-size:14px;border-left:1px solid var(--hair);padding-left:12px}
+.brandg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:900px){.brandg{grid-template-columns:1fr}}
+.fl{display:block;font-size:12px;color:var(--ink-2);margin:0 0 12px}.fl input{display:block;width:100%;margin-top:5px;padding:10px 12px;border-radius:10px;border:1px solid var(--hair);background:var(--fill-2);color:var(--ink);font:inherit;font-size:15px}
+.logo-row{display:flex;align-items:center;gap:10px}.logo-row img{height:40px;max-width:160px;object-fit:contain;border-radius:8px;background:#fff;padding:4px}
+.sws{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sws button{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:transform .2s var(--ease)}.sws button:hover{transform:scale(1.1)}.sws button.on{border-color:var(--ink)}
+.bprev{overflow:hidden;padding:0;background:#fff;color:#1d1d1f}.bp-img{height:150px;background:linear-gradient(135deg,#9bb07a,#6f8a5a 40%,#c9b98f)}.bp-b{padding:20px 22px 24px}.bp-b img{height:30px;max-width:140px;object-fit:contain;display:block;margin-bottom:14px}
+.bp-b span{display:block;color:var(--ac);font-size:12px;font-weight:600}.bp-b b{display:block;font-size:26px;letter-spacing:-.03em;margin:4px 0 8px}.bp-b em{font-style:normal;font-size:13px;color:#6e6e73}
+.jobs{display:grid;gap:8px;margin:-8px 0 26px}
+.job{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--hair);animation:rise .45s var(--ease) both}
+.job>div{flex:1;min-width:0}.job b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.job span{font-size:12px;color:var(--ink-2)}
+.job .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+.job.sent .dot,.job.running .dot{animation:pulse 1.4s ease-in-out infinite}.job.done .dot{background:var(--green,#30d158)}.job.failed .dot{background:var(--orange,#ff9f0a)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
 .qnote{font-size:13px;color:var(--ink-2);margin:-14px 0 24px 4px;min-height:18px}
-@media(max-width:760px){.quick{flex-wrap:wrap;padding:10px}.quick input{flex-basis:100%}.quick select{flex:1}}
+@media(max-width:760px){.quick{flex-wrap:wrap;padding:10px}.quick input{flex-basis:100%}.quick .qc{border-left:0;padding-left:4px;flex-basis:100%}.quick select{flex:1}}
 /* upload */
 .drop{display:block;text-align:center;border:2px dashed var(--fill-2);border-radius:18px;padding:36px 24px;cursor:pointer;transition:border-color .2s,background .2s;background:var(--card-2)}
 .drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
@@ -396,7 +409,7 @@ const COLORS = ["#0a84ff", "#30d158", "#ff9f0a", "#bf5af2", "#ff375f", "#64d2ff"
 const hue = s => COLORS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 const initials = s => String(s || "?").split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toUpperCase();
 const av = n => `<span class="av" style="background:${hue(n)}" title="${esc(n)}">${esc(initials(n))}</span>`;
-const I = {
+const I = {brush: '<path d="M14.5 4.5l5 5L10 19H5v-5z"/><path d="M12.5 6.5l5 5"/>', 
   grid: '<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/>',
   map: '<path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/>',
@@ -418,8 +431,8 @@ const pref = (k, d) => (LS && LS.getItem("atlas." + k)) || d;
 const save = (k, v) => { try { LS && LS.setItem("atlas." + k, v); } catch {} };
 
 let H = null, view = "sites", layout = pref("layout", "grid"), sort = pref("sort", "new"), q = "", sel = null;
-const VIEWS = [["sites", "All sites", "sites"], ["map", "Map", "map"], ["ask", "Ask Atlas", "chat"], ["readers", "Readers", "eye"], ["clients", "Clients", "people"]];
-const CAP = {files: null, sample: null, desktop: null, db: null, user: null}, ROOTS = ["site-atlas/hub/", "/site-atlas/hub/", "hub/"];
+const VIEWS = [["sites", "All sites", "sites"], ["map", "Map", "map"], ["ask", "Ask Atlas", "chat"], ["readers", "Readers", "eye"], ["clients", "Clients", "people"], ["brand", "Branding", "brush"]];
+const CAP = {files: null, sample: null, desktop: null, db: null, user: null, comments: null}, ROOTS = ["site-atlas/hub/", "/site-atlas/hub/", "hub/"];
 let root = null, live = false, blobs = {}, digests = {}, chats = {}, busy = false;
 
 function reports() {
@@ -441,9 +454,9 @@ function chrome() {
   const item = ([v, l, i]) => `<button data-v="${v}" class="${view === v ? "on" : ""}">${ic(i)}<span>${l}</span><span class="ct">${c[v] || ""}</span></button>`;
   const V = VIEWS.filter(v => v[0] !== "ask" || CAP.sample);
   $("#nav1").innerHTML = `<span class="hl"></span>` + V.filter(v => ["sites", "map", "ask"].includes(v[0])).map(item).join("");
-  $("#nav2").innerHTML = `<span class="hl"></span>` + V.filter(v => ["readers", "clients"].includes(v[0])).map(item).join("");
+  $("#nav2").innerHTML = `<span class="hl"></span>` + V.filter(v => ["readers", "clients", "brand"].includes(v[0])).map(item).join("");
   moveHL();
-  $("#tabbar").innerHTML = V.map(([v, l, i]) => `<button data-v="${v}" class="${view === v ? "on" : ""}">${ic(i)}<span>${l === "All sites" ? "Sites" : l === "Ask Atlas" ? "Ask" : l}</span></button>`).join("");
+  $("#tabbar").innerHTML = V.filter(v => v[0] !== "brand").map(([v, l, i]) => `<button data-v="${v}" class="${view === v ? "on" : ""}">${ic(i)}<span>${l === "All sites" ? "Sites" : l === "Ask Atlas" ? "Ask" : l}</span></button>`).join("");
   $("#upd").innerHTML = (live ? `<span class="live"><i></i>Live from your project</span><br>` : "") + (H.updated ? "Updated " + esc(ago(H.updated)) : "");
   $("#bart").textContent = VIEWS.find(x => x[0] === view)[1];
   $("#tools").innerHTML = view === "sites" ? `<select class="sort" id="sort" aria-label="Sort">${[["new", "Newest"], ["read", "Most read"], ["acres", "Largest"], ["name", "Name"]].map(([v, l]) => `<option value="${v}" ${sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -486,7 +499,46 @@ function card(r) {
 const TYPES = ["multifamily", "townhomes", "single-family lots", "build-to-rent", "retail", "industrial", "office", "hospitality", "self-storage", "mixed use"];
 function quickBar() {
   return `<form class="quick" data-quick autocomplete="off">${ic("plus")}<input name="a" placeholder="New report: address or parcel, with county and state" aria-label="Address or parcel for a new report">
-    <select name="t" aria-label="Project type">${TYPES.map(t => `<option>${t}</option>`).join("")}</select><button class="btn primary" type="submit">Start</button></form><p class="qnote" id="qnote"></p>`;
+    <input name="c" class="qc" placeholder="Client (optional)" aria-label="Client name, optional">
+    <select name="t" aria-label="Project type">${TYPES.map(t => `<option value="${esc(t)}">${esc(title(t))}</option>`).join("")}</select><button class="btn primary" type="submit">Build report</button></form><p class="qnote" id="qnote">${QNOTE}</p>${jobsStrip()}`;
+}
+/* ---------- one-click reports: the request goes to Claude through a comment on this page; progress lives in db jobs/ ---------- */
+let JOBS = [], QNOTE = "", jobT = 0;
+const JOB_LABEL = {sent: "Sent to Claude", running: "Building", done: "Ready", failed: "Needs a look"};
+function jobsStrip() {
+  const js = JOBS.filter(j => j.status !== "done" || Date.now() - new Date(j.updated || j.at).getTime() < 36e5).slice(0, 6);
+  if (!js.length) return "";
+  return `<div class="jobs">${js.map(j => `<div class="job ${esc(j.status)}"><span class="dot"></span><div><b>${esc(j.address)}</b><span>${esc(title(j.type || ""))}${j.client ? " · for " + esc(j.client) : ""} · ${esc(JOB_LABEL[j.status] || j.status)}${j.note ? " · " + esc(j.note) : ""}</span></div>${j.status === "done" && /^https:\/\//.test(j.url || "") ? `<a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">Open</a>` : `<span class="s">${esc(ago(j.at))}</span>`}</div>`).join("")}</div>`;
+}
+async function loadJobs() {
+  const db = CAP.db; if (!db) return;
+  try { const q = await db.collection("jobs").get(); const rows = (q.docs || q || []).map(d => ({id: d.id, ...(typeof d.data === "function" ? d.data() : d.data ?? d)}));
+    JOBS = rows.filter(j => j && j.address).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    if (view === "sites") { const s = $(".jobs"), html = jobsStrip(); if (s) s.outerHTML = html || "<span></span>"; else if (html) $("#qnote")?.insertAdjacentHTML("afterend", html); }
+    clearTimeout(jobT); if (JOBS.some(j => j.status === "sent" || j.status === "running")) jobT = setTimeout(loadJobs, 45000);
+    if (JOBS.some(j => j.status === "done" && !H.reports.some(r => r.id === j.report_id)) && Date.now() - lastLive > 20000) goLive();
+  } catch {}
+}
+async function startReport(f) {
+  const a = f.a.value.trim(), c = f.c.value.trim(), t = f.t.value; if (!a) { f.a.focus(); return; }
+  const id = "j" + Date.now().toString(36), job = {address: a.slice(0, 200), client: c.slice(0, 120), type: t, status: "sent", at: new Date().toISOString()};
+  const txt = `Run a site report for ${job.address}, for ${t}.${job.client ? ` Client: ${job.client}.` : ""} Job ${id}.`;
+  const btn = f.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Sending";
+  const note = m => { QNOTE = m; const n = $("#qnote"); if (n) n.textContent = m; };
+  let sent = false;
+  try { const cm = CAP.comments;
+    if (cm && (await cm.canSendToClaude()) === "available") { const anchor = await cm.anchorFor(f); await cm.sendToClaude({anchor, text: txt}); sent = true; } } catch (e) { console.warn(e); }
+  if (sent) {
+    try { if (CAP.db) await CAP.db.doc("jobs/" + id).set(job); } catch {}
+    JOBS.unshift({id, ...job}); f.a.value = ""; f.c.value = "";
+    note(`Sent. Claude is building the report for ${job.address}. It appears here when it is ready, usually in 10 to 20 minutes.`);
+    const s = $(".jobs"), html = jobsStrip(); if (s) s.outerHTML = html; else $("#qnote")?.insertAdjacentHTML("afterend", html);
+    clearTimeout(jobT); jobT = setTimeout(loadJobs, 45000); toast("Sent to Claude");
+  } else {
+    copy(txt, "Copied. Paste it into a chat in this project.");
+    note(`Claude can't be reached from this page right now, so the request is copied: paste it into a chat in this project. “${txt}”`);
+  }
+  btn.disabled = false; btn.textContent = "Build report";
 }
 function sites() {
   const R = reports();
@@ -550,6 +602,30 @@ function readers() {
   if (!P.length) return head + empty("eye", "No readers yet", "Share a report at “Can interact”, then ask Claude who has read it.", "Who has read my site reports? Update the hub.");
   return head + `<div class="box fade">${P.map(p => `<div class="prow">${av(p.name)}<div><div class="nm">${esc(p.name)}</div><div class="mt">${esc(p.reports.join(", "))}</div></div>
     <div class="num"><b>${mins(p.seconds)}</b><span>${esc(ago(p.last))}${p.pdf ? " · PDF" : ""}</span></div></div>`).join("")}</div>`;
+}
+/* ---------- branding: default client-facing look for new reports (db brand/default; Claude copies it into each report) ---------- */
+let BRAND = null, brandT = 0;
+const SW = ["#0071e3", "#5856d6", "#248a3d", "#0a7c8c", "#c93400", "#bf4800", "#3a3a3c"];
+const okLogo = u => typeof u === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : "";
+async function loadBrand() { try { if (!CAP.db) return; const s = await CAP.db.doc("brand/default").get(); const v = s?.data ? (typeof s.data === "function" ? s.data() : s.data) : s; BRAND = v && typeof v === "object" ? v : {}; if (view === "brand") render(false); } catch { BRAND = BRAND || {}; } }
+function saveBrand() { clearTimeout(brandT); const st = $("#brSt"); if (st) st.textContent = "Saving";
+  brandT = setTimeout(async () => { try { await CAP.db.doc("brand/default").set({...BRAND, updated: new Date().toISOString()}); if ($("#brSt")) $("#brSt").textContent = "Saved. New reports use this look."; } catch { if ($("#brSt")) $("#brSt").textContent = "Could not save."; } }, 600); }
+function brandView() {
+  const head = `<div class="head"><div><h1>Branding</h1><p class="lede">How your reports look to clients. New reports start with this, and you can change any single report with its Customize button.</p></div></div>`;
+  if (!CAP.db) return head + empty("brush", "Branding needs the live app", "Open this page in Claude to save your branding.");
+  const b = BRAND || {}, ac = /^#[0-9a-f]{6}$/i.test(b.accent || "") ? b.accent : "#0071e3";
+  return head + `<div class="brandg fade"><div class="box" style="padding:20px">
+    <label class="fl">Your company<input data-br="firm" value="${esc(b.firm || "")}" placeholder="Shown as Prepared by"></label>
+    <label class="fl">Logo</label><div class="logo-row">${okLogo(b.logo) ? `<img src="${okLogo(b.logo)}" alt="Logo">` : ""}<button class="btn sm" data-brlogo>${b.logo ? "Change" : "Upload logo"}</button>${b.logo ? `<button class="btn sm" data-brlogox>Remove</button>` : ""}<input type="file" id="brfile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></div>
+    <label class="fl" style="margin-top:16px">Accent color</label><div class="sws">${SW.map(c => `<button data-brac="${c}" class="${ac === c ? "on" : ""}" style="background:${c}" aria-label="Color ${c}"></button>`).join("")}<input type="color" id="bracc" value="${ac}" aria-label="Custom color"></div>
+    <p class="mt" id="brSt" style="margin-top:18px">${b.updated ? "Saved " + esc(ago(b.updated)) : "Changes save as you go."}</p></div>
+    <div class="box bprev" style="--ac:${ac}"><div class="bp-img"></div><div class="bp-b">${okLogo(b.logo) ? `<img src="${okLogo(b.logo)}" alt="">` : ""}<span>Multifamily site report</span><b>5620 Old Haywood Rd</b><em>Prepared for Your Client${b.firm ? " by " + esc(b.firm) : ""}</em></div></div></div>`;
+}
+function readImg(file) {
+  return new Promise(ok => { const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 480 / im.naturalWidth, 160 / im.naturalHeight), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); let u = c.toDataURL("image/png"); if (u.length > 140000) u = c.toDataURL("image/webp", .9); URL.revokeObjectURL(url); ok(u.length < 200000 ? u : ""); };
+    im.onerror = () => { URL.revokeObjectURL(url); ok(""); }; im.src = url; });
 }
 let FITS = null, upl = null; // FITS: {at, file, count, fits:[{site, name, company, score, why[], confirm[]}]}
 function uploader() {
@@ -644,9 +720,12 @@ function inspector(i) {
    ${(r.strengths || []).length ? `<h3>Strengths</h3><ul class="blist ok">${r.strengths.map(x => `<li>${ic("check")}<span>${esc(x)}</span></li>`).join("")}</ul>` : ""}
    ${(r.watch || []).length ? `<h3>Watch</h3><ul class="blist wt">${r.watch.map(x => `<li>${ic("warn")}<span>${esc(x)}</span></li>`).join("")}</ul>` : ""}
    <h3>Readers <span class="pill">${vw.length}</span></h3>
-   ${vw.length ? vw.map(v => { const top = Object.entries(v.sections || {}).sort((a, b) => b[1] - a[1]).slice(0, 4), mx = Math.max(1, ...top.map(t => t[1]));
-     return `<div class="rdr">${av(v.name)}<div style="flex:1;min-width:0"><div class="nm">${esc(v.name)}</div><div class="mt">${fi(v.opens)} ${v.opens === 1 ? "visit" : "visits"} · ${mins(v.seconds)} · ${fi(v.depth)}% read${v.pdf ? " · PDF" : ""} · ${esc(ago(v.last))}</div>
-     ${top.length ? `<div class="bars">${top.map(([k, s]) => `<div class="br"><span>${esc(title(k))}</span><div class="tr"><i style="width:${(s / mx * 100).toFixed(0)}%"></i></div><em>${mins(s)}</em></div>`).join("")}</div>` : ""}</div></div>`; }).join("")
+   ${vw.length ? vw.map(v => { const CH = {cover: "Cover", answers: "Answers", verdict: "Verdict", index: "Index", numbers: "By the numbers", land: "The land", risk: "Risk", utilities: "Utilities", market: "Market", people: "People", location: "Location", more: "Incentives and news"};
+     const src = Object.keys(v.chapters || {}).length ? Object.entries(v.chapters).map(([k, x]) => [CH[k] || title(k), x]) : Object.entries(v.sections || {}).map(([k, x]) => [title(k), x]);
+     const top = src.filter(t => t[1] >= 5).sort((a, b) => b[1] - a[1]).slice(0, 5), mx = Math.max(1, ...top.map(t => t[1])), vis = (v.visits || []).slice(-5).reverse();
+     return `<div class="rdr">${av(v.name)}<div style="flex:1;min-width:0"><div class="nm">${esc(v.name)}${v.opens > 1 ? ` <span class="pill ok">Came back ${fi(v.opens - 1)}×</span>` : ""}</div><div class="mt">${fi(v.opens)} ${v.opens === 1 ? "visit" : "visits"} · ${mins(v.seconds)} · ${fi(v.depth)}% read${v.pdf ? " · PDF" : ""}${v.ua ? " · " + esc(String(v.ua).toLowerCase()) : ""} · ${esc(ago(v.last))}</div>
+     ${vis.length > 1 ? `<div class="mt" style="margin-top:6px">${vis.map(x => `${esc(ago(x.at))}, ${mins(x.s)}`).join(" · ")}</div>` : ""}
+     ${top.length ? `<div class="bars">${top.map(([k, s]) => `<div class="br"><span>${esc(k)}</span><div class="tr"><i style="width:${(s / mx * 100).toFixed(0)}%"></i></div><em>${mins(s)}</em></div>`).join("")}</div>` : ""}</div></div>`; }).join("")
      : `<p class="mt" style="color:var(--ink-2);font-size:14px">No one has opened it yet. Share it at “Can interact” so reads are counted.</p>`}
    <h3>Clients who fit ${fits ? `<span class="pill ok">${fits}</span>` : ""}</h3>
    ${fits ? `<div class="box">${matchRows(r)}${upf.sort((a, b) => b.score - a.score).map(m => `<div class="prow"><div class="ring" style="--p:${+m.score || 0};--c:${m.score >= 75 ? "var(--ok)" : m.score >= 50 ? "var(--accent)" : "var(--warn)"}"><b>${fi(m.score)}</b></div><div><div class="nm">${esc(m.name)}${m.company ? ` <span class="mt">${esc(m.company)}</span>` : ""}</div><ul class="why">${(m.why || []).slice(0, 2).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><span></span></div>`).join("")}</div>`
@@ -720,7 +799,7 @@ function closeInsp() { sel = null; $("#main").classList.remove("open"); render(f
 function render(top = true) {
   if (!H) return;
   chrome();
-  $("#page").innerHTML = view === "map" ? mapView() : view === "ask" ? askView() : view === "readers" ? readers() : view === "clients" ? clients() : sites();
+  $("#page").innerHTML = view === "map" ? mapView() : view === "ask" ? askView() : view === "readers" ? readers() : view === "clients" ? clients() : view === "brand" ? brandView() : sites();
   if (top) $("#content").scrollTop = 0;
   if (view === "map") mapWire();
 }
@@ -758,13 +837,16 @@ document.addEventListener("input", e => {
   if (e.target.matches("[data-askin]")) { e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; }
 });
 document.addEventListener("submit", e => {
-  const f = e.target.closest("[data-quick]"); if (!f) return; e.preventDefault();
-  const a = f.a.value.trim(); if (!a) { f.a.focus(); return; }
-  const txt = `Run a site report for ${a}, for ${f.t.value}.`;
-  copy(txt, "Copied. Paste it into a new chat in this project.");
-  const n = $("#qnote"); if (n) n.textContent = `Copied “${txt}” Paste it into a new chat in this project and Claude builds the report. It shows up here when it is done.`;
+  const f = e.target.closest("[data-quick]"); if (!f) return; e.preventDefault(); startReport(f);
 });
-document.addEventListener("change", e => { if (e.target.id === "upfile" && e.target.files[0]) readSheet(e.target.files[0]); });
+document.addEventListener("change", e => { if (e.target.id === "upfile" && e.target.files[0]) readSheet(e.target.files[0]);
+  if (e.target.id === "brfile" && e.target.files[0]) readImg(e.target.files[0]).then(u => { if (!u) return toast("That image could not be used"); BRAND = {...(BRAND || {}), logo: u}; render(false); saveBrand(); });
+  if (e.target.id === "bracc") { BRAND = {...(BRAND || {}), accent: e.target.value}; render(false); saveBrand(); } });
+document.addEventListener("input", e => { const k = e.target.dataset?.br; if (k) { BRAND = {...(BRAND || {}), [k]: e.target.value.slice(0, 120)}; saveBrand(); } });
+document.addEventListener("click", e => { const t = e.target.closest("[data-brlogo],[data-brlogox],[data-brac]"); if (!t) return;
+  if (t.matches("[data-brlogo]")) return $("#brfile").click();
+  if (t.matches("[data-brlogox]")) { BRAND = {...(BRAND || {}), logo: ""}; render(false); return saveBrand(); }
+  BRAND = {...(BRAND || {}), accent: t.dataset.brac}; render(false); saveBrand(); });
 for (const ev of ["dragover", "dragenter"]) document.addEventListener(ev, e => { const d = e.target.closest?.("#drop"); if (d) { e.preventDefault(); d.classList.add("over"); } });
 document.addEventListener("dragleave", e => e.target.closest?.("#drop")?.classList.remove("over"));
 document.addEventListener("drop", e => { const d = e.target.closest?.("#drop"); if (!d) return; e.preventDefault(); d.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) readSheet(f); });
@@ -810,9 +892,9 @@ function desk(d) {
 }
 async function caps() {
   if (!window.claude?.use) return;
-  const [files, sample, desktop, db, user] = await Promise.all(["files", "sample", "desktop", "db", "user"].map(n => window.claude.use(n).catch(() => null)));
-  Object.assign(CAP, {files, sample, desktop, db, user});
-  loadFits();
+  const [files, sample, desktop, db, user, comments] = await Promise.all(["files", "sample", "desktop", "db", "user", "comments"].map(n => window.claude.use(n).catch(() => null)));
+  Object.assign(CAP, {files, sample, desktop, db, user, comments});
+  loadFits(); loadJobs(); loadBrand();
   if (desktop?.window) desk(desktop);
   else if (desktop?.install) { try { const st = await desktop.install.state(); if (st === "available" || (st === "installed" && desktop.install.open))
     $(".side .spacer").insertAdjacentHTML("afterend", `<button class="install" data-install="${st}">${ic(st === "installed" ? "open" : "down")}${st === "installed" ? "Open the desktop app" : "Install as a desktop app"}</button>`); } catch {} }

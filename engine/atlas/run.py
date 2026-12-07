@@ -13,7 +13,7 @@ import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from . import mod_area, mod_extra, mod_more, mod_site, mod_terrain
+from . import mod_area, mod_extra, mod_more, mod_site, mod_terrain, mod_econ
 from .core import now_iso
 from .locate import load_county, load_state, resolve
 from .maps import MapSet
@@ -43,6 +43,8 @@ CATALOG = {
     "growth":       ("People", "Growth and migration", mod_area.growth, ALL),
     "housing":      ("Market", "Home values, rents and permits", mod_area.housing_market, ALL),
     "jobs":         ("Market", "Jobs and industries", mod_area.jobs, ALL),
+    "economy":      ("Market", "Listings, prices, income and rates", mod_econ.economy, ALL),
+    "hud_rents":    ("Market", "Fair Market Rents and income limits", mod_econ.hud_rents, ALL),
     "traffic":      ("Location", "Traffic counts (AADT)", mod_area.traffic, ALL),
     "nearby":       ("Location", "Shops, groceries and restaurants", mod_area.nearby, ALL),
     "access":       ("Location", "Hospitals, airports and cities", mod_area.access, ALL),
@@ -107,6 +109,9 @@ def run(args) -> str:
         r["ms"] = round((time.time() - s) * 1000)
         return m, r
     print(f"Site: {site['label']} ({site['county']} County, {site['state']}), {site.get('acres_gis')} ac. Running {len(mods)} modules…", file=sys.stderr)
+    # Start the slowest modules first so they never wait in the queue.
+    SLOW = ["access", "outdoors", "water", "flood", "topography", "nearby", "utilities", "schools", "demographics", "traffic", "overview"]
+    mods.sort(key=lambda m: SLOW.index(m) if m in SLOW else len(SLOW))
     with ThreadPoolExecutor(max_workers=args.workers) as ex:
         futs = [ex.submit(go, m) for m in mods]
         for f in as_completed(futs):
@@ -219,7 +224,7 @@ def main(argv=None):
     r.add_argument("--title")
     r.add_argument("--id")
     r.add_argument("--out", default="reports")
-    r.add_argument("--workers", type=int, default=8)
+    r.add_argument("--workers", type=int, default=12)
     r.add_argument("-v", "--verbose", action="store_true")
     m = sub.add_parser("merge", help="merge research JSON into a report")
     m.add_argument("dir"); m.add_argument("file")
@@ -231,6 +236,14 @@ def main(argv=None):
     mm = sub.add_parser("mls", help="read an MLS export (CSV or Excel) into comps for a report")
     mm.add_argument("dir"); mm.add_argument("file"); mm.add_argument("--map", help="JSON column mapping to override the guess")
     mm.add_argument("--miles", type=float, default=5.0)
+    cp = sub.add_parser("comps", help="find and score apartment, new-home and land comps for a report")
+    cp.add_argument("dir"); cp.add_argument("--obs", help="observations JSON from web research (see atlas/comps.py)")
+    cp.add_argument("--miles", type=float, default=7.0, help="search radius for apartments and communities")
+    cp.add_argument("--land-miles", type=float, default=10.0, help="search radius for land sales")
+    cp.add_argument("--months", type=int, default=36, help="how far back to take land sales")
+    cp.add_argument("--units", type=float, help="planned units (default: unit yield from the report)")
+    cp.add_argument("--class", dest="klass", help="target class A, B or C (default A, new construction)")
+    cp.add_argument("--product", help="garden, midrise, townhome, btr or senior (default garden)")
     cl = sub.add_parser("match", help="rank clients from any spreadsheet against a report")
     cl.add_argument("dir"); cl.add_argument("file"); cl.add_argument("--map", help="JSON column mapping to override the guess")
     cl.add_argument("--out", help="where to write matches.json (default: next to the clients file)")
@@ -248,6 +261,9 @@ def main(argv=None):
     if a.cmd == "mls":
         from .mls import cli as mls_cli
         return mls_cli(a)
+    if a.cmd == "comps":
+        from .comps import cli as comps_cli
+        return comps_cli(a)
     if a.cmd == "match":
         from .match import cli as match_cli
         return match_cli(a)

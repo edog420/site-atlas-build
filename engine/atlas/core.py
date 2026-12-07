@@ -19,6 +19,30 @@ CACHE = os.environ.get("ATLAS_CACHE", os.path.expanduser("~/.cache/site-atlas"))
 os.makedirs(CACHE, exist_ok=True)
 MI = 1609.344
 
+# Private API keys live outside every repo and published page. First file found wins; real env vars win over files.
+KEY_FILES = [os.environ.get("ATLAS_KEYS", ""), "/mnt/project-files/.private/site-atlas-keys.env",
+             os.path.expanduser("~/.config/site-atlas/keys.env")]
+
+
+def _load_keys() -> None:
+    for path in KEY_FILES:
+        if path and os.path.isfile(path):
+            with open(path) as f:
+                for line in f:
+                    line = line.strip()
+                    if line and not line.startswith("#") and "=" in line:
+                        k, v = line.split("=", 1)
+                        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+            return
+
+
+_load_keys()
+
+
+def key(name: str) -> str | None:
+    """A private API key by env name, or None."""
+    return os.environ.get(name) or None
+
 
 class FetchError(Exception):
     pass
@@ -67,6 +91,12 @@ def get_json(url: str, **kw) -> Any:
     try:
         return json.loads(t)
     except json.JSONDecodeError:
+        # Never keep an error page in the cache: the next run should ask again.
+        d = kw.get("data")
+        try:
+            os.remove(_cache_path(url + (hashlib.sha1(d).hexdigest() if d else "")))
+        except OSError:
+            pass
         raise FetchError(f"{urllib.parse.urlsplit(url).netloc}: not JSON ({t[:80]!r})")
 
 
@@ -218,7 +248,7 @@ def simplify(path: list, tol: float) -> list:
 def arc_query(layer: str, *, where: str = "1=1", point: tuple | None = None, rings: list | None = None,
               env: list | None = None, miles: float | None = None, fields: str = "*", geometry: bool = False,
               order: str | None = None, count: int | None = None, rel: str = "esriSpatialRelIntersects",
-              ttl: int = 6 * 3600, timeout: int = 60, centroid_: bool = False) -> list[dict]:
+              ttl: int = 3 * 86400, timeout: int = 60, centroid_: bool = False) -> list[dict]:
     p: dict[str, Any] = {
         "f": "json", "where": where, "outFields": fields, "returnGeometry": str(geometry).lower(),
         "outSR": 4326, "inSR": 4326, "geometryPrecision": 6, "spatialRel": rel,
@@ -266,16 +296,32 @@ OVERPASS = [
 
 
 def overpass(q: str, timeout: int = 90) -> list[dict]:
-    last = None
-    for m in OVERPASS:
+    """Ask two mirrors at once and take the first good answer (cached a week: OSM features change slowly)."""
+    body = ("data=" + urllib.parse.quote(q)).encode()
+
+    def one(m):
+        t = fetch(m, data=body, headers={"Content-Type": "application/x-www-form-urlencoded"}, timeout=timeout, retries=1, ttl=7 * 86400)
+        if not t.lstrip().startswith("{"):
+            raise FetchError("mirror error")
+        return json.loads(t).get("elements", [])
+
+    last: Exception | None = None
+    from concurrent.futures import as_completed
+    for i in range(0, len(OVERPASS), 2):
+        pair = OVERPASS[i:i + 2]
+        ex = ThreadPoolExecutor(max_workers=len(pair))
+        futs = [ex.submit(one, m) for m in pair]
         try:
-            t = fetch(m, data=("data=" + urllib.parse.quote(q)).encode(),
-                      headers={"Content-Type": "application/x-www-form-urlencoded"}, timeout=timeout, retries=1, ttl=24 * 3600)
-            if not t.lstrip().startswith("{"):
-                raise FetchError("mirror error")
-            return json.loads(t).get("elements", [])
-        except Exception as e:
-            last = e
+            for f in as_completed(futs):
+                try:
+                    r = f.result()
+                    for o in futs:
+                        o.cancel()
+                    return r
+                except Exception as e:
+                    last = e
+        finally:
+            ex.shutdown(wait=False, cancel_futures=True)
     raise FetchError(f"OpenStreetMap: {last}")
 
 

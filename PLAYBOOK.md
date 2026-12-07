@@ -15,6 +15,18 @@ Never make anything up. Every figure in a report comes from a source you can lin
 - When two sources disagree, show both, say which you trust more, and why.
 - Before publishing, `python3 -m atlas check <dir>` must pass with zero errors. It refuses any figure in your writing that does not appear in the report's data.
 
+## One-click requests from the hub
+
+The hub's "Build report" button sends the request to Claude as a comment on the hub artifact, like "Run a site report for <address>, for <type>. Client: <name>. Job j123." It arrives as an artifact comment wake. Read the thread with `read_comments`, then:
+1. `db_write` the hub's doc `jobs/<job id>` with the same fields plus `"status": "running"` (the hub shows progress live).
+2. Run the full flow below. Use the client name for `custom/report`.
+3. When published and the hub is updated: `db_write` `jobs/<job id>` with `"status": "done"`, `"url": "<report link>"`, `"report_id": "<id>"`, `"updated": "<ISO time>"`. On a dead end, `"status": "failed"` and a short `"note"`.
+4. Reply in the comment thread in one or two plain lines with the link, and resolve it.
+
+## Private API keys
+
+Keys (FRED, HUD, Census, BLS) live in `/mnt/project-files/.private/site-atlas-keys.env` as `NAME=value` lines, outside every repo and published page. The engine loads that file by itself (`engine/atlas/core.py`, `key()`). Never print, commit, publish or paste a key, and never put one in a URL that lands in report.json (sources keep clean URLs). Sections that need a missing key say so and the rest of the report still runs. Census and BLS keys only work after the owner clicks the activation link in the email each agency sent; until then the engine falls back to keyless sources by itself.
+
 ## The flow
 
 Show the person a checklist and move through it. Each step is short.
@@ -26,8 +38,9 @@ Show the person a checklist and move through it. Each step is short.
 5. **Merge and check.** `python3 -m atlas merge reports/<id> reports/<id>/research.json`. It recomputes the cross-source insights and runs the checks. Fix every error, merge again.
 6. **Write the story last**, when everything else is in (see "The story").
 7. **Publish.** Copy `web/report/index.html` and the `web/report/lib/` folder into `reports/<id>/`, then publish the folder as one artifact with `publish_files`: `index.html`, `report.json`, both files in `lib/` (the PDF button needs them), and every file in `maps/`. Do not publish `research.json`. Title it with the address. Then call `declare_capabilities` with:
-   `{"db": {"rules": [{"path": "views", "read": "admin", "write": "admin"}, {"path": "views/{self}", "read": "interact", "write": "interact"}]}, "user": {"scopes": ["profile"]}, "downloads": true}`
-   This lets the report record who opened it and lets readers save a PDF. Publish `thumb.jpg` too (the share preview).
+   `{"db": {"rules": [{"path": "views", "read": "admin", "write": "admin"}, {"path": "views/{self}", "read": "interact", "write": "interact"}, {"path": "custom", "read": "view", "write": "admin"}]}, "user": {"scopes": ["profile"]}, "downloads": true}`
+   This lets the report record who opened it, lets readers save a PDF, and lets the owner customize it (the Customize button: preset, sections on or off, chapter order, client name, firm, logo, accent color, title, headline, a note to the reader and notes on any section; saved in the db doc `custom/report` and shown to every reader and in the PDF).
+   If the request named a client, or the hub has branding saved, write it before publishing with `db_write` to `custom/report` after the declaration: `{"client": "...", "firm": "...", "logo": "data:image/png;base64,...", "accent": "#0071e3"}`. Read the hub's branding with `db_get` on the hub artifact, doc `brand/default`, if it exists. Publish `thumb.jpg` too (the share preview).
    Tell the person: share it with each recipient at **Can interact** access. Readers with view-only access can read it, but their visits are not recorded.
 8. **Update the hub** (see "The hub"), then reply with the link and three lines: what the site is, the strongest point, the biggest open question.
 
@@ -42,17 +55,24 @@ A table is `{"title", "columns": [...], "numeric": [column indexes that are numb
 Spend effort where a buyer would. In order:
 
 - **zoning_rules**: open the ordinance (the report has the link). Give the allowed uses for the district as a table (use, permitted / special use / not allowed), then a table of dimensional rules: max density (units per acre), max height, setbacks (front, side, rear), lot coverage, parking, buffers. Put the density number in `density_units_per_acre` as a plain number so the engine can compute unit yield. Note overlays and any pending rezoning. Cite the ordinance section numbers.
-- **apartment_comps**: five apartment communities nearest the site that compete for the same renter. For each: name (linked), year built, units, class (A, B or C, and say how you judged it), asking rents by unit type, rent per sq ft, occupancy or vacancy if published, concessions. Sources: the property's own website, apartments.com, rentcafe, zillow rentals, and news for occupancy. Give a bar chart of average asking rent.
-- **home_comps**: asking or sold prices of five comparable homes, newest construction first. If an MLS export is in the project, use `python3 -m atlas mls` (below) instead of searching.
-- **absorption**: how fast new units lease or sell. From MLS (months of supply, days on market), from lease-up reports in news, from county permits against completions. Say plainly what is measured and what is inferred.
-- **pipeline**: apartments and subdivisions built in the last five years, under construction, or proposed within 5 miles. Sources: county and town planning agendas, TRC and planning board minutes, permits, news. Table with name, units, status, year, distance, source link.
-- **land_comps**: if the recorded sales from the engine are thin, add land listings and sales from LoopNet, Crexi, LandWatch and broker sites, with price per acre.
+- **Comps (apartment_comps, home_comps, absorption, land_comps)**: use the comps engine, never free-hand search. See "Comps" below.
+- **pipeline**: apartments and subdivisions built in the last five years, under construction, or proposed within 5 miles. Sources: county and town planning agendas, TRC and planning board minutes, permits, news. Table with name, units, status, year, distance, source link. The comps run lists every community with homes built since then (comps.json, communities.all) as a starting point.
 - **employers**: the top employers in the county with headcount, from the county's economic development office or the state's list. Add recent expansions or closings from news.
 - **utilities_providers**: who provides water and sewer at this site, whether the site is in their service area, the nearest main sizes, tap and capacity fees (UNC EFC fee dashboard), and any moratorium. Electric provider and any nearby transmission.
 - **school_ratings**: for the assigned schools (use the district's school locator for the address when one exists), the state report card grade and score. Put them in `ratings: [{"name", "rating"}]` so the schools table fills in.
 - **news**: up to eight recent articles or rankings that matter to a buyer here: big employers, infrastructure, rankings, rezonings, disasters and recovery. Title, outlet, date, one line why it matters.
 
 Look beyond the obvious. The data catalog in the project lists more than 200 ranked sources with tested endpoints and cross-checks; use it.
+
+## Comps
+
+Run `python3 -m atlas comps reports/<id>` right after the engine. It needs no research to start and takes about a minute.
+
+1. **What it does alone.** Builds the full pool from official records: every apartment complex in the radius from assessor land-use codes (NC OneMap), HUD LIHTC and assisted housing (affordable ones are kept apart), every new-home community from assessor year built and subdivision, and every recorded land sale from the county deed layers in `registry/*.json` (`comps_sales`). Land sales are screened (assessor flags, deed type, price ÷ assessed land value, bundled multi-parcel deals, size band, robust outliers), time-adjusted with the FHFA index, size-adjusted only when the sales show the size discount, and checked against a second method (sale-to-assessed ratio × the site's assessed land value). New-home prices and closings per month come from recorded first sales. Benchmarks: HUD FMR, Census ACS rental vacancy, Census building permits.
+2. **Your research.** It writes `comps-todo.json`: the apartment properties and communities that need web facts, ranked by match. For each, read the property's own site and at least one listing site (apartments.com, HotPads, Zillow, Apartment List, rentcafe), and builder sites or NewHomeSource for communities. Record unit-level rents when shown (best), else ranges, else "from" prices; concessions with lease length; units listed available; published occupancy if any; year built, units, amenities. Use the date the page was read (a cached copy's date, not today). Format: `OBS_FORMAT` in `engine/atlas/comps.py`. Save as `reports/<id>/comps-obs.json`.
+3. **Score and merge.** `python3 -m atlas comps reports/<id> --obs reports/<id>/comps-obs.json`, then `python3 -m atlas merge reports/<id> reports/<id>/research-comps.json`. Options: `--units`, `--class`, `--product`, `--miles`, `--land-miles`, `--months`.
+4. **Read the output.** Each comp has a match score (distance, vintage, size, class, product) and a confidence score (sources, agreement, freshness, reliability, basis, completeness). Sources are compared like with like; conflicts are listed, not averaged. New properties still leasing up are kept out of the availability average. Published occupancy beats listed availability; say which one you show. Fix anything wrong in the observations and re-run; do not hand-edit research-comps.json.
+5. If an MLS export is merged first (`research-mls.json`), comps uses it for months of supply.
 
 ## Reading everything together
 
@@ -100,6 +120,11 @@ When someone shares a client or buyer list (any spreadsheet), run `python3 -m at
 4. Put the picks in the hub, never in a report. Client names and criteria are private.
 
 If the person asks what data would make matching better, the most useful columns are: asset types, target markets, size range (acres or units), budget range, deal type, zoning or uses wanted, must-haves and deal-breakers, status, and last contact date.
+
+## Market data that needs keys
+
+- `economy` (FRED): county median listing price, homes for sale, new listings, price cuts, days on market (Realtor.com), the FHFA house price index, per-person income and real GDP (BEA), plus the 30-year mortgage rate, 10-year Treasury, SOFR and fed funds.
+- `hud_rents` (HUD): Fair Market Rents by unit size, income limits, and the affordable rent ceilings at 50, 60 and 80% of area median income (30% of income at 1.5 people per bedroom, the standard tax-credit method; say to confirm against the state housing agency's table).
 
 ## The hub
 

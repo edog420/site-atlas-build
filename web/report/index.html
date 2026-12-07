@@ -188,10 +188,10 @@ a.chk:hover{text-decoration:none;transform:translateY(-2px)}
 .t3d.drag{cursor:grabbing}
 .t3d canvas{position:absolute;inset:0;width:100%;height:100%}
 .t3d .ui{position:absolute;left:14px;bottom:14px;display:flex;gap:6px;flex-wrap:wrap}
-.t3d .ui button{font:500 13px/1 var(--sans);padding:8px 12px;border-radius:99px;border:0;cursor:pointer;color:var(--ink);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.t3d .ui button{font:500 13px/1 var(--sans);padding:8px 12px;border-radius:99px;border:0;cursor:pointer;color:var(--ink);background:light-dark(rgba(255,255,255,.78),rgba(0,0,0,.55));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .t3d .ui button.on{background:var(--blue);color:#fff}
-.t3d .hint{position:absolute;right:14px;top:14px;font:500 12px/1 var(--sans);color:var(--ink-2);padding:7px 11px;border-radius:99px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .4s}
-.t3d .north{position:absolute;right:16px;bottom:16px;width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px);display:grid;place-items:center;font:700 11px/1 var(--sans);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.t3d .hint{position:absolute;right:14px;top:14px;font:500 12px/1 var(--sans);color:var(--ink-2);padding:7px 11px;border-radius:99px;background:light-dark(rgba(255,255,255,.7),rgba(0,0,0,.5));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .4s}
+.t3d .north{position:absolute;right:16px;bottom:16px;width:38px;height:38px;border-radius:50%;background:light-dark(rgba(255,255,255,.78),rgba(0,0,0,.55));backdrop-filter:blur(14px);display:grid;place-items:center;font:700 11px/1 var(--sans);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .t3d .north i{position:absolute;top:4px;left:50%;width:0;height:0;border:4px solid transparent;border-bottom:7px solid #ff3b30;transform:translateX(-50%)}
 @media(max-width:600px){.t3d{aspect-ratio:4/5}}
 body.pdf .t3d .ui,body.pdf .t3d .hint{display:none}
@@ -323,11 +323,53 @@ footer{padding:48px 0 72px;color:var(--ink-3);font-size:12px;line-height:1.5;bor
 .ins h4{font:600 28px var(--display);letter-spacing:-.03em;margin:0}
 .vw{padding:14px 0;border-top:1px solid var(--hair-2)}
 .vw .nm{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.vlist{margin-top:10px;display:grid;gap:4px;font-size:12px;color:var(--ink-2)}.vlist div{display:grid;grid-template-columns:1fr 60px 44px;gap:8px}.vlist div span:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 .vw .meta{font-size:12px;color:var(--ink-2);margin:2px 0 10px}
 .loading{display:grid;place-items:center;height:70vh;color:var(--ink-3);font-size:15px}
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+/* customization */
+.brandl{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 18px;font-size:14px;color:var(--ink-2)}.brandl img{height:34px;max-width:160px;object-fit:contain}.brandl b{color:var(--ink);font-weight:600}
+.cnote{max-width:640px;margin:22px auto 0;text-align:center;padding:16px 20px;border-radius:18px;background:var(--fill-2);font-size:15px;line-height:1.5}.cnote p{margin:0;white-space:pre-wrap}.cnote span{display:block;margin-top:8px;font-size:12px;color:var(--ink-2)}
+.onote{margin:0 0 22px;padding:14px 18px;border-radius:16px;border-left:3px solid var(--blue);background:var(--fill-2);max-width:760px}.onote span{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}.onote p{margin:4px 0 0;font-size:15px;line-height:1.5;white-space:pre-wrap}
+.onote-s{border-left:2px solid var(--blue);padding-left:10px;font-style:italic}
+.cus{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);z-index:66;background:light-dark(rgba(255,255,255,.94),rgba(28,28,30,.94));backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-left:1px solid var(--hair-2);transform:translateX(102%);transition:transform .4s var(--ease);display:flex;flex-direction:column}
+.cus.on{transform:none}
+.cus .ch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 22px 12px;border-bottom:1px solid var(--hair-2)}
+.cus .ch h4{font:600 24px var(--display);letter-spacing:-.03em;margin:0}
+.cus .cb{flex:1;overflow:auto;padding:6px 22px 30px}
+.cus .cf{padding:12px 22px;border-top:1px solid var(--hair-2);display:flex;gap:8px;align-items:center}.cus .cf .st{flex:1;font-size:12px;color:var(--ink-2)}
+.cus h5{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);margin:24px 0 10px}
+.cus label.f{display:block;font-size:12px;color:var(--ink-2);margin:0 0 10px}
+.cus input[type=text],.cus textarea{display:block;width:100%;margin-top:4px;padding:9px 12px;border-radius:10px;border:1px solid var(--hair-2);background:light-dark(#fff,rgba(255,255,255,.06));color:var(--ink);font:inherit;font-size:14px}
+.cus textarea{min-height:70px;resize:vertical}
+.cus .pre{display:flex;flex-wrap:wrap;gap:6px}.cus .pre .btn.on{background:var(--blue);color:#fff}
+.cus .sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cus .sw button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer}.cus .sw button.on{border-color:var(--ink)}
+.cus .logo{display:flex;align-items:center;gap:10px}.cus .logo img{height:34px;max-width:140px;object-fit:contain;border-radius:6px;background:var(--fill-2);padding:4px}
+.cus .chr{border:1px solid var(--hair-2);border-radius:14px;margin:0 0 8px;overflow:hidden;transition:opacity .2s}
+.cus .chr.off{opacity:.5}
+.cus .chh{display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:600;font-size:14px}.cus .chh .nm{flex:1;cursor:pointer}
+.cus .mv{width:26px;height:26px;border-radius:8px;border:0;background:var(--fill-2);cursor:pointer;color:var(--ink);font-size:13px}
+.cus .secs{padding:0 12px 8px 12px;display:none}.cus .chr.open .secs{display:block}
+.cus .sr{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;border-top:1px solid var(--hair-2)}.cus .sr span{flex:1}
+.cus .sr .nb{font-size:11px;border:0;background:none;color:var(--blue);cursor:pointer}
+.cus .sn{margin:0 0 8px}
+.tg{appearance:none;width:34px;height:20px;border-radius:10px;background:var(--fill-2);position:relative;cursor:pointer;transition:background .2s;flex:none;margin:0}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s var(--ease)}
+.tg:checked{background:var(--green)}.tg:checked::after{transform:translateX(14px)}
+/* PDF cover and contents (rendered off screen for capture) */
+.pdfpage{position:fixed;left:-3000px;top:0;width:1040px;height:1346px;background:#fff;color:#1d1d1f;font-family:var(--text);overflow:hidden;color-scheme:light}
+.pdfpage .cv-img{position:absolute;inset:0 0 auto 0;height:760px;background:#f5f5f7}.pdfpage .cv-img img{width:100%;height:100%;object-fit:cover}
+.pdfpage .cv-fade{position:absolute;left:0;right:0;top:560px;height:200px;background:linear-gradient(transparent,#fff)}
+.pdfpage .cv-b{position:absolute;left:80px;right:80px;top:700px}
+.pdfpage .cv-logo{height:56px;max-width:260px;object-fit:contain;margin-bottom:34px;display:block}
+.pdfpage .cv-k{font-size:20px;font-weight:600;color:var(--blue);letter-spacing:-.01em;margin:0 0 12px}
+.pdfpage h1{font:700 76px/1.02 var(--display);letter-spacing:-.045em;margin:0 0 20px}
+.pdfpage .cv-s{font-size:26px;line-height:1.35;color:#424245;margin:0;max-width:820px}
+.pdfpage .cv-f{position:absolute;left:80px;right:80px;bottom:70px;display:flex;justify-content:space-between;gap:30px;font-size:17px;color:#6e6e73;border-top:1px solid #d2d2d7;padding-top:22px}.pdfpage .cv-f b{display:block;color:#1d1d1f;font-size:20px;margin-top:4px}
+.pdfpage .tc{position:absolute;left:80px;right:80px;top:110px}.pdfpage .tc h2{font:700 56px var(--display);letter-spacing:-.04em;margin:0 0 50px}
+.pdfpage .tc div{display:flex;align-items:baseline;gap:18px;font-size:26px;padding:20px 0;border-bottom:1px solid #e5e5ea}.pdfpage .tc small{width:48px;color:var(--blue);font-weight:600;font-size:20px}.pdfpage .tc span{flex:1}.pdfpage .tc em{font-style:normal;color:#6e6e73}
 /* PDF capture and print */
 body.pdf{width:1040px}
 body.pdf .gnav,body.pdf .expand,body.pdf .maptools .chip.layer,body.pdf .hero .acts,body.pdf .go,body.pdf .ins,body.pdf details.more>summary{display:none!important}
@@ -348,6 +390,7 @@ body.pdf .band,body.pdf .chap{padding-top:48px;padding-bottom:48px}
 <header class="gnav"><div class="wrap">
  <a class="brand" href="#top">Site Atlas</a>
  <nav class="chapters" id="chapters" aria-label="Chapters"></nav>
+ <button class="btn" id="cusBtn" hidden>Customize</button>
  <button class="btn" id="insBtn" hidden>Readers</button>
  <button class="btn blue" data-pdf hidden>Download PDF</button>
 </div></header>
@@ -355,6 +398,7 @@ body.pdf .band,body.pdf .chap{padding-top:48px;padding-bottom:48px}
 <div class="tip" id="tip" role="tooltip"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="inner" id="sheetIn"></div></div>
 <aside class="ins" id="ins" aria-label="Readers"></aside>
+<aside class="cus" id="cus" aria-label="Customize this report"></aside>
 <script>
 {
 const $ = (s, el = document) => el.querySelector(s);
@@ -579,18 +623,31 @@ const S = k => R.sections?.[k] || {}, D = k => S(k).data || {}, ok = k => (S(k).
 const RS = k => R.research?.[k] || {}, rok = k => RS(k).status === "done";
 const INDEX = [];   // {chapter, id, q, a}
 let CUR = "";
+/* Owner customization: what shows, in what order, branding and words. Saved in the db doc custom/report, read by every viewer. */
+const CFG0 = {hidden: [], order: [], notes: {}, client: "", firm: "", logo: "", accent: "", title: "", headline: "", cover_note: "", preset: ""};
+let CFG = {...CFG0};
+let CHAPS = [];     // chapters as built: {id, name}
+const ALL = [];     // every section that could show: {chapter, id, lab}
+const hid = id => CFG.hidden.includes(id);
+const gone = id => hid(id) || ALL.some(x => x.id === id && hid("ch:" + x.chapter));
+const safeLogo = u => typeof u === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : "";
+const brandLine = () => (CFG.client || CFG.firm || safeLogo(CFG.logo)) ? `<div class="brandl">${safeLogo(CFG.logo) ? `<img src="${safeLogo(CFG.logo)}" alt="${esc(CFG.firm || "Logo")}">` : ""}<span>${CFG.client ? `Prepared for <b>${esc(CFG.client)}</b>` : ""}${CFG.client && CFG.firm ? " by " : ""}${CFG.firm ? (CFG.client ? esc(CFG.firm) : `Prepared by <b>${esc(CFG.firm)}</b>`) : ""}</span></div>` : "";
+function applyAccent() { const a = /^#[0-9a-f]{6}$/i.test(CFG.accent || "") ? CFG.accent : ""; document.documentElement.style.setProperty("--blue", a || ""); if (!a) document.documentElement.style.removeProperty("--blue"); }
+const noteHTML = id => CFG.notes?.[id] ? `<div class="onote"><span>${esc(CFG.firm ? "Note from " + CFG.firm : "Note")}</span><p>${esc(CFG.notes[id])}</p></div>` : "";
 // A primary section: the visual leads, three or four numbers under it, the rest behind "Show details".
 function sec(id, lab, h, {vis = "", stats: st = [], lede = "", details = "", sources = [], tone = ""} = {}) {
+  ALL.push({chapter: CUR, id, lab}); if (hid(id)) return "";
   INDEX.push({chapter: CUR, id, q: lab, a: plain(h), tone});
   return `<section class="sec reveal" id="${id}" data-sec="${id}"><div class="sec-head"><p class="lab">${esc(lab)}</p><h3>${h}</h3>${lede ? `<p class="lede">${lede}</p>` : ""}</div>
-    ${vis}${stats(st)}${more(details)}${srcs(sources, lab)}</section>`;
+    ${noteHTML(id)}${vis}${stats(st)}${more(details)}${srcs(sources, lab)}</section>`;
 }
 // A supporting item: small map or simple visual, one number, one line.
 const plain = h => new DOMParser().parseFromString(String(h ?? ""), "text/html").body.textContent.replace(/\s+/g, " ").trim();
 function mini(id, lab, value, read, {map = "", viz = "", tone = "", details = "", sources = []} = {}) {
+  ALL.push({chapter: CUR, id, lab, mini: 1}); if (hid(id)) return "";
   const v = plain(value), rd = plain(read);
   INDEX.push({chapter: CUR, id, q: lab, a: v + (rd ? (/^[a-z(]/.test(rd) ? " " : /[.!?]$/.test(v) ? " " : ". ") + rd : ""), tone, mini: 1});
-  return `<article class="mini reveal" id="${id}" data-sec="${id}">${map && R.maps?.[map] ? mapHTML(map, {mini: true}) : ""}<div class="mb"><div class="ml"><span>${esc(lab)}</span>${toneTag(tone)}</div><div class="mv">${value}</div>${read ? `<p class="mr">${read}</p>` : ""}${viz ? `<div style="margin-top:12px">${viz}</div>` : ""}${more(details)}${srcs(sources, lab)}</div></article>`;
+  return `<article class="mini reveal" id="${id}" data-sec="${id}">${map && R.maps?.[map] ? mapHTML(map, {mini: true}) : ""}<div class="mb"><div class="ml"><span>${esc(lab)}</span>${toneTag(tone)}</div><div class="mv">${value}</div>${read ? `<p class="mr">${read}</p>` : ""}${CFG.notes?.[id] ? `<p class="mr onote-s">${esc(CFG.notes[id])}</p>` : ""}${viz ? `<div style="margin-top:12px">${viz}</div>` : ""}${more(details)}${srcs(sources, lab)}</div></article>`;
 }
 function research(k, lab, {vis = ""} = {}) {
   const r = RS(k); if (!rok(k)) return "";
@@ -698,6 +755,8 @@ function terrain3D(host, T, imgSrc) {
 }
 
 function build() {
+  INDEX.length = 0; ALL.length = 0;
+  applyAccent();
   const site = R.site, ov = D("overview"), z = D("zoning"), fl = D("flood"), tp = D("topography"), ut = D("utilities"), tr = D("traffic"), dm = D("demographics"), inc = D("incentives");
   const p0 = (ov.parcels || [])[0] || {};
   const zone = z.district?.code, d5 = dm.rings?.["5"] || {};
@@ -711,7 +770,8 @@ function build() {
   const lc = D("landcover"); for (const c of [...(lc.latest || []), ...(lc.earliest || [])]) NLCD["nlcd-" + c.code] = c.color;
   const acres = ov.acres ?? site.acres_gis;
   const density = zr.data?.density_units_per_acre ?? zr.density_units_per_acre ?? (IN.unit_yield ? IN.unit_yield.value / acres : null);
-  document.title = R.meta.title + " · Site Atlas";
+  const TITLE = CFG.title || R.meta.title;
+  document.title = TITLE + (CFG.firm ? " · " + CFG.firm : " · Site Atlas");
   const interstate = (ac.interstate || [])[0], airport = (ac.airports || [])[0], city = (ac.cities || []).find(c => c.name === "Asheville") || (ac.cities || [])[0];
 
   /* hero */
@@ -724,7 +784,8 @@ function build() {
     front ? [fi(front.aadt), "Cars a day out front"] : null,
   ].filter(Boolean);
   let h = `<section class="hero" data-sec="top" id="top"><div class="wrap"><p class="eyebrow">${R.meta.project_type ? esc(title(R.meta.project_type)) + " site · " : ""}${esc(R.meta.subtitle || "")}</p>
-    <h1>${esc(R.meta.title)}</h1><p class="sub">${esc(rok("story") ? story.headline : `${f1(acres)} acres${zone ? " zoned " + zone : ""}.`)}</p>
+    ${brandLine()}<h1>${esc(TITLE)}</h1><p class="sub">${esc(CFG.headline || (rok("story") ? story.headline : `${f1(acres)} acres${zone ? " zoned " + zone : ""}.`))}</p>
+    ${CFG.cover_note ? `<div class="cnote"><p>${esc(CFG.cover_note)}</p>${CFG.firm ? `<span>${esc(CFG.firm)}</span>` : ""}</div>` : ""}
     <div class="acts"><a class="btn blue lg" href="#glance">See the answers</a><button class="btn lg" data-pdf hidden>Download PDF</button></div></div>
     <div class="hero-map">${mapHTML(heroMap, {hero: true})}</div>
     <div class="specs">${specs.map(s => `<div class="spec"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("")}</div></section>`;
@@ -733,6 +794,7 @@ function build() {
   const chapters = [];
   const chap = (id, k, name, intro, parts, minis = []) => { const body = parts.filter(Boolean).join(""), mm = minis.filter(Boolean).join("");
     if (!body && !mm) return;
+    if (hid("ch:" + id)) return;
     const withMap = minis.filter(m => m && m.includes('class="mapwrap"')).join(""), plain = minis.filter(m => m && !m.includes('class="mapwrap"')).join("");
     chapters.push({id, k, name, intro, html: body + (mm ? `<h3 class="sub-h">Also checked</h3><div class="minis" style="margin-top:20px">${withMap}${plain}</div>` : "")}); };
 
@@ -841,7 +903,7 @@ function build() {
   // 04 Market
   CUR = "market";
   const lastv = a => a.length ? a[a.length - 1].v : null, yoy = a => a.length > 12 ? (a[a.length - 1].v / a[a.length - 13].v - 1) * 100 : null;
-  const rc = IN.rent_capacity;
+  const rc = IN.rent_capacity, ec = D("economy"), es = ec.series || {}, er = ec.rates || {}, hu = D("hud_rents");
   const marketParts = [
     research("apartment_comps", "Apartment comps"),
     ok("housing") && (hv.length || rn.length) ? sec("housing", "Rents and values", `Rents ${yoy(rn) >= 0 ? "up" : "down"} ${pct(Math.abs(yoy(rn) ?? 0))} in a year, home values ${yoy(hv) >= 0 ? "up" : "down"} ${pct(Math.abs(yoy(hv) ?? 0))}`, {
@@ -850,6 +912,21 @@ function build() {
         <div class="panel"><h4>Homes permitted a year</h4>${fig("f-perm", colChart((hs.permits || []).map(p => ({x: String(p.year), v: p.single_family, v2: (p.two_units || 0) + (p.three_four || 0) + (p.five_plus || 0), tip: `${fi(p.single_family)} single family, ${fi((p.two_units || 0) + (p.three_four || 0) + (p.five_plus || 0))} multifamily`})), {stack: true}), 190)}<div class="legend"><span><i style="background:var(--blue)"></i>Single family</span><span><i style="background:light-dark(rgba(0,113,227,.38),rgba(41,151,255,.45))"></i>Multifamily</span></div></div></div>`,
       stats: [[usd(lastv(rn)), "Typical rent"], [money(lastv(hv)), "Typical home value"], rc ? [usd(rc.value), "Rent households here can carry", rc.tone === "good" ? "good" : ""] : null, (hs.permits || []).length ? [fi(hs.permits[hs.permits.length - 1].five_plus), `Units in 5+ unit buildings, ${hs.permits[hs.permits.length - 1].year}`] : null],
       sources: S("housing").sources}) : "",
+    ok("economy") && Object.keys(ec.series || {}).length ? sec("economy", "For-sale market", (() => { const lp = es.list_price, dm = es.days_on_market;
+        return lp ? `Homes list near ${money(lp.latest.v)}${lp.yoy_pct != null ? `, ${lp.yoy_pct >= 0 ? "up" : "down"} ${pct(Math.abs(lp.yoy_pct))} in a year` : ""}${dm ? `, and sell in about ${fi(dm.latest.v)} days` : ""}` : "County income and output"; })(), {
+      vis: `<div class="vis three">${es.list_price ? `<div class="panel"><h4>Median listing price <small>county</small></h4>${fig("f-lp", lineChart(es.list_price.points.map(p => ({x: p.d.slice(0, 4), v: p.v})), {fmt: money}), 190)}</div>` : ""}
+        ${es.days_on_market ? `<div class="panel"><h4>Days on market</h4>${fig("f-dom", lineChart(es.days_on_market.points.map(p => ({x: p.d.slice(0, 4), v: p.v}))), 190)}</div>` : ""}
+        ${es.active_listings ? `<div class="panel"><h4>Homes for sale</h4>${fig("f-al", lineChart(es.active_listings.points.map(p => ({x: p.d.slice(0, 4), v: p.v}))), 190)}</div>` : ""}</div>`,
+      stats: [es.active_listings ? [fi(es.active_listings.latest.v), `Homes for sale, ${fmtDate(es.active_listings.latest.d)}`] : null, ec.price_cut_pct != null ? [pct(ec.price_cut_pct), "Of listings cut their price"] : null,
+        es.per_capita_income ? [usd(es.per_capita_income.latest.v), `Income per person, ${es.per_capita_income.latest.d.slice(0, 4)}`] : null, es.hpi?.yoy_pct != null ? [pct(es.hpi.yoy_pct), `House price index, ${es.hpi.latest.d.slice(0, 4)} change`] : null],
+      details: table([{l: "Measure"}, {l: "Latest", n: 1}, {l: "As of", n: 1}, {l: "Year change", n: 1}], Object.values(es).map(x => [esc(x.label), x.id.startsWith("MEDLISPRI") || x.id.startsWith("PCPI") ? usd(x.latest.v) : fi(x.latest.v), fmtDate(x.latest.d), x.yoy_pct == null ? "–" : (x.yoy_pct > 0 ? "+" : "") + pct(x.yoy_pct)]), {stack: false}),
+      sources: S("economy").sources}) : "",
+    ok("hud_rents") && (hu.fmr || []).length ? sec("hud_rents", "Fair Market Rents and affordable limits", `HUD sets a 2-bedroom at ${usd((hu.fmr.find(r => r.unit === "2 BR") || hu.fmr[0]).rent)}; a 60% AMI 2-bedroom tops out at ${usd((hu.max_rents || []).find(r => r.unit === "2 BR")?.p60)}`, {
+      vis: `<div class="vis two"><div class="panel"><h4>Rent by unit size <small>FY${esc(hu.fmr_year)}</small></h4>${bars(hu.fmr.map(r => ({l: r.unit, v: r.rent})), usd)}${rn.length ? `<p class="note" style="margin-top:12px">Typical market rent in the county is ${usd(lastv(rn))} (Zillow).</p>` : ""}</div>
+        ${(hu.max_rents || []).length ? `<div class="panel"><h4>Most an affordable unit can charge</h4>${table([{l: "Unit"}, {l: "50% AMI", n: 1}, {l: "60% AMI", n: 1}, {l: "80% AMI", n: 1}], hu.max_rents.map(r => [r.unit, usd(r.p50), usd(r.p60), usd(r.p80)]), {stack: false})}<p class="note">Gross rent including utilities, 30% of income at 1.5 people per bedroom. Check the state housing agency's published table before underwriting.</p></div>` : ""}</div>`,
+      stats: [[money(hu.median_income), `Area median family income, ${esc(hu.il_year || "")}`], (hu.income_limits || [])[3] ? [usd(hu.income_limits[3].p60), "60% AMI, family of 4"] : null, (hu.income_limits || [])[3] ? [usd(hu.income_limits[3].p80), "80% AMI, family of 4"] : null],
+      details: table([{l: "Household"}, {l: "30%", n: 1}, {l: "50%", n: 1}, {l: "60%", n: 1}, {l: "80%", n: 1}], (hu.income_limits || []).map(r => [r.persons + (r.persons === 1 ? " person" : " people"), usd(r.p30), usd(r.p50), usd(r.p60), usd(r.p80)]), {stack: false, title: `Income limits, ${esc(hu.area || "")}`}),
+      sources: S("hud_rents").sources}) : "",
     ok("sales") && sa.count ? sec("sales", "Land and home sales", sa.land_large_median_per_acre ? `Tracts over ${f1(sa.large_floor_acres)} acres trade near ${usd(sa.land_large_median_per_acre)} an acre` : `Land is trading near ${usd(sa.land_median_per_acre)} an acre`, {
       vis: R.maps.sales ? mapHTML("sales") : "",
       stats: [sa.land_large_median_per_acre ? [usd(sa.land_large_median_per_acre), `Per acre, tracts over ${f1(sa.large_floor_acres)} ac`] : null, [usd(sa.land_median_per_acre), "Per acre, all land sales"], sa.new_home_median ? [money(sa.new_home_median), "New home, median"] : [money(sa.home_median), "Home sale, median"], [usd(sa.home_median_per_sqft), "Home, per sq ft"]],
@@ -858,7 +935,11 @@ function build() {
       sources: S("sales").sources}) : "",
     research("absorption", "Absorption"), research("home_comps", "New home communities"), research("land_comps", "Land comps"), research("pipeline", "What's being built"),
   ];
-  chap("market", "04", "Market.", "What renters and buyers pay, and what's coming.", marketParts);
+  const marketMinis = [
+    ok("economy") && er.mortgage_30 ? mini("rates", "Cost of money", pct(er.mortgage_30.latest.v), `30-year mortgage${er.treasury_10 ? `, 10-year Treasury at ${pct(er.treasury_10.latest.v)}` : ""}${er.sofr ? `, SOFR ${pct(er.sofr.latest.v)}` : ""}. ${er.mortgage_30.year_ago ? `A year ago the mortgage rate was ${pct(er.mortgage_30.year_ago.v)}.` : ""}`,
+      {viz: fig("f-rates", lineChart(er.mortgage_30.points.map(p => ({x: p.d.slice(0, 7), v: p.v})), {fmt: pct}), 120), sources: (S("economy").sources || []).filter(x => /rates/i.test(x.name))}) : "",
+  ];
+  chap("market", "04", "Market.", "What renters and buyers pay, and what's coming.", marketParts, marketMinis);
 
   // 05 People
   CUR = "people";
@@ -945,7 +1026,7 @@ function build() {
 
   /* ---------- at a glance ---------- */
   const T = [];
-  const tile = (href, lab, value, read, {viz = "", tone = "", w2 = false, map = ""} = {}) => T.push(map
+  const tile = (href, lab, value, read, {viz = "", tone = "", w2 = false, map = ""} = {}) => gone(href) ? 0 : T.push(map
     ? `<a class="tile map${w2 ? " w2" : ""} reveal" href="#${href}">${mapHTML(map, {bare: true})}<div class="tl"><span>${esc(lab)}</span>${toneTag(tone)}</div><div class="cap"><div class="tv${plain(value).length > 9 ? " long" : ""}" style="margin-top:0">${value}</div><p class="tr">${read}</p></div></a>`
     : `<a class="tile${w2 ? " w2" : ""} reveal" href="#${href}"><div class="tl"><span>${esc(lab)}</span>${toneTag(tone)}</div><div class="tv">${value}</div><p class="tr">${read}</p>${viz ? `<div class="viz">${viz}</div>` : ""}<span class="go">${chev}</span></a>`);
   if (ok("zoning")) tile("zoning", "Zoning", esc(zone), density ? `Up to ${f1(density)} units an acre${IN.unit_yield ? `, about ${fi(IN.unit_yield.value)} units here` : ""}.` : esc(z.district?.name || ""), {map: "zoning", w2: true, tone: density && density < 6 ? "watch" : ""});
@@ -994,11 +1075,15 @@ function build() {
     <div class="pros reveal"><div><h4>Strengths</h4><ul>${(story.strengths || []).map(x => `<li>${check}<span>${esc(x)}</span></li>`).join("")}</ul></div><div><h4>Watch</h4><ul>${(story.watch || []).map(x => `<li>${warn}<span>${esc(x)}</span></li>`).join("")}</ul></div></div>
     ${srcs(story.sources, "Verdict")}</div></section>` : "";
 
+  /* ---------- custom order and numbering ---------- */
+  if (CFG.order?.length) chapters.sort((a, b) => { const ia = CFG.order.indexOf(a.id), ib = CFG.order.indexOf(b.id); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+  chapters.forEach((c, i) => { c.k = String(i + 1).padStart(2, "0"); });
+  CHAPS = chapters.map(c => ({id: c.id, name: c.name.replace(/\.$/, "")}));
   /* ---------- atlas index ---------- */
   const names = Object.fromEntries(chapters.map(c => [c.id, c.name.replace(/\.$/, "")]));
   const atlas = `<section class="band alt" id="atlas" data-sec="atlas"><div class="wrap"><div class="band-head"><p class="eyebrow blue">Inside this report</p><h2>Where to find everything.</h2><p>Every question this report answers, with the short answer. Tap one to go straight there.</p></div>
     <div class="atlas">${chapters.map(c => `<div class="chapcard reveal"><h3><small>${c.k}</small>${esc(names[c.id])}</h3>${INDEX.filter(x => x.chapter === c.id).map(x => `<a href="#${esc(x.id)}"><span class="q">${esc(x.q)}</span><span class="ans">${esc(x.a.length > 90 ? x.a.slice(0, 88).replace(/\s+\S*$/, "") + "…" : x.a)}</span><span class="ch">${chev}</span></a>`).join("")}</div>`).join("")}
-    <div class="chapcard reveal"><h3><small>08</small>Sources</h3><a href="#sources"><span class="q">Every source, rated</span><span class="ans">Reliability from 1 to 5 for each dataset used.</span><span class="ch">${chev}</span></a>${insights ? `<a href="#numbers"><span class="q">By the numbers</span><span class="ans">Cross-source math with every input shown.</span><span class="ch">${chev}</span></a>` : ""}</div></div></div></section>`;
+    <div class="chapcard reveal"><h3><small>${String(chapters.length + 1).padStart(2, "0")}</small>Sources</h3><a href="#sources"><span class="q">Every source, rated</span><span class="ans">Reliability from 1 to 5 for each dataset used.</span><span class="ch">${chev}</span></a>${insights ? `<a href="#numbers"><span class="q">By the numbers</span><span class="ans">Cross-source math with every input shown.</span><span class="ch">${chev}</span></a>` : ""}</div></div></div></section>`;
 
   /* ---------- chapters html ---------- */
   const chHTML = chapters.map((c, i) => `<div class="${i % 2 ? "band alt" : "band"}" style="padding-top:0" id="c-${c.id}" data-group="${c.id}"><div class="wrap"><header class="chap"><p class="k">${c.k}</p><h2>${esc(c.name)}</h2><p class="i">${esc(c.intro)}</p></header>${c.html}</div></div>`).join("");
@@ -1016,7 +1101,7 @@ function build() {
         return [(u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name)) + (x.asOf ? `<br><span class="note">${esc(fmtDate(x.asOf))}</span>` : ""), relMeter(x.reliability) + `<span class="note"> ${esc(x.reliability?.score ?? "–")}</span>`, esc(x.reliability?.why || ""), esc([...x.used].join(", "))]; })), "All sources")}</div></section>`;
   }
 
-  h += glance + verdict + insights + atlas + chHTML + sources;
+  h += (hid("glance") ? "" : glance) + (hid("story") ? "" : verdict) + (hid("numbers") ? "" : insights) + (hid("atlas") ? "" : atlas) + chHTML + (hid("sources") ? "" : sources);
   h += `<footer><div class="wrap">Prepared ${esc(fmtDate(R.meta.created))}${R.meta.updated ? `, updated ${esc(fmtDate(R.meta.updated))}` : ""}, from public records and the live sources listed in each section. Figures are estimates. Confirm before relying on them.<br><span id="trackNote"></span></div></footer>`;
   $("#app").innerHTML = h;
   if (ok("terrain") && $("#t3d")) try { window.__t3d = terrain3D($("#t3d"), D("terrain"), D("terrain").image); } catch (e) { console.error(e); }
@@ -1038,7 +1123,9 @@ function build() {
   document.addEventListener("toggle", e => { if (e.target.matches?.("details") && e.target.open) { mountFigs(); track("open:" + (e.target.closest("[data-sec]")?.dataset.sec || "")); } }, true);
 }
 /* ---------- tracking ---------- */
-let db = null, me = null, view = null, dirty = false;
+let db = null, me = null, view = null, dirty = false, so = null, OWNER = false;
+const docData = x => x?.data ? (typeof x.data === "function" ? x.data() : x.data) : (x && typeof x === "object" && !("exists" in x) ? x : null);
+function observeSecs() { if (!so) return; so.disconnect(); document.querySelectorAll("[data-sec]").forEach(s => so.observe(s)); }
 const seen = {}; let active = null, activeAt = 0, lastInput = Date.now();
 function track(what) { if (!view) return; view.clicks = view.clicks || {}; view.clicks[what] = (view.clicks[what] || 0) + 1; dirty = true; }
 function tick() { const now = Date.now(); if (active && document.visibilityState === "visible" && now - lastInput < 60000) { seen[active] = (seen[active] || 0) + (now - activeAt) / 1000; } activeAt = now; }
@@ -1046,24 +1133,32 @@ async function setupTracking() {
   let user = null; try { user = await claude.use("user"); } catch {}
   try { db = await claude.use("db"); } catch {}
   const owner = user ? ((await user.isOwner().catch(() => false)) ?? false) : false;
-  if (owner) { $("#insBtn").hidden = false; return; }
+  if (owner) { OWNER = true; $("#insBtn").hidden = false; $("#cusBtn").hidden = false; return; }
   if (!db || !user) return;
   try { me = await user.id(); } catch { return; }
   if (!me) return;
   $("#trackNote").textContent = "Your visits to this report are shared with the person who sent it.";
   const ref = db.doc("views/" + me);
   let prev = null; try { prev = await ref.get(); } catch {}
-  const p = prev?.data ? prev.data : (prev && typeof prev === "object" && !("exists" in prev) ? prev : null);
-  const now = new Date().toISOString();
-  view = {first: p?.first || now, last: now, opens: (p?.opens || 0) + 1, seconds: p?.seconds || 0, sections: p?.sections || {}, clicks: p?.clicks || {}, pdf: p?.pdf || 0, depth: p?.depth || 0, ua: /Mobi/.test(navigator.userAgent) ? "Phone" : "Computer"};
+  const p = docData(prev);
+  const now = new Date().toISOString(), ua = /Mobi/.test(navigator.userAgent) ? "Phone" : "Computer";
+  // A visit is a new session: more than 30 minutes since the last activity.
+  const visits = Array.isArray(p?.visits) ? p.visits.slice(-39) : [];
+  const fresh = !p?.last || Date.now() - new Date(p.last).getTime() > 30 * 60000;
+  if (fresh || !visits.length) visits.push({at: now, s: 0, depth: 0, dev: ua});
+  view = {first: p?.first || now, last: now, opens: (p?.opens || 0) + (fresh ? 1 : 0) || 1, seconds: p?.seconds || 0, sections: p?.sections || {}, chapters: p?.chapters || {}, visits,
+    clicks: p?.clicks || {}, pdf: p?.pdf || 0, depth: p?.depth || 0, ua};
   dirty = true;
-  const so = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { tick(); active = e.target.dataset.sec; } }, {rootMargin: "-45% 0px -45% 0px"});
-  document.querySelectorAll("[data-sec]").forEach(s => so.observe(s));
+  so = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { tick(); active = e.target.dataset.sec; } }, {rootMargin: "-45% 0px -45% 0px"});
+  observeSecs();
   ["scroll", "pointermove", "keydown", "touchstart"].forEach(t => addEventListener(t, () => { lastInput = Date.now(); }, {passive: true}));
-  addEventListener("scroll", () => { const d = Math.round((scrollY + innerHeight) / document.body.scrollHeight * 100); if (d > view.depth) { view.depth = d; } }, {passive: true});
+  addEventListener("scroll", () => { const d = Math.round((scrollY + innerHeight) / document.body.scrollHeight * 100); if (d > view.depth) { view.depth = d; }
+    const v = view.visits[view.visits.length - 1]; if (d > v.depth) { v.depth = d; dirty = true; } }, {passive: true});
+  const chapOf = k => document.querySelector(`[data-sec="${CSS.escape(k)}"]`)?.closest("[data-group]")?.dataset.group || ({top: "cover", glance: "answers", story: "verdict", atlas: "index", numbers: "numbers"}[k] || "other");
   let saving = false;
-  const flush = async () => { tick(); let add = 0; for (const k in seen) { view.sections[k] = Math.round((view.sections[k] || 0) + seen[k]); add += seen[k]; seen[k] = 0; }
-    if (add > 0.5) { view.seconds = Math.round(view.seconds + add); dirty = true; }
+  const flush = async () => { tick(); let add = 0; for (const k in seen) { if (seen[k] <= 0) continue; view.sections[k] = Math.round((view.sections[k] || 0) + seen[k]);
+      const c = chapOf(k); view.chapters[c] = Math.round((view.chapters[c] || 0) + seen[k]); add += seen[k]; seen[k] = 0; }
+    if (add > 0.5) { view.seconds = Math.round(view.seconds + add); const v = view.visits[view.visits.length - 1]; v.s = Math.round(v.s + add); dirty = true; }
     if (!dirty || saving) return; saving = true; view.last = new Date().toISOString();
     try { await ref.set(view); dirty = false; } catch {} saving = false; };
   setInterval(flush, 15000); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
@@ -1080,11 +1175,115 @@ $("#insBtn").addEventListener("click", async () => {
   const user = await claude.use("user"); let ps = {}; try { ps = await user.profiles(rows.map(r => r.id)); } catch {}
   rows.sort((a, b) => String(b.last).localeCompare(String(a.last)));
   const names = {}; document.querySelectorAll("[data-sec]").forEach(s => { names[s.dataset.sec] = s.querySelector(".lab")?.textContent || (s.dataset.sec === "top" ? "Cover" : s.dataset.sec); });
-  const el = $("#insL"); el.className = ""; el.innerHTML = rows.map(r => { const top = Object.entries(r.sections || {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
-    return `<div class="vw"><div class="nm"><span class="who"></span><span class="pill">${fi(r.opens)} ${r.opens === 1 ? "visit" : "visits"}</span></div><div class="meta">${esc(new Date(r.last).toLocaleString("en-US", {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}))}, ${fi(Math.round((r.seconds || 0) / 60))} min reading, ${fi(r.depth)}% of the page${r.pdf ? ", downloaded the PDF" : ""}</div>${top.length ? bars(top.map(([k, v]) => ({l: names[k] || k, v, tip: fi(v) + " seconds"})), v => fi(Math.round(v / 60 * 10) / 10) + " min") : ""}</div>`; }).join("");
+  const cname = Object.fromEntries([...CHAPS.map(c => [c.id, c.name]), ["cover", "Cover"], ["answers", "Answers"], ["verdict", "Verdict"], ["index", "Index"], ["numbers", "By the numbers"], ["other", "Other"]]);
+  const when = d => new Date(d).toLocaleString("en-US", {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"});
+  const el = $("#insL"); el.className = "";
+  const tot = rows.reduce((a, r) => a + (r.seconds || 0), 0), ret = rows.filter(r => (r.opens || 0) > 1).length;
+  el.innerHTML = `${stats([[fi(rows.length), rows.length === 1 ? "Reader" : "Readers"], [fi(Math.round(tot / 60)), "Minutes read"], [fi(ret), "Came back"]]).replace('class="stats"', 'class="stats" style="margin:10px 0 4px"')}` + rows.map(r => {
+    const ch = Object.entries(r.chapters || {}).filter(([, v]) => v >= 5).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const top = ch.length ? ch.map(([k, v]) => ({l: cname[k] || k, v, tip: fi(v) + " seconds"})) : Object.entries(r.sections || {}).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => ({l: names[k] || k, v, tip: fi(v) + " seconds"}));
+    const vs = (r.visits || []).slice(-6).reverse();
+    return `<div class="vw"><div class="nm"><span class="who"></span><span class="pill">${fi(r.opens)} ${r.opens === 1 ? "visit" : "visits"}</span></div><div class="meta">Last ${esc(when(r.last))}, ${fi(Math.round((r.seconds || 0) / 60))} min in all, ${fi(r.depth)}% of the page${r.pdf ? ", downloaded the PDF" : ""}${r.ua ? `, on a ${esc(String(r.ua).toLowerCase())}` : ""}</div>
+      ${top.length ? bars(top, v => fi(Math.round(v / 60 * 10) / 10) + " min") : ""}
+      ${vs.length > 1 ? `<div class="vlist">${vs.map(v => `<div><span>${esc(when(v.at))}</span><span>${fi(Math.max(1, Math.round((v.s || 0) / 60)))} min</span><span>${fi(v.depth)}%</span></div>`).join("")}</div>` : ""}</div>`; }).join("");
   el.querySelectorAll(".who").forEach((w, i) => { w.textContent = ps?.[rows[i].id]?.name || "Someone"; });
 });
 
+
+/* ---------- customize (owner only) ---------- */
+const PRESETS = {
+  "Full report": [],
+  "Apartments": ["grid_capacity", "rail", "r-home_comps", "r-land_comps"],
+  "Homes": ["hud_rents", "grid_capacity", "rail", "r-apartment_comps"],
+  "Commercial": ["schools", "hud_rents", "grid_capacity", "r-apartment_comps", "r-home_comps"],
+  "Industrial": ["schools", "hud_rents", "housing", "outdoors", "walk", "retail", "r-apartment_comps", "r-home_comps"],
+  "Quick look": ["ch:market", "ch:people", "ch:location", "ch:more", "atlas", "numbers"],
+};
+const SPECIAL = [["glance", "Answers"], ["story", "Verdict"], ["numbers", "By the numbers"], ["atlas", "Index"], ["sources", "Sources"]];
+const SWATCH = ["#0071e3", "#5856d6", "#248a3d", "#0a7c8c", "#c93400", "#bf4800", "#3a3a3c"];
+let cusRef = null, saveT = 0, previewT = 0;
+async function loadCustom() {
+  try { db = db || await claude.use("db"); if (!db) return null; return docData(await db.doc("custom/report").get()); } catch { return null; }
+}
+function setCFG(x) { CFG = {...CFG0, ...(R.meta.custom || {}), ...(x || {})}; CFG.hidden = [...(CFG.hidden || [])]; CFG.order = [...(CFG.order || [])]; CFG.notes = {...(CFG.notes || {})}; }
+function rebuild() {
+  const anchor = [...document.querySelectorAll("[data-sec]")].find(e => e.getBoundingClientRect().bottom > 80), id = anchor?.id, off = anchor ? anchor.getBoundingClientRect().top : 0;
+  build(); observeSecs();
+  const el = id && document.getElementById(id); if (el) scrollTo({top: scrollY + el.getBoundingClientRect().top - off, behavior: "instant"});
+  document.querySelectorAll(".reveal").forEach(e => e.classList.add("in"));
+  document.querySelectorAll("[data-pdf]").forEach(b => { if (PDFREADY) b.hidden = false; });
+}
+function changed(redraw = true) {
+  if (redraw) { clearTimeout(previewT); previewT = setTimeout(() => { rebuild(); drawCus(); }, 180); }
+  clearTimeout(saveT); $("#cusSt") && ($("#cusSt").textContent = "Saving");
+  saveT = setTimeout(async () => { try { if (!db) throw 0; await db.doc("custom/report").set(JSON.parse(JSON.stringify(CFG))); $("#cusSt").textContent = "Saved for everyone who opens this report"; }
+    catch { $("#cusSt").textContent = "Could not save. Changes show only here."; } }, 700);
+}
+function chapterList() {
+  const ids = [...new Set(ALL.map(x => x.chapter).filter(Boolean))];
+  const nm = Object.fromEntries(CHAPS.map(c => [c.id, c.name]));
+  const fallback = {land: "The land", risk: "Risk", utilities: "Utilities", market: "Market", people: "People", location: "Location", more: "Incentives and news"};
+  const ord = CFG.order.length ? [...CFG.order.filter(i => ids.includes(i)), ...ids.filter(i => !CFG.order.includes(i))] : ids;
+  return ord.map(id => ({id, name: nm[id] || fallback[id] || id, secs: ALL.filter(x => x.chapter === id)}));
+}
+function drawCus() {
+  const p = $("#cus"); if (!p.classList.contains("on")) return;
+  const open = new Set([...p.querySelectorAll(".chr.open")].map(e => e.dataset.ch)), st = p.querySelector(".cb")?.scrollTop || 0;
+  const tg = (key, on) => `<input type="checkbox" class="tg" data-tg="${esc(key)}" ${on ? "checked" : ""} aria-label="Show">`;
+  const chs = chapterList();
+  p.innerHTML = `<div class="ch"><h4>Customize</h4><button class="btn" id="cusX">Done</button></div><div class="cb">
+    <h5>Start from</h5><div class="pre">${Object.keys(PRESETS).map(k => `<button class="btn${CFG.preset === k ? " on" : ""}" data-pre="${esc(k)}">${esc(k)}</button>`).join("")}</div>
+    <h5>Branding</h5>
+    <label class="f">Client<input type="text" data-f="client" value="${esc(CFG.client)}" placeholder="Who this report is for"></label>
+    <label class="f">Prepared by<input type="text" data-f="firm" value="${esc(CFG.firm)}" placeholder="Your company"></label>
+    <div class="f logo">${safeLogo(CFG.logo) ? `<img src="${safeLogo(CFG.logo)}" alt="Logo">` : ""}<button class="btn" id="logoB">${CFG.logo ? "Change logo" : "Add logo"}</button>${CFG.logo ? `<button class="btn" id="logoX">Remove</button>` : ""}<input type="file" id="logoF" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></div>
+    <label class="f" style="margin-top:14px">Accent color</label><div class="sw">${SWATCH.map(c => `<button data-ac="${c}" class="${(CFG.accent || "#0071e3").toLowerCase() === c ? "on" : ""}" style="background:${c}" aria-label="Color ${c}"></button>`).join("")}<input type="color" id="acC" value="${/^#[0-9a-f]{6}$/i.test(CFG.accent) ? CFG.accent : "#0071e3"}" aria-label="Custom color"></div>
+    <h5>Words</h5>
+    <label class="f">Title<input type="text" data-f="title" value="${esc(CFG.title)}" placeholder="${esc(R.meta.title)}"></label>
+    <label class="f">Headline<input type="text" data-f="headline" value="${esc(CFG.headline)}" placeholder="${esc(RS("story").headline || "One line under the title")}"></label>
+    <label class="f">Note to the reader<textarea data-f="cover_note" placeholder="Shows on the cover and in the PDF">${esc(CFG.cover_note)}</textarea></label>
+    <h5>Opening pages</h5>${SPECIAL.map(([k, n]) => `<div class="sr"><span>${esc(n)}</span>${tg(k, !hid(k))}</div>`).join("")}
+    <h5>Chapters <small style="text-transform:none;letter-spacing:0;font-weight:400">tap a name for its sections</small></h5>
+    ${chs.map((c, i) => `<div class="chr${hid("ch:" + c.id) ? " off" : ""}${open.has(c.id) ? " open" : ""}" data-ch="${esc(c.id)}"><div class="chh"><span class="nm">${esc(c.name)}</span>
+      <button class="mv" data-mv="-1" ${i ? "" : "disabled"} aria-label="Move up">↑</button><button class="mv" data-mv="1" ${i < chs.length - 1 ? "" : "disabled"} aria-label="Move down">↓</button>${tg("ch:" + c.id, !hid("ch:" + c.id))}</div>
+      <div class="secs">${c.secs.map(x => `<div class="sr"><span>${esc(x.lab)}</span><button class="nb" data-nt="${esc(x.id)}">${CFG.notes[x.id] ? "Edit note" : "Add note"}</button>${tg(x.id, !hid(x.id))}</div>${CFG.notes[x.id] !== undefined ? `<textarea class="sn" data-note="${esc(x.id)}" placeholder="Your note on this section">${esc(CFG.notes[x.id])}</textarea>` : ""}`).join("")}</div></div>`).join("")}
+    </div><div class="cf"><span class="st" id="cusSt">Changes save as you go.</span><button class="btn" id="cusR">Reset</button></div>`;
+  p.querySelector(".cb").scrollTop = st;
+}
+function setupCustomize() {
+  const p = $("#cus");
+  $("#cusBtn").addEventListener("click", () => { $("#ins").classList.remove("on"); p.classList.add("on"); drawCus(); });
+  p.addEventListener("click", e => {
+    const t = e.target;
+    if (t.id === "cusX") return p.classList.remove("on");
+    if (t.id === "cusR") { setCFG({}); return changed(); }
+    if (t.id === "logoB") return $("#logoF").click();
+    if (t.id === "logoX") { CFG.logo = ""; return changed(); }
+    if (t.dataset.pre) { CFG.preset = t.dataset.pre; CFG.hidden = [...PRESETS[t.dataset.pre]]; return changed(); }
+    if (t.dataset.ac) { CFG.accent = t.dataset.ac === "#0071e3" ? "" : t.dataset.ac; return changed(); }
+    if (t.dataset.nt) { if (CFG.notes[t.dataset.nt] === undefined) CFG.notes[t.dataset.nt] = ""; drawCus(); p.querySelector(`[data-note="${CSS.escape(t.dataset.nt)}"]`)?.focus(); return; }
+    const mv = t.closest("[data-mv]"); if (mv) { const ids = chapterList().map(c => c.id), id = mv.closest("[data-ch]").dataset.ch, i = ids.indexOf(id), j = i + +mv.dataset.mv;
+      if (j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; CFG.order = ids; return changed(); }
+    if (t.classList.contains("nm")) { t.closest(".chr").classList.toggle("open"); return; }
+  });
+  p.addEventListener("change", e => { const t = e.target;
+    if (t.dataset.tg) { const k = t.dataset.tg; CFG.hidden = CFG.hidden.filter(x => x !== k); if (!t.checked) CFG.hidden.push(k); CFG.preset = ""; t.closest(".chr")?.classList.toggle("off", k.startsWith("ch:") && !t.checked); return changed(); }
+    if (t.id === "acC") { CFG.accent = t.value; return changed(); }
+    if (t.id === "logoF" && t.files[0]) readLogo(t.files[0]).then(u => { if (u) { CFG.logo = u; changed(); } else $("#cusSt").textContent = "That image could not be used."; });
+  });
+  p.addEventListener("input", e => { const t = e.target;
+    if (t.dataset.f) { CFG[t.dataset.f] = t.value.slice(0, t.dataset.f === "cover_note" ? 1200 : 160); return changed(false), clearTimeout(previewT), previewT = setTimeout(rebuild, 400); }
+    if (t.dataset.note) { CFG.notes[t.dataset.note] = t.value.slice(0, 1200); changed(false); clearTimeout(previewT); previewT = setTimeout(rebuild, 400); }
+  });
+  p.addEventListener("focusout", e => { const t = e.target; if (t.dataset.note && !t.value.trim()) { delete CFG.notes[t.dataset.note]; changed(); } });
+}
+function readLogo(file) {
+  return new Promise(ok => { const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { const k = Math.min(1, 480 / img.naturalWidth, 160 / img.naturalHeight), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k)); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      let u = c.toDataURL("image/png"); if (u.length > 140000) u = c.toDataURL("image/webp", .9); URL.revokeObjectURL(url); ok(u.length < 200000 ? u : ""); };
+    img.onerror = () => { URL.revokeObjectURL(url); ok(""); }; img.src = url; });
+}
 /* ---------- PDF ---------- */
 const loadJS = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 async function makePDF(btn) {
@@ -1099,34 +1298,58 @@ async function makePDF(btn) {
   await new Promise(r => setTimeout(r, 400));
   await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
   try {
-    const {jsPDF} = window.jspdf; const pdf = new jsPDF({unit: "pt", format: "letter", orientation: "portrait"});
+    const {jsPDF} = window.jspdf; const pdf = new jsPDF({unit: "pt", format: "letter", orientation: "portrait", compress: true});
+    pdf.setProperties({title: CFG.title || R.meta.title, subject: "Site report", author: CFG.firm || "Site Atlas", creator: "Site Atlas"});
     const PW = pdf.internal.pageSize.getWidth(), PH = pdf.internal.pageSize.getHeight(), M = 34, TOP = 46, BOT = 40;
-    const sel = ".hero, #glance .band-head, #glance .bento, #glance .sub-h, #glance .also, #verdict .wrap, #atlas .wrap, .chap, .sec, .sub-h, .minis, #numbers .wrap, #sources .wrap";
+    const sel = ".hero, #glance .band-head, #glance .bento, #glance .sub-h, #glance .also, #verdict .wrap, .chap, .sec, .sub-h, .minis, #numbers .wrap, #sources .wrap";
     const all = [...document.querySelectorAll(sel)];
     const parts = all.filter(el => !all.some(o => o !== el && o.contains(el)));
-    let y = TOP, page = 1; const w = PW - M * 2, maxH = PH - TOP - BOT;
+    // Cover: full-bleed site picture, logo, title, who it is for and from.
+    const heroImg = document.querySelector(".hero-map img")?.src || "";
+    const cover = document.createElement("div"); cover.className = "pdfpage";
+    cover.innerHTML = `${heroImg ? `<div class="cv-img"><img src="${esc(heroImg)}" alt=""></div><div class="cv-fade"></div>` : ""}<div class="cv-b">${safeLogo(CFG.logo) ? `<img class="cv-logo" src="${safeLogo(CFG.logo)}" alt="">` : ""}
+      <p class="cv-k">${R.meta.project_type ? esc(title(R.meta.project_type)) + " site report" : "Site report"}</p><h1>${esc(CFG.title || R.meta.title)}</h1><p class="cv-s">${esc(CFG.headline || RS("story").headline || R.meta.subtitle || "")}</p></div>
+      <div class="cv-f"><div>${CFG.client ? `Prepared for<b>${esc(CFG.client)}</b>` : `Location<b>${esc(R.meta.subtitle || "")}</b>`}</div><div>${CFG.firm ? `Prepared by<b>${esc(CFG.firm)}</b>` : ""}</div><div style="text-align:right">Date<b>${esc(fmtDate(R.meta.updated || R.meta.created))}</b></div></div>`;
+    document.body.appendChild(cover);
+    await Promise.all([...cover.querySelectorAll("img")].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+    try { const cc = await html2canvas(cover, {scale: 1.5, backgroundColor: "#ffffff", useCORS: true, logging: false}); pdf.addImage(cc.toDataURL("image/jpeg", .9), "JPEG", 0, 0, PW, PH); } catch (e) { console.warn(e); }
+    cover.remove();
+    pdf.addPage();
+    let y = TOP, page = 2; const w = PW - M * 2, maxH = PH - TOP - BOT, toc = [];
     const newPage = () => { pdf.addPage(); page++; y = TOP; };
     for (let i = 0; i < parts.length; i++) {
       const el = parts[i]; if (!el.offsetHeight) continue;
       if (btn) btn.textContent = `Preparing ${Math.round((i + 1) / parts.length * 100)}%`;
       if (el.classList.contains("chap") && y > TOP) newPage();
+      if (el.classList.contains("chap")) toc.push({k: el.querySelector(".k")?.textContent || "", name: el.querySelector("h2")?.textContent || "", page});
+      if (el.closest("#verdict") && !toc.some(t => t.name === "The verdict")) toc.push({k: "", name: "The verdict", page});
+      if (el.closest("#glance") && !toc.length) toc.push({k: "", name: "The answers", page});
+      if (el.closest("#sources") && !toc.some(t => t.name === "Sources")) toc.push({k: "", name: "Sources", page});
       if (el.classList.contains("sub-h") && y + 260 > PH - BOT) newPage();
       let bgEl = el, bg = "rgba(0, 0, 0, 0)";
       while (bgEl && /rgba\(0, 0, 0, 0\)|transparent/.test(bg)) { bg = getComputedStyle(bgEl).backgroundColor; bgEl = bgEl.parentElement; }
       if (/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) bg = "#ffffff";
       const c = await html2canvas(el, {scale: 1.7, backgroundColor: bg, useCORS: true, logging: false});
       const h = c.height * w / c.width;
-      if (h <= maxH) { if (y + h > PH - BOT) newPage(); pdf.addImage(c.toDataURL("image/jpeg", .82), "JPEG", M, y, w, h); y += h + 14; }
+      if (h <= maxH) { if (y + h > PH - BOT) newPage(); pdf.addImage(c.toDataURL("image/jpeg", .84), "JPEG", M, y, w, h); y += h + 14; }
       else { if (PH - BOT - y < maxH * .35) newPage();
         let sy = 0;
         while (sy < c.height - 4) { const room = PH - BOT - y; const sliceH = Math.floor(room * c.width / w);
           const cc = document.createElement("canvas"); cc.width = c.width; cc.height = Math.min(sliceH, c.height - sy);
           cc.getContext("2d").drawImage(c, 0, sy, c.width, cc.height, 0, 0, c.width, cc.height); const hh = cc.height * w / c.width;
-          pdf.addImage(cc.toDataURL("image/jpeg", .82), "JPEG", M, y, w, hh); y += hh + 14; sy += cc.height; if (sy < c.height - 4) newPage(); } }
+          pdf.addImage(cc.toDataURL("image/jpeg", .84), "JPEG", M, y, w, hh); y += hh + 14; sy += cc.height; if (sy < c.height - 4) newPage(); } }
     }
-    const n = pdf.internal.getNumberOfPages();
-    for (let p = 1; p <= n; p++) { pdf.setPage(p); pdf.setFont("helvetica", "normal"); pdf.setFontSize(8); pdf.setTextColor(134, 134, 139);
-      pdf.text("Site Atlas  ·  " + (R.meta.title || ""), M, 26); pdf.text(`${p} of ${n}`, PW - M, PH - 20, {align: "right"}); pdf.text("Figures are estimates from public sources. Confirm before relying on them.", M, PH - 20); }
+    // Contents, inserted as page 2 once every page number is known.
+    if (toc.length > 2) {
+      const tp = document.createElement("div"); tp.className = "pdfpage";
+      tp.innerHTML = `<div class="tc"><h2>Contents</h2>${toc.map(t => `<div><small>${esc(t.k)}</small><span>${esc(t.name.replace(/\.$/, ""))}</span><em>${t.page + 1}</em></div>`).join("")}</div>`;
+      document.body.appendChild(tp);
+      try { const tc = await html2canvas(tp, {scale: 1.5, backgroundColor: "#ffffff", logging: false}); pdf.insertPage(2); pdf.addImage(tc.toDataURL("image/jpeg", .9), "JPEG", 0, 0, PW, PH); } catch (e) { console.warn(e); }
+      tp.remove();
+    }
+    const n = pdf.internal.getNumberOfPages(), head = [CFG.firm || "Site Atlas", CFG.title || R.meta.title, CFG.client ? "For " + CFG.client : ""].filter(Boolean).join("  ·  ");
+    for (let p = 2; p <= n; p++) { pdf.setPage(p); pdf.setFont("helvetica", "normal"); pdf.setFontSize(8); pdf.setTextColor(134, 134, 139);
+      pdf.text(head, M, 26); pdf.text(`${p} of ${n}`, PW - M, PH - 20, {align: "right"}); pdf.text("Figures are estimates from public sources. Confirm before relying on them.", M, PH - 20); }
     return pdf.output("blob");
   } finally {
     document.body.classList.remove("pdf"); if (prevTheme) root.dataset.theme = prevTheme; else delete root.dataset.theme;
@@ -1136,16 +1359,24 @@ async function makePDF(btn) {
 async function setupPDF() {
   let dl = null; try { dl = await claude.use("downloads"); } catch {}
   if (!dl) return;
-  document.querySelectorAll("[data-pdf]").forEach(b => { b.hidden = false; b.addEventListener("click", async () => {
+  PDFREADY = true;
+  document.addEventListener("click", async e => { const b = e.target.closest("[data-pdf]"); if (!b) return; {
     if (b.disabled) return; b.disabled = true; const t0 = b.textContent; b.textContent = "Preparing";
     try { const blob = await makePDF(b);
       await dl.save({filename: (R.meta.title || "site-report").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + ".pdf", data: blob});
       if (view) { view.pdf = (view.pdf || 0) + 1; dirty = true; } } catch (e) { console.warn(e); }
-    b.textContent = t0; b.disabled = false; }); });
+    b.textContent = t0; b.disabled = false; } });
+  document.querySelectorAll("[data-pdf]").forEach(b => { b.hidden = false; });
 }
 window.atlasPDF = makePDF;
 
-fetch("report.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => { R = j; build(); setupTracking(); setupPDF(); })
+let PDFREADY = false;
+fetch("report.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async j => { R = j; setCFG({});
+    // Use the owner's saved layout when it arrives quickly; otherwise draw now and redraw once it lands.
+    const cp = loadCustom(); const first = await Promise.race([cp, new Promise(r => setTimeout(() => r(undefined), 1800))]);
+    if (first) setCFG(first);
+    build(); setupTracking(); setupPDF(); setupCustomize();
+    if (first === undefined) cp.then(c => { if (c && JSON.stringify(c) !== JSON.stringify(CFG)) { setCFG(c); rebuild(); } }); })
   .catch(e => { console.error(e); $("#app").innerHTML = `<div class="loading">This report could not be loaded.</div>`; });
 }
 

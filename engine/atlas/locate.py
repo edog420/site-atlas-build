@@ -39,6 +39,37 @@ def _clean_pin(p: str) -> str:
     return re.sub(r"[^0-9A-Za-z]", "", p)
 
 
+def _pin_forms(raw: str) -> list[str]:
+    """The PIN as typed (dashes kept: NC OneMap stores 8615-25-6364, P121-27), then with separators stripped."""
+    typed = re.sub(r"[^0-9A-Za-z.\-]", "", raw.strip()).upper().replace("'", "")
+    out = [typed, _clean_pin(raw).upper()]
+    return list(dict.fromkeys(f for f in out if f))
+
+
+def _tn_where(raw: str) -> str | None:
+    """TN Comptroller PINs: '049 026.00', '078 049 02600', '046F B 003.14', or the full PARCELID. Uses the CMAP, GP and PARCEL fields."""
+    t = re.sub(r"\s+", " ", raw.strip().upper()).split(" ")
+    if len(t) >= 5 and re.fullmatch(r"\d{4}", t[-1]):  # full PARCELID ends with '000 2027'
+        t = t[:-2]
+    if len(t) < 2:
+        return None
+    parcel = t[-1]
+    if re.fullmatch(r"\d{5}", parcel):
+        parcel = f"{parcel[:3]}.{parcel[3:]}"
+    elif re.fullmatch(r"\d{1,3}(\.\d{1,2})?", parcel):
+        a, _, b = parcel.partition(".")
+        parcel = f"{int(a):03d}.{(b or '00').ljust(2, '0')}"
+    else:
+        return None
+    rest = t[:-1]
+    gp = rest.pop() if rest and re.fullmatch(r"[A-Z]", rest[-1]) else None
+    cmap = rest[-1] if rest and re.fullmatch(r"\d{3}[A-Z]?", rest[-1]) else None
+    if not cmap:
+        return None
+    w = f"CMAP = '{cmap}' AND PARCEL = '{parcel}'"
+    return w + (f" AND GP = '{gp}'" if gp else "")
+
+
 def _parcel_from(attrs: dict, geom: dict | None, pmap: dict, county: str, st: str, source: str) -> dict:
     m = pmap.get("map", {})
     rings = [[[round(x, 6), round(y, 6)] for x, y in r] for r in (geom or {}).get("rings", [])]
@@ -74,10 +105,12 @@ def parcels_by_pin(pins: list[str], county: str, st: str) -> list[dict]:
         raise FetchError(f"No statewide parcel layer registered for {st}")
     found = []
     for raw in pins:
-        p = _clean_pin(raw)
+        forms = _pin_forms(raw)
         hit = None
         for pm, label in layers:
-            ors = " OR ".join(f"{f} = '{p}' OR {f} LIKE '{p}%'" for f in pm["pin"])
+            ors = " OR ".join(f"{f} = '{p}' OR {f} LIKE '{p}%'" for f in pm["pin"] for p in forms)
+            if st.upper() == "TN" and "CMAP" not in str(pm.get("pin")) and _tn_where(raw) and "Tennessee" in pm.get("url", "") + label:
+                ors += f" OR ({_tn_where(raw)})"
             where = f"({ors})"
             cf = pm.get("county_field")
             try:
@@ -136,6 +169,33 @@ def parcel_at(lon: float, lat: float, st: str, county: str) -> dict | None:
     return None
 
 
+def _fill_from_state(parcels: list[dict], st: str) -> None:
+    """A county layer can lack fields the statewide layer has (Madison: no site address or value, TACRES = 0).
+    Fill only the blanks from the statewide parcel at the same spot, and say so in fill_source."""
+    sp = load_state(st).get("parcels")
+    if not sp:
+        return
+    for p in parcels:
+        if p.get("source_url") == sp.get("url"):
+            continue
+        blanks = [k for k in sp.get("map", {}) if p.get(k) in (None, "", 0, 0.0, "0")]
+        if not blanks or not p.get("rings"):
+            continue
+        try:
+            x, y = centroid(p["rings"][:1])
+            f = arc_query(sp["url"], point=(x, y), count=1)
+        except Exception:
+            continue
+        if not f:
+            continue
+        q = _parcel_from(f[0]["attributes"], None, sp, p.get("county") or "", st.upper(), "state")
+        got = [k for k in blanks if q.get(k) not in (None, "", 0, 0.0, "0")]
+        for k in got:
+            p[k] = q[k]
+        if got:
+            p["fill_source"] = {"fields": got, "source": sp.get("source") or ("NC OneMap statewide parcels" if st.upper() == "NC" else "Tennessee Comptroller parcels"), "url": sp.get("url")}
+
+
 def census_areas(lon: float, lat: float) -> dict:
     """Tract, block group, place and county from TIGERweb (current vintage)."""
     base = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Current/MapServer"
@@ -165,6 +225,7 @@ def resolve(*, pins: list[str] | None, address: str | None, county: str, state: 
         p = parcel_at(g["lon"], g["lat"], st, county)
         parcels = [p] if p else [{"pin": None, "county": county, "state": st, "point": [g["lon"], g["lat"]]}]
     good = [p for p in parcels if p.get("rings")]
+    _fill_from_state(good, st)
     if not good and not any(p.get("point") for p in parcels):
         raise FetchError("Parcel not found. Check the number, county and state.")
     rings = [r for p in good for r in p["rings"]]

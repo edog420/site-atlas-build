@@ -145,7 +145,8 @@ def overview_map(h):
 
 
 def views(rid: str, path: str):
-    """views.json: a list of {name, opens, seconds, depth, last, first, pdf, sections:{id: seconds}} (names from db_profiles)."""
+    """views.json: a list of {name, opens, seconds, depth, last, first, pdf, ua, sections:{id: seconds}, chapters:{id: seconds}, visits:[{at, s, depth, dev}]}
+    (copy each views/<uid> doc from the report db as is; names from db_profiles)."""
     h = _load()
     card = _find(h, rid)
     if not card:

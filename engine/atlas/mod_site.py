@@ -241,6 +241,11 @@ def flood(ctx):
     try:
         p = arc_query(f"{NFHL}/3", point=(c["lon"], c["lat"]), fields="FIRM_PAN,EFF_DATE,PANEL_TYP")
         if p:
+            # panels from two counties can overlap at a line (Knox site returned a stale Blount panel first):
+            # prefer the site's county, then the newest effective date
+            fips = str(ctx["site"].get("county_fips") or "")
+            p.sort(key=lambda f: (not str(f["attributes"].get("FIRM_PAN") or "").startswith(fips) if fips else False,
+                                  -(f["attributes"].get("EFF_DATE") or 0) if isinstance(f["attributes"].get("EFF_DATE"), (int, float)) else 0))
             a = p[0]["attributes"]
             eff = a.get("EFF_DATE")
             panel = {"panel": a.get("FIRM_PAN"), "effective": time.strftime("%Y-%m-%d", time.gmtime(eff / 1000)) if isinstance(eff, (int, float)) else eff}
@@ -770,7 +775,11 @@ def watershed(ctx):
         seen = {}
         for f in st:
             a = f["attributes"]
-            d = round(dist_to_paths_mi(pt[0], pt[1], arc_paths(f.get("geometry"))), 2)
+            paths = arc_paths(f.get("geometry"))
+            xs = [x for pth in paths for x, _ in pth]
+            if xs and max(xs) - min(xs) > 1.5:  # bad source record spanning the state (e.g. "Marsh Swamp" with a stray part in Asheville)
+                continue
+            d = round(dist_to_paths_mi(pt[0], pt[1], paths), 2)
             n = a.get("BIMS_Name") or "Stream"
             if n not in seen or d < seen[n]["miles"]:
                 seen[n] = {"name": n, "class": a.get("BIMS_Class"), "miles": d, "reach": a.get("BIMS_Descr")}

@@ -119,5 +119,20 @@
   }
  ],
  "utility_notes": "Sewer: MSD of Buncombe and City of Hendersonville lines are mapped. Water: City of Hendersonville (hydrants mapped; mains not public). Confirm capacity and tap fees with the provider.",
- "identify_all": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/GISWeb/Primary_GISWeb_Layers/MapServer"
+ "identify_all": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/GISWeb/Primary_GISWeb_Layers/MapServer",
+ "comps_sales": {
+  "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/Tax/Data_for_MapMetrics/MapServer/100",
+  "price": "PRICE",
+  "date": "SALE_DATE",
+  "acres": "ACREAGE",
+  "address": "LOCATION_ADDR",
+  "owner": "CURRENT_OWNER",
+  "type": "SALE_TYPE",
+  "vacant_value": "LAND ONLY",
+  "year_built": "YEAR_BUILT",
+  "size": "BLDG_SIZE",
+  "price_source": "SALE_PRICE_SOURCE",
+  "pin": "REID",
+  "note": "Sales 2023 to now. Price from revenue stamps (REV) or MLS."
+ }
 }
