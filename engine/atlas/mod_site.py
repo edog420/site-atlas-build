@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import time
 import urllib.parse
 from collections import Counter
@@ -311,11 +312,117 @@ def water(ctx):
         out["wetlands_on_site"] = None
     bb = frame_for_rings(rings, pad=1.6, min_miles=0.6) if rings else frame(c["lon"], c["lat"], 0.6)
     ms.new("water", "Water and streams", bb, "light")
-    ms.raster("water", "Wetlands", NWI, opacity=0.65)
-    ms.raster("water", "Streams and water bodies", NHD, layers="show:6,9,12", opacity=1)
+    env = [*unmerc(bb[0], bb[1]), *unmerc(bb[2], bb[3])]
+    # Draw the water as shapes, so each stream, pond and wetland can be clicked. Fall back to the agencies' pictures.
+    drawn = {"wetland": 0, "waterbody": 0, "stream": 0}
+    px, py = (env[2] - env[0]) * 0.05, (env[3] - env[1]) * 0.05
+    box = (env[0] - px, env[1] - py, env[2] + px, env[3] + py)
+    clip = lambda rr: [r for r in (clip_ring(simplify(r, 0.000015), box) for r in rr) if len(r) >= 3]
+    try:
+        for f in arc_query(f"{NWI}/0", env=env, fields="WETLAND_TYPE,ATTRIBUTE,ACRES", geometry=True, count=600, timeout=90):
+            rr = clip((f.get("geometry") or {}).get("rings") or [])
+            if rr:
+                a = f["attributes"]
+                ms.add("water", "polygon", rr, style="wetland", label=a.get("WETLAND_TYPE") or "Wetland",
+                       props=attr_props({"Type": a.get("WETLAND_TYPE"), "Code": a.get("ATTRIBUTE"), "Acres": round(a["ACRES"], 2) if a.get("ACRES") else None}))
+                drawn["wetland"] += 1
+    except Exception:
+        pass
+    try:
+        for f in arc_query(f"{NHD}/12", env=env, fields="gnis_name,ftype,areasqkm", geometry=True, count=300, timeout=90):
+            rr = clip((f.get("geometry") or {}).get("rings") or [])
+            if rr:
+                a = f["attributes"]
+                ms.add("water", "polygon", rr, style="waterbody", label=a.get("gnis_name") or "Pond or lake",
+                       props=attr_props({"Name": a.get("gnis_name"), "Acres": round((a.get("areasqkm") or 0) * 247.1, 1) or None}))
+                drawn["waterbody"] += 1
+    except Exception:
+        pass
+    try:
+        for f in arc_query(f"{NHD}/6", env=env, fields="gnis_name,fcode,lengthkm", geometry=True, count=1500, timeout=90):
+            ps = arc_paths(f.get("geometry"))
+            if ps:
+                a = f["attributes"]
+                kind = {46003: "Intermittent stream", 46006: "Perennial stream", 46007: "Ephemeral stream", 55800: "River centerline", 33600: "Canal or ditch", 33400: "Connector"}.get(a.get("fcode"), "Stream")
+                ms.add("water", "line", [simplify(p, 0.000015) for p in ps], style="stream", label=a.get("gnis_name") or kind,
+                       props=attr_props({"Name": a.get("gnis_name"), "Type": kind if kind != "Stream" else None, "Length": f'{a["lengthkm"] * 0.621371:.2f} mi' if a.get("lengthkm") else None}))
+                drawn["stream"] += 1
+    except Exception:
+        pass
+    if not drawn["wetland"]:
+        ms.raster("water", "Wetlands", NWI, opacity=0.65)
+    if not drawn["stream"] and not drawn["waterbody"]:
+        ms.raster("water", "Streams and water bodies", NHD, layers="show:6,9,12", opacity=1)
     add_parcel(ms, "water", ctx)
-    ms.legend("water", "Stream or river", "stream"); ms.legend("water", "Wetland", "wetland")
+    ms.legend("water", "Stream or river", "stream")
+    if drawn["waterbody"]:
+        ms.legend("water", "Pond or lake", "waterbody")
+    ms.legend("water", "Wetland", "wetland")
     return R(data=out, sources=src)
+
+
+def clip_ring(ring: list, box: tuple) -> list:
+    """Sutherland-Hodgman: cut a polygon ring to a lon/lat box so shapes that run for miles stay small."""
+    x0, y0, x1, y1 = box
+    for edge in range(4):
+        out, n = [], len(ring)
+        if not n:
+            break
+        inside = [lambda p: p[0] >= x0, lambda p: p[0] <= x1, lambda p: p[1] >= y0, lambda p: p[1] <= y1][edge]
+        def cut(a, b):
+            if edge < 2:
+                xc = x0 if edge == 0 else x1
+                t = (xc - a[0]) / ((b[0] - a[0]) or 1e-12)
+                return [xc, a[1] + t * (b[1] - a[1])]
+            yc = y0 if edge == 2 else y1
+            t = (yc - a[1]) / ((b[1] - a[1]) or 1e-12)
+            return [a[0] + t * (b[0] - a[0]), yc]
+        for i in range(n):
+            a, b = ring[i - 1], ring[i]
+            if inside(b):
+                if not inside(a):
+                    out.append(cut(a, b))
+                out.append(b)
+            elif inside(a):
+                out.append(cut(a, b))
+        ring = out
+    return [[round(x, 6), round(y, 6)] for x, y in ring]
+
+
+_SKIP_ATTR = re.compile(r"objectid|^fid$|shape|globalid|guid|^gis|created|edited|last_?ed|^st_|_id$|^id$|legacy|enabled|active|owned|datum|prj|project|^lifecycle|subtype|ancillary|update|upelev|downelev|symbol|rotation|^x$|^y$", re.I)
+_BLANK = {"unknown", "unk", "n/a", "na", "none", "null", "<null>", "-1", "0", "other"}
+_NAMES = {"facilityid": "ID", "installdate": "Installed", "install_date": "Installed", "yearinstalled": "Installed", "diameter": "Diameter (in)",
+          "pipesize": "Diameter (in)", "pipe_size": "Diameter (in)", "size": "Size", "material": "Material", "pipematerial": "Material",
+          "wallmat": "Wall", "mhtype": "Type", "manufactur": "Maker", "manufacturer": "Maker", "manufyear": "Year made", "outlets": "Outlets",
+          "staticpres": "Static pressure (psi)", "hydrantnum": "Number", "watertype": "Carries", "datasource": "Mapped from",
+          "creekcross": "Crosses a creek", "depth": "Depth (ft)", "invertelev": "Invert elevation (ft)", "rimelev": "Rim elevation (ft)",
+          "verticallocation": "Location", "operator": "Operator", "ref": "Number", "colour": "Color", "flow_capacity": "Flow (gpm)"}
+_FIRST = ("name", "type", "diameter", "pipesize", "size", "material", "installdate", "manufyear", "staticpres", "outlets", "mhtype", "wallmat", "depth")
+
+
+def attr_props(attrs: dict, limit: int = 7) -> dict:
+    """The few fields worth showing when someone clicks a map feature: no ids or blanks, plain names, dates as dates."""
+    items = []
+    for k, v in (attrs or {}).items():
+        if v is None or _SKIP_ATTR.search(k) or str(v).strip().lower() in _BLANK:
+            continue
+        if isinstance(v, (int, float)) and v > 1e11 and re.search(r"date|time|install|year", k, re.I):
+            v = time.strftime("%Y", time.gmtime(v / 1000)) if "year" in k.lower() else time.strftime("%Y-%m-%d", time.gmtime(v / 1000))
+        if isinstance(v, str) and re.fullmatch(r"\d{4}-01-01", v):
+            v = v[:4]
+        if isinstance(v, float):
+            v = round(v, 2)
+        kl = k.lower()
+        nice = _NAMES.get(kl) or re.sub(r"(?<=[a-z])(?=[A-Z])", " ", k).replace("_", " ").strip().capitalize()
+        rank = next((i for i, f in enumerate(_FIRST) if kl.startswith(f)), len(_FIRST))
+        items.append((rank, nice, v))
+    out = {}
+    for _, nice, v in sorted(items, key=lambda t: t[0]):
+        if nice not in out:
+            out[nice] = v
+        if len(out) >= limit:
+            break
+    return out
 
 
 # ---------------------------------------------------------------- soils (USDA)
@@ -557,7 +664,7 @@ def utilities(ctx):
             feats = []
             for miles in (0.6, 1.6):
                 try:
-                    feats = arc_query(L["url"], point=(c["lon"], c["lat"]), miles=miles, fields=L.get("size_field") or "OBJECTID",
+                    feats = arc_query(L["url"], point=(c["lon"], c["lat"]), miles=miles, fields="*",
                                       geometry=True, count=4000, timeout=120)
                 except Exception:
                     feats = []
@@ -601,11 +708,11 @@ def utilities(ctx):
             gg = g.get("geometry") or {}
             if "x" in gg:
                 if inside(gg["x"], gg["y"]):
-                    ms.add("utilities", "point", [gg["x"], gg["y"]], style=style); n += 1
+                    ms.add("utilities", "point", [gg["x"], gg["y"]], style=style, props=attr_props(g.get("attributes"))); n += 1
             else:
                 ps = [p for p in arc_paths(gg) if any(inside(x, y) for x, y in p)]
                 if ps:
-                    ms.add("utilities", "line", [simplify(p, 0.000005) for p in ps], style=style); n += 1
+                    ms.add("utilities", "line", [simplify(p, 0.000005) for p in ps], style=style, props=attr_props(g.get("attributes"))); n += 1
         if n:
             ms.legend("utilities", L["name"], style)
     for L in reg.get("service_area", []):
@@ -618,7 +725,8 @@ def utilities(ctx):
         try:
             els = overpass(f'[out:json][timeout:40];node["emergency"="fire_hydrant"]({e0[1]},{e0[0]},{e1[1]},{e1[0]});out;')
             for e in els:
-                ms.add("utilities", "point", [e["lon"], e["lat"]], style="hydrant")
+                ms.add("utilities", "point", [e["lon"], e["lat"]], style="hydrant",
+                       props=attr_props({k.replace("fire_hydrant:", "").replace(":", " "): v for k, v in (e.get("tags") or {}).items() if k != "emergency"}))
             if els:
                 ms.legend("utilities", "Fire hydrant (OpenStreetMap)", "hydrant")
                 out["points"].append({"name": "Fire hydrants (OpenStreetMap)", "kind": "hydrants", "count": len(els),

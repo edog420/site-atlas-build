@@ -286,6 +286,24 @@ tbody tr{transition:background .2s}
 .expand:hover{opacity:1;transform:scale(1.08)}
 .scale{position:absolute;left:12px;bottom:10px;z-index:3;font-size:11px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .scale i{display:block;height:4px;border:1.5px solid #fff;border-top:0;margin-bottom:2px;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.zl{position:absolute;inset:0;transform-origin:0 0;will-change:transform}.zl path[style*="--sw"]{stroke-width:calc(var(--sw) * 1px / var(--z, 1))}
+.stage.zoomable{touch-action:pan-x pan-y}.stage.zoomed{touch-action:none;cursor:grab}.stage.panning{cursor:grabbing}.stage.panning .zl *{pointer-events:none}
+.stage [data-i]{cursor:pointer}
+.zctl{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;opacity:0;transition:opacity .25s var(--ease);flex-direction:column;border-radius:12px;overflow:hidden;background:rgba(30,30,32,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.stage:hover .zctl,.stage:focus-within .zctl,.stage.zoomed .zctl,.sheet .zctl{opacity:1}@media(hover:none){.zctl{opacity:1}}
+.zctl button{width:34px;height:32px;border:0;background:none;color:#fff;font:500 19px/1 var(--sans);cursor:pointer;display:grid;place-items:center}
+.zctl button+button{box-shadow:inset 0 .5px 0 rgba(255,255,255,.25)}
+.zctl button:hover:not(:disabled){background:rgba(255,255,255,.12)}.zctl button:disabled{opacity:.35;cursor:default}
+.mpop{position:absolute;z-index:4;min-width:180px;max-width:260px;padding:12px 14px 12px;border-radius:14px;background:light-dark(rgba(255,255,255,.97),rgba(44,44,46,.97));color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.1);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font-size:12.5px;line-height:1.35;animation:pop .18s var(--ease)}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+.mpop b{display:block;font:600 14px var(--display);letter-spacing:-.01em;padding-right:22px}
+.mpop .k{display:flex;align-items:center;gap:6px;color:var(--ink-2);margin-top:3px}.mpop .k i{width:8px;height:8px;border-radius:2px}
+.mpop dl{margin:10px 0 0;display:grid;gap:5px}.mpop dl div{display:flex;justify-content:space-between;gap:14px}
+.mpop dt{color:var(--ink-2)}.mpop dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.mpop.dock{position:relative;max-width:none;margin-top:10px;box-shadow:none;background:var(--fill);backdrop-filter:none}
+.mpop .x{position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:50%;border:0;background:var(--fill);color:var(--ink-2);font-size:11px;cursor:pointer;display:grid;place-items:center}
+@media print{.zctl,.mpop{display:none!important}}
+body.pdf .zctl,body.pdf .mpop{display:none!important}
 .mapmissing{position:absolute;inset:0;display:grid;place-items:center;color:#888;font-size:13px}
 .fx{vector-effect:non-scaling-stroke}
 .k-label{font:600 12px var(--sans);fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:3px;stroke-linejoin:round;pointer-events:none;letter-spacing:0}
@@ -436,7 +454,7 @@ document.addEventListener("pointermove", e => { const t = e.target.closest?.("[d
 const STY = {
   "parcel": {s: "#ffd60a", w: 3, f: "rgba(255,214,10,.10)"}, "parcel-light": {s: "#ffffff", w: 2.5, f: "rgba(255,255,255,.08)"},
   "flood-100": {s: "#0a84ff", w: 1, f: "rgba(10,132,255,.38)"}, "flood-way": {s: "#ff453a", w: 1, f: "rgba(255,69,58,.38)"}, "flood-500": {s: "#64d2ff", w: 1, f: "rgba(100,210,255,.25)"},
-  "stream": {s: "#32ade6", w: 2}, "wetland": {s: "#30d158", w: 1, f: "rgba(48,209,88,.3)"}, "waterbody": {s: "#32ade6", w: 1, f: "rgba(50,173,230,.4)"},
+  "stream": {s: "#0a84ff", w: 2.6, halo: 1}, "wetland": {s: "#30b350", w: 1.2, f: "rgba(48,209,88,.34)"}, "waterbody": {s: "#0a84ff", w: 1.4, f: "rgba(10,132,255,.42)"},
   "contour": {s: "rgba(255,255,255,.38)", w: .8}, "contour-major": {s: "rgba(255,255,255,.75)", w: 1.4},
   "z-mixed": {s: "#ff375f", w: 1.5, f: "rgba(255,55,95,.16)"}, "z-res": {s: "#e6b800", w: 1.5, f: "rgba(255,214,10,.18)"}, "z-mf": {s: "#ff9f0a", w: 1.5, f: "rgba(255,159,10,.18)"},
   "z-com": {s: "#ff453a", w: 1.5, f: "rgba(255,69,58,.16)"}, "z-ind": {s: "#bf5af2", w: 1.5, f: "rgba(191,90,242,.16)"}, "z-inst": {s: "#0a84ff", w: 1.5, f: "rgba(10,132,255,.16)"},
@@ -465,6 +483,11 @@ const swatch = s => { if (s.startsWith("nlcd-")) return NLCD[s] || "#999"; const
 const MERC = 6378137;
 const merc = (lon, lat) => [lon * Math.PI / 180 * MERC, Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * MERC];
 let mapSeq = 0;
+const LAYER_LINKS = [[/wetland/i, /^wetland/], [/stream|water bod/i, /^(stream|waterbody)/], [/flood/i, /^flood-/], [/sliding/i, /^slide-/], [/debris/i, /^debris/], [/nlcd|land cover/i, /^nlcd-/]];
+const NO_INFO = /^(ring-|contour|parcel|z-)/;
+const INFO_OK = f => !NO_INFO.test(f.s) && (f.l || Object.keys(f.p || {}).length);
+function scaleBar(mi) { const nice = [0.02, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50].find(v => v >= mi / 6) || 50;
+  return `<i style="width:${(nice / mi * 100).toFixed(2)}%;min-width:30px"></i>${nice < 1 ? fi(nice * 5280) + " ft" : nice + " mi"}`; }
 function mapHTML(id, opts = {}) {
   const m = R.maps?.[id]; if (!m) return "";
   const k = "m" + (++mapSeq) + "-" + id;
@@ -474,11 +497,15 @@ function mapHTML(id, opts = {}) {
   const sc = opts.hero ? 1.3 : 1;
   let shapes = "", labels = "", pts = "";
   const order = f => f.k === "polygon" ? 0 : f.k === "line" ? 1 : 2;
-  for (const f of [...m.features].sort((a, b) => order(a) - order(b))) {
-    const t = STY[f.s] || {s: "#fff", w: 1}, g = `data-g="${esc(f.s)}"`, tp = f.l ? ` data-tip="${esc(f.l)}"` : "";
+  let halos = "", hits = "";
+  for (const fi0 of m.features.map((f, i) => i).sort((a, b) => order(m.features[a]) - order(m.features[b]))) {
+    const f = m.features[fi0], t = STY[f.s] || {s: "#fff", w: 1}, info = INFO_OK(f) ? ` data-i="${fi0}"` : "";
+    const g = `data-g="${esc(f.s)}"${info}`, tp = f.l ? ` data-tip="${esc(f.l)}"` : "";
     if (f.k === "polygon" || f.k === "line") {
-      const rings = f.k === "polygon" ? f.c : f.c;
-      shapes += `<path class="fx hov" ${g}${tp} d="${path(rings)}${f.k === "polygon" ? "Z" : ""}" fill="${f.k === "polygon" ? (t.f || "none") : "none"}" fill-rule="evenodd" stroke="${t.s}" stroke-width="${(t.w || 1) * sc}"${t.d ? ` stroke-dasharray="${t.d}"` : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
+      const rings = f.c, d = path(rings) + (f.k === "polygon" ? "Z" : "");
+      if (t.halo) halos += `<path ${g} d="${d}" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="${((t.w || 1) + 3) * sc}" stroke-linejoin="round" stroke-linecap="round" style="pointer-events:none;--sw:${((t.w || 1) + 3) * sc}"/>`;
+      shapes += `<path class="fx hov" ${g}${tp} d="${d}" fill="${f.k === "polygon" ? (t.f || "none") : "none"}" fill-rule="evenodd" stroke="${t.s}" stroke-width="${(t.w || 1) * sc}" style="--sw:${(t.w || 1) * sc}"${t.d ? ` stroke-dasharray="${t.d}"` : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
+      if (f.k === "line" && info) hits += `<path class="hit" ${g}${tp} d="${d}" fill="none" stroke="transparent" stroke-width="16" style="--sw:16" stroke-linecap="round" pointer-events="stroke"/>`;
       if (f.k === "polygon" && f.l && /^(z-|ring-)/.test(f.s)) {
         let bx = Infinity, by = Infinity, bX = -Infinity, bY = -Infinity;
         const scr = f.c.map(r => r.map(p => P(p[0], p[1]).map(Number)));
@@ -503,7 +530,7 @@ function mapHTML(id, opts = {}) {
         pts += `<g class="pt" ${g} data-x="${x}" data-y="${y}" data-tip="${esc(f.l || "Site")}"><circle r="16" fill="rgba(10,132,255,.25)"/><circle r="${t.r}" fill="${t.p}" stroke="#fff" stroke-width="2.5"/></g>`;
       } else {
         const r = (t.r || 4) * (opts.hero ? 1.2 : 1);
-        pts += `<g class="pt hov" ${g}${tp} data-x="${x}" data-y="${y}">${t.sq ? `<rect x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" rx="2" fill="${t.p}" stroke="#fff" stroke-width="1.5"/>`
+        pts += `<g class="pt hov" ${g}${tp} data-x="${x}" data-y="${y}"><circle r="${Math.max(r + 6, 12)}" fill="transparent"/>${t.sq ? `<rect x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" rx="2" fill="${t.p}" stroke="#fff" stroke-width="1.5"/>`
           : `<circle r="${r}" fill="${t.p}" stroke="rgba(255,255,255,.9)" stroke-width="1.2"/>`}${t.lab && f.l ? `<text class="k-label" x="${r + 5}" y="4">${esc(f.l)}</text>` : ""}</g>`;
       }
     }
@@ -512,18 +539,24 @@ function mapHTML(id, opts = {}) {
   // scale bar
   const widthMi = (x1 - x0) / 1609.344 * Math.cos(Math.atan(Math.sinh(((y0 + y1) / 2) / MERC)));
   const nice = [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50].find(v => v >= widthMi / 6) || 50;
-  const scale = opts.hero || opts.bare ? "" : `<div class="scale"><i style="width:${(nice / widthMi * 100).toFixed(2)}%;min-width:30px"></i>${nice < 1 ? fi(nice * 5280) + " ft" : nice + " mi"}</div>`;
-  const stage = `<div class="stage" id="${k}" role="img" aria-label="${esc(m.title)} map" data-w="${W}" data-h="${H}">${imgs}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${shapes}${labels}${pts}</svg>${opts.hero || opts.bare ? "" : `<button class="expand" data-expand="${esc(id)}" aria-label="Expand map"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8.5 1.5h4v4M5.5 12.5h-4v-4M12.5 1.5 8 6M1.5 12.5 6 8"/></svg></button>`}${scale}${m.missing ? `<div class="mapmissing">${esc(m.missing)}</div>` : ""}</div>`;
+  const scale = opts.hero || opts.bare ? "" : `<div class="scale">${scaleBar(widthMi)}</div>`;
+  const zoomable = !(opts.hero || opts.bare || opts.mini);
+  const stage = `<div class="stage${zoomable ? " zoomable" : ""}" id="${k}" role="img" aria-label="${esc(m.title)} map" data-map-id="${esc(id)}" data-w="${W}" data-h="${H}" data-mi="${widthMi.toFixed(4)}"><div class="zl">${imgs}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${halos}${shapes}${hits}${labels}${pts}</svg></div>${zoomable ? `<div class="zctl"><button data-zoom="1" aria-label="Zoom in">+</button><button data-zoom="-1" aria-label="Zoom out" disabled>−</button></div>` : ""}${opts.hero || opts.bare ? "" : `<button class="expand" data-expand="${esc(id)}" aria-label="Expand map"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8.5 1.5h4v4M5.5 12.5h-4v-4M12.5 1.5 8 6M1.5 12.5 6 8"/></svg></button>`}${scale}${m.missing ? `<div class="mapmissing">${esc(m.missing)}</div>` : ""}</div>`;
   if (opts.hero || opts.bare) return stage;
   if (opts.mini) return `<div class="mapwrap">${stage}</div>`;
-  const layerChips = m.layers.filter(l => !l.base).map((l, i0) => { const i = m.layers.indexOf(l); return `<button class="chip layer${l.on === false ? " dim" : ""}" data-map="${k}" data-layer="${i}" aria-pressed="${l.on !== false}">${esc(l.name)}</button>`; }).join("");
-  const seen = new Set();
-  const leg = (m.legend || []).filter(x => !seen.has(x.s) && seen.add(x.s)).map(x => `<button class="chip" data-map="${k}" data-g="${esc(x.s)}" aria-pressed="true"><i style="background:${swatch(x.s)}"></i>${esc(x.l)}</button>`).join("");
+  // A picture layer that shows the same thing as a legend item is switched by that item, so nothing is listed twice
+  const seen = new Set(), legend = (m.legend || []).filter(x => !seen.has(x.s) && seen.add(x.s)), linked = {};
+  m.layers.forEach((l, i) => { if (l.base) return; const rule = LAYER_LINKS.find(([n]) => n.test(l.name));
+    const hit = rule ? legend.filter(x => rule[1].test(x.s)) : [];
+    if (hit.length) { l._linked = 1; hit.forEach(x => (linked[x.s] ||= []).push(i)); } });
+  const layerChips = m.layers.filter(l => !l.base && !l._linked).map(l => { const i = m.layers.indexOf(l); return `<button class="chip layer${l.on === false ? " dim" : ""}" data-map="${k}" data-layer="${i}" aria-pressed="${l.on !== false}">${esc(l.name)}</button>`; }).join("");
+  m.layers.forEach(l => delete l._linked);
+  const leg = legend.map(x => `<button class="chip" data-map="${k}" data-g="${esc(x.s)}"${linked[x.s] ? ` data-layers="${linked[x.s].join(",")}"` : ""} aria-pressed="true"><i style="background:${swatch(x.s)}"></i>${esc(x.l)}</button>`).join("");
   return `<div class="mapwrap">${stage}<div class="maptools">${leg}<span class="sp"></span>${layerChips}</div></div>`;
 }
 const stageRO = new ResizeObserver(es => { for (const e of es) scaleStage(e.target); });
 function scaleStage(st) { const W = +st.dataset.w, H = +st.dataset.h, cw = st.clientWidth, ch = st.clientHeight; if (!cw) return;
-  const k = 1 / Math.max(cw / W, ch / H) * Math.min(1, Math.max(.62, cw / 640));
+  const k = 1 / Math.max(cw / W, ch / H) * Math.min(1, Math.max(.62, cw / 640)) / (st._z?.z || 1);
   st.querySelectorAll(".pt").forEach(g => g.setAttribute("transform", `translate(${g.dataset.x} ${g.dataset.y}) scale(${k.toFixed(3)})`)); }
 function mountMaps(root = document) { root.querySelectorAll(".stage[data-w]").forEach(st => { scaleStage(st); stageRO.observe(st); }); }
 document.addEventListener("click", e => {
@@ -534,11 +567,79 @@ document.addEventListener("click", e => {
     c.setAttribute("aria-pressed", on); c.classList.toggle("dim", !on);
     if (c.dataset.layer !== undefined) st.querySelector(`img[data-layer="${c.dataset.layer}"]`)?.classList.toggle("off", !on);
     else st.querySelectorAll(`[data-g="${CSS.escape(c.dataset.g)}"]`).forEach(n => n.style.display = on ? "" : "none");
+    for (const i of (c.dataset.layers || "").split(",").filter(Boolean)) { // a shared picture stays while any of its items is on
+      const any = [...c.parentNode.querySelectorAll(".chip[data-layers]")].some(b => b.dataset.layers.split(",").includes(i) && b.getAttribute("aria-pressed") === "true");
+      st.querySelector(`img[data-layer="${i}"]`)?.classList.toggle("off", !any); }
+    closePop();
     track("toggle"); return;
   }
   const x = e.target.closest("[data-expand]");
   if (x) { openSheet(x.dataset.expand, x); return; }
   if (e.target.id === "sheet" || e.target.closest("[data-close]")) closeSheet();
+});
+/* ---------- map zoom, pan and feature cards ---------- */
+function zoomTo(st, z, cx, cy) { // cx, cy: the point in the stage (px) that stays put
+  const S = st._z ||= {z: 1, x: 0, y: 0}, w = st.clientWidth, h = st.clientHeight;
+  z = Math.min(8, Math.max(1, z)); if (cx == null) { cx = w / 2; cy = h / 2; }
+  const ux = (cx - S.x) / S.z, uy = (cy - S.y) / S.z;
+  S.z = z; S.x = cx - ux * z; S.y = cy - uy * z; panBy(st, 0, 0);
+}
+function panBy(st, dx, dy) { const S = st._z, w = st.clientWidth, h = st.clientHeight;
+  S.x = Math.min(0, Math.max(w - w * S.z, S.x + dx)); S.y = Math.min(0, Math.max(h - h * S.z, S.y + dy));
+  const zl = st.querySelector(".zl"); zl.style.transform = S.z === 1 ? "" : `translate(${S.x}px,${S.y}px) scale(${S.z})`;
+  zl.style.setProperty("--z", Math.sqrt(S.z).toFixed(3)); // lines thicken a little as you zoom, not eight times
+  st.classList.toggle("zoomed", S.z > 1.01);
+  const b = st.querySelectorAll(".zctl button"); if (b.length) { b[0].disabled = S.z >= 8; b[1].disabled = S.z <= 1; }
+  const sc = st.querySelector(".scale"); if (sc && st.dataset.mi) sc.innerHTML = scaleBar(+st.dataset.mi / S.z);
+  scaleStage(st); closePop(st);
+}
+document.addEventListener("click", e => { const b = e.target.closest(".zctl button"); if (!b) return;
+  const st = b.closest(".stage"); zoomTo(st, (st._z?.z || 1) * (+b.dataset.zoom > 0 ? 2 : .5)); track("zoom"); });
+document.addEventListener("wheel", e => { const st = e.target.closest?.(".stage.zoomable"); if (!st) return;
+  if (!e.ctrlKey && !e.metaKey && !st.closest(".sheet")) return; // the page scrolls; pinch or the open sheet zooms
+  e.preventDefault(); const r = st.getBoundingClientRect();
+  zoomTo(st, (st._z?.z || 1) * Math.exp(-e.deltaY * (e.ctrlKey ? .012 : .0025)), e.clientX - r.left, e.clientY - r.top); }, {passive: false});
+document.addEventListener("dblclick", e => { const st = e.target.closest?.(".stage.zoomable"); if (!st || e.target.closest(".zctl,.mpop,.expand")) return;
+  const r = st.getBoundingClientRect(); zoomTo(st, (st._z?.z || 1) * 2, e.clientX - r.left, e.clientY - r.top); });
+const touches = new Map(); let drag = null;
+document.addEventListener("pointerdown", e => { const st = e.target.closest?.(".stage.zoomable"); if (!st || e.target.closest(".zctl,.mpop,.expand")) return;
+  touches.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  drag = {st, x: e.clientX, y: e.clientY, moved: 0, d: null};
+  if (touches.size === 2) { const [a, b] = [...touches.values()]; drag.d = Math.hypot(a.x - b.x, a.y - b.y); drag.z = st._z?.z || 1; }
+});
+addEventListener("pointermove", e => { if (!drag || !touches.has(e.pointerId)) return;
+  const prev = touches.get(e.pointerId); touches.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  const st = drag.st, r = st.getBoundingClientRect();
+  if (touches.size === 2 && drag.d) { const [a, b] = [...touches.values()];
+    zoomTo(st, drag.z * Math.hypot(a.x - b.x, a.y - b.y) / drag.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); drag.moved = 99; return; }
+  drag.moved += Math.abs(e.clientX - prev.x) + Math.abs(e.clientY - prev.y);
+  if ((st._z?.z || 1) > 1 && drag.moved > 3) { st.classList.add("panning"); panBy(st, e.clientX - prev.x, e.clientY - prev.y); }
+});
+const endDrag = e => { touches.delete(e.pointerId); if (!touches.size && drag) { drag.st.classList.remove("panning"); setTimeout(() => drag = touches.size ? drag : null); } };
+addEventListener("pointerup", endDrag); addEventListener("pointercancel", endDrag);
+const PROP_NAMES = {n: "Name", c: "Category", route: "Road", where: "Count location"};
+function closePop(st) { (st?.parentNode || document).querySelectorAll(".mpop").forEach(p => p.remove()); }
+document.addEventListener("click", e => {
+  if (e.target.closest(".mpop .x")) { closePop(); return; }
+  if (e.target.closest(".mpop")) return;
+  const hit = e.target.closest(".stage [data-i]"); const st = hit?.closest(".stage");
+  if (!hit || (drag && drag.moved > 6)) { if (!e.target.closest(".zctl")) closePop(); return; }
+  const m = R.maps?.[st.dataset.mapId], f = m?.features[+hit.dataset.i]; if (!f) return;
+  closePop(); hideTip();
+  const kind = (m.legend || []).find(x => x.s === f.s)?.l || "";
+  const vals = new Set([f.l || ""]);
+  const props = Object.entries(f.p || {}).filter(([k, v]) => v !== "" && v != null && !vals.has(String(v)) && vals.add(String(v)));
+  const title = f.l || f.p?.n || kind || "Map feature";
+  const rows = props.map(([k, v]) => `<div><dt>${esc(PROP_NAMES[k] || k)}</dt><dd>${esc(typeof v === "number" ? v.toLocaleString("en-US") : String(v))}</dd></div>`).join("");
+  const pop = document.createElement("div"); pop.className = "mpop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", title);
+  pop.innerHTML = `<button class="x" aria-label="Close">✕</button><b>${esc(title)}</b>${kind && kind !== title ? `<span class="k"><i style="background:${swatch(f.s)}"></i>${esc(kind)}</span>` : ""}${rows ? `<dl>${rows}</dl>` : ""}`;
+  if (st.clientWidth < 520) { pop.classList.add("dock"); st.after(pop); track("feature"); return; } // phones: a card under the map
+  st.appendChild(pop);
+  const r = st.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let x = e.clientX - r.left + 12, y = e.clientY - r.top - ph / 2;
+  if (x + pw > r.width - 8) x = e.clientX - r.left - pw - 12;
+  pop.style.left = Math.max(8, x) + "px"; pop.style.top = Math.min(r.height - ph - 8, Math.max(8, y)) + "px";
+  track("feature");
 });
 const sheet = $("#sheet");
 function openSheet(id, from) {
