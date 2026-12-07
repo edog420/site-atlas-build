@@ -362,7 +362,7 @@ footer{padding:48px 0 72px;color:var(--ink-3);font-size:12px;line-height:1.5;bor
 /* customization */
 .brandl{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 18px;font-size:14px;color:var(--ink-2)}.brandl img{height:34px;max-width:160px;object-fit:contain}.brandl b{color:var(--ink);font-weight:600}
 .cnote{max-width:640px;margin:22px auto 0;text-align:center;padding:16px 20px;border-radius:18px;background:var(--fill-2);font-size:15px;line-height:1.5}.cnote p{margin:0;white-space:pre-wrap}.cnote span{display:block;margin-top:8px;font-size:12px;color:var(--ink-2)}
-.onote{margin:0 0 22px;padding:14px 18px;border-radius:16px;border-left:3px solid var(--blue);background:var(--fill-2);max-width:760px}.onote span{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}.onote p{margin:4px 0 0;font-size:15px;line-height:1.5;white-space:pre-wrap}
+.onote{margin:0 0 22px;padding:14px 18px;border-radius:16px;border-left:3px solid var(--blue);background:var(--fill-2);max-width:760px}.onote span{font-size:13px;font-weight:600;color:var(--blue)}.onote p{margin:4px 0 0;font-size:15px;line-height:1.5;white-space:pre-wrap}
 .onote-s{border-left:2px solid var(--blue);padding-left:10px;font-style:italic}
 .cus{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);z-index:66;background:light-dark(rgba(255,255,255,.94),rgba(28,28,30,.94));backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-left:1px solid var(--hair-2);transform:translateX(102%);transition:transform .4s var(--ease);display:flex;flex-direction:column}
 .cus.on{transform:none}
@@ -370,7 +370,7 @@ footer{padding:48px 0 72px;color:var(--ink-3);font-size:12px;line-height:1.5;bor
 .cus .ch h4{font:600 24px var(--display);letter-spacing:-.03em;margin:0}
 .cus .cb{flex:1;overflow:auto;padding:6px 22px 30px}
 .cus .cf{padding:12px 22px;border-top:1px solid var(--hair-2);display:flex;gap:8px;align-items:center}.cus .cf .st{flex:1;font-size:12px;color:var(--ink-2)}
-.cus h5{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);margin:24px 0 10px}
+.cus h5{font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin:26px 0 10px}
 .cus label.f{display:block;font-size:12px;color:var(--ink-2);margin:0 0 10px}
 .cus input[type=text],.cus textarea{display:block;width:100%;margin-top:4px;padding:9px 12px;border-radius:10px;border:1px solid var(--hair-2);background:light-dark(#fff,rgba(255,255,255,.06));color:var(--ink);font:inherit;font-size:14px}
 .cus textarea{min-height:70px;resize:vertical}
@@ -751,11 +751,13 @@ const compsPerAcre = () => { if (!rok("land_comps")) return null; const m = (RS(
 const INDEX = [];   // {chapter, id, q, a}
 let CUR = "";
 /* Owner customization: what shows, in what order, branding and words. Saved in the db doc custom/report, read by every viewer. */
-const CFG0 = {hidden: ["atlas"], order: [], notes: {}, client: "", firm: "", logo: "", accent: "", title: "", headline: "", cover_note: "", preset: ""};
+const CFG0 = {hidden: [], order: [], notes: {}, client: "", firm: "", logo: "", accent: "", title: "", headline: "", cover_note: "", preset: ""};
 let CFG = {...CFG0};
 let CHAPS = [];     // chapters as built: {id, name}
 const ALL = [];     // every section that could show: {chapter, id, lab}
-const hid = id => CFG.hidden.includes(id);
+// The question index is off unless the owner turns it on (the top nav already does its job): stored as "show:atlas".
+const OPT_IN = new Set(["atlas"]);
+const hid = id => OPT_IN.has(id) ? !CFG.hidden.includes("show:" + id) : CFG.hidden.includes(id);
 const gone = id => hid(id) || ALL.some(x => x.id === id && hid("ch:" + x.chapter));
 const safeLogo = u => typeof u === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : "";
 const brandLine = () => (CFG.client || CFG.firm || safeLogo(CFG.logo)) ? `<div class="brandl">${safeLogo(CFG.logo) ? `<img src="${safeLogo(CFG.logo)}" alt="${esc(CFG.firm || "Logo")}">` : ""}<span>${CFG.client ? `Prepared for <b>${esc(CFG.client)}</b>` : ""}${CFG.client && CFG.firm ? " by " : ""}${CFG.firm ? (CFG.client ? esc(CFG.firm) : `Prepared by <b>${esc(CFG.firm)}</b>`) : ""}</span></div>` : "";
@@ -1419,6 +1421,7 @@ function setupCustomize() {
     if (t.classList.contains("nm")) { t.closest(".chr").classList.toggle("open"); return; }
   });
   p.addEventListener("change", e => { const t = e.target;
+    if (t.dataset.tg && OPT_IN.has(t.dataset.tg)) { const k = "show:" + t.dataset.tg; CFG.hidden = CFG.hidden.filter(x => x !== k); if (t.checked) CFG.hidden.push(k); CFG.preset = ""; return changed(); }
     if (t.dataset.tg) { const k = t.dataset.tg; CFG.hidden = CFG.hidden.filter(x => x !== k); if (!t.checked) CFG.hidden.push(k); CFG.preset = ""; t.closest(".chr")?.classList.toggle("off", k.startsWith("ch:") && !t.checked); return changed(); }
     if (t.id === "acC") { CFG.accent = t.value; return changed(); }
     if (t.id === "logoF" && t.files[0]) readLogo(t.files[0]).then(u => { if (u) { CFG.logo = u; changed(); } else $("#cusSt").textContent = "That image could not be used."; });
