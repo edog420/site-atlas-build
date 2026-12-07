@@ -758,6 +758,10 @@ CITIES = [
 ]
 
 
+KEY_CITIES = ("Asheville", "Charlotte", "Knoxville")          # always shown, with miles
+KEY_AIRPORTS = ("AVL", "GSP", "CLT", "TYS")
+
+
 def access(ctx):
     """Drive distance to hospitals, airports, big cities and the nearest interstate."""
     c, ms = ctx["site"]["center"], ctx["maps"]
@@ -778,13 +782,19 @@ def access(ctx):
     hosp.sort(key=lambda h: h["crow_mi"])
     hosp = hosp[:10]
     ap = [{"code": a, "name": n, "lon": x, "lat": y, "size": s, "crow_mi": hav_mi(c["lat"], c["lon"], y, x)} for a, n, x, y, s in AIRPORTS]
-    ap.sort(key=lambda a: a["crow_mi"]); ap = ap[:6]
+    ap.sort(key=lambda a: a["crow_mi"])
+    ap = [a for i, a in enumerate(ap) if i < 4 or (a["code"] in KEY_AIRPORTS and a["crow_mi"] < 220)]
+    for a in ap:
+        a["key"] = a["code"] in KEY_AIRPORTS
     ci = [{"name": n, "lon": x, "lat": y, "crow_mi": hav_mi(c["lat"], c["lon"], y, x)} for n, x, y in CITIES]
     ci = [x for x in ci if x["crow_mi"] > 2]
     ci.sort(key=lambda x: x["crow_mi"]); ci = ci[:8]
-    for must in ("Asheville", "Charlotte", "Knoxville"):
+    for x in ci:
+        x["key"] = x["name"] in KEY_CITIES
+    for must in KEY_CITIES:
         if not any(x["name"] == must for x in ci):
             m = next(x for x in [{"name": n, "lon": xx, "lat": yy, "crow_mi": hav_mi(c["lat"], c["lon"], yy, xx)} for n, xx, yy in CITIES] if x["name"] == must)
+            m["key"] = True
             ci.append(m)
     # interstate access: nearest interchange on each interstate (junction node, then the motorway it sits on)
     ix = []
@@ -819,7 +829,13 @@ def access(ctx):
         p["drive_min"] = round(mn) if mn else None
         p["crow_mi"] = round(p["crow_mi"], 1)
     out = {"hospitals": hosp, "airports": ap, "cities": sorted(ci, key=lambda x: x["crow_mi"]), "interstate": ix}
-    ms.new("access", "Access", frame(c["lon"], c["lat"], 75), "light")
+    from .maps import W as _MW, H as _MH
+    def need(x):  # half-height in miles that keeps the point (and its label) inside the frame
+        dy = abs(x["lat"] - c["lat"]) * 69.0
+        dx = abs(x["lon"] - c["lon"]) * 69.172 * math.cos(math.radians(c["lat"]))
+        return max(dy, dx / (_MW / _MH)) * 1.18 + 6
+    reach = max([60] + [need(x) for x in out["cities"] + ap if x.get("key")])
+    ms.new("access", "Access", frame(c["lon"], c["lat"], min(reach, 160)), "light")
     ms.raster("access", "Highways", BASES["transport"], opacity=0.7)
     ms.raster("access", "Labels", BASES["light_ref"])
     for a in ap:

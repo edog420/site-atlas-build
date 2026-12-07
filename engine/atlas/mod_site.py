@@ -252,7 +252,22 @@ def flood(ctx):
             panel = {"panel": a.get("FIRM_PAN"), "effective": time.strftime("%Y-%m-%d", time.gmtime(eff / 1000)) if isinstance(eff, (int, float)) else eff}
     except Exception:
         pass
-    bb = frame_for_rings(rings, pad=1.2, min_miles=0.45) if rings else frame(c["lon"], c["lat"], 0.5)
+    # New maps on the way? FEMA publishes preliminary (proposed) and pending (adopted, not yet effective) studies separately.
+    upcoming = None
+    PP = "https://hazards.fema.gov/arcgis/rest/services/PrelimPending"
+    try:
+        for stage, url, fld in (("pending", f"{PP}/Pending_NFHL/MapServer/0", "EFF_DATE"), ("preliminary", f"{PP}/Prelim_NFHL/MapServer/0", "PRELM_ISSUE_DATE")):
+            hit = arc_query(url, point=(c["lon"], c["lat"]), fields="*", timeout=40, ttl=7 * 86400)
+            if hit:
+                a = hit[0]["attributes"]
+                d = a.get(fld)
+                upcoming = {"stage": stage, "date": time.strftime("%Y-%m-%d", time.gmtime(d / 1000)) if isinstance(d, (int, float)) else d, "study": a.get("DFIRM_ID")}
+                break
+        if upcoming is None:
+            upcoming = {"stage": "none"}
+    except Exception:
+        upcoming = None  # could not check
+    bb = frame_for_rings(rings, pad=0.9, min_miles=0.3) if rings else frame(c["lon"], c["lat"], 0.5)
     ms.new("flood", "Flood zones", bb, "imagery")
     ms.raster("flood", "Roads", BASES["transport"], opacity=0.7)
     if not ms.raster("flood", "FEMA flood zones", NFHL, layers="show:28", opacity=0.75):
@@ -291,8 +306,8 @@ def flood(ctx):
     near = sorted({round(b["ft"], 1) for b in bfe_lines if b["dist_ft"] <= 600})
     if not bfe and near:
         bfe = near
-    add_parcel(ms, "flood", ctx, "parcel-light")
-    data = {"shares": shares, "sfha_pct": sfha, "in_sfha": sfha > 0, "bfe_ft": bfe, "firm": panel,
+    add_parcel(ms, "flood", ctx)
+    data = {"shares": shares, "sfha_pct": sfha, "in_sfha": sfha > 0, "bfe_ft": bfe, "firm": panel, "upcoming_maps": upcoming,
             "bfe_lines": sorted(bfe_lines, key=lambda b: b["dist_ft"])[:6],
             "zone_names": {k: v for k, v in ZONE_NAMES.items()}}
     return R(data=data, sources=[S(src_name, "https://msc.fema.gov/portal/home", panel.get("effective"))])

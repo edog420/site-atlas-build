@@ -7,6 +7,7 @@ from .reliability import annotate
 from .insights import build as build_insights
 from .check import run_checks, main as check_main
 import os
+import shutil
 import re
 import sys
 import time
@@ -258,6 +259,8 @@ def main(argv=None):
     cl = sub.add_parser("match", help="rank clients from any spreadsheet against a report")
     cl.add_argument("dir"); cl.add_argument("file"); cl.add_argument("--map", help="JSON column mapping to override the guess")
     cl.add_argument("--out", help="where to write matches.json (default: next to the clients file)")
+    pd = sub.add_parser("pdf", help="render the report to a vector PDF (report.pdf) from its print styles")
+    pd.add_argument("dir")
     hb = sub.add_parser("hub", help="update the owner's hub")
     hs = hb.add_subparsers(dest="hub_cmd", required=True)
     x = hs.add_parser("add"); x.add_argument("dir"); x.add_argument("--url")
@@ -267,6 +270,13 @@ def main(argv=None):
     if a.cmd == "hub":
         from .hub import cli as hub_cli
         return hub_cli(a)
+    if a.cmd == "pdf":
+        import subprocess
+        tpl = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "web", "report", "index.html")
+        if os.path.exists(tpl):
+            shutil.copy(tpl, os.path.join(a.dir, "index.html"))  # print from the current template
+        js = os.path.join(os.path.dirname(tpl), "..", "..", "scripts", "render_pdf.js")
+        sys.exit(subprocess.call(["node", os.path.normpath(js), a.dir]))
     if a.cmd == "check":
         sys.exit(check_main(a.dir))
     if a.cmd == "mls":

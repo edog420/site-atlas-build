@@ -256,6 +256,9 @@ tbody tr{transition:background .2s}
 .br{display:grid;grid-template-columns:minmax(70px,10em) minmax(0,1fr) 4.6em;gap:12px;align-items:center;font-size:13px}
 .br .t{height:8px;background:var(--fill-2);border-radius:999px;overflow:hidden}
 .br .t i{display:block;height:100%;background:var(--blue);border-radius:999px;transition:width .6s var(--ease)}
+.rk .t{position:relative;overflow:visible}.rk .t i{position:relative}.rk .t .m{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink);opacity:.5}
+.rk .over .t i{border-radius:999px 2px 2px 999px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 10px),transparent calc(100% - 10px),transparent calc(100% - 6px),#000 calc(100% - 6px))}
+.rkcap{font-size:12px;color:var(--ink-2);margin-top:10px;display:flex;align-items:center;gap:6px}.rkcap i{display:inline-block;width:2px;height:12px;background:var(--ink);opacity:.5;border-radius:1px}
 .br em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:500;white-space:nowrap}
 .seg{display:inline-flex;background:var(--fill-2);border-radius:999px;padding:2px}
 .seg button{border:0;background:transparent;padding:5px 14px;border-radius:999px;font-size:13px;cursor:pointer;color:var(--ink-2);min-height:30px;transition:background .2s,color .2s}
@@ -339,9 +342,9 @@ body.pdf .zctl,body.pdf .mpop{display:none!important}
 .calc .inp{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:12px;padding:6px 0}
 .calc .inp b{font:600 13px var(--sans);margin:0;text-align:right}.calc>.note{font-size:12px;margin:0 0 4px}.calc .inp em{grid-column:1/-1;font-style:normal;color:var(--ink-3)}
 /* sources */
-.src{margin-top:20px;font-size:12px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:4px 16px;letter-spacing:-.005em}
+.src{margin-top:20px;font-size:12.5px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:4px 16px;letter-spacing:-.005em}
 .src a{color:var(--ink-3)}.src a:hover{color:var(--blue)}.src>span{display:inline-flex;align-items:center;gap:6px}
-.rel{display:inline-flex;gap:2px;vertical-align:middle}.rel i{width:4px;height:10px;border-radius:2px;background:var(--fill-2)}.rel.rhi i.on{background:var(--green)}.rel.rmid i.on{background:var(--orange)}.rel.rlo i.on{background:var(--red)}
+.rel{display:inline-flex;gap:2px;vertical-align:middle}.rel i{width:4px;height:10px;border-radius:2px;background:var(--fill-2)}.rel.rhi i.on{background:var(--green)}.rel.rmid i.on{background:var(--ink-3)}.rel.rlo i.on{background:var(--amber)}
 footer{padding:48px 0 72px;color:var(--ink-3);font-size:12px;line-height:1.5;border-top:1px solid var(--hair-2)}
 /* owner insights drawer */
 .ins{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);z-index:65;background:light-dark(rgba(255,255,255,.9),rgba(28,28,30,.9));backdrop-filter:saturate(180%) blur(24px);border-left:1px solid var(--hair-2);transform:translateX(102%);transition:transform .35s var(--ease);overflow:auto;padding:22px}
@@ -352,7 +355,7 @@ footer{padding:48px 0 72px;color:var(--ink-3);font-size:12px;line-height:1.5;bor
 .vlist{margin-top:10px;display:grid;gap:4px;font-size:12px;color:var(--ink-2)}.vlist div{display:grid;grid-template-columns:1fr 60px 44px;gap:8px}.vlist div span:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 .vw .meta{font-size:12px;color:var(--ink-2);margin:2px 0 10px}
 .loading{display:grid;place-items:center;height:70vh;color:var(--ink-3);font-size:15px}
-.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal{opacity:0;transition:opacity .6s var(--ease)}
 .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
 /* customization */
@@ -405,9 +408,12 @@ body.pdf .band,body.pdf .chap{padding-top:48px;padding-bottom:48px}
  :root{color-scheme:light!important}body{font-size:12px}
  .gnav,.expand,.maptools,.hero .acts,.go,.ins,.sheet,.tip,details.more>summary{display:none!important}
  details.more>.in{display:grid!important}
- .reveal{opacity:1!important;transform:none!important}
+ .reveal{opacity:1!important;transform:none!important;transition:none!important}
+ .specs{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr}.specs .spec b{font-size:22px!important}
+ h2,h3,h4,.sub-h,.band-head{break-after:avoid}
+ .bento>*,.stats>*,.hstats,.hstats>*,.cmp,.scorecard,.pros>div,table tr,figure{break-inside:avoid}
  .band,.chap{padding:24px 0!important}.sec{break-inside:avoid;padding:20px 0}.tile,.mini,.chapcard,.panel{break-inside:avoid}
- .hero{padding-top:0}.band.alt{background:#f5f5f7!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .hero{padding-top:0;break-after:page}.band.alt{background:#f5f5f7!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .chap{break-before:page}}
 
 </style>
@@ -701,6 +707,15 @@ function colChart(items, {fmt = fi, stack = null} = {}) {
 }
 const bars = (items, fmt = v => pct(v), max = null) => { const hi = max || Math.max(...items.map(i => +i.v || 0)) || 1;
   return `<div class="bars">${items.map(i => `<div class="br" data-tip="${esc(i.l + ": " + (i.tip || fmt(i.v)))}"><span>${esc(i.l)}</span><div class="t"><i style="width:${Math.max(1, (+i.v || 0) / hi * 100).toFixed(1)}%${i.c ? ";background:" + i.c : ""}"></i></div><em>${esc(fmt(i.v))}</em></div>`).join("")}</div>`; };
+// Ranked bars: high to low, a median line, and a capped scale so one outlier doesn't flatten the rest (its bar shows a break).
+const rankBars = (items, fmt) => { items = items.filter(i => num(i.v) !== null).sort((a, b) => b.v - a.v); if (!items.length) return "";
+  items = items.map(i => /^HUD |benchmark|leasing up/i.test(i.l) ? {...i, ref: true, c: "var(--ink-3)"} : i);  // benchmarks are drawn grey and kept out of the median
+  const vs = items.filter(i => !i.ref).map(i => +i.v), n = vs.length;
+  const all = items.map(i => +i.v); if (!n) return bars(items, fmt);
+  const med = n % 2 ? [...vs].sort((a, b) => a - b)[(n - 1) / 2] : ([...vs].sort((a, b) => a - b)[n / 2 - 1] + [...vs].sort((a, b) => a - b)[n / 2]) / 2;
+  let cap = Math.max(...all); if (n >= 3 && vs[0] > 2.5 * med && vs[0] > 1.6 * vs[1]) cap = Math.max(vs[1] * 1.15, med * 1.5, ...items.filter(i => i.ref).map(i => +i.v));
+  const mp = (med / cap * 100).toFixed(1);
+  return `<div class="bars rk">${items.map(i => `<div class="br${+i.v > cap ? " over" : ""}" data-tip="${esc(i.l + ": " + (i.tip || fmt(i.v)))}"><span>${esc(i.l)}</span><div class="t"><i style="width:${Math.max(1, Math.min(100, +i.v / cap * 100)).toFixed(1)}%${i.c ? ";background:" + i.c : ""}"></i><b class="m" style="left:${mp}%"></b></div><em>${esc(fmt(i.v))}</em></div>`).join("")}</div><p class="rkcap"><i></i>Median ${esc(fmt(med))}${items.some(i => i.ref) ? ", grey bars are left out of it" : ""}${cap < Math.max(...all) ? ". The top bar is cut short so the rest stay readable" : ""}</p>`; };
 const spark = (vals) => { vals = vals.filter(v => num(v) !== null).map(Number); if (vals.length < 2) return "";
   const W = 240, H = 56, lo = Math.min(...vals), hi = Math.max(...vals), sp = hi - lo || 1;
   const X = i => i * W / (vals.length - 1), Y = v => 4 + (hi - v) / sp * (H - 8);
@@ -712,7 +727,7 @@ const ring = (p, c = "var(--blue)", size = 64, lab = "") => { const r = size / 2
 const distViz = (feet, max = 5280, marks = ["Site", "1 mi"]) => { const p = Math.min(100, feet / max * 100);
   return `<div class="distv"><div class="ln"></div><div class="lnf" style="width:calc(${p}% - 12px * ${p / 100})"></div><i class="a"></i><i class="b" style="left:calc(${p}% - 12px * ${p / 100})"></i><div class="ticks"><span>${marks[0]}</span><span>${marks[1]}</span></div></div>`; };
 const segbar = parts => `<div class="segbar">${parts.filter(p => p.v > 0).map(p => `<i style="flex:${p.v};background:${p.c}" data-tip="${esc(p.l + ": " + pct(p.v))}"></i>`).join("")}</div><div class="seglab">${parts.filter(p => p.v > 0).map(p => `<span style="--c:${p.c}">${esc(p.l)} ${pct(p.v)}</span>`).join("")}</div>`;
-const pips = (n, of = 5) => `<div class="pips">${Array.from({length: of}, (_, i) => `<i class="${i < n ? "on" : ""}"${i < n ? ` style="background:${n >= 4 ? "var(--green)" : n === 3 ? "var(--blue)" : "var(--orange)"}"` : ""}></i>`).join("")}</div>`;
+const pips = (n, of = 5) => `<div class="pips">${Array.from({length: of}, (_, i) => `<i class="${i < n ? "on" : ""}"${i < n ? ` style="background:${n >= 4 ? "var(--green)" : n === 3 ? "var(--ink-3)" : n === 2 ? "var(--amber)" : "var(--red)"}"` : ""}></i>`).join("")}</div>`;
 const minibars = vals => { const hi = Math.max(...vals.map(v => +v || 0)) || 1; return `<div class="minibars">${vals.map(v => `<i style="height:${Math.max(4, (+v || 0) / hi * 100)}%"></i>`).join("")}</div>`; };
 const toneTag = t => t && t !== "neutral" ? `<span class="tone ${t}"><i></i>${{good: "Good", watch: "Watch", bad: "Concern"}[t]}</span>` : "";
 const chev = `<svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 6.5 6.5 1.5 11.5"/></svg>`;
@@ -735,7 +750,7 @@ const compsPerAcre = () => { if (!rok("land_comps")) return null; const m = (RS(
 const INDEX = [];   // {chapter, id, q, a}
 let CUR = "";
 /* Owner customization: what shows, in what order, branding and words. Saved in the db doc custom/report, read by every viewer. */
-const CFG0 = {hidden: [], order: [], notes: {}, client: "", firm: "", logo: "", accent: "", title: "", headline: "", cover_note: "", preset: ""};
+const CFG0 = {hidden: ["atlas"], order: [], notes: {}, client: "", firm: "", logo: "", accent: "", title: "", headline: "", cover_note: "", preset: ""};
 let CFG = {...CFG0};
 let CHAPS = [];     // chapters as built: {id, name}
 const ALL = [];     // every section that could show: {chapter, id, lab}
@@ -764,7 +779,9 @@ function research(k, lab, {vis = ""} = {}) {
   const r = RS(k); if (!rok(k)) return "";
   let b = "", d = "";
   if (r.chart?.items?.length) { const u = r.chart.unit || ""; const f = v => u === "$" ? usd(v) : u === "%" ? pct(v) : fi(v) + (u ? " " + u : "");
-    b += `<div class="panel"><h4>${esc(r.chart.label || "")}</h4>${bars(r.chart.items.map(i => ({l: i.label, v: i.value})), f)}</div>`; }
+    b += `<div class="panel"><h4>${esc(r.chart.label || "")}</h4>${(r.chart.items.length >= 3 && r.chart.rank !== false) ? rankBars(r.chart.items.map(i => ({l: i.label, v: i.value})), f) : bars(r.chart.items.map(i => ({l: i.label, v: i.value})), f)}</div>`; }
+  for (const c of (r.charts || []).filter(c => c.items?.length)) { const u = c.unit || ""; const f = v => u === "$" ? usd(v) : u === "%" ? f1(v) + "%" : fi(v) + (u ? " " + u : "");
+    b += `<div class="panel"><h4>${esc(c.label || "")}${c.note ? ` <small>${esc(c.note)}</small>` : ""}</h4>${c.items.length >= 3 && c.rank !== false ? rankBars(c.items.map(i => ({l: i.label, v: i.value, tip: i.tip})), f) : bars(c.items.map(i => ({l: i.label, v: i.value, tip: i.tip})), f)}</div>`; }
   for (const t of (r.tables || (r.table ? [r.table] : []))) {
     const cols = t.columns.map((c, i) => ({l: c, n: (t.numeric || []).includes(i)}));
     d += table(cols, t.rows.map(row => row.map(v => { const u = typeof v === "object" && v ? safeUrl(v.url) : null; return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(v.text)}</a>` : esc(v); })), {title: t.title});
@@ -883,6 +900,10 @@ function build() {
   const density = zr.data?.density_units_per_acre ?? zr.density_units_per_acre ?? (IN.unit_yield ? IN.unit_yield.value / acres : null);
   const TITLE = CFG.title || R.meta.title;
   document.title = TITLE + (CFG.firm ? " · " + CFG.firm : " · Site Atlas");
+  // Nearest towns plus the key cities and airports (always shown, as the owner asked).
+  const accCities = () => { const cs = (ac.cities || []).filter(c => c.drive_min); return cs.filter((c, i) => i < 3 || c.key || ["Charlotte", "Knoxville", "Asheville"].includes(c.name)); };
+  const accAirports = () => { const as = (ac.airports || []).filter(a => a.drive_min); return as.filter((a, i) => i < 1 || a.key || ["AVL", "GSP", "CLT", "TYS"].includes(a.code)); };
+  const fmtMin = m => m == null ? "–" : m >= 90 ? `${Math.floor(m / 60)} h ${String(Math.round(m % 60)).padStart(2, "0")} min` : fi(m) + " min";
   const interstate = (ac.interstate || [])[0], airport = (ac.airports || [])[0], city = (ac.cities || []).find(c => c.name === "Asheville") || (ac.cities || [])[0];
 
   /* hero */
@@ -963,6 +984,7 @@ function build() {
   const risk = [
     ok("flood") ? sec("flood", "Flood", fl.in_sfha ? `${pct(fl.sfha_pct)} of the site is in the 100-year floodplain` : "Outside the 100-year floodplain", {
       vis: mapHTML("flood"), tone: fl.sfha_pct ? (fl.sfha_pct > 20 ? "bad" : "watch") : "good",
+      lede: fl.upcoming_maps ? (fl.upcoming_maps.stage === "none" ? `FEMA has no new flood maps in the works here${fl.firm?.effective ? `, so the ${esc(fl.firm.effective.slice(0, 4))} maps stand` : ""}.` : `FEMA has ${fl.upcoming_maps.stage === "pending" ? "adopted new maps that take effect" : "issued preliminary new maps"}${fl.upcoming_maps.date ? ` (${esc(fmtDate(fl.upcoming_maps.date))})` : ""}. Zones and elevations here may change: check the preliminary maps before relying on these.`) : "",
       stats: [[pct(fl.sfha_pct || 0), "In the 100-year floodplain", fl.sfha_pct ? "watch" : "good"], ...(fl.shares || []).filter(s => !/^X$/.test(s.zone)).slice(0, 1).map(s => [pct(s.pct), "Zone " + s.zone]), (fl.bfe_ft || []).length ? [(fl.bfe_ft.length > 1 ? fi(fl.bfe_ft[0]) + "–" + fi(fl.bfe_ft[fl.bfe_ft.length - 1]) : fi(fl.bfe_ft[0])) + " ft", "Base flood elevation"] : null, fl.firm?.panel ? [esc(fl.firm.panel), "Flood map panel"] : null, fl.firm?.effective ? [fmtDate(fl.firm.effective), "Map effective"] : null].filter(Boolean).slice(0, 4),
       details: (fl.shares || []).length ? `<div class="panel"><h4>Share of the site by flood zone</h4>${bars((fl.shares || []).map(s => ({l: (zn => zn[s.zone] || s.zone)(fl.zone_names || {}), v: s.pct, c: /^X/.test(s.zone) ? "var(--green)" : "var(--blue)"})), pct, 100)}</div>` + ((fl.bfe_lines || []).length ? table([{l: "Base flood elevation line"}, {l: "Datum"}, {l: "From the site", n: 1}], fl.bfe_lines.map(b => [fi(b.ft) + " ft", esc(b.datum || "–"), ft(b.dist_ft)]), {stack: false}) + `<p class="note">Finished floors in the floodplain usually must sit above the base flood elevation, often by 1 to 2 ft. Confirm the freeboard with the local floodplain administrator.</p>` : "") : "",
       sources: S("flood").sources}) : "",
@@ -974,7 +996,7 @@ function build() {
       details: table([{l: "Stream"}, {l: "State class"}, {l: "Distance", n: 1}], (ws.streams || wt.streams || []).slice(0, 6).map(s => [esc(s.name), esc(s.class || "–"), s.crosses || (wt.streams || []).some(w => w.name === s.name && w.crosses) ? "Crosses the site" : mi(s.miles)]), {stack: false}) + table([{l: "Watershed"}, {l: "Class"}, {l: "Area"}, {l: "Distance", n: 1}], (ws.nearest || []).map(w => [esc(w.stream), esc(w.class), esc(w.area), mi(w.miles)]), {stack: false}) + (wt.stream_on_site ? `<p class="note">Streams usually carry riparian buffers. Confirm widths in the local ordinance.</p>` : ""),
       sources: [...(S("water").sources || []), ...(S("watershed").sources || [])]}) : "",
     ok("hazards") || ok("environment") ? sec("risk", "Hazards and contamination", `${esc(hz.nri?.rating || "Moderate")} natural hazard risk${env.of_concern?.length ? `, ${env.of_concern.length} regulated site${env.of_concern.length > 1 ? "s" : ""} of note within a mile` : ", no regulated sites of concern"}`, {
-      vis: `<div class="vis half">${hz.nri ? `<div class="panel"><h4>Top hazards for the county <small>FEMA national percentile</small></h4>${bars((hz.nri.top || []).map(t => ({l: t.hazard, v: t.score, tip: t.rating, c: t.score >= 95 ? "var(--orange)" : "var(--blue)"})), v => fi(v), 100)}</div>` : ""}
+      vis: `<div class="vis half">${hz.nri ? `<div class="panel"><h4>Top hazards here <small>FEMA national percentile, census tract</small></h4>${bars((hz.nri.top || []).map(t => ({l: t.hazard, v: t.score, tip: t.rating, c: /very high/i.test(t.rating || "") ? "var(--red)" : /relatively high/i.test(t.rating || "") ? "var(--amber)" : "var(--blue)"})), v => fi(v), 100)}<p class="note">Colors follow FEMA ratings: amber is relatively high, red is very high. A high percentile with a moderate rating is common for hazards that rarely cause much damage.</p></div>` : ""}
         <div class="panel"><h4>Regulated sites within 1 mile <small>EPA</small></h4>${table([{l: "Facility"}, {l: "Program"}, {l: "Away", n: 1}], (env.of_concern || []).concat((env.all || []).filter(a => !(env.of_concern || []).some(o => o.name === a.name))).slice(0, 6).map(a => { const u = safeUrl(a.url); return [(u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(title(a.name))}</a>` : esc(title(a.name))), esc((a.programs || []).join(", ")), mi(a.miles)]; }), {stack: false})}</div></div>`,
       stats: [hz.nri ? [f1(hz.nri.score), "FEMA risk index, county"] : null, hz.nri ? [esc(hz.nri.resilience || "–"), "Community resilience"] : null, [fi(env.count_1mi), "EPA-listed sites within 1 mi"], [fi((env.of_concern || []).length), "Of concern", (env.of_concern || []).length ? "watch" : "good"]],
       sources: [...(S("hazards").sources || []), ...(S("environment").sources || [])]}) : "",
@@ -1090,9 +1112,10 @@ function build() {
   const rateOf = n => (rated?.ratings || []).find(r => r.name && n && r.name.toLowerCase() === n.toLowerCase());
   const locParts = [
     ok("access") ? sec("access", "Access", interstate?.drive_min ? `${esc(interstate.road)} is ${fi(interstate.drive_min)} minutes away${airport ? `, the airport ${fi(airport.drive_min)}` : ""}` : `${airport ? esc(airport.code || airport.name) + " is " + fi(airport.drive_min) + " minutes away" : "Access"}`, {
-      vis: `<div class="vis two">${mapHTML("access")}<div class="panel"><h4>Drive times</h4>${bars([...(ac.interstate || []).slice(0, 2).map(i => ({l: `${i.road} ${i.name}`, v: i.drive_min})), ...(ac.airports || []).slice(0, 2).map(a => ({l: a.code || a.name, v: a.drive_min, tip: a.name})), ...(ac.cities || []).filter(c => c.drive_min).slice(0, 5).map(c => ({l: c.name, v: c.drive_min})), ...(ac.hospitals || []).filter(h => h.emergency === "yes").slice(0, 1).map(h => ({l: "Emergency room", v: h.drive_min, tip: h.name}))].filter(x => x.v), v => fi(v) + " min")}</div></div>`,
+      vis: `<div class="vis two">${mapHTML("access")}<div class="panel"><h4>Drive times</h4>${bars([...(ac.interstate || []).slice(0, 1).map(i => ({l: `${i.road} ${i.name}`, v: i.drive_min, mi: i.drive_mi})), ...(ac.hospitals || []).filter(h => h.emergency === "yes").slice(0, 1).map(h => ({l: "Emergency room", v: h.drive_min, tip: h.name, mi: h.drive_mi})),
+        ...accCities().map(c => ({l: c.name, v: c.drive_min, mi: c.drive_mi})), ...accAirports().map(a => ({l: a.code || a.name, v: a.drive_min, tip: a.name, mi: a.drive_mi}))].filter(x => x.v).sort((a, b) => a.v - b.v).map(x => ({...x, l: x.mi ? `${x.l} · ${fi(x.mi)} mi` : x.l})), v => fmtMin(v))}</div></div>`,
       stats: [interstate ? [fi(interstate.drive_min) + " min", "To " + interstate.road] : null, airport ? [fi(airport.drive_min) + " min", "To " + (airport.code || "the airport")] : null, city ? [fi(city.drive_min) + " min", "To " + city.name] : null, (ac.hospitals || []).find(h => h.emergency === "yes") ? [fi(ac.hospitals.find(h => h.emergency === "yes").drive_min) + " min", "To an emergency room"] : null],
-      details: table([{l: "Place"}, {l: "Drive", n: 1}, {l: "Miles", n: 1}], [...(ac.interstate || []).map(i => [esc(i.label || i.road), fi(i.drive_min) + " min", f1(i.drive_mi)]), ...(ac.airports || []).slice(0, 4).map(a => [esc(a.name), fi(a.drive_min) + " min", fi(a.drive_mi ?? a.crow_mi)]), ...(ac.hospitals || []).slice(0, 4).map(a => [esc(a.name), fi(a.drive_min) + " min", fi(a.drive_mi ?? a.crow_mi)])], {stack: false}),
+      details: table([{l: "Place"}, {l: "Drive", n: 1}, {l: "Miles", n: 1}], [...(ac.interstate || []).map(i => [esc(i.label || i.road), fi(i.drive_min) + " min", f1(i.drive_mi)]), ...accCities().map(c => [esc(c.name), fmtMin(c.drive_min), fi(c.drive_mi ?? c.crow_mi)]), ...accAirports().map(a => [esc(a.name) + (a.code ? ` (${esc(a.code)})` : ""), fmtMin(a.drive_min), fi(a.drive_mi ?? a.crow_mi)]), ...(ac.hospitals || []).slice(0, 4).map(a => [esc(a.name), fi(a.drive_min) + " min", fi(a.drive_mi ?? a.crow_mi)])], {stack: false}),
       sources: S("access").sources}) : "",
     ok("traffic") && (tr.stations || []).length ? sec("traffic", "Traffic", front ? `${fi(front.aadt)} cars a day on ${esc(roadName(front.route))}${front.feet != null ? `, ${ft(front.feet)} from the site` : ""}` : "Traffic counts", {
       vis: mapHTML("traffic"),
@@ -1115,7 +1138,7 @@ function build() {
     ok("outdoors") ? mini("outdoors", "Parks and trails", fi((od.places || []).length), "parks, trails and places to go within 10 miles", {map: "outdoors",
       details: table([{l: "Place"}, {l: "Kind"}, {l: "Away", n: 1}], (od.places || []).slice(0, 10).map(p => [esc(p.name), esc(p.kind), mi(p.miles)]), {stack: false}), sources: S("outdoors").sources}) : "",
     ok("rail") ? mini("rail", "Rail", mi(rl.nearest_active_miles), `to an active line${rl.nearest_active?.owner ? `, ${esc(rl.nearest_active.owner)}` : ""}`, {map: "rail", tone: S("rail").summary?.tone, sources: S("rail").sources}) : "",
-    ok("walkability") && wk.index != null ? mini("walk", "Walkability", f1(wk.index) + `<small style="font-size:15px;color:var(--ink-2);font-weight:500"> of 20</small>`, esc(wk.band || ""), {viz: meter(wk.index / 20 * 100, wk.index >= 10.5 ? "var(--green)" : wk.index >= 5.8 ? "var(--orange)" : "var(--ink-3)"), sources: S("walkability").sources}) : "",
+    ok("walkability") && wk.index != null ? mini("walk", "EPA walkability index", f1(wk.index) + `<small style="font-size:15px;color:var(--ink-2);font-weight:500"> of 20</small>`, esc(wk.band || "") + ". The EPA National Walkability Index, not a Walk Score", {viz: meter(wk.index / 20 * 100, wk.index >= 10.5 ? "var(--green)" : wk.index >= 5.8 ? "var(--orange)" : "var(--ink-3)"), sources: S("walkability").sources}) : "",
   ];
   chap("location", "06", "Location.", "How people get here, and what they'll find nearby.", locParts, locMinis);
 
@@ -1173,7 +1196,7 @@ function build() {
   if (ok("rail")) chk("rail", "Rail", mi(rl.nearest_active_miles), "to an active line");
   if (ok("landcover")) chk("landcover", "Land cover", esc(lc.top_class || "–"), `the main cover in ${lc.latest_year}`);
   if (ok("soils") && (D("soils").units || []).length) chk("soils", "Soils", esc(D("soils").units[0].symbol), esc(title((D("soils").units[0].name || "").split(",")[0])));
-  if (ok("walkability") && wk.index != null) chk("walk", "Walkability", f1(wk.index) + " / 20", esc(wk.band || ""));
+  if (ok("walkability") && wk.index != null) chk("walk", "EPA walkability index", f1(wk.index) + " / 20", esc(wk.band || ""));
 
   const glance = `<section class="band alt" id="glance" data-sec="glance"><div class="wrap"><div class="band-head"><p class="eyebrow blue">At a glance</p><h2>The answers, first.</h2><p>The questions that decide a site, ranked by how much they matter. Tap any card to see the evidence.</p></div>
     <div class="bento">${T.join("")}</div><h3 class="sub-h">Also checked</h3><div class="also">${CHK.join("")}</div></div></section>`;
@@ -1181,7 +1204,15 @@ function build() {
   /* ---------- the verdict ---------- */
   const check = `<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="var(--green)"/><path d="M5 9.2 7.7 12 13 6.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const warn = `<svg width="18" height="18" viewBox="0 0 18 18"><path d="M7.6 2.3c.6-1.1 2.2-1.1 2.8 0l7 12.4c.6 1.1-.2 2.4-1.4 2.4H2c-1.2 0-2-1.3-1.4-2.4z" fill="var(--amber)"/><path d="M9 6.4v4.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="13.6" r="1.05" fill="#fff"/></svg>`;
-  const verdict = rok("story") ? `<section class="band alt" id="verdict" data-sec="story"><div class="wrap"><div class="band-head"><p class="eyebrow blue">The verdict</p><h2>Why this site works.</h2></div>
+  const verdictTitle = () => {
+    if (story.verdict_title) return story.verdict_title;
+    const sc = story.scores || [], weak = sc.filter(x => x.score <= 2).map(x => x.label.toLowerCase());
+    if (!sc.length || !weak.length) return "Why this site works.";
+    if (weak.length * 2 > sc.length) return "Where this site falls short.";
+    const list = weak.length === 1 ? weak[0] : weak.slice(0, -1).join(", ") + " and " + weak.at(-1);
+    return `It works if ${list} line${weak.length === 1 ? "s" : ""} up.`;
+  };
+  const verdict = rok("story") ? `<section class="band alt" id="verdict" data-sec="story"><div class="wrap"><div class="band-head"><p class="eyebrow blue">The verdict</p><h2>${esc(verdictTitle())}</h2></div>
     <div class="verdict reveal"><div class="body">${(story.paragraphs || []).map(p => `<p>${esc(p)}</p>`).join("")}</div>
     ${(story.scores || []).length ? `<div class="scorecard">${story.scores.map(x => `<div class="score"><b>${esc(x.label)}</b>${pips(x.score)}<em>${x.score}/5</em><span>${esc(x.note || "")}</span></div>`).join("")}</div>` : ""}</div>
     <div class="pros reveal"><div><h4>Strengths</h4><ul>${(story.strengths || []).map(x => `<li>${check}<span>${esc(x)}</span></li>`).join("")}</ul></div><div><h4>Watch</h4><ul>${(story.watch || []).map(x => `<li>${warn}<span>${esc(x)}</span></li>`).join("")}</ul></div></div>
@@ -1207,7 +1238,7 @@ function build() {
     const avg = all.reduce((t, x) => t + (x.reliability?.score || 3), 0) / all.length, top = all.filter(x => (x.reliability?.score || 0) >= 4).length;
     const dist = [5, 4, 3, 2, 1].map(s => ({s, n: all.filter(x => (x.reliability?.score || 0) === s).length}));
     sources = `<section class="band" id="sources" data-sec="sources" data-group="sources"><div class="wrap"><div class="band-head"><p class="eyebrow blue">Sources</p><h2>${all.length} sources. ${top} official or measured.</h2><p>Each source is rated 1 to 5. Five is an official record or a direct measurement. Lower scores are models, surveys or community data.</p></div>
-      <div class="vis two reveal"><div class="panel"><h4>Reliability</h4>${bars(dist.map(d => ({l: d.s + " of 5", v: d.n, c: d.s >= 4 ? "var(--green)" : d.s === 3 ? "var(--amber)" : "var(--red)"})), fi)}</div>
+      <div class="vis two reveal"><div class="panel"><h4>Reliability</h4>${bars(dist.map(d => ({l: d.s + " of 5", v: d.n, c: d.s >= 4 ? "var(--green)" : d.s === 3 ? "var(--ink-3)" : "var(--amber)"})), fi)}</div>
       <div class="panel">${stats([[f1(avg) + "/5", "Average reliability"], [fi(top), "Rated 4 or 5"], [fmtDate(R.meta.updated || R.meta.created), "Data pulled"]]).replace('class="stats"', 'class="stats col" style="margin-top:0"')}</div></div>
       ${more(table([{l: "Source"}, {l: "Reliability"}, {l: "Why"}, {l: "Used in"}], all.map(x => { const u = safeUrl(x.url);
         return [(u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name)) + (x.asOf ? `<br><span class="note">${esc(fmtDate(x.asOf))}</span>` : ""), relMeter(x.reliability) + `<span class="note"> ${esc(x.reliability?.score ?? "–")}</span>`, esc(x.reliability?.why || ""), esc([...x.used].join(", "))]; })), "All sources")}</div></section>`;
@@ -1230,8 +1261,13 @@ function build() {
   const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) document.querySelectorAll("[data-nav]").forEach(a => { const on = a.dataset.nav === e.target.id; a.classList.toggle("on", on);
     if (on) { const n = $("#chapters"); n.scrollTo({left: a.offsetLeft - n.clientWidth / 2 + a.clientWidth / 2}); } }); }, {rootMargin: "-30% 0px -65% 0px"});
   ids.forEach(id => io.observe(document.getElementById(id)));
-  const rv = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); rv.unobserve(e.target); } }, {rootMargin: "0px 0px -8% 0px"});
+  const rv = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); rv.unobserve(e.target); } }, {rootMargin: "50% 0px 50% 0px"});
   document.querySelectorAll(".reveal").forEach(el => rv.observe(el));
+  // Inside a cross-origin frame the observer ignores rootMargin and can miss fast jumps: also check on scroll.
+  let rvq = 0; const rvScan = () => { rvq = 0; const lim = innerHeight * 1.6; document.querySelectorAll(".reveal:not(.in)").forEach(e => { if (e.getBoundingClientRect().top < lim) e.classList.add("in"); }); };
+  addEventListener("scroll", () => { if (!rvq) rvq = requestAnimationFrame(rvScan); }, {passive: true}); addEventListener("resize", rvScan); rvScan();
+  addEventListener("beforeprint", () => document.querySelectorAll(".reveal").forEach(e => e.classList.add("in")));
+  addEventListener("hashchange", () => document.querySelectorAll(".reveal").forEach(e => e.classList.add("in")), {once: true});
   document.addEventListener("toggle", e => { if (e.target.matches?.("details") && e.target.open) { mountFigs(); track("open:" + (e.target.closest("[data-sec]")?.dataset.sec || "")); } }, true);
 }
 /* ---------- tracking ---------- */
@@ -1470,17 +1506,27 @@ async function makePDF(btn) {
 }
 async function setupPDF() {
   let dl = null; try { dl = await claude.use("downloads"); } catch {}
-  if (!dl) return;
   PDFREADY = true;
+  // The engine ships a vector PDF (report.pdf) with each report: selectable text, small, instant. Built in the page only when it is missing.
+  let shipped = null; try { const r = await fetch("report.pdf", {method: "HEAD"}); if (r.ok && /pdf/i.test(r.headers.get("content-type") || "")) shipped = "report.pdf"; } catch {}
+  if (!dl) {  // outside Claude (a shared link opened elsewhere): open the shipped PDF, or the browser's own Save as PDF
+    document.addEventListener("click", e => { if (!e.target.closest("[data-pdf]")) return;
+      if (shipped) { open(shipped, "_blank", "noopener"); return; }
+      document.querySelectorAll(".reveal").forEach(x => x.classList.add("in")); print(); });
+    document.querySelectorAll("[data-pdf]").forEach(b => { b.hidden = false; });
+    return;
+  }
   document.addEventListener("click", async e => { const b = e.target.closest("[data-pdf]"); if (!b) return; {
     if (b.disabled) return; b.disabled = true; const lab = b.querySelector("span") || b, t0 = lab.textContent; lab.textContent = "Preparing";
-    try { const blob = await makePDF(b);
+    try { const blob = (shipped && !CFG_CHANGED() && await fetch(shipped).then(r => r.ok ? r.blob() : null).catch(() => null)) || await makePDF(b);
       await dl.save({filename: (R.meta.title || "site-report").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + ".pdf", data: blob});
       if (view) { view.pdf = (view.pdf || 0) + 1; dirty = true; } } catch (e) { console.warn(e); }
     lab.textContent = t0; b.disabled = false; } });
   document.querySelectorAll("[data-pdf]").forEach(b => { b.hidden = false; });
 }
 window.atlasPDF = makePDF;
+// The shipped PDF shows the default layout; once the owner has customized sections or branding, build it in the page instead.
+const CFG_CHANGED = () => JSON.stringify({...CFG, hidden: [...CFG.hidden].sort()}) !== JSON.stringify({...CFG0, hidden: [...CFG0.hidden].sort()});
 
 let PDFREADY = false;
 fetch("report.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async j => { R = j; setCFG({});

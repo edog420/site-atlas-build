@@ -864,7 +864,11 @@ def apartments(sub: dict, inv: list[dict], obs: dict, fmr: dict | None, market_v
             else:
                 lo, hi = _num(o.get("rent_min")), _num(o.get("rent_max"))
                 basis = o.get("basis") or ("range" if lo and hi else "from")
-                v = (lo + hi) / 2 if lo and hi and basis != "from" else lo or hi
+                # A wide range (premium floors, renovated units, short leases) skews its midpoint high: take its low end, like a "from" price.
+                if lo and hi and basis != "from" and hi > lo * 1.25:
+                    v, basis = lo, "from"
+                else:
+                    v = (lo + hi) / 2 if lo and hi and basis != "from" else lo or hi
                 slo, shi = _num(o.get("sqft_min")), _num(o.get("sqft_max"))
                 sf = (slo + shi) / 2 if slo and shi else slo or shi
             if not v:
@@ -915,6 +919,12 @@ def apartments(sub: dict, inv: list[dict], obs: dict, fmr: dict | None, market_v
             by_bed[b] = {"rent": round(rent), "sqft": round(st.median(sfs)) if sfs else None, "per_sqft": round(rent / st.median(sfs), 2) if sfs else None,
                          "sources": len(fresh_vals), "agreement": agree, "spread_pct": round(spread * 100, 1) if spread is not None else None,
                          "basis": sorted({v["basis"] for v in lead}), "values": fresh_vals}
+        # sanity: a bigger unit should not ask less than a smaller one at the same property
+        for b in sorted(by_bed):
+            nb = by_bed.get(b + 1)
+            if nb and by_bed[b]["rent"] > nb["rent"]:
+                by_bed[b]["agreement"] = nb["agreement"] = "conflict"
+                by_bed[b]["order_flag"] = f"{b}-bed figure is above the {b + 1}-bed figure; recheck the listing"
         p["rents"] = by_bed
         # concessions -> net effective rent
         mf = [(_num(o.get("months_free")), o) for o in obsl if o.get("kind") == "concession" and _num(o.get("months_free"))]
@@ -1202,7 +1212,16 @@ def build_research(sub, apt, com, land, fmr, fmr_src, mv, mv_src, bp, bp_src, hp
         chart = {"label": "Two-bedroom asking rent", "unit": "$", "items": [{"label": p["name"], "value": p["rents"][2]["rent"]} for p in apt["picks"] if 2 in p["rents"]]}
         if fmr and fmr.get("2"):
             chart["items"].append({"label": f"HUD FMR FY{fmr['year']}", "value": fmr["2"]})
-        out["apartment_comps"] = {"status": "done", "headline": head,
+        av_items = [{"label": p["name"] + (" (leasing up)" if p["availability"].get("leaseup") else ""), "value": p["availability"]["pct"],
+                     "tip": f'{p["availability"]["units_listed"]} of {p.get("units")} units listed, {p["availability"].get("source") or ""} {p["availability"].get("asOf") or ""}'.strip()}
+                    for p in apt["picks"] + apt.get("also", []) if p.get("availability")]
+        vac_items = [{"label": p["name"], "value": p["vacancy"]["pct"]} for p in apt["picks"] + apt.get("also", []) if (p.get("vacancy") or {}).get("pct") is not None]
+        charts = []
+        if vac_items:
+            charts.append({"label": "Published vacancy", "unit": "%", "items": vac_items})
+        if av_items:
+            charts.append({"label": "Listed availability", "note": "units advertised ÷ total units, overstates true vacancy", "unit": "%", "items": av_items})
+        out["apartment_comps"] = {"status": "done", "headline": head, "charts": charts,
                                   "summary": f"Five communities picked from {apt['pool']} in county records by how closely they match a new class {sub['klass']} "
                                              f"{sub['product']} project, then by how well their rents are confirmed.",
                                   "metrics": metrics, "chart": chart, "tables": tables, "points": pts, "sources": srcs, "method": "atlas comps"}
@@ -1287,7 +1306,7 @@ def build_research(sub, apt, com, land, fmr, fmr_src, mv, mv_src, bp, bp_src, hp
         srcs += [_src(x.get("source") or "Listing", x["url"], x.get("asOf")) for x in land.get("listings", []) if (x.get("url") or "").startswith("https")]
         lo, hi = land["range_per_acre"]
         out["land_comps"] = {"status": "done",
-                             "headline": f"Land comps point to about {_money(land['indicated_per_acre'], 0)} an acre, {_money(land['indicated_value'])} for the site",
+                             "headline": f"Land comps point to about ${land['indicated_per_acre'] / 1000:.0f}k an acre, about ${land['indicated_value'] / 1000:.0f}k for the site",
                              "summary": f"Six closest-matching vacant land sales from recorded deeds, screened for arm's length, bundled deals and outliers. "
                                         f"Middle range {_money(lo)} to {_money(hi)} an acre.",
                              "metrics": [{"label": "Indicated per acre", "value": _money(land["indicated_per_acre"])},

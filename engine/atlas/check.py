@@ -15,7 +15,7 @@ import os
 import re
 import sys
 
-NUM = re.compile(r"(?<![\w.])\$?\d[\d,]*(?:\.\d+)?\s*(?:%|k|K|M|million|billion)?")
+NUM = re.compile(r"(?<![\w.])(?<!§ )(?<!§)\$?\d[\d,]*(?:\.\d+)?\s*(?:%|k|K|M|million|billion)?")
 SKIP_KEYS = {"sources", "url", "lon", "lat", "geometry", "id", "pin", "alt_pin", "geoid", "maps", "c"}
 
 
@@ -133,8 +133,68 @@ def run_checks(rep: dict) -> dict:
                 if form is not None and form not in known:
                     errors.append({"where": k, "issue": f"The figure '{tok}' is not found anywhere in the report's data. Add it to a sourced table or remove it.",
                                    "text": t[:160]})
+    errors += _consistency(rep)
     return {"errors": errors, "warnings": warnings, "checked": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "passed": not errors}
+
+
+def _prose(rep: dict):
+    """Every sentence of written prose, with the section it sits in."""
+    for k, r in (rep.get("research") or {}).items():
+        if not isinstance(r, dict) or r.get("status") != "done":
+            continue
+        parts = [r.get("headline", ""), r.get("summary", "")] + list(r.get("points", []) or []) + list(r.get("paragraphs", []) or []) \
+            + list(r.get("strengths", []) or []) + list(r.get("watch", []) or []) + [x.get("note", "") for x in r.get("scores", []) or []]
+        for t in parts:
+            for sent in re.split(r"(?<=[.!?])\s+", t or ""):
+                if sent:
+                    yield k, sent
+    for ins in rep.get("insights") or []:
+        for f in ("headline", "read", "text"):
+            if isinstance(ins, dict) and isinstance(ins.get(f), str):
+                yield "insights", ins[f]
+
+
+def _close(a: float, b: float, tol: float = 0.03) -> bool:
+    return abs(a - b) <= tol * max(abs(a), abs(b), 1)
+
+
+def _consistency(rep: dict) -> list[dict]:
+    """The same metric must not show two values across sections (land $/ac, front traffic, stream on site, sewer distance)."""
+    out, sec, res = [], rep.get("sections") or {}, rep.get("research") or {}
+    d = lambda k: ((sec.get(k) or {}).get("data") or {})
+    front = (d("traffic").get("front") or {}).get("aadt")
+    on_site = d("water").get("stream_on_site")
+    sewers = [l["nearest_ft"] for l in d("utilities").get("lines") or [] if l.get("kind") == "sewer" and l.get("nearest_ft")]
+    sewer_ft = min(sewers) if sewers else None
+    comps_ac = (res.get("land_comps") or {}).get("indicated_per_acre") if (res.get("land_comps") or {}).get("status") == "done" else None
+    def bad(where, sent, why):
+        out.append({"where": where, "issue": f"Conflicts with the report's own data: {why}", "text": sent[:160]})
+    for k, t in _prose(rep):
+        low = t.lower()
+        if front:
+            for m in re.finditer(r"([\d,]{3,}) cars a day", t):
+                v = float(m.group(1).replace(",", ""))
+                if re.search(r"front|pass|out front|on (nc|us|sr|i-)", low) and not _close(v, front, 0.01):
+                    bad(k, t, f"{m.group(1)} cars a day, but the count in front of the site is {front:,}.")
+        if on_site is True and re.search(r"stream runs (along|beside|near|next to)|stream (borders|edges)", low):
+            bad(k, t, "says a stream runs along the site, but a mapped stream crosses it.")
+        if on_site is True and re.search(r"\bno (mapped )?streams?\b|stream-free|no water features", low):
+            bad(k, t, "says no stream, but a mapped stream crosses the site.")
+        if on_site is False and re.search(r"stream (crosses|runs through|on) (the )?(site|parcel|property)", low):
+            bad(k, t, "says a stream crosses the site, but none is mapped on it.")
+        if sewer_ft:
+            for m in re.finditer(r"(?<![\d,.])(\d[\d,]*(?:\.\d+)?)\s*(mi|miles?|ft|feet)\b[^.]{0,40}sewer|sewer[^.]{0,40}?(?<![\d,.])(\d[\d,]*(?:\.\d+)?)\s*(mi|miles?|ft|feet)\b", low):
+                num_, unit = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+                v = float(num_.replace(",", "")) * (5280 if unit.startswith("mi") else 1)
+                if "plant" not in low and not _close(v, sewer_ft, 0.12 if unit.startswith("mi") else 0.03):
+                    bad(k, t, f"sewer {num_} {unit}, but the nearest public sewer main is {sewer_ft:,} ft ({sewer_ft / 5280:.1f} mi).")
+        if comps_ac and k == "story":
+            for m in re.finditer(r"\$([\d,]+(?:\.\d+)?)\s*(k)?\s*(an acre|/ac|per acre)", t):
+                v = float(m.group(1).replace(",", "")) * (1000 if m.group(2) else 1)
+                if not _close(v, comps_ac, 0.05) and not re.search(r"broad|every|all (larger|recorded|land)|market|assess|tracts", low):
+                    bad(k, t, f"${v:,.0f} an acre, but the land comps indicate ${comps_ac:,.0f}. Say which measure it is.")
+    return out
 
 
 def main(path: str) -> int:
