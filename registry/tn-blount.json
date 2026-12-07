@@ -33,6 +33,13 @@
  },
  "zoning": [
   {
+   "name": "City of Maryville",
+   "url": "https://services2.arcgis.com/yA8uDYLwXT5AnxTb/arcgis/rest/services/MaryvilleZoningDistrictsAGOL_view/FeatureServer/0",
+   "field": "ZONECLASS",
+   "as_of": "2026-11",
+   "note": "City zoning districts; ZONEDESC has the name."
+  },
+  {
    "name": "Blount County (zoning on assessor record)",
    "url": "https://services3.arcgis.com/NIOS5f3vobGvnGtD/arcgis/rest/services/BlountParcels/FeatureServer/0",
    "field": "ZONING",

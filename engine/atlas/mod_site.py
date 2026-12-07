@@ -268,8 +268,32 @@ def flood(ctx):
         except Exception:
             pass
     ms.legend("flood", "100-year (Zone A, AE)", "flood-100"); ms.legend("flood", "Floodway", "flood-way"); ms.legend("flood", "500-year", "flood-500")
+    # Base flood elevation lines (NFHL layer 16): most AE zones carry the elevation on these lines, not on the zone
+    bfe_lines = []
+    if sfha > 0 or any(s["zone"] in ("A", "AE", "AH", "AO") for s in shares):
+        try:
+            e0 = unmerc(bb[0], bb[1]); e1 = unmerc(bb[2], bb[3])
+            edge = rings[0][:: max(1, len(rings[0]) // 16)] if rings else [(c["lon"], c["lat"])]
+            for f in arc_query(f"{NFHL}/16", env=[*e0, *e1], fields="ELEV,LEN_UNIT,V_DATUM", geometry=True, timeout=90):
+                el = f["attributes"].get("ELEV")
+                ps = arc_paths(f.get("geometry"))
+                if el is None or el <= -9999 or not ps:
+                    continue
+                d_ft = min(dist_to_paths_mi(x, y, ps) for x, y in edge) * 5280
+                datum = f["attributes"].get("V_DATUM") or ""
+                bfe_lines.append({"ft": el, "dist_ft": round(d_ft), "datum": datum})
+                ms.add("flood", "line", [simplify(p, 0.00001) for p in ps], style="bfe", label=f"Base flood elevation {el:,.0f} ft",
+                       props={"Elevation": f"{el:,.1f} ft", "Datum": datum or None, "From site": f"{d_ft:,.0f} ft"})
+            if bfe_lines:
+                ms.legend("flood", "Base flood elevation line", "bfe")
+        except Exception:
+            pass
+    near = sorted({round(b["ft"], 1) for b in bfe_lines if b["dist_ft"] <= 600})
+    if not bfe and near:
+        bfe = near
     add_parcel(ms, "flood", ctx, "parcel-light")
     data = {"shares": shares, "sfha_pct": sfha, "in_sfha": sfha > 0, "bfe_ft": bfe, "firm": panel,
+            "bfe_lines": sorted(bfe_lines, key=lambda b: b["dist_ft"])[:6],
             "zone_names": {k: v for k, v in ZONE_NAMES.items()}}
     return R(data=data, sources=[S(src_name, "https://msc.fema.gov/portal/home", panel.get("effective"))])
 
@@ -318,37 +342,37 @@ def water(ctx):
     px, py = (env[2] - env[0]) * 0.05, (env[3] - env[1]) * 0.05
     box = (env[0] - px, env[1] - py, env[2] + px, env[3] + py)
     clip = lambda rr: [r for r in (clip_ring(simplify(r, 0.000015), box) for r in rr) if len(r) >= 3]
-    try:
-        for f in arc_query(f"{NWI}/0", env=env, fields="WETLAND_TYPE,ATTRIBUTE,ACRES", geometry=True, count=600, timeout=90):
-            rr = clip((f.get("geometry") or {}).get("rings") or [])
-            if rr:
-                a = f["attributes"]
-                ms.add("water", "polygon", rr, style="wetland", label=a.get("WETLAND_TYPE") or "Wetland",
-                       props=attr_props({"Type": a.get("WETLAND_TYPE"), "Code": a.get("ATTRIBUTE"), "Acres": round(a["ACRES"], 2) if a.get("ACRES") else None}))
-                drawn["wetland"] += 1
-    except Exception:
-        pass
-    try:
-        for f in arc_query(f"{NHD}/12", env=env, fields="gnis_name,ftype,areasqkm", geometry=True, count=300, timeout=90):
-            rr = clip((f.get("geometry") or {}).get("rings") or [])
-            if rr:
-                a = f["attributes"]
-                ms.add("water", "polygon", rr, style="waterbody", label=a.get("gnis_name") or "Pond or lake",
-                       props=attr_props({"Name": a.get("gnis_name"), "Acres": round((a.get("areasqkm") or 0) * 247.1, 1) or None}))
-                drawn["waterbody"] += 1
-    except Exception:
-        pass
-    try:
-        for f in arc_query(f"{NHD}/6", env=env, fields="gnis_name,fcode,lengthkm", geometry=True, count=1500, timeout=90):
-            ps = arc_paths(f.get("geometry"))
-            if ps:
-                a = f["attributes"]
-                kind = {46003: "Intermittent stream", 46006: "Perennial stream", 46007: "Ephemeral stream", 55800: "River centerline", 33600: "Canal or ditch", 33400: "Connector"}.get(a.get("fcode"), "Stream")
-                ms.add("water", "line", [simplify(p, 0.000015) for p in ps], style="stream", label=a.get("gnis_name") or kind,
-                       props=attr_props({"Name": a.get("gnis_name"), "Type": kind if kind != "Stream" else None, "Length": f'{a["lengthkm"] * 0.621371:.2f} mi' if a.get("lengthkm") else None}))
-                drawn["stream"] += 1
-    except Exception:
-        pass
+    # The three federal services are slow (USGS can take 45 s for an empty answer): ask all at once and stop waiting after 2 minutes
+    from concurrent.futures import ThreadPoolExecutor, wait
+    asks = {"wetland": (f"{NWI}/0", "WETLAND_TYPE,ATTRIBUTE,ACRES", 600), "waterbody": (f"{NHD}/12", "gnis_name,ftype,areasqkm", 300),
+            "stream": (f"{NHD}/6", "gnis_name,fcode,lengthkm", 1500)}
+    pool = ThreadPoolExecutor(3)
+    futs = {k: pool.submit(arc_query, u, env=env, fields=fl, geometry=True, count=n, timeout=60) for k, (u, fl, n) in asks.items()}
+    wait(list(futs.values()), timeout=120)
+    pool.shutdown(wait=False, cancel_futures=True)
+    got = {k: (f.result() if f.done() and not f.exception() else []) for k, f in futs.items()}
+    for f in got["wetland"]:
+        rr = clip((f.get("geometry") or {}).get("rings") or [])
+        if rr:
+            a = f["attributes"]
+            ms.add("water", "polygon", rr, style="wetland", label=a.get("WETLAND_TYPE") or "Wetland",
+                   props=attr_props({"Type": a.get("WETLAND_TYPE"), "Code": a.get("ATTRIBUTE"), "Acres": round(a["ACRES"], 2) if a.get("ACRES") else None}))
+            drawn["wetland"] += 1
+    for f in got["waterbody"]:
+        rr = clip((f.get("geometry") or {}).get("rings") or [])
+        if rr:
+            a = f["attributes"]
+            ms.add("water", "polygon", rr, style="waterbody", label=a.get("gnis_name") or "Pond or lake",
+                   props=attr_props({"Name": a.get("gnis_name"), "Acres": round((a.get("areasqkm") or 0) * 247.1, 1) or None}))
+            drawn["waterbody"] += 1
+    for f in got["stream"]:
+        ps = arc_paths(f.get("geometry"))
+        if ps:
+            a = f["attributes"]
+            kind = {46003: "Intermittent stream", 46006: "Perennial stream", 46007: "Ephemeral stream", 55800: "River centerline", 33600: "Canal or ditch", 33400: "Connector"}.get(a.get("fcode"), "Stream")
+            ms.add("water", "line", [simplify(p, 0.000015) for p in ps], style="stream", label=a.get("gnis_name") or kind,
+                   props=attr_props({"Name": a.get("gnis_name"), "Type": kind if kind != "Stream" else None, "Length": f'{a["lengthkm"] * 0.621371:.2f} mi' if a.get("lengthkm") else None}))
+            drawn["stream"] += 1
     if not drawn["wetland"]:
         ms.raster("water", "Wetlands", NWI, opacity=0.65)
     if not drawn["stream"] and not drawn["waterbody"]:
@@ -592,8 +616,9 @@ def zoning(ctx):
                 share = [{"code": k, "pct": round(v * 100 / len(pts))} for k, v in cnt.most_common()]
             except Exception:
                 pass
-        hits.append({"jurisdiction": str(a.get(z.get("name_field", "")) or "").strip() or z["name"], "code": str(code).strip(), "split": share, "ordinance": a.get(z.get("link_field", "")) or z.get("code"), "layer": z["url"]})
-        src.append(S(f"{z['name']} zoning", z["url"]))
+        hits.append({"jurisdiction": str(a.get(z.get("name_field", "")) or "").strip() or z["name"], "code": str(code).strip(), "split": share, "ordinance": a.get(z.get("link_field", "")) or z.get("code"), "layer": z["url"],
+                     "caveat": z.get("caveat"), "as_of": z.get("as_of")})
+        src.append(S(f"{z['name']} zoning", z["url"], z.get("as_of")))
         break  # first jurisdiction that covers the point governs
     overlays = []
     for o in reg.get("overlays", []):
@@ -746,6 +771,7 @@ def incentives(ctx):
     c, ms = ctx["site"]["center"], ctx["maps"]
     layers = [
         ("oz", "Opportunity Zone", f"{HUD}/Opportunity_Zones/FeatureServer/13", "oz"),
+        # HUD keeps the year-old service names; their items are titled and described as the 2027 designations (checked 2026-12-07)
         ("qct", "Qualified Census Tract (2027)", f"{HUD}/QUALIFIED_CENSUS_TRACTS_2026/FeatureServer/0", "qct"),
         ("dda", "Hard-to-Build Area, HUD DDA (2027)", f"{HUD}/Difficult_Development_Areas_2026/FeatureServer/0", "dda"),
     ]

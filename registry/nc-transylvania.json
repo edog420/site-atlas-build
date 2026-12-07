@@ -3,11 +3,11 @@
  "state": "NC",
  "fips": "37175",
  "gis_home": "https://gis.transylvaniacounty.org/server/rest/services",
- "reachable_from_cloud": false,
+ "reachable_from_cloud": true,
  "parcels": {
   "url": "https://gis.transylvaniacounty.org/server/rest/services/Parcels/FeatureServer/2",
   "source": "Transylvania County parcels",
-  "reachable_from_cloud": false,
+  "reachable_from_cloud": true,
   "pin": [
    "PIN"
   ],
@@ -35,7 +35,7 @@
    "name": "City of Brevard",
    "url": "https://gis.transylvaniacounty.org/server/rest/services/Brevard_Zoning_Districts/MapServer/0",
    "field": "District",
-   "reachable_from_cloud": false
+   "reachable_from_cloud": true
   }
  ],
  "overlays": [],
@@ -44,7 +44,7 @@
    "name": "Sewer lines",
    "url": "https://gis.transylvaniacounty.org/server/rest/services/Sewer_Lines/FeatureServer/0",
    "size_field": "Diameter",
-   "reachable_from_cloud": false
+   "reachable_from_cloud": true
   }
  ],
  "water_lines": [],

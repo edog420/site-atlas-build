@@ -55,7 +55,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .hero .sub{font:400 clamp(19px,2.2vw,28px)/1.25 var(--display);letter-spacing:-.02em;color:var(--ink-2);max-width:30ch;margin:18px auto 0;text-wrap:balance}
 .hero .acts{display:flex;gap:12px;justify-content:center;margin-top:28px;flex-wrap:wrap}
 .hero-map{margin:clamp(36px,5vw,56px) auto 0;max-width:1200px;padding:0 max(22px,3vw)}
-.hero-map .stage{aspect-ratio:3/2;max-height:78vh;border-radius:var(--r-xl);box-shadow:0 30px 60px -30px rgba(0,0,0,.35)}
+.hero-map .stage{aspect-ratio:3/2;width:min(100%,calc(78vh * 1.5));margin:0 auto;border-radius:var(--r-xl);box-shadow:0 30px 60px -30px rgba(0,0,0,.35)}
 @media(max-width:700px){.hero-map .stage{aspect-ratio:4/3;border-radius:var(--r-lg)}}
 .specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:clamp(32px,4vw,48px) auto 0;max-width:1060px;padding:0 max(22px,3vw)}
 .spec{padding:6px 18px;border-left:1px solid var(--hair);text-align:center}
@@ -470,7 +470,7 @@ const STY = {
   "wwtp-public": {p: "#0a84ff", r: 7, lab: 1, sq: 1}, "wwtp-private": {p: "#8e8e93", r: 5, sq: 1}, "nondischarge": {p: "#64d2ff", r: 4},
   "slide-high": {p: "#e64c00", s: "#e64c00"}, "slide-mod": {p: "#ffaa00", s: "#ffaa00"}, "debris-path": {p: "#e69800", s: "#e69800"},
   "dg-2": {s: "#ff9f0a", w: 1, f: "rgba(255,159,10,.25)"}, "dg-3": {s: "#ffd60a", w: 1, f: "rgba(255,214,10,.22)"}, "dg-6": {s: "#30d158", w: 1, f: "rgba(48,209,88,.2)"}, "dg-10": {s: "#0a84ff", w: 1, f: "rgba(10,132,255,.18)"}, "dg-constrained": {s: "#ff453a", w: 1, f: "rgba(255,69,58,.25)"},
-  "rail-main": {s: "#1d1d1f", w: 3}, "rail-other": {s: "#8e8e93", w: 2, d: "6 4"},
+  "bfe": {s: "#5e5ce6", w: 2, d: "8 4", halo: 1}, "rail-main": {s: "#1d1d1f", w: 3}, "rail-other": {s: "#8e8e93", w: 2, d: "6 4"},
   "stip": {s: "#0a84ff", w: 4}, "stip-unfunded": {s: "#8e8e93", w: 3, d: "6 5"}, "stip-done": {s: "#30d158", w: 3},
   "stip-pt": {p: "#0a84ff", r: 6}, "stip-unfunded-pt": {p: "#8e8e93", r: 5}, "stip-done-pt": {p: "#30d158", r: 5},
   "aadt": {pill: "#0a84ff"}, "city": {p: "#ffffff", r: 5, lab: 1}, "airport": {p: "#64d2ff", r: 6, lab: 1, sq: 1}, "hospital": {p: "#ff453a", r: 5, sq: 1}, "interchange": {p: "#30d158", r: 6},
@@ -889,7 +889,7 @@ function build() {
     front ? [fi(front.aadt), "Cars a day out front"] : null,
   ].filter(Boolean);
   let h = `<section class="hero" data-sec="top" id="top"><div class="wrap"><p class="eyebrow">${R.meta.project_type ? esc(title(R.meta.project_type)) + " site · " : ""}${esc(R.meta.subtitle || "")}</p>
-    ${brandLine()}<h1>${esc(TITLE)}</h1><p class="sub">${esc(CFG.headline || (rok("story") ? story.headline : `${f1(acres)} acres${zone ? " zoned " + zone : ""}.`))}</p>
+    ${brandLine()}<h1>${esc(TITLE)}</h1><p class="sub">${esc(CFG.headline || (rok("story") ? story.headline : `${f1(acres)} acres${zone ? (/^split$/i.test(zone) ? " with split zoning" : " zoned " + zone) : ""}.`))}</p>
     ${CFG.cover_note ? `<div class="cnote"><p>${esc(CFG.cover_note)}</p>${CFG.firm ? `<span>${esc(CFG.firm)}</span>` : ""}</div>` : ""}
     <div class="acts"><a class="btn blue lg" href="#glance">See the answers</a><button class="btn lg" data-pdf hidden>Download PDF</button></div></div>
     <div class="hero-map">${mapHTML(heroMap, {hero: true})}</div>
@@ -919,7 +919,7 @@ function build() {
       sources: S("overview").sources}) : "",
     ok("zoning") ? sec("zoning", "Zoning", `${esc(zone || "Zoning")}${z.district?.jurisdiction ? `, ${esc(z.district.jurisdiction)}` : ""}`, {
       vis: `<div class="vis two">${mapHTML("zoning")}<div class="panel"><h4>What it allows</h4>${density ? `<div class="tv" style="font:600 44px/1 var(--display);letter-spacing:-.035em">${f1(density)}<small style="font-size:17px;color:var(--ink-2);font-weight:500"> units an acre</small></div>` : ""}
-        ${(zr.data?.uses || zr.uses || []).length ? "" : ""}${zr.summary ? `<p class="note" style="font-size:15px;margin:14px 0 0">${esc(zr.summary)}</p>` : ""}
+        ${z.district?.caveat ? `<p class="note" style="margin:0 0 12px;color:var(--orange)">${esc(z.district.caveat)}</p>` : ""}${zr.summary ? `<p class="note" style="font-size:15px;margin:14px 0 0">${esc(zr.summary)}</p>` : ""}
         ${(z.overlays || []).length ? `<div style="margin-top:18px">${table([{l: "Overlay"}, {l: "On this site"}], (z.overlays || []).map(o => [esc(o.name), esc(o.value || "None")]), {stack: false})}</div>` : ""}
         ${safeUrl(z.district?.ordinance) ? `<a class="btn" style="margin-top:16px" href="${esc(z.district.ordinance)}" target="_blank" rel="noopener">Open the ordinance</a>` : ""}</div></div>`,
       stats: (zr.metrics || []).slice(0, 4).map(m => [esc(m.value), m.label]),
@@ -957,8 +957,8 @@ function build() {
   const risk = [
     ok("flood") ? sec("flood", "Flood", fl.in_sfha ? `${pct(fl.sfha_pct)} of the site is in the 100-year floodplain` : "Outside the 100-year floodplain", {
       vis: mapHTML("flood"), tone: fl.sfha_pct ? (fl.sfha_pct > 20 ? "bad" : "watch") : "good",
-      stats: [[pct(fl.sfha_pct || 0), "In the 100-year floodplain", fl.sfha_pct ? "watch" : "good"], ...(fl.shares || []).filter(s => !/^X$/.test(s.zone)).slice(0, 1).map(s => [pct(s.pct), "Zone " + s.zone]), fl.firm?.panel ? [esc(fl.firm.panel), "Flood map panel"] : null, fl.firm?.effective ? [fmtDate(fl.firm.effective), "Map effective"] : null],
-      details: (fl.shares || []).length ? `<div class="panel"><h4>Share of the site by flood zone</h4>${bars((fl.shares || []).map(s => ({l: (zn => zn[s.zone] || s.zone)(fl.zone_names || {}), v: s.pct, c: /^X/.test(s.zone) ? "var(--green)" : "var(--blue)"})), pct, 100)}</div>` : "",
+      stats: [[pct(fl.sfha_pct || 0), "In the 100-year floodplain", fl.sfha_pct ? "watch" : "good"], ...(fl.shares || []).filter(s => !/^X$/.test(s.zone)).slice(0, 1).map(s => [pct(s.pct), "Zone " + s.zone]), (fl.bfe_ft || []).length ? [(fl.bfe_ft.length > 1 ? fi(fl.bfe_ft[0]) + "–" + fi(fl.bfe_ft[fl.bfe_ft.length - 1]) : fi(fl.bfe_ft[0])) + " ft", "Base flood elevation"] : null, fl.firm?.panel ? [esc(fl.firm.panel), "Flood map panel"] : null, fl.firm?.effective ? [fmtDate(fl.firm.effective), "Map effective"] : null].filter(Boolean).slice(0, 4),
+      details: (fl.shares || []).length ? `<div class="panel"><h4>Share of the site by flood zone</h4>${bars((fl.shares || []).map(s => ({l: (zn => zn[s.zone] || s.zone)(fl.zone_names || {}), v: s.pct, c: /^X/.test(s.zone) ? "var(--green)" : "var(--blue)"})), pct, 100)}</div>` + ((fl.bfe_lines || []).length ? table([{l: "Base flood elevation line"}, {l: "Datum"}, {l: "From the site", n: 1}], fl.bfe_lines.map(b => [fi(b.ft) + " ft", esc(b.datum || "–"), ft(b.dist_ft)]), {stack: false}) + `<p class="note">Finished floors in the floodplain usually must sit above the base flood elevation, often by 1 to 2 ft. Confirm the freeboard with the local floodplain administrator.</p>` : "") : "",
       sources: S("flood").sources}) : "",
     ok("water") || ok("watershed") ? sec("water", "Streams and watershed", wt.stream_on_site ? "A stream runs on or along the site" : wt.nearest_stream_ft != null ? `Nearest stream is ${ft(wt.nearest_stream_ft)} away` : "No mapped streams nearby", {
       vis: `<div class="vis half">${mapHTML("water")}${R.maps.watershed ? mapHTML("watershed") : ""}</div>`, tone: wt.stream_on_site || ws.inside ? "watch" : "good",

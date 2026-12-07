@@ -4,6 +4,20 @@
  "fips": "47155",
  "zoning": [
   {
+   "name": "City of Pigeon Forge",
+   "url": "https://services3.arcgis.com/cYPAijXv24o8BjFq/arcgis/rest/services/PF_Zoning/FeatureServer/0",
+   "field": "Zone_",
+   "as_of": "2026-08",
+   "note": "City zoning layer, edited Aug 2026."
+  },
+  {
+   "name": "City of Sevierville",
+   "url": "https://services3.arcgis.com/cGstqxjW5FbWWVSk/arcgis/rest/services/Zoning/FeatureServer/0",
+   "field": "ZONE1",
+   "as_of": "2014-10",
+   "caveat": "Sevierville's only public zoning map dates from October 2014. Rezonings since then will not show. Confirm the current district with Sevierville Planning before relying on it."
+  },
+  {
    "name": "Sevier County",
    "url": "https://services1.arcgis.com/Qu4yM4JJvNoC2GKw/arcgis/rest/services/Zoning_Sevier_County_CURRENT_view_layer/FeatureServer/0",
    "field": "Zoning",

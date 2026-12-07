@@ -32,6 +32,9 @@ def tidy(s):
     if not s:
         return s
     keep = {"NC", "US", "SR", "TN", "SC", "NE", "NW", "SE", "SW", "LLC", "II", "III"}
+    m = re.fullmatch(r"\s*([A-Za-z][A-Za-z .'-]*?)\s+(\d+[A-Za-z]?)\s*", str(s))
+    if m and not re.search(r"\b(HWY|HIGHWAY|ROUTE|RT|SR|US|NC|TN|I)$", m.group(1).upper()):
+        s = f"{m.group(2)} {m.group(1)}"  # assessor order "BESSEMER ST 252" -> "252 Bessemer St"
     return " ".join(w if w in keep or any(c.isdigit() for c in w) else w.capitalize() for w in re.sub(r"\s+", " ", str(s)).strip().split(" "))
 
 

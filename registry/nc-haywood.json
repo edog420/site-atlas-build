@@ -3,11 +3,11 @@
  "state": "NC",
  "fips": "37087",
  "gis_home": "https://maps.haywoodcountync.gov/arcgis/rest/services/Land_Records/Open_Data/MapServer",
- "reachable_from_cloud": false,
+ "reachable_from_cloud": true,
  "parcels": {
   "url": "https://maps.haywoodcountync.gov/arcgis/rest/services/Land_Records/Open_Data/MapServer/3",
   "source": "Haywood County parcels",
-  "reachable_from_cloud": false,
+  "reachable_from_cloud": true,
   "pin": [
    "ALPHA"
   ],
@@ -34,7 +34,7 @@
    "name": "Haywood County and towns",
    "url": "https://maps.haywoodcountync.gov/arcgis/rest/services/Land_Records/Open_Data/MapServer/9",
    "field": "ALPHA",
-   "reachable_from_cloud": false,
+   "reachable_from_cloud": true,
    "as_of": "2026-08-17",
    "note": "One layer for county and municipal districts; ZONING_DEF has the district name."
   }
@@ -42,7 +42,7 @@
  "municipal": {
   "url": "https://maps.haywoodcountync.gov/arcgis/rest/services/Land_Records/Open_Data/MapServer/5",
   "field": "ALPHA",
-  "reachable_from_cloud": false
+  "reachable_from_cloud": true
  },
  "overlays": [],
  "sewer_lines": [],

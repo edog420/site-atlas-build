@@ -400,6 +400,26 @@ def _bls_key() -> dict:
     return {"registrationkey": _BK[0]} if _BK[0] else {}
 
 
+def _laus_from_fred(fips: str) -> dict | None:
+    from .core import key
+    if not key("FRED_API_KEY"):
+        return None
+    try:
+        from .mod_econ import _fred
+        _, ur = _fred(f"LAUCN{fips}000000000" + "3A", 11, 7 * 86400)
+        _, em = _fred(f"LAUCN{fips}000000000" + "5A", 11, 7 * 86400)
+        _, em_m = _fred(f"LAUCN{fips}000000000" + "5", 1, 3 * 86400)
+        if not ur and not em:
+            return None
+        lab = lambda p: time.strftime("%B %Y", time.strptime(p["d"], "%Y-%m-%d"))
+        return {"unemployment": [{"year": int(p["d"][:4]), "rate": p["v"]} for p in ur],
+                "employment": [{"year": int(p["d"][:4]), "n": p["v"]} for p in em],
+                "latest": {"unemployment": {"period": "Annual " + ur[-1]["d"][:4], "value": ur[-1]["v"]} if ur else None,
+                           "employment": {"period": lab(em_m[-1]), "value": em_m[-1]["v"]} if em_m else None, "labor_force": None}}
+    except Exception:
+        return None
+
+
 def jobs(ctx):
     fips = ctx["site"].get("county_fips")
     if not fips:
@@ -418,12 +438,19 @@ def jobs(ctx):
             latest = s["data"][0] if s["data"] else None
             if latest:
                 series[k + "_latest"] = {"period": f"{latest['periodName']} {latest['year']}", "value": float(latest["value"])}
+        if not series.get("3") and not series.get("5"):
+            raise ValueError(j.get("message") or "BLS returned no series")
         out["unemployment"] = [{"year": a, "rate": b} for a, b in series.get("3", [])]
         out["employment"] = [{"year": a, "n": b} for a, b in series.get("5", [])]
         out["latest"] = {"unemployment": series.get("3_latest"), "employment": series.get("5_latest"), "labor_force": series.get("6_latest")}
         src.append(S("US Bureau of Labor Statistics, LAUS", "https://www.bls.gov/lau/"))
     except Exception as e:
-        out["laus_error"] = str(e)
+        fb = _laus_from_fred(fips)  # BLS limits keyless use to 25 requests a day; FRED carries the same LAUS series
+        if fb:
+            out.update(fb)
+            src.append(S("US Bureau of Labor Statistics, LAUS (via FRED)", "https://fred.stlouisfed.org/"))
+        else:
+            out["laus_error"] = str(e)
     # QCEW: jobs and pay by industry, latest annual and five years before
     def qcew(yr):
         try:

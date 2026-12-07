@@ -356,6 +356,7 @@ body.desk .side button,body.desk .side input,body.desk .side label,body.desk .ba
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
 .qnote{font-size:13px;line-height:1.45;color:var(--ink-2);margin:0 0 24px 18px;min-height:0}.qnote:empty{margin-bottom:24px}
 @media(max-width:760px){.quick{margin-top:14px}.quick .qr{flex-wrap:wrap;padding:10px 12px}.quick .qr .lab,.quick .sp{display:none}.quick .qc{flex:1 1 100%}.quick .qsel{flex:1}.quick .qsel select{width:100%}.quick .btn.primary{flex:1}}
+.share{display:flex;flex-direction:column;gap:12px}.sopt{display:flex;gap:12px;align-items:flex-start}.sopt b{font-size:14px;font-weight:600}.sopt p{font-size:13px;color:var(--ink-2);line-height:1.4;margin-top:2px}.sic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--fill-2);color:var(--ink-2);flex:none}.sic.ok{background:var(--accent-soft);color:var(--accent)}.sic svg{width:16px;height:16px}
 /* upload */
 .drop{display:block;text-align:center;border:2px dashed var(--fill-2);border-radius:var(--r);padding:36px 24px;cursor:pointer;transition:border-color .2s,background .2s;background:var(--card-2)}
 .drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
@@ -731,6 +732,10 @@ function inspector(i) {
    <div class="acts">${u ? `<a class="btn primary" href="${esc(u)}" target="_blank" rel="noopener">${ic("open")}Open report</a><button class="btn" data-copytext="${esc(u)}" data-msg="Link copied">${ic("link")}Copy link</button>` : ""}</div>
    <div class="ifacts">${(r.facts || []).map(f => `<div><b>${esc(f.v)}</b><span>${esc(f.l)}</span></div>`).join("")}</div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="pill">Made ${esc(ago(r.created))}</span>${r.checks ? `<span class="pill ok">Every figure checked</span>` : r.checks === false ? `<span class="pill warn">Needs a check</span>` : ""}</div>
+   ${u ? `<h3>Send to a client</h3><div class="share">
+     <div class="sopt"><span class="sic ok">${ic("eye")}</span><div><b>To named people, tracked</b><p>Open the report, press Share, add their email and set Can interact. They open it signed in to Claude, and you see who read it, for how long, by chapter, and when they came back.</p></div></div>
+     <div class="sopt"><span class="sic">${ic("link")}</span><div><b>Anyone with the link, not tracked</b><p>In Share, publish it to the web. No account or domain needed to open it, but reads by people who are not signed in are not counted.</p></div></div>
+     <div class="acts"><button class="btn sm" data-copytext="${esc(`Here is the site report for ${r.title}: ${u}`)}" data-msg="Message copied">${ic("link")}Copy a message with the link</button></div></div>` : ""}
    ${(r.scores || []).length ? `<h3>Scorecard</h3>${r.scores.map(s => `<div class="score"><span class="lb">${esc(s.label)}</span><span class="pp">${[1, 2, 3, 4, 5].map(n => `<i style="${n <= s.score ? `background:${tone(s.score)}` : ""}"></i>`).join("")}</span><span class="note">${esc(s.note)}</span></div>`).join("")}` : ""}
    ${(r.strengths || []).length ? `<h3>Strengths</h3><ul class="blist ok">${r.strengths.map(x => `<li>${ic("check")}<span>${esc(x)}</span></li>`).join("")}</ul>` : ""}
    ${(r.watch || []).length ? `<h3>Watch</h3><ul class="blist wt">${r.watch.map(x => `<li>${ic("warn")}<span>${esc(x)}</span></li>`).join("")}</ul>` : ""}
