@@ -85,8 +85,9 @@ h1{font-size:34px;line-height:1.12;font-weight:700;letter-spacing:-.025em}
 /* grid */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px}
 .card{display:flex;flex-direction:column;padding:0;margin:0;text-align:left;font:inherit;color:inherit;background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:none;border:1px solid var(--hair);
- transition:transform .3s var(--ease),box-shadow .3s var(--ease);width:100%}
-.card:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(0,0,0,.06),0 14px 36px rgba(0,0,0,.12)}
+ transition:box-shadow .35s var(--ease),border-color .2s;width:100%}
+.card:hover{box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.09)}
+.card .ph{transition:transform .6s var(--ease)}.card{isolation:isolate}.card:hover .ph{transform:scale(1.025)}
 .card.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .card .ph{aspect-ratio:3/2;background:var(--card-2) center/cover;position:relative}
 .card .ph .tag{position:absolute;left:12px;top:12px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -129,8 +130,8 @@ button.lrow.sel{background:var(--accent-soft)}
 .mapwrap .pan{position:absolute;inset:0;transform-origin:0 0;--z:1;will-change:transform}
 .mapwrap .pan.anim{transition:transform .45s var(--ease)}
 .mapwrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;pointer-events:none}
-.zoom{position:absolute;right:14px;top:14px;z-index:3;display:flex;flex-direction:column;background:var(--card);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
-.zoom button{width:36px;height:36px;display:grid;place-items:center;color:var(--ink);border-top:1px solid var(--hair)}
+.zoom{position:absolute;right:14px;top:14px;z-index:3;display:flex;flex-direction:column;background:light-dark(rgba(255,255,255,.72),rgba(44,44,46,.72));backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.14),inset 0 0 0 .5px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12));overflow:hidden}
+.zoom button{width:38px;height:38px;display:grid;place-items:center;color:var(--ink-2);border-top:.5px solid var(--hair)}
 .zoom button:first-child{border-top:0}
 .zoom button:hover{background:var(--fill)}
 .zoom svg{width:16px;height:16px;stroke-width:2}
@@ -171,11 +172,13 @@ button.lrow.sel{background:var(--accent-soft)}
 .ring b{width:34px;height:34px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:13px;font-weight:600}
 
 /* empty */
-.empty{text-align:center;padding:64px 24px;border-radius:var(--r);background:var(--card);border:1px solid var(--hair)}
-.empty .ic{width:56px;height:56px;border-radius:16px;margin:0 auto 14px;display:grid;place-items:center;background:var(--card);color:var(--accent);box-shadow:var(--shadow)}
-.empty .ic svg{width:26px;height:26px}
-.empty b{display:block;font-size:19px;font-weight:600;margin-bottom:6px}
-.empty p{color:var(--ink-2);max-width:420px;margin:0 auto}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:72px 24px 80px}
+.empty .ic{margin:0 0 16px;color:var(--ink-3)}
+.empty .ic svg{width:48px;height:48px;stroke-width:1.4}
+.empty .btn{margin-top:22px}
+.empty .ask-q{display:block;margin-top:10px;font-size:12px;color:var(--ink-3);max-width:420px}
+.empty b{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em;margin-bottom:6px}
+.empty p{color:var(--ink-2);font-size:15px;line-height:1.45;max-width:400px;margin:0 auto;text-wrap:pretty}
 .prompt{display:flex;align-items:center;gap:10px;margin:18px auto 0;max-width:520px;text-align:left;background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:10px 10px 10px 14px;font-size:14px}
 .prompt span{flex:1;color:var(--ink)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:500;padding:8px 14px;border-radius:99px;background:var(--fill-2);color:var(--ink);white-space:nowrap;transition:filter .15s,background .15s}
@@ -382,7 +385,7 @@ body.desk .side button,body.desk .side input,body.desk .side label,body.desk .ba
 <div class="app">
  <aside class="side">
   <div class="brand"><span class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><b>Site Atlas</b></div>
-  <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search sites"><kbd>/</kbd></label>
+  <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search sites"></label>
   <div class="grp">Library</div>
   <nav class="nav" id="nav1"></nav>
   <div class="grp">Activity</div>
@@ -424,21 +427,23 @@ const COLORS = ["#0a84ff", "#30d158", "#ff9f0a", "#bf5af2", "#ff375f", "#64d2ff"
 const hue = s => COLORS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 const initials = s => String(s || "?").split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toUpperCase();
 const av = n => `<span class="av" style="background:${hue(n)}" title="${esc(n)}">${esc(initials(n))}</span>`;
-const I = {brush: '<path d="M14.5 4.5l5 5L10 19H5v-5z"/><path d="M12.5 6.5l5 5"/>', 
-  grid: '<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>',
-  list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/>',
-  map: '<path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/>',
-  sites: '<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>',
-  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
-  people: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.7-3.3 3.1-5 6-5s5.3 1.7 6 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.6c2.4.2 4 1.7 4.5 4.4"/>',
+const I = {brush: '<path d="M20 4c-1.2-.4-6.2 3.7-8.6 7.1l1.5 1.5C16.3 10.2 20.4 5.2 20 4z"/><path d="M10.2 12.6c-1.9-.2-3.7 1.1-3.9 3.1-.1 1.3-.8 2.2-2.3 2.6 1.4.9 3.1 1.2 4.7.8 1.9-.5 3.1-2.1 3-4z"/>', 
+  grid: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+  list: '<path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/><circle cx="5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="5" cy="17.5" r="1.1" fill="currentColor" stroke="none"/>',
+  map: '<path d="M3.5 6.6c0-.4.3-.8.7-.9l4.3-1.5c.3-.1.7-.1 1 0l5 1.7c.3.1.7.1 1 0l3.8-1.4c.6-.2 1.2.2 1.2.9v11.9c0 .4-.3.8-.7.9l-4.3 1.5c-.3.1-.7.1-1 0l-5-1.7c-.3-.1-.7-.1-1 0l-3.8 1.4c-.6.2-1.2-.2-1.2-.9z"/><path d="M9 4.2v14.2M15 5.8v14"/>',
+  sites: '<path d="M3.5 11 11.3 4.4c.4-.3 1-.3 1.4 0L20.5 11"/><path d="M5.5 9.4V18.5c0 .8.7 1.5 1.5 1.5h3v-5c0-.6.4-1 1-1h2c.6 0 1 .4 1 1v5h3c.8 0 1.5-.7 1.5-1.5V9.4"/>',
+  eye: '<path d="M12 5.5c-5.3 0-8.7 4.9-9.4 6-.1.3-.1.7 0 1 .7 1.1 4.1 6 9.4 6s8.7-4.9 9.4-6c.1-.3.1-.7 0-1-.7-1.1-4.1-6-9.4-6z"/><circle cx="12" cy="12" r="3.2"/>',
+  people: '<circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.2c.4-3.3 2.9-5.4 6.2-5.4s5.8 2.1 6.2 5.4c0 .4-.3.8-.7.8H3.5c-.4 0-.7-.4-.7-.8z"/><circle cx="17" cy="8.8" r="2.6"/><path d="M17.6 14c2.2.3 3.6 2 3.8 4.4 0 .4-.3.7-.7.7h-2.4"/>',
   pin: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>', back: '<path d="M15 5l-7 7 7 7"/>',
   open: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16 9.5"/>', warn: '<path d="M12 3.5l9.5 16.5h-19L12 3.5z"/><path d="M12 10v4.2M12 17.2v.1"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16 9.5"/>', warn: '<path d="M10.3 4.6 3.1 17.4c-.8 1.3.2 3.1 1.7 3.1h14.4c1.5 0 2.5-1.7 1.7-3.1L13.7 4.6c-.8-1.3-2.6-1.3-3.4 0z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/>',
   spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
   refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/>',
-  chat: '<path d="M4 5.5h16v10H9l-5 4v-14z"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>', upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/>', sheet: '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 9h16M4 14.5h16M10 3.5v17"/>', down: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>', plus: '<path d="M12 5v14M5 12h14"/>'
+  chat: '<path d="M12 4.5c-4.7 0-8.5 3.1-8.5 7 0 2.1 1.1 4 2.9 5.3-.2 1.2-.8 2.3-1.6 3.2 1.8-.1 3.4-.8 4.6-1.8.8.2 1.7.3 2.6.3 4.7 0 8.5-3.1 8.5-7s-3.8-7-8.5-7z"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>', upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/>', sheet: '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 9h16M4 14.5h16M10 3.5v17"/>', down: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  locate: '<path d="M19.6 4.4 4.9 10.6c-.7.3-.6 1.3.1 1.5l6.1 1.7 1.7 6.1c.2.7 1.2.8 1.5.1l6.2-14.7c.2-.6-.4-1.1-.9-.9z"/>',
+  minus: '<path d="M5.5 12h13"/>'
 };
 const ic = (k, c = "i") => `<svg class="${c}" viewBox="0 0 24 24">${I[k]}</svg>`;
 const LS = (() => { try { return localStorage; } catch { return null; } })();
@@ -472,7 +477,7 @@ function chrome() {
   $("#nav2").innerHTML = `<span class="hl"></span>` + V.filter(v => ["readers", "clients", "brand"].includes(v[0])).map(item).join("");
   moveHL();
   $("#tabbar").innerHTML = V.filter(v => v[0] !== "brand").map(([v, l, i]) => `<button data-v="${v}" class="${view === v ? "on" : ""}">${ic(i)}<span>${l === "All sites" ? "Sites" : l === "Ask Atlas" ? "Ask" : l}</span></button>`).join("");
-  $("#upd").innerHTML = (live ? `<span class="live"><i></i>Live from your project</span><br>` : "") + (H.updated ? "Updated " + esc(ago(H.updated)) : "");
+  $("#upd").textContent = H.updated ? "Updated " + ago(H.updated) : "";
   $("#bart").textContent = VIEWS.find(x => x[0] === view)[1];
   $("#tools").innerHTML = view === "sites" ? `<select class="sort" id="sort" aria-label="Sort">${[["new", "Newest"], ["read", "Most read"], ["acres", "Largest"], ["name", "Name"]].map(([v, l]) => `<option value="${v}" ${sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>
     <div class="seg" role="group" aria-label="Layout"><button data-layout="grid" class="${layout === "grid" ? "on" : ""}" aria-label="Grid">${ic("grid")}</button><button data-layout="list" class="${layout === "list" ? "on" : ""}" aria-label="List">${ic("list")}</button></div>` : "";
@@ -493,7 +498,7 @@ function go(v) {
 }
 const msearch = () => `<label class="msearch search" style="position:relative">${`<svg class="i" viewBox="0 0 24 24" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ink-3)"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>`}<input data-q type="search" placeholder="Search sites" value="${esc(q)}" aria-label="Search sites"></label>`;
 const img = p => blobs[p] || p;
-const empty = (icon, h, p, prompt) => `<div class="empty fade"><div class="ic">${ic(icon)}</div><b>${h}</b><p>${p}</p>${prompt ? `<div class="prompt"><span>${esc(prompt)}</span><button class="btn sm" data-copytext="${esc(prompt)}">Copy</button></div>` : ""}</div>`;
+const empty = (icon, h, p, prompt) => `<div class="empty fade"><div class="ic">${ic(icon)}</div><b>${h}</b><p>${p}</p>${prompt ? `<button class="btn" data-copytext="${esc(prompt)}" data-msg="Copied. Paste it into a chat with Claude.">${ic("chat")}Copy a request for Claude</button><span class="ask-q">“${esc(prompt)}”</span>` : ""}</div>`;
 
 function stats() {
   const R = H.reports, V = R.flatMap(r => r.views || []);
@@ -575,7 +580,7 @@ function mapView() {
   const pins = R.map(r => { const px = (mx(r.center.lon) - x0) / (x1 - x0) * 100, py = (y1 - my(r.center.lat)) / (y1 - y0) * 100;
     return `<button class="pin ${sel === r._i ? "sel" : ""}" data-i="${r._i}" style="left:${px.toFixed(2)}%;top:${py.toFixed(2)}%" aria-label="${esc(r.title)}"><span class="lb">${esc(r.title)}</span><span class="dot">${ic("pin")}</span></button>`; }).join("");
   return head + `<div class="mapwrap fade"><div class="stage" id="stage"><div class="pan" id="pan"><img class="lt" src="${esc(img(M.light))}" alt="Map of the region"><img class="dk" src="${esc(img(M.dark || M.light))}" alt="">${pins}</div>
-   <div class="zoom"><button data-zoom="1.6" aria-label="Zoom in">${ic("plus")}</button><button data-zoom="0.625" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-zoom="fit" aria-label="Fit all sites">${ic("sites")}</button></div></div></div>
+   <div class="zoom"><button data-zoom="1.6" aria-label="Zoom in">${ic("plus")}</button><button data-zoom="0.625" aria-label="Zoom out">${ic("minus")}</button><button data-zoom="fit" aria-label="Fit all sites">${ic("locate")}</button></div></div></div>
    <div class="maplist">${R.map(r => `<button class="mini ${sel === r._i ? "sel" : ""}" data-i="${r._i}"><span class="th" style="${r.thumb ? `background-image:url('${esc(img(r.thumb))}')` : ""}"></span><span><b>${esc(r.title)}</b><span>${esc(r.subtitle)}</span></span></button>`).join("")}</div>
    <p class="mapnote">Basemap: Esri Light and Dark Gray Canvas.</p>`;
 }
@@ -614,7 +619,7 @@ function readers() {
     p.reports.push(r.title); p.seconds += +v.seconds || 0; p.pdf += +v.pdf || 0; if (!p.last || String(v.last) > String(p.last)) p.last = v.last; by.set(v.name, p); }
   const P = [...by.values()].sort((a, b) => String(b.last).localeCompare(String(a.last)));
   const head = `<div class="head"><div><h1>Readers</h1><p class="lede">Everyone who opened a report, most recent first.</p></div></div>`;
-  if (!P.length) return head + empty("eye", "No readers yet", "Share a report at “Can interact”, then ask Claude who has read it.", "Who has read my site reports? Update the hub.");
+  if (!P.length) return head + empty("eye", "No readers yet", "When someone you share a report with opens it, they show up here with how long they read and what they read most.", "Who has read my site reports? Update the hub.");
   return head + `<div class="box fade">${P.map(p => `<div class="prow">${av(p.name)}<div><div class="nm">${esc(p.name)}</div><div class="mt">${esc(p.reports.join(", "))}</div></div>
     <div class="num"><b>${mins(p.seconds)}</b><span>${esc(ago(p.last))}${p.pdf ? " · PDF" : ""}</span></div></div>`).join("")}</div>`;
 }
