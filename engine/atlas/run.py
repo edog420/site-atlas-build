@@ -259,6 +259,8 @@ def main(argv=None):
     cl = sub.add_parser("match", help="rank clients from any spreadsheet against a report")
     cl.add_argument("dir"); cl.add_argument("file"); cl.add_argument("--map", help="JSON column mapping to override the guess")
     cl.add_argument("--out", help="where to write matches.json (default: next to the clients file)")
+    sl = sub.add_parser("slim", help="re-encode a report's large map overlays as WebP and update report.json")
+    sl.add_argument("dir")
     pd = sub.add_parser("pdf", help="render the report to a vector PDF (report.pdf) from its print styles")
     pd.add_argument("dir")
     hb = sub.add_parser("hub", help="update the owner's hub")
@@ -270,6 +272,19 @@ def main(argv=None):
     if a.cmd == "hub":
         from .hub import cli as hub_cli
         return hub_cli(a)
+    if a.cmd == "slim":
+        from .core import compress_image
+        rp = os.path.join(a.dir, "report.json"); rep = json.load(open(rp)); saved = 0
+        for m in (rep.get("maps") or {}).values():
+            for l in m.get("layers", []):
+                f = os.path.join(a.dir, l.get("file", ""))
+                if f.endswith(".png") and os.path.exists(f):
+                    b = open(f, "rb").read(); nb, ext = compress_image(b)
+                    if ext == "webp":
+                        nf = f[:-4] + ".webp"; open(nf, "wb").write(nb); l["file"] = l["file"][:-4] + ".webp"; saved += len(b) - len(nb)
+        json.dump(rep, open(rp, "w"), separators=(",", ":"), default=str)
+        print(f"slim: saved {saved // 1024} KB")
+        sys.exit(0)
     if a.cmd == "pdf":
         import subprocess
         tpl = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "web", "report", "index.html")

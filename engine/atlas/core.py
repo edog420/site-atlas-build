@@ -373,7 +373,12 @@ def compress_image(b: bytes, quality: int = 82) -> tuple[bytes, str]:
         from PIL import Image
         im = Image.open(io.BytesIO(b))
         if im.mode in ("RGBA", "LA", "P"):
-            out = io.BytesIO(); im.save(out, "PNG", optimize=True); return out.getvalue(), "png"
+            out = io.BytesIO(); im.save(out, "PNG", optimize=True); png = out.getvalue()
+            if len(png) > 60_000:  # big transparent overlays (contours, highways) are far smaller as WebP with alpha
+                w = io.BytesIO(); im.convert("RGBA").save(w, "WEBP", quality=86, method=6)
+                if len(w.getvalue()) < len(png) * 0.8:
+                    return w.getvalue(), "webp"
+            return png, "png"
         out = io.BytesIO(); im.convert("RGB").save(out, "JPEG", quality=quality, optimize=True, progressive=True)
         return out.getvalue(), "jpg"
     except Exception:

@@ -789,7 +789,9 @@ function research(k, lab, {vis = ""} = {}) {
   }
   if (r.points?.length) d += `<div class="panel"><ul style="margin:0;padding-left:18px;display:grid;gap:8px">${r.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>`;
   // when there is no chart, show the first table openly; keep the rest behind details
-  if (!b && d) { const first = d.match(/^<div class="tbl">[\s\S]*?<\/table><\/div>/); if (first) { b = `<div class="panel">${first[0]}</div>`; d = d.slice(first[0].length); } }
+  if (!b && d) { const tabs = (r.tables || []), small = tabs.length > 1 && tabs.reduce((t, x) => t + (x.rows || []).length, 0) <= 8;
+    for (let i = 0; i < (small ? tabs.length : 1); i++) { const m = d.match(/^<div class="tbl">[\s\S]*?<\/table><\/div>/); if (!m) break; b += `<div class="panel">${m[0]}</div>`; d = d.slice(m[0].length); }
+    if (small && b) b = `<div style="display:grid;gap:16px">${b}</div>`; }
   if (R.maps?.[k] && !vis) vis = `<div class="vis${b ? " two" : ""}">${mapHTML(k)}${b}</div>`, b = "";
   return sec("r-" + k, lab, esc(r.headline || R.research[k].title), {vis: vis + b, stats: (r.metrics || []).slice(0, 4).map(m => [esc(m.value), m.label]), lede: esc(r.summary || ""), details: d, sources: r.sources});
 }
