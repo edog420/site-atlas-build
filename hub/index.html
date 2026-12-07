@@ -305,6 +305,46 @@ body.desk .app{background:color-mix(in srgb,var(--side) 70%,transparent)}
 body.desk .main{background:var(--bg)}
 body.desk .side,body.desk .bar{app-region:drag;-webkit-app-region:drag}
 body.desk .side button,body.desk .side input,body.desk .side label,body.desk .bar select,body.desk .bar button{app-region:no-drag;-webkit-app-region:no-drag}
+/* navigation motion */
+#page{view-transition-name:page}
+::view-transition-old(page){animation:vtOut .18s var(--ease) both}
+::view-transition-new(page){animation:vtIn .32s var(--ease) both}
+::view-transition-old(root),::view-transition-new(root){animation:none}
+@keyframes vtOut{to{opacity:0;transform:translateY(-6px)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(10px)}}
+.nav{position:relative}
+.nav .hl{position:absolute;left:0;right:0;top:0;height:34px;border-radius:8px;background:var(--fill-2);transition:transform .38s cubic-bezier(.3,1.25,.5,1),opacity .2s;pointer-events:none;opacity:0}
+.nav button{position:relative;z-index:1}
+.nav button.on{background:transparent}
+.tabbar button svg{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.tabbar button.on svg{transform:scale(1.1)}
+.card,.lrow,.mini,.prow{animation:rise .5s var(--ease) both;animation-delay:calc(var(--k,0) * 40ms)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+/* quick start */
+.quick{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:8px 8px 8px 16px;box-shadow:var(--shadow);margin:0 0 24px;transition:box-shadow .2s,border-color .2s}
+.quick:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft),var(--shadow)}
+.quick svg.i{color:var(--accent)}
+.quick input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:none;border:0;outline:none;padding:8px 4px}
+.quick select{font:inherit;font-size:14px;color:var(--ink);background:var(--fill-2);border:0;border-radius:10px;padding:8px 10px;cursor:pointer}
+.quick .btn{padding:9px 16px}
+.qnote{font-size:13px;color:var(--ink-2);margin:-14px 0 24px 4px;min-height:18px}
+@media(max-width:760px){.quick{flex-wrap:wrap;padding:10px}.quick input{flex-basis:100%}.quick select{flex:1}}
+/* upload */
+.drop{display:block;text-align:center;border:2px dashed var(--fill-2);border-radius:18px;padding:36px 24px;cursor:pointer;transition:border-color .2s,background .2s;background:var(--card-2)}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop input{display:none}
+.drop .ic{width:52px;height:52px;border-radius:15px;margin:0 auto 12px;display:grid;place-items:center;background:var(--card);color:var(--accent);box-shadow:var(--shadow)}
+.drop .ic svg{width:24px;height:24px}
+.drop b{display:block;font-size:17px;margin-bottom:4px}
+.drop span{color:var(--ink-2);font-size:14px}
+.filecard{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--hair);margin-top:14px}
+.filecard .ic{width:40px;height:40px;border-radius:10px;background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok);display:grid;place-items:center;flex:none}
+.filecard .grow{flex:1;min-width:0}
+.filecard b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filecard span{font-size:13px;color:var(--ink-2)}
+.progress{height:4px;border-radius:2px;background:var(--fill-2);overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;width:40%;background:var(--accent);border-radius:2px;animation:indet 1.2s var(--ease) infinite}
+@keyframes indet{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 .fade{animation:fade .35s var(--ease)}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -370,7 +410,7 @@ const I = {
   check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16 9.5"/>', warn: '<path d="M12 3.5l9.5 16.5h-19L12 3.5z"/><path d="M12 10v4.2M12 17.2v.1"/>',
   spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
   refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/>',
-  chat: '<path d="M4 5.5h16v10H9l-5 4v-14z"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>', plus: '<path d="M12 5v14M5 12h14"/>'
+  chat: '<path d="M4 5.5h16v10H9l-5 4v-14z"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>', upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/>', sheet: '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 9h16M4 14.5h16M10 3.5v17"/>', down: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>', plus: '<path d="M12 5v14M5 12h14"/>'
 };
 const ic = (k, c = "i") => `<svg class="${c}" viewBox="0 0 24 24">${I[k]}</svg>`;
 const LS = (() => { try { return localStorage; } catch { return null; } })();
@@ -379,7 +419,7 @@ const save = (k, v) => { try { LS && LS.setItem("atlas." + k, v); } catch {} };
 
 let H = null, view = "sites", layout = pref("layout", "grid"), sort = pref("sort", "new"), q = "", sel = null;
 const VIEWS = [["sites", "All sites", "sites"], ["map", "Map", "map"], ["ask", "Ask Atlas", "chat"], ["readers", "Readers", "eye"], ["clients", "Clients", "people"]];
-const CAP = {files: null, sample: null, desktop: null}, ROOTS = ["site-atlas/hub/", "/site-atlas/hub/", "hub/"];
+const CAP = {files: null, sample: null, desktop: null, db: null, user: null}, ROOTS = ["site-atlas/hub/", "/site-atlas/hub/", "hub/"];
 let root = null, live = false, blobs = {}, digests = {}, chats = {}, busy = false;
 
 function reports() {
@@ -389,24 +429,39 @@ function reports() {
   const acres = r => parseFloat((r.facts || []).find(f => f.l === "Acres")?.v) || 0;
   const by = {new: (a, b) => String(b.created).localeCompare(String(a.created)), read: (a, b) => (b.views || []).length - (a.views || []).length,
     acres: (a, b) => acres(b) - acres(a), name: (a, b) => String(a.title).localeCompare(String(b.title))};
-  return R.sort(by[sort] || by.new);
+  return R.sort(by[sort] || by.new).map((r, n) => (r._n = n, r));
 }
 function counts() {
   const V = H.reports.flatMap(r => r.views || []);
   return {sites: H.reports.length, map: H.reports.filter(r => r.center).length, readers: new Set(V.map(v => v.name)).size,
-    clients: H.reports.reduce((t, r) => t + (r.picks || r.matches || []).length, 0)};
+    clients: H.reports.reduce((t, r) => t + (r.picks || r.matches || []).length, 0) + (FITS?.fits?.length || 0)};
 }
 function chrome() {
   const c = counts();
   const item = ([v, l, i]) => `<button data-v="${v}" class="${view === v ? "on" : ""}">${ic(i)}<span>${l}</span><span class="ct">${c[v] || ""}</span></button>`;
   const V = VIEWS.filter(v => v[0] !== "ask" || CAP.sample);
-  $("#nav1").innerHTML = V.filter(v => ["sites", "map", "ask"].includes(v[0])).map(item).join("");
-  $("#nav2").innerHTML = V.filter(v => ["readers", "clients"].includes(v[0])).map(item).join("");
+  $("#nav1").innerHTML = `<span class="hl"></span>` + V.filter(v => ["sites", "map", "ask"].includes(v[0])).map(item).join("");
+  $("#nav2").innerHTML = `<span class="hl"></span>` + V.filter(v => ["readers", "clients"].includes(v[0])).map(item).join("");
+  moveHL();
   $("#tabbar").innerHTML = V.map(([v, l, i]) => `<button data-v="${v}" class="${view === v ? "on" : ""}">${ic(i)}<span>${l === "All sites" ? "Sites" : l === "Ask Atlas" ? "Ask" : l}</span></button>`).join("");
   $("#upd").innerHTML = (live ? `<span class="live"><i></i>Live from your project</span><br>` : "") + (H.updated ? "Updated " + esc(ago(H.updated)) : "");
   $("#bart").textContent = VIEWS.find(x => x[0] === view)[1];
   $("#tools").innerHTML = view === "sites" ? `<select class="sort" id="sort" aria-label="Sort">${[["new", "Newest"], ["read", "Most read"], ["acres", "Largest"], ["name", "Name"]].map(([v, l]) => `<option value="${v}" ${sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>
     <div class="seg" role="group" aria-label="Layout"><button data-layout="grid" class="${layout === "grid" ? "on" : ""}" aria-label="Grid">${ic("grid")}</button><button data-layout="list" class="${layout === "list" ? "on" : ""}" aria-label="List">${ic("list")}</button></div>` : "";
+}
+let hlPos = {};
+function moveHL() {
+  for (const n of ["#nav1", "#nav2"]) { const nav = $(n), hl = nav.querySelector(".hl"), on = nav.querySelector("button.on");
+    if (!on) { hl.style.opacity = 0; continue; }
+    const y = on.offsetTop, from = hlPos.y ?? y, sameNav = hlPos.nav === n;
+    hl.style.transition = "none"; hl.style.transform = `translateY(${sameNav ? from : y}px)`; hl.style.height = on.offsetHeight + "px"; hl.style.opacity = 1;
+    requestAnimationFrame(() => { hl.style.transition = ""; hl.style.transform = `translateY(${y}px)`; });
+    hlPos = {nav: n, y}; }
+}
+function go(v) {
+  if (v === view) { $("#content").scrollTo({top: 0, behavior: "smooth"}); return; }
+  const apply = () => { view = v; if (innerWidth <= 760 || !["sites", "map"].includes(view)) { sel = null; $("#main").classList.remove("open"); } render(); };
+  if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(apply); else apply();
 }
 const msearch = () => `<label class="msearch search" style="position:relative">${`<svg class="i" viewBox="0 0 24 24" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ink-3)"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>`}<input data-q type="search" placeholder="Search sites" value="${esc(q)}" aria-label="Search sites"></label>`;
 const img = p => blobs[p] || p;
@@ -420,7 +475,7 @@ function stats() {
 }
 function card(r) {
   const vw = r.views || [], fit = (r.picks || r.matches || []).length;
-  return `<button class="card ${sel === r._i ? "sel" : ""}" data-i="${r._i}">
+  return `<button class="card ${sel === r._i ? "sel" : ""}" data-i="${r._i}" style="--k:${Math.min(12, r._n || 0)}">
    <div class="ph" style="${r.thumb ? `background-image:url('${esc(img(r.thumb))}')` : ""}">${r.type ? `<span class="tag">${esc(title(r.type))}</span>` : ""}</div>
    <div class="tx"><b>${esc(r.title)}</b><span class="loc">${esc(r.subtitle)}</span>
     ${r.headline ? `<span class="hl">${esc(r.headline)}</span>` : ""}
@@ -428,17 +483,22 @@ function card(r) {
     <div class="ft"><span class="pill">${vw.length ? `${ic("eye")} ${vw.length}` : "Not opened yet"}</span>${fit ? `<span class="pill ok">${fit} client ${fit === 1 ? "fit" : "fits"}</span>` : ""}${r.checks === false ? `<span class="pill warn">Needs a check</span>` : ""}
     <span class="who">${vw.slice(0, 4).map(v => av(v.name)).join("")}</span></div></div></button>`;
 }
+const TYPES = ["multifamily", "townhomes", "single-family lots", "build-to-rent", "retail", "industrial", "office", "hospitality", "self-storage", "mixed use"];
+function quickBar() {
+  return `<form class="quick" data-quick autocomplete="off">${ic("plus")}<input name="a" placeholder="New report: address or parcel, with county and state" aria-label="Address or parcel for a new report">
+    <select name="t" aria-label="Project type">${TYPES.map(t => `<option>${t}</option>`).join("")}</select><button class="btn primary" type="submit">Start</button></form><p class="qnote" id="qnote"></p>`;
+}
 function sites() {
   const R = reports();
   const head = `<div class="head"><div><h1>All sites</h1><p class="lede">${H.reports.length ? "Every site you have run. Select one to see its story, who read it and which clients fit." : "Your site reports will live here."}</p></div></div>${msearch()}`;
-  if (!H.reports.length) return head + empty("pin", "No sites yet", "Start a report and it appears here with its aerial photo, readers and client fits.", "Run a site report for 5620 Old Haywood Rd, Mills River, Henderson County, NC, for multifamily.");
+  if (!H.reports.length) return head + quickBar() + empty("pin", "No sites yet", "Start a report and it appears here with its aerial photo, readers and client fits.", "Run a site report for 5620 Old Haywood Rd, Mills River, Henderson County, NC, for multifamily.");
   if (!R.length) return head + empty("sites", "No matches", `Nothing matches “${esc(q)}”. Try a town, county or project type.`);
   const body = layout === "list"
     ? `<div class="list fade"><div class="lrow hd"><span></span><span>Site</span><span class="c3">Location</span><span class="n">Acres</span><span class="n c5">Readers</span><span class="n c6">Made</span></div>
        ${R.map(r => `<button class="lrow ${sel === r._i ? "sel" : ""}" data-i="${r._i}"><span class="th" style="${r.thumb ? `background-image:url('${esc(img(r.thumb))}')` : ""}"></span><span><b>${esc(r.title)}</b><span class="s">${esc(title(r.type))}</span></span>
         <span class="s c3">${esc(r.subtitle)}</span><span class="n">${esc((r.facts || []).find(f => f.l === "Acres")?.v || "–")}</span><span class="n c5">${(r.views || []).length}</span><span class="n s c6">${esc(ago(r.created))}</span></button>`).join("")}</div>`
-    : `<div class="grid fade">${R.map(card).join("")}<button class="card newcard" data-new><div><div class="plus">${ic("plus")}</div><b>New report</b><span>Address or parcel, county and state.</span></div></button></div>`;
-  return head + (q ? "" : stats()) + body;
+    : `<div class="grid fade">${R.map(card).join("")}</div>`;
+  return head + (q ? "" : quickBar() + stats()) + body;
 }
 function mapView() {
   const R = reports().filter(r => r.center), M = H.map;
@@ -491,12 +551,75 @@ function readers() {
   return head + `<div class="box fade">${P.map(p => `<div class="prow">${av(p.name)}<div><div class="nm">${esc(p.name)}</div><div class="mt">${esc(p.reports.join(", "))}</div></div>
     <div class="num"><b>${mins(p.seconds)}</b><span>${esc(ago(p.last))}${p.pdf ? " · PDF" : ""}</span></div></div>`).join("")}</div>`;
 }
+let FITS = null, upl = null; // FITS: {at, file, count, fits:[{site, name, company, score, why[], confirm[]}]}
+function uploader() {
+  if (!CAP.sample) return `<div class="prompt" style="max-width:none;margin:0 0 24px"><span>Drop your client spreadsheet into a chat in this project and ask which clients fit each site.</span><button class="btn sm" data-copytext="Here is my client list. Which clients fit each of my sites? Update the hub.">Copy</button></div>`;
+  if (upl?.busy) return `<div class="filecard">${`<span class="ic">${ic("sheet")}</span>`}<div class="grow"><b>${esc(upl.name)}</b><span>${esc(upl.msg)}</span><div class="progress"><i></i></div></div></div>`;
+  if (upl?.rows) return `<div class="filecard"><span class="ic">${ic("sheet")}</span><div class="grow"><b>${esc(upl.name)}</b><span>${fi(upl.rows.length)} clients · ${esc(upl.cols.slice(0, 6).join(", "))}${upl.cols.length > 6 ? "…" : ""}</span></div>
+    <button class="btn" data-upclear>Cancel</button><button class="btn primary" data-match>${ic("spark")}Find fits</button></div>`;
+  return `<label class="drop" id="drop"><input type="file" id="upfile" accept=".csv,.tsv,.txt,.xlsx,.xls"><div class="ic">${ic("upload")}</div><b>Upload a client list</b><span>Any spreadsheet: Excel or CSV. Claude reads what each client is looking for and finds the sites that fit. The file stays in your browser; only the fits are saved, privately to you.</span></label>${upl?.err ? `<p style="color:var(--danger);font-size:14px;margin-top:10px">${esc(upl.err)}</p>` : ""}`;
+}
 function clients() {
   const R = H.reports.map((r, i) => ({...r, _i: i})).filter(r => (r.matches || []).length || (r.picks || []).length);
   const head = `<div class="head"><div><h1>Clients</h1><p class="lede">Which clients fit each site. Private to you, never in a report.</p></div></div>`;
-  if (!R.length) return head + empty("people", "No client fits yet", "Drop your client spreadsheet into a chat and ask which clients fit a site.", "Here is my client list. Which clients fit the Mills River site?");
-  return head + R.map(r => `<div class="sect">${esc(r.title)} <span class="pill">${fi(r.clients_checked)} checked</span></div><div class="box fade">${matchRows(r)}</div>`).join("");
+  let out = head + `<div style="margin-bottom:28px">${uploader()}</div>`;
+  const F = FITS?.fits || [];
+  if (F.length) {
+    out += `<div class="sect">Fits from ${esc(FITS.file || "your list")} <span class="pill">${fi(FITS.count)} clients checked · ${esc(ago(FITS.at))}</span></div>`;
+    for (const [i, r] of H.reports.entries()) { const f = F.filter(x => x.site === r.id).sort((a, b) => b.score - a.score); if (!f.length) continue;
+      out += `<h3 style="font-size:15px;font-weight:600;margin:18px 0 8px"><button data-i="${i}" style="color:var(--accent)">${esc(r.title)}</button></h3><div class="box fade">${f.map(m => `<div class="prow"><div class="ring" style="--p:${+m.score || 0};--c:${m.score >= 75 ? "var(--ok)" : m.score >= 50 ? "var(--accent)" : "var(--warn)"}"><b>${fi(m.score)}</b></div>
+        <div><div class="nm">${esc(m.name)}${m.company ? ` <span class="mt">${esc(m.company)}</span>` : ""}</div><ul class="why">${(m.why || []).map(x => `<li>${esc(x)}</li>`).join("")}${(m.confirm || []).map(x => `<li class="g">${esc(x)}</li>`).join("")}</ul></div><span></span></div>`).join("")}</div>`; }
+  }
+  if (R.length) out += R.map(r => `<div class="sect">${esc(r.title)} <span class="pill">${fi(r.clients_checked)} checked</span></div><div class="box fade">${matchRows(r)}</div>`).join("");
+  if (!F.length && !R.length && !CAP.sample) out += empty("people", "No client fits yet", "Share a client list with Claude to find fits.");
+  return out;
 }
+let XLSXp = null;
+const loadXLSX = () => XLSXp ||= new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "lib/xlsx.mini.min.js"; sc.onload = () => ok(window.XLSX); sc.onerror = no; document.head.appendChild(sc); });
+async function readSheet(file) {
+  upl = {name: file.name, busy: true, msg: "Reading the file…"}; render(false);
+  try {
+    if (file.size > 15e6) throw new Error("That file is over 15 MB.");
+    const X = await loadXLSX(), wb = X.read(await file.arrayBuffer(), {type: "array"});
+    let rows = [];
+    for (const n of wb.SheetNames) { const r = X.utils.sheet_to_json(wb.Sheets[n], {defval: "", raw: false}); if (r.length > rows.length) rows = r; }
+    rows = rows.filter(r => Object.values(r).some(v => String(v).trim()));
+    if (!rows.length) throw new Error("No rows found in that file.");
+    const cols = Object.keys(rows[0]).filter(c => !/^__EMPTY/.test(c));
+    upl = {name: file.name, rows, cols};
+  } catch (e) { upl = {err: `Could not read ${file.name}. ${e.message || ""}`.trim()}; }
+  render(false);
+}
+async function findFits() {
+  if (!upl?.rows || !CAP.sample) return;
+  const {rows, cols, name} = upl, MAX = 400;
+  upl = {name, busy: true, msg: `Claude is matching ${fi(Math.min(rows.length, MAX))} clients to ${H.reports.length} ${H.reports.length === 1 ? "site" : "sites"}…`}; render(false);
+  try {
+    const clip = v => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, 160);
+    const list = rows.slice(0, MAX).map((r, i) => ({n: i + 1, ...Object.fromEntries(cols.map(c => [clip(c), clip(r[c])]).filter(([, v]) => v))}));
+    const sites = await Promise.all(H.reports.map(async (r, i) => { let d = {}; try { d = JSON.parse(await digest(i)); } catch {}
+      const S = d.sections || {}, g = k => S[k]?.data || {};
+      return {id: r.id, title: r.title, where: r.subtitle, type: r.type, facts: r.facts, headline: r.headline, strengths: r.strengths, watch: r.watch,
+        zoning: g("zoning").district, acres: g("overview").acres, price_hint: g("sales").per_acre_large || g("sales").per_acre, utilities: {sewer_mi: g("utilities").sewer_mi, water: g("utilities").water}, flood_pct: g("flood").sfha_pct}; }));
+    const prompt = `You match commercial real estate clients to sites. CLIENTS is a spreadsheet the owner uploaded; columns vary, so read what each client wants (property type, size, budget, area, timing, notes). SITES are the owner's site reports.
+For each site, pick up to 6 clients who genuinely fit, scored 0-100 for fit. Only use what the data says; if a key need is unknown, lower the score and say what to confirm. Skip clients marked inactive, closed or not buying.
+Return JSON only: {"fits":[{"site":"<site id>","name":"<client name>","company":"<company or empty>","score":<0-100>,"why":["short reason", "..."],"confirm":["what to confirm", "..."]}]}
+SITES: ${JSON.stringify(sites)}
+CLIENTS (${list.length} of ${rows.length}): ${JSON.stringify(list)}`;
+    const res = await (CAP.sample.json ? CAP.sample.json(prompt, {modelTier: "complex", cache: false}) : CAP.sample(prompt, {modelTier: "complex", cache: false}).then(r => JSON.parse(r.text.replace(/^[^{]*/, "").replace(/[^}]*$/, ""))));
+    const ids = new Set(H.reports.map(r => r.id));
+    const fits = (res?.fits || []).filter(f => f && ids.has(f.site) && f.name).map(f => ({site: f.site, name: clip(f.name), company: clip(f.company), score: Math.max(0, Math.min(100, +f.score || 0)),
+      why: (f.why || []).slice(0, 4).map(clip), confirm: (f.confirm || []).slice(0, 3).map(clip)}));
+    FITS = {at: new Date().toISOString(), file: name, count: rows.length, fits};
+    upl = null; saveFits(); toast(`${fits.length} fits found`);
+  } catch (e) {
+    upl = {name, rows, cols}; toast(e?.code === "rate_limited" ? "Claude is busy. Try again in a moment." : e?.code === "not_granted" ? "Asking Claude was not allowed." : "Claude could not finish. Try again.");
+  }
+  render(false);
+}
+async function fitsDoc() { const db = CAP.db, u = CAP.user; if (!db || !u) return null; try { const id = await u.id(); return id ? db.doc(`data/users/${id}/atlas/fits`) : null; } catch { return null; } }
+async function saveFits() { try { const d = await fitsDoc(); if (d) await d.set(FITS); } catch {} }
+async function loadFits() { try { const d = await fitsDoc(); if (!d) return; const s = await d.get(); const v = s?.data ? (typeof s.data === "function" ? s.data() : s.data) : s; if (v?.fits) { FITS = v; if (view === "clients") render(false); chrome(); } } catch {} }
 function matchRows(r) {
   const picks = r.picks || [];
   if (picks.length) return picks.map(p => `<div class="prow">${av(p.name)}<div><div class="nm">${esc(p.name)}${p.company ? ` <span class="mt">${esc(p.company)}</span>` : ""}</div><ul class="why"><li>${esc(p.why)}</li>${p.confirm ? `<li class="g">${esc(p.confirm)}</li>` : ""}</ul></div><span></span></div>`).join("");
@@ -505,7 +628,7 @@ function matchRows(r) {
     <span class="pill">${esc(title(m.confidence))}</span></div>`).join("");
 }
 function inspector(i) {
-  const r = H.reports[i], vw = r.views || [], u = safe(r.url), fits = (r.picks || r.matches || []).length;
+  const r = H.reports[i], vw = r.views || [], u = safe(r.url), upf = (FITS?.fits || []).filter(f => f.site === r.id), fits = (r.picks || r.matches || []).length + upf.length;
   const tone = s => s >= 4 ? "var(--ok)" : s >= 3 ? "var(--accent)" : "var(--warn)";
   const asks = [["refresh", "Refresh the data", `Refresh the ${r.title} report with the latest data and republish it.`],
     ["people", "Find clients who fit", `Here is my client list. Which clients fit ${r.title}?`],
@@ -526,7 +649,8 @@ function inspector(i) {
      ${top.length ? `<div class="bars">${top.map(([k, s]) => `<div class="br"><span>${esc(title(k))}</span><div class="tr"><i style="width:${(s / mx * 100).toFixed(0)}%"></i></div><em>${mins(s)}</em></div>`).join("")}</div>` : ""}</div></div>`; }).join("")
      : `<p class="mt" style="color:var(--ink-2);font-size:14px">No one has opened it yet. Share it at “Can interact” so reads are counted.</p>`}
    <h3>Clients who fit ${fits ? `<span class="pill ok">${fits}</span>` : ""}</h3>
-   ${fits ? `<div class="box">${matchRows(r)}</div>` : `<p style="color:var(--ink-2);font-size:14px">Share a client list with Claude to find fits.</p>`}
+   ${fits ? `<div class="box">${matchRows(r)}${upf.sort((a, b) => b.score - a.score).map(m => `<div class="prow"><div class="ring" style="--p:${+m.score || 0};--c:${m.score >= 75 ? "var(--ok)" : m.score >= 50 ? "var(--accent)" : "var(--warn)"}"><b>${fi(m.score)}</b></div><div><div class="nm">${esc(m.name)}${m.company ? ` <span class="mt">${esc(m.company)}</span>` : ""}</div><ul class="why">${(m.why || []).slice(0, 2).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><span></span></div>`).join("")}</div>`
+     : `<p style="color:var(--ink-2);font-size:14px">Upload a client list in <button data-v="clients" style="color:var(--accent)">Clients</button> to find fits.</p>`}
    ${CAP.sample ? `<h3>Ask about this site</h3>${chatUI("s" + i, [`What could stop this deal?`, `Summarize it for an investor in 3 lines`, `How strong is rent demand?`, `What should I verify first?`])}` : ""}
    <h3>Hand off to Claude</h3><div class="ask">${asks.filter(a => !CAP.sample || a[0] !== "chat").map(([k, l, p]) => `<button data-copytext="${esc(p)}" data-msg="Copied. Paste it into a chat.">${ic(k)}<span>${l}</span><em>Copy</em></button>`).join("")}</div>
    </div>`;
@@ -611,14 +735,17 @@ function modal(on) { $("#modal").classList.toggle("on", on); if (on) { $("#f-out
 
 document.addEventListener("click", e => {
   const t = e.target;
-  const v = t.closest("[data-v]"); if (v) { view = v.dataset.v; if (innerWidth <= 760 || !["sites", "map"].includes(view)) { sel = null; $("#main").classList.remove("open"); } render(); return; }
+  const v = t.closest("[data-v]"); if (v) { go(v.dataset.v); return; }
   const l = t.closest("[data-layout]"); if (l) { layout = l.dataset.layout; save("layout", layout); render(false); return; }
+  if (t.closest("[data-match]")) { findFits(); return; }
+  if (t.closest("[data-upclear]")) { upl = null; render(false); return; }
   const zm = t.closest("[data-zoom]"); if (zm) { zm.dataset.zoom === "fit" ? mapFit(true) : zoomAt(+zm.dataset.zoom, null, null, true); return; }
   const ak = t.closest("[data-ask]"); if (ak) { ask(ak.dataset.ask, ak.dataset.q); return; }
   const as = t.closest("[data-asksend]"); if (as) { const inp = document.querySelector(`[data-askin="${as.dataset.asksend}"]`); const v = inp.value; inp.value = ""; ask(as.dataset.asksend, v); return; }
   const inst = t.closest("[data-install]"); if (inst) { const d = CAP.desktop?.install; (inst.dataset.install === "installed" ? d?.open?.() : d?.request?.())?.then(r => { if (r === "installed" || r === "opened") inst.remove(); }).catch(() => {}); return; }
   const c = t.closest("[data-copytext]"); if (c) { copy(c.dataset.copytext, c.dataset.msg); return; }
-  if (t.closest("[data-new]")) { modal(true); return; }
+  if (t.closest("[data-new]")) { const f = () => { const i = $("[data-quick] input"); if (i) { i.focus(); i.closest("form").animate([{transform: "scale(1)"}, {transform: "scale(1.015)"}, {transform: "scale(1)"}], {duration: 380, easing: "ease-out"}); } };
+    q = ""; $("#q").value = ""; if (view !== "sites") { go("sites"); setTimeout(f, 380); } else { $("#content").scrollTo({top: 0, behavior: "smooth"}); f(); } return; }
   if (t.closest("[data-mclose]") || t.id === "modal") { modal(false); return; }
   if (t.closest("[data-mcopy]")) { copy(req(), "Copied. Paste it into a new chat."); modal(false); return; }
   if (t.closest("[data-close]")) { closeInsp(); return; }
@@ -630,6 +757,17 @@ document.addEventListener("input", e => {
   if (e.target.closest(".dlg")) $("#f-out").textContent = req();
   if (e.target.matches("[data-askin]")) { e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; }
 });
+document.addEventListener("submit", e => {
+  const f = e.target.closest("[data-quick]"); if (!f) return; e.preventDefault();
+  const a = f.a.value.trim(); if (!a) { f.a.focus(); return; }
+  const txt = `Run a site report for ${a}, for ${f.t.value}.`;
+  copy(txt, "Copied. Paste it into a new chat in this project.");
+  const n = $("#qnote"); if (n) n.textContent = `Copied “${txt}” Paste it into a new chat in this project and Claude builds the report. It shows up here when it is done.`;
+});
+document.addEventListener("change", e => { if (e.target.id === "upfile" && e.target.files[0]) readSheet(e.target.files[0]); });
+for (const ev of ["dragover", "dragenter"]) document.addEventListener(ev, e => { const d = e.target.closest?.("#drop"); if (d) { e.preventDefault(); d.classList.add("over"); } });
+document.addEventListener("dragleave", e => e.target.closest?.("#drop")?.classList.remove("over"));
+document.addEventListener("drop", e => { const d = e.target.closest?.("#drop"); if (!d) return; e.preventDefault(); d.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) readSheet(f); });
 document.addEventListener("change", e => { if (e.target.id === "sort") { sort = e.target.value; save("sort", sort); render(false); } if (e.target.closest(".dlg")) $("#f-out").textContent = req(); });
 addEventListener("keydown", e => {
   if (e.key === "Enter" && !e.shiftKey && e.target.matches("[data-askin]")) { e.preventDefault(); const k = e.target.dataset.askin, v = e.target.value; e.target.value = ""; ask(k, v); return; }
@@ -662,18 +800,19 @@ function desk(d) {
   document.body.classList.add("desk");
   d.app?.dock?.setIcon(appIcon()).catch(() => {});
   d.window?.setOptions({titleBarStyle: "hiddenInset", vibrancy: "sidebar", dragHeight: 44, width: 1280, height: 820, minWidth: 720, minHeight: 520}).catch(() => {});
-  const go = v => () => { view = v; render(); };
+  const gv = v => () => go(v);
   d.Menu?.setApplicationMenu([{role: "editMenu"}, {label: "View", submenu: [
-    {label: "All Sites", accelerator: "CmdOrCtrl+1", click: go("sites")}, {label: "Map", accelerator: "CmdOrCtrl+2", click: go("map")},
-    {label: "Ask Atlas", accelerator: "CmdOrCtrl+3", click: go("ask")}, {label: "Readers", accelerator: "CmdOrCtrl+4", click: go("readers")},
-    {label: "Clients", accelerator: "CmdOrCtrl+5", click: go("clients")}, {type: "separator"},
+    {label: "All Sites", accelerator: "CmdOrCtrl+1", click: gv("sites")}, {label: "Map", accelerator: "CmdOrCtrl+2", click: gv("map")},
+    {label: "Ask Atlas", accelerator: "CmdOrCtrl+3", click: gv("ask")}, {label: "Readers", accelerator: "CmdOrCtrl+4", click: gv("readers")},
+    {label: "Clients", accelerator: "CmdOrCtrl+5", click: gv("clients")}, {type: "separator"},
     {label: "Find", accelerator: "CmdOrCtrl+F", click: () => $("#q").focus()}, {label: "Refresh", accelerator: "CmdOrCtrl+R", click: () => goLive()}]},
-    {label: "Site", submenu: [{label: "New Report…", accelerator: "CmdOrCtrl+N", click: () => modal(true)}]}]).catch(() => {});
+    {label: "Site", submenu: [{label: "New Report…", accelerator: "CmdOrCtrl+N", click: () => document.querySelector(".newbtn")?.click()}]}]).catch(() => {});
 }
 async function caps() {
   if (!window.claude?.use) return;
-  const [files, sample, desktop] = await Promise.all(["files", "sample", "desktop"].map(n => window.claude.use(n).catch(() => null)));
-  Object.assign(CAP, {files, sample, desktop});
+  const [files, sample, desktop, db, user] = await Promise.all(["files", "sample", "desktop", "db", "user"].map(n => window.claude.use(n).catch(() => null)));
+  Object.assign(CAP, {files, sample, desktop, db, user});
+  loadFits();
   if (desktop?.window) desk(desktop);
   else if (desktop?.install) { try { const st = await desktop.install.state(); if (st === "available" || (st === "installed" && desktop.install.open))
     $(".side .spacer").insertAdjacentHTML("afterend", `<button class="install" data-install="${st}">${ic(st === "installed" ? "open" : "down")}${st === "installed" ? "Open the desktop app" : "Install as a desktop app"}</button>`); } catch {} }
