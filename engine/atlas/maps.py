@@ -15,6 +15,7 @@ BASES = {
     "topo": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer",
     "hillshade": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSShadedReliefOnly/MapServer",
     "light_ref": f"{ESRI}/Canvas/World_Light_Gray_Reference/MapServer",
+    "dark_ref": f"{ESRI}/Canvas/World_Dark_Gray_Reference/MapServer",
     "transport": f"{ESRI}/Reference/World_Transportation/MapServer",
 }
 

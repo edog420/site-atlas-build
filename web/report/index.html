@@ -36,6 +36,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 /* nav */
 .gnav{position:sticky;top:0;z-index:40;height:52px;background:light-dark(rgba(255,255,255,.72),rgba(22,22,23,.72));backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair-2)}
 .gnav .wrap{display:flex;align-items:center;gap:20px;height:52px}
+#chapters{position:relative}
 .brand{font:600 19px/1 var(--display);letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
 .chapters{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:safe center;scroll-behavior:smooth}.chapters::-webkit-scrollbar{display:none}
 .chapters a{flex:none;color:var(--ink-2);font-size:12px;letter-spacing:-.01em;padding:6px 10px;border-radius:999px;transition:color .2s,background .2s}
@@ -76,10 +77,12 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 @media(max-width:560px){.bento{grid-template-columns:minmax(0,1fr)}}
 .tile{position:relative;display:flex;flex-direction:column;background:var(--tile);border-radius:var(--r-lg);padding:24px 24px 20px;color:var(--ink);overflow:hidden;min-height:240px;box-shadow:var(--shadow);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
 .band:not(.alt) .tile{background:var(--tile-alt);box-shadow:none}
+.tile:not(.map):not(:has(.viz)){min-height:0}
 a.tile:hover{text-decoration:none;transform:translateY(-3px) scale(1.005);box-shadow:light-dark(0 14px 36px rgba(0,0,0,.1),0 0 0 1px rgba(255,255,255,.12))}
 .tile.w2{grid-column:span 2}
 @media(max-width:560px){.tile.w2{grid-column:auto}}
 .tile .tl{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink-2)}
+.tile .tv.long{font-size:clamp(26px,2.6vw,34px)}
 .tile .tv{font:600 clamp(34px,3.6vw,48px)/1.04 var(--display);letter-spacing:-.035em;margin:14px 0 4px;font-variant-numeric:tabular-nums}
 .tile .tv small{font-size:.42em;font-weight:500;letter-spacing:-.01em;color:var(--ink-2);margin-left:4px}
 .tile .tr{font-size:14px;line-height:1.38;color:var(--ink-2);letter-spacing:-.01em;margin:0;text-wrap:pretty}
@@ -174,13 +177,24 @@ a.chk:hover{text-decoration:none;transform:translateY(-2px)}
 .chap+.sec,.chap+div .sec:first-child{border-top:0}
 .sec-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end;margin-bottom:24px}
 .sec-head .lab{grid-column:1/-1;font:600 14px var(--sans);letter-spacing:-.01em;color:var(--ink-2);margin:0}
-.sec-head h3{font:600 clamp(26px,3.2vw,40px)/1.1 var(--display);letter-spacing:-.03em;margin:0;max-width:24ch;text-wrap:balance}
+.sec-head h3{font:600 clamp(26px,3.2vw,40px)/1.1 var(--display);letter-spacing:-.03em;margin:0;max-width:30ch;text-wrap:balance}
 .sec-head .lede{grid-column:1/-1;font-size:17px;color:var(--ink-2);max-width:62ch;margin:6px 0 0;text-wrap:pretty}
 .vis{display:grid;gap:16px}
 .vis.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 .vis.half{grid-template-columns:repeat(2,minmax(0,1fr))}
 .vis.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:860px){.vis.two,.vis.half,.vis.three{grid-template-columns:minmax(0,1fr)}}
+.t3d{position:relative;border-radius:var(--r-lg);overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,light-dark(#fbfbfd,#1c1c1e),light-dark(#e8e8ed,#000));aspect-ratio:16/9;touch-action:none;cursor:grab;user-select:none}
+.t3d.drag{cursor:grabbing}
+.t3d canvas{position:absolute;inset:0;width:100%;height:100%}
+.t3d .ui{position:absolute;left:14px;bottom:14px;display:flex;gap:6px;flex-wrap:wrap}
+.t3d .ui button{font:500 13px/1 var(--sans);padding:8px 12px;border-radius:99px;border:0;cursor:pointer;color:var(--ink);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.t3d .ui button.on{background:var(--blue);color:#fff}
+.t3d .hint{position:absolute;right:14px;top:14px;font:500 12px/1 var(--sans);color:var(--ink-2);padding:7px 11px;border-radius:99px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .4s}
+.t3d .north{position:absolute;right:16px;bottom:16px;width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px);display:grid;place-items:center;font:700 11px/1 var(--sans);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.t3d .north i{position:absolute;top:4px;left:50%;width:0;height:0;border:4px solid transparent;border-bottom:7px solid #ff3b30;transform:translateX(-50%)}
+@media(max-width:600px){.t3d{aspect-ratio:4/5}}
+body.pdf .t3d .ui,body.pdf .t3d .hint{display:none}
 .panel{background:var(--tile-alt);border-radius:var(--r-lg);padding:22px 24px}
 .band.alt .panel{background:var(--tile)}
 .panel h4,.ph{font:600 15px var(--sans);letter-spacing:-.01em;margin:0 0 14px;color:var(--ink)}
@@ -567,13 +581,15 @@ const INDEX = [];   // {chapter, id, q, a}
 let CUR = "";
 // A primary section: the visual leads, three or four numbers under it, the rest behind "Show details".
 function sec(id, lab, h, {vis = "", stats: st = [], lede = "", details = "", sources = [], tone = ""} = {}) {
-  INDEX.push({chapter: CUR, id, q: lab, a: h.replace(/<[^>]+>/g, ""), tone});
+  INDEX.push({chapter: CUR, id, q: lab, a: plain(h), tone});
   return `<section class="sec reveal" id="${id}" data-sec="${id}"><div class="sec-head"><p class="lab">${esc(lab)}</p><h3>${h}</h3>${lede ? `<p class="lede">${lede}</p>` : ""}</div>
     ${vis}${stats(st)}${more(details)}${srcs(sources, lab)}</section>`;
 }
 // A supporting item: small map or simple visual, one number, one line.
+const plain = h => new DOMParser().parseFromString(String(h ?? ""), "text/html").body.textContent.replace(/\s+/g, " ").trim();
 function mini(id, lab, value, read, {map = "", viz = "", tone = "", details = "", sources = []} = {}) {
-  INDEX.push({chapter: CUR, id, q: lab, a: String(value).replace(/<[^>]+>/g, "") + (read ? ". " + read.replace(/<[^>]+>/g, "") : ""), tone, mini: 1});
+  const v = plain(value), rd = plain(read);
+  INDEX.push({chapter: CUR, id, q: lab, a: v + (rd ? (/^[a-z(]/.test(rd) ? " " : /[.!?]$/.test(v) ? " " : ". ") + rd : ""), tone, mini: 1});
   return `<article class="mini reveal" id="${id}" data-sec="${id}">${map && R.maps?.[map] ? mapHTML(map, {mini: true}) : ""}<div class="mb"><div class="ml"><span>${esc(lab)}</span>${toneTag(tone)}</div><div class="mv">${value}</div>${read ? `<p class="mr">${read}</p>` : ""}${viz ? `<div style="margin-top:12px">${viz}</div>` : ""}${more(details)}${srcs(sources, lab)}</div></article>`;
 }
 function research(k, lab, {vis = ""} = {}) {
@@ -589,6 +605,96 @@ function research(k, lab, {vis = ""} = {}) {
   // when there is no chart, show the first table openly; keep the rest behind details
   if (!b && d) { const first = d.match(/^<div class="tbl">[\s\S]*?<\/table><\/div>/); if (first) { b = `<div class="panel">${first[0]}</div>`; d = d.slice(first[0].length); } }
   return sec("r-" + k, lab, esc(r.headline || R.research[k].title), {vis: vis + b, stats: (r.metrics || []).slice(0, 4).map(m => [esc(m.value), m.label]), lede: esc(r.summary || ""), details: d, sources: r.sources});
+}
+
+
+/* 3D terrain: a textured height field drawn on a 2D canvas (no WebGL needed), turnable by drag, zoom by wheel or pinch. */
+function terrain3D(host, T, imgSrc) {
+  const cv = host.querySelector("canvas"), ctx = cv.getContext("2d"), N = T.n, Z = T.z, relief = Math.max(1, T.relief_ft);
+  const exBase = Math.min(4, Math.max(1, 0.16 * T.size_ft / relief));
+  let ex = exBase, yaw = -0.6, pitch = 0.95, zoom = 1, spin = true, img = null, raf = 0, hi = true, dirty = true;
+  const ui = host.querySelector(".ui"), hint = host.querySelector(".hint"), north = host.querySelector(".north");
+  const im = new Image(); im.onload = () => { img = im; dirty = true; }; im.src = imgSrc;
+  const h = (i, j) => Z[j * (N + 1) + i] / 10;       // feet above min
+  const H = (u, v) => { const x = Math.min(N - 1e-6, Math.max(0, u * N)), y = Math.min(N - 1e-6, Math.max(0, v * N)), i = x | 0, j = y | 0, a = x - i, b = y - j;
+    return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b; };
+  let W = 0, Ht = 0, dpr = 1;
+  function size() { const r = host.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; Ht = r.height; cv.width = W * dpr; cv.height = Ht * dpr; dirty = true; }
+  // model space: x,y in [-0.5,0.5] (east, south), z up in same units
+  function proj(u, v, zft) {
+    const x = u - .5, y = v - .5, z = zft / T.size_ft * ex;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), x1 = x * cy - y * sy, y1 = x * sy + y * cy;
+    const cp = Math.cos(pitch), sp = Math.sin(pitch), y2 = y1 * cp - z * sp, depth = y1 * sp + z * cp;
+    const sc = Math.min(W, Ht * 1.55) * .6 * zoom;
+    return [W / 2 + x1 * sc, Ht * .5 + y2 * sc + Math.sin(pitch) * sc * .06, depth];
+  }
+  function tri(p0, p1, p2, t0, t1, t2, shade) {
+    // inflate slightly to hide seams
+    const cx = (p0[0] + p1[0] + p2[0]) / 3, cy = (p0[1] + p1[1] + p2[1]) / 3, g = q => [q[0] + (q[0] - cx) * .04 + Math.sign(q[0] - cx) * .35, q[1] + (q[1] - cy) * .04 + Math.sign(q[1] - cy) * .35];
+    const a = g(p0), b = g(p1), c = g(p2);
+    ctx.save(); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.closePath(); ctx.clip();
+    if (img) {
+      const [u0, v0] = t0, [u1, v1] = t1, [u2, v2] = t2, du1 = u1 - u0, dv1 = v1 - v0, du2 = u2 - u0, dv2 = v2 - v0, det = du1 * dv2 - du2 * dv1;
+      if (Math.abs(det) > 1e-12) { const dx1 = p1[0] - p0[0], dy1 = p1[1] - p0[1], dx2 = p2[0] - p0[0], dy2 = p2[1] - p0[1];
+        const A = (dx1 * dv2 - dx2 * dv1) / det, B = (dy1 * dv2 - dy2 * dv1) / det, C = (dx2 * du1 - dx1 * du2) / det, D = (dy2 * du1 - dy1 * du2) / det;
+        ctx.transform(A, B, C, D, p0[0] - A * u0 - C * v0, p0[1] - B * u0 - D * v0); ctx.drawImage(img, 0, 0, img.width, img.height, 0, 0, 1, 1); }
+    } else { ctx.fillStyle = "#9aa58a"; ctx.fill(); }
+    ctx.restore();
+    if (shade) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.closePath(); ctx.fillStyle = shade; ctx.fill(); }
+  }
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, Ht);
+    const st = hi ? 2 : 4, M = N / st, base = -relief * .18 - 6;
+    // shadow
+    const sh = [proj(0, 0, base), proj(1, 0, base), proj(1, 1, base), proj(0, 1, base)];
+    ctx.save(); ctx.filter = "blur(18px)"; ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.beginPath(); sh.forEach((p, k) => ctx[k ? "lineTo" : "moveTo"](p[0], p[1] + 14)); ctx.closePath(); ctx.fill(); ctx.restore();
+    // skirts: the four sides, drawn back to front
+    const sides = [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]].map(([ua, va, ub, vb]) => {
+      const pts = []; for (let k = 0; k <= M; k++) { const t = k / M, u = ua + (ub - ua) * t, v = va + (vb - va) * t; pts.push(proj(u, v, H(u, v))); }
+      const bot = [proj(ub, vb, base), proj(ua, va, base)]; const d = (proj((ua + ub) / 2, (va + vb) / 2, 0))[2]; return {pts, bot, d}; }).sort((a, b) => a.d - b.d);
+    for (const s of sides.slice(0, 4)) { ctx.beginPath(); s.pts.forEach((p, k) => ctx[k ? "lineTo" : "moveTo"](p[0], p[1])); s.bot.forEach(p => ctx.lineTo(p[0], p[1])); ctx.closePath();
+      const g = ctx.createLinearGradient(0, Math.min(...s.pts.map(p => p[1])), 0, s.bot[0][1]); g.addColorStop(0, "#8a6f52"); g.addColorStop(1, "#4a3a2c"); ctx.fillStyle = g; ctx.fill(); }
+    // surface quads sorted far to near
+    const P = []; for (let j = 0; j <= M; j++) for (let i = 0; i <= M; i++) { const u = i / M, v = j / M; P.push(proj(u, v, h(i * st, j * st))); }
+    const q = []; for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) { const a = j * (M + 1) + i; q.push([a, P[a][2] + P[a + M + 2][2], i, j]); }
+    q.sort((x, y) => x[1] - y[1]);
+    const L = [-.45, -.55, .7], ln = Math.hypot(...L), cell = 1 / M;
+    for (const [a, , i, j] of q) {
+      const b = a + 1, c = a + M + 1, d = c + 1, u0 = i * cell, v0 = j * cell, u1 = u0 + cell, v1 = v0 + cell;
+      const z00 = h(i * st, j * st), z10 = h((i + 1) * st, j * st), z01 = h(i * st, (j + 1) * st);
+      const sx = (z10 - z00) / T.size_ft * ex / cell, sy = (z01 - z00) / T.size_ft * ex / cell, nl = Math.hypot(sx, sy, 1);
+      const lam = (-sx * L[0] - sy * L[1] + L[2]) / nl / ln, dark = Math.max(0, Math.min(.5, (.82 - lam) * .9));
+      const shade = dark > .02 ? `rgba(0,0,0,${dark.toFixed(3)})` : lam > .95 ? "rgba(255,255,255,.06)" : null;
+      tri(P[a], P[b], P[d], [u0, v0], [u1, v0], [u1, v1], shade); tri(P[a], P[d], P[c], [u0, v0], [u1, v1], [u0, v1], shade);
+    }
+    // parcel outline, lifted slightly
+    ctx.lineJoin = "round";
+    for (const ring of T.parcel || []) { const pts = []; for (let k = 0; k < ring.length; k++) { const [ua, va] = ring[k], [ub, vb] = ring[(k + 1) % ring.length], n = Math.max(1, Math.ceil(Math.hypot(ub - ua, vb - va) * N / 2));
+        for (let t = 0; t < n; t++) { const u = ua + (ub - ua) * t / n, v = va + (vb - va) * t / n; pts.push(proj(u, v, H(u, v) + relief * .01 + 2)); } }
+      for (const [w, col] of [[5, "rgba(0,0,0,.35)"], [2.5, "#ffd60a"]]) { ctx.beginPath(); pts.forEach((p, k) => ctx[k ? "lineTo" : "moveTo"](p[0], p[1])); ctx.closePath(); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke(); } }
+    if (north) north.style.transform = `rotate(${-yaw}rad)`;
+  }
+  function loop() { raf = 0; if (spin) { yaw += .0025; dirty = true; } if (dirty) { dirty = false; draw(); } if (spin || dirty) raf = requestAnimationFrame(loop); }
+  const kick = () => { dirty = true; if (!raf) raf = requestAnimationFrame(loop); };
+  const stop = () => { spin = false; if (hint) hint.style.opacity = 0; };
+  const pts = new Map(); let last = null, settle = 0;
+  host.addEventListener("pointerdown", e => { if (e.target.closest(".ui")) return; stop(); pts.set(e.pointerId, [e.clientX, e.clientY]); host.setPointerCapture?.(e.pointerId); host.classList.add("drag"); hi = false; });
+  host.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) { yaw += (e.clientX - p[0]) * .008; pitch = Math.min(1.4, Math.max(.02, pitch - (e.clientY - p[1]) * .006)); }
+    else { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (last) zoom = Math.min(3, Math.max(.6, zoom * d / last)); last = d; }
+    kick(); });
+  const up = e => { pts.delete(e.pointerId); last = null; if (!pts.size) { host.classList.remove("drag"); clearTimeout(settle); settle = setTimeout(() => { hi = true; kick(); }, 120); } };
+  host.addEventListener("pointerup", up); host.addEventListener("pointercancel", up);
+  host.addEventListener("wheel", e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); stop(); zoom = Math.min(3, Math.max(.6, zoom * Math.exp(-e.deltaY * .002))); hi = false; kick(); clearTimeout(settle); settle = setTimeout(() => { hi = true; kick(); }, 160); }, {passive: false});
+  ui?.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; stop();
+    if (b.dataset.ex) { ex = exBase * +b.dataset.ex; ui.querySelectorAll("[data-ex]").forEach(x => x.classList.toggle("on", x === b)); }
+    if (b.dataset.view === "top") { pitch = .02; yaw = 0; } if (b.dataset.view === "reset") { pitch = .95; yaw = -.6; zoom = 1; }
+    kick(); });
+  new ResizeObserver(() => { size(); kick(); }).observe(host);
+  const vis = new IntersectionObserver(es => { for (const e of es) { if (e.isIntersecting) kick(); else { cancelAnimationFrame(raf); raf = 0; } } }); vis.observe(host);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.body.classList.contains("pdf")) spin = false;
+  size(); kick();
+  return {pdf() { spin = false; hi = true; dirty = true; draw(); }};
 }
 
 function build() {
@@ -628,7 +734,7 @@ function build() {
   const chap = (id, k, name, intro, parts, minis = []) => { const body = parts.filter(Boolean).join(""), mm = minis.filter(Boolean).join("");
     if (!body && !mm) return;
     const withMap = minis.filter(m => m && m.includes('class="mapwrap"')).join(""), plain = minis.filter(m => m && !m.includes('class="mapwrap"')).join("");
-    chapters.push({id, k, name, intro, html: body + (mm ? `<h3 class="sub-h">Also checked</h3>${withMap ? `<div class="minis" style="margin-top:20px">${withMap}</div>` : ""}${plain ? `<div class="minis compact" style="margin-top:16px">${plain}</div>` : ""}` : "")}); };
+    chapters.push({id, k, name, intro, html: body + (mm ? `<h3 class="sub-h">Also checked</h3><div class="minis" style="margin-top:20px">${withMap}${plain}</div>` : "")}); };
 
   // 01 The land
   CUR = "land";
@@ -658,6 +764,12 @@ function build() {
       details: R.maps.slope ? `<div class="panel"><h4>Slope map</h4>${mapHTML("slope")}</div>` : "",
       stats: [[fi(tp.min_ft) + "–" + fi(tp.max_ft) + "′", "Elevation, feet"], [pct(tp.slope_median_pct), "Typical slope"], [pct(gentle), "Under 15% slope", metricTone(gentle, 70, 40, false)], [f1(tp.buildable_acres_est), "Buildable acres, est."]],
       sources: S("topography").sources, tone: metricTone(gentle, 70, 40, false)}) : "",
+    ok("terrain") ? (() => { const t3 = D("terrain"); return sec("terrain", "3D terrain", `The ground around the site, in 3D`, {
+      lede: `Drag to turn it, pinch to zoom. The site is outlined in yellow. Height is stretched ${f1(Math.min(4, Math.max(1, .16 * t3.size_ft / Math.max(1, t3.relief_ft))))}× so the shape reads clearly.`,
+      vis: `<div class="t3d" id="t3d"><canvas aria-label="3D model of the terrain around the site"></canvas><span class="hint">Drag to turn</span><span class="north"><i></i>N</span>
+        <div class="ui"><button data-ex="1" class="on">Stretched</button><button data-ex="${f1(1 / Math.min(4, Math.max(1, .16 * t3.size_ft / Math.max(1, t3.relief_ft))))}">True scale</button><button data-view="top">Top</button><button data-view="reset">Reset</button></div></div>`,
+      stats: [[fi(t3.relief_ft) + "′", "Rise across the view"], [fi(t3.min_ft) + "–" + fi(t3.max_ft) + "′", "Elevation, feet"], [f1(t3.size_ft / 5280) + " mi", "Width of the view"]],
+      sources: S("terrain").sources}); })() : "",
   ];
   const landMinis = [
     ok("landcover") && (lc.latest || []).length ? mini("landcover", "Land cover", esc(lc.top_class || lc.latest[0].name), `${pct(lc.latest[0].pct)} of the parcel in ${lc.latest_year}`, {map: "landcover",
@@ -834,10 +946,10 @@ function build() {
   /* ---------- at a glance ---------- */
   const T = [];
   const tile = (href, lab, value, read, {viz = "", tone = "", w2 = false, map = ""} = {}) => T.push(map
-    ? `<a class="tile map${w2 ? " w2" : ""} reveal" href="#${href}">${mapHTML(map, {bare: true})}<div class="tl"><span>${esc(lab)}</span>${toneTag(tone)}</div><div class="cap"><div class="tv" style="margin-top:0">${value}</div><p class="tr">${read}</p></div></a>`
+    ? `<a class="tile map${w2 ? " w2" : ""} reveal" href="#${href}">${mapHTML(map, {bare: true})}<div class="tl"><span>${esc(lab)}</span>${toneTag(tone)}</div><div class="cap"><div class="tv${plain(value).length > 9 ? " long" : ""}" style="margin-top:0">${value}</div><p class="tr">${read}</p></div></a>`
     : `<a class="tile${w2 ? " w2" : ""} reveal" href="#${href}"><div class="tl"><span>${esc(lab)}</span>${toneTag(tone)}</div><div class="tv">${value}</div><p class="tr">${read}</p>${viz ? `<div class="viz">${viz}</div>` : ""}<span class="go">${chev}</span></a>`);
   if (ok("zoning")) tile("zoning", "Zoning", esc(zone), density ? `Up to ${f1(density)} units an acre${IN.unit_yield ? `, about ${fi(IN.unit_yield.value)} units here` : ""}.` : esc(z.district?.name || ""), {map: "zoning", w2: true, tone: density && density < 6 ? "watch" : ""});
-  if (ok("topography")) tile("topography", "Buildable land", `${f1(tp.buildable_acres_est ?? acres)}<small>of ${f1(acres)} ac</small>`, `${pct(gentle)} of the site is under 15% slope. Typical slope ${pct(tp.slope_median_pct)}.`, {viz: `<div class="ringv">${ring(gentle, gentle >= 70 ? "var(--green)" : "var(--orange)", 64, pct(gentle))}<span>Gentle ground</span></div>`, tone: metricTone(gentle, 70, 40, false)});
+  if (ok("topography")) tile("topography", "Buildable land", `${f1(tp.buildable_acres_est ?? acres)}<small>acres</small>`, `Of ${f1(acres)} acres. ${pct(gentle)} of the site is under 15% slope. Typical slope ${pct(tp.slope_median_pct)}.`, {viz: `<div class="ringv">${ring(gentle, gentle >= 70 ? "var(--green)" : "var(--orange)", 64, pct(gentle))}<span>Gentle ground</span></div>`, tone: metricTone(gentle, 70, 40, false)});
   if (ok("flood")) tile("flood", "Flood", fl.sfha_pct ? pct(fl.sfha_pct) : "None", fl.sfha_pct ? "of the site is in the 100-year floodplain." : "of the site is in the 100-year floodplain.", {viz: meter(fl.sfha_pct || 0, "var(--blue)") + `<div class="seglab"><span style="--c:var(--blue)">Floodplain</span><span style="--c:var(--fill-2)">Dry ground</span></div>`, tone: fl.sfha_pct ? "watch" : "good"});
   if (sewer) tile("utilities", "Sewer", ft(sewer.nearest_ft), `to the nearest public sewer main${sewer.size_in ? ` (${fi(sewer.size_in)}″)` : ""}.`, {viz: distViz(sewer.nearest_ft, Math.max(5280, sewer.nearest_ft * 1.15), ["Site", sewer.nearest_ft * 1.15 > 5280 ? fi(Math.max(5280, sewer.nearest_ft * 1.15) / 5280 * 10) / 10 + " mi" : "1 mi"]), tone: metricTone(sewer.nearest_ft, 1000, 3000)});
   if (rc) { const mk = rc.inputs?.find(x => /rent/i.test(x.label) && /zillow|typical|market/i.test(x.label + x.source)); const mv = mk?.value ?? lastv(rn);
@@ -907,6 +1019,7 @@ function build() {
   h += glance + verdict + insights + atlas + chHTML + sources;
   h += `<footer><div class="wrap">Prepared ${esc(fmtDate(R.meta.created))}${R.meta.updated ? `, updated ${esc(fmtDate(R.meta.updated))}` : ""}, from public records and the live sources listed in each section. Figures are estimates. Confirm before relying on them.<br><span id="trackNote"></span></div></footer>`;
   $("#app").innerHTML = h;
+  if (ok("terrain") && $("#t3d")) try { window.__t3d = terrain3D($("#t3d"), D("terrain"), D("terrain").image); } catch (e) { console.error(e); }
   const navItems = [["glance", "Answers"], ["verdict", "Verdict"], ...chapters.map(c => ["c-" + c.id, names[c.id].replace(/ and news$/, "")]), ["sources", "Sources"]].filter(([id]) => document.getElementById(id));
   $("#chapters").innerHTML = navItems.map(([id, n]) => `<a href="#${id}" data-nav="${id}">${esc(n)}</a>`).join("");
   // rings

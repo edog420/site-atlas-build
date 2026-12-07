@@ -23,6 +23,8 @@ RULES: list[tuple[str, int, str]] = [
     (r"zoning|municipal|jurisdiction|land use plan|rezoning|fire district", 5, "Official local government map"),
     (r"onemap|property boundaries|parcel", 5, "Official county tax parcels"),
     (r"sewer|water main|hydrant|manhole|utilit|\bmsd\b", 4, "Utility map; new lines can lag"),
+    (r"terrain tiles", 4, "Open elevation tiles built from USGS 3DEP; smoothed at about 5 m"),
+    (r"world imagery", 4, "Esri aerial imagery; capture date varies by area"),
     (r"contour|lidar|3dep|epqs|elevation|hillshade|slope", 5, "Measured lidar elevation"),
     (r"national map topo|usgs topo", 5, "USGS base map"),
     (r"nfhl|flood", 5, "FEMA regulatory flood map"),

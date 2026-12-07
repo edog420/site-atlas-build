@@ -13,7 +13,7 @@ import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from . import mod_area, mod_extra, mod_more, mod_site
+from . import mod_area, mod_extra, mod_more, mod_site, mod_terrain
 from .core import now_iso
 from .locate import load_county, load_state, resolve
 from .maps import MapSet
@@ -27,6 +27,7 @@ CATALOG = {
     "jurisdiction": ("Site", "Jurisdiction", mod_site.jurisdiction, ALL),
     "zoning":       ("Site", "Zoning and overlays", mod_site.zoning, ALL),
     "topography":   ("Site", "Topography and slope", mod_site.topography, ALL),
+    "terrain":      ("Site", "3D terrain", mod_terrain.terrain, ALL),
     "flood":        ("Site", "Flood zones", mod_site.flood, ALL),
     "water":        ("Site", "Streams and wetlands", mod_site.water, ALL),
     "soils":        ("Site", "Soils", mod_site.soils, ALL),

@@ -51,12 +51,17 @@ def add(dirp: str, url: str | None):
     if d5.get("median_income"):
         facts.append({"v": f"${d5['median_income'] / 1000:.0f}k", "l": "Income, 5 mi"})
     story = (rep.get("research", {}).get("story") or {})
+    done = story.get("status") == "done"
     card.update({"title": rep["meta"]["title"], "subtitle": rep["meta"].get("subtitle", ""), "type": rep["meta"].get("project_type", ""),
                  "created": rep["meta"]["created"], "updated": rep["meta"].get("updated") or rep["meta"]["created"],
                  "url": url or card.get("url"), "facts": facts,
                  "headline": story.get("headline") if story.get("status") == "done" else None,
                  "checks": (rep.get("checks") or {}).get("passed"),
-                 "center": rep["site"]["center"]})
+                 "center": rep["site"]["center"],
+                 "county": rep["site"].get("county") or rep["meta"].get("county"), "state": rep["site"].get("state") or rep["meta"].get("state"),
+                 "scores": story.get("scores") if done else None,
+                 "strengths": (story.get("strengths") or [])[:4] if done else None,
+                 "watch": (story.get("watch") or [])[:4] if done else None})
     src = os.path.join(dirp, "maps", "site-0.jpg")
     if os.path.exists(src):
         os.makedirs(os.path.join(HUB, "thumbs"), exist_ok=True)
@@ -68,9 +73,75 @@ def add(dirp: str, url: str | None):
         except Exception:
             shutil.copy(src, os.path.join(HUB, "thumbs", f"{rid}.jpg"))
         card["thumb"] = f"thumbs/{rid}.jpg"
+    write_digest(rep)
+    card["digest"] = f"digest/{rid}.json"
     if not _find(h, rid):
         h["reports"].insert(0, card)
+    overview_map(h)
     _save(h)
+
+
+DROP = {"z", "parcel", "geometry", "rings", "paths", "coords", "polygon", "polygons", "geom", "c", "map", "maps", "ms"}
+
+
+def _slim(v, depth=0):
+    if isinstance(v, dict):
+        return {k: _slim(x, depth + 1) for k, x in v.items() if k not in DROP}
+    if isinstance(v, list):
+        return [_slim(x, depth + 1) for x in v[:12]] + ([f"... {len(v) - 12} more"] if len(v) > 12 else [])
+    if isinstance(v, float):
+        return round(v, 4)
+    return v
+
+
+def write_digest(rep):
+    """A compact, figure-complete copy of the report for the hub's Ask Claude panel."""
+    d = {"meta": rep["meta"], "site": _slim(rep["site"]),
+         "sections": {k: {"status": v.get("status"), "data": _slim(v.get("data")),
+                          "sources": [{"name": s.get("name"), "asOf": s.get("asOf"), "reliability": (s.get("reliability") or {}).get("score")} for s in (v.get("sources") or [])][:4]}
+                      for k, v in rep["sections"].items() if isinstance(v, dict)},
+         "research": {k: {kk: vv for kk, vv in v.items() if kk != "sources"} for k, v in (rep.get("research") or {}).items()},
+         "insights": [{k: i.get(k) for k in ("label", "value", "unit", "formula")} for i in rep.get("insights") or []]}
+    os.makedirs(os.path.join(HUB, "digest"), exist_ok=True)
+    json.dump(d, open(os.path.join(HUB, "digest", f"{rep['meta']['id']}.json"), "w"), separators=(",", ":"), default=str)
+
+
+REGION = (-85.2, 34.6, -81.6, 36.7)  # WNC + East TN, lon/lat
+
+
+def overview_map(h):
+    """One light basemap covering the home region and every report, so the hub can pin all sites."""
+    try:
+        from .core import merc
+        from .maps import export, BASES
+        xs = [REGION[0], REGION[2]] + [r["center"]["lon"] for r in h["reports"] if r.get("center")]
+        ys = [REGION[1], REGION[3]] + [r["center"]["lat"] for r in h["reports"] if r.get("center")]
+        x0, y0 = merc(min(xs) - .1, min(ys) - .1); x1, y1 = merc(max(xs) + .1, max(ys) + .1)
+        w, hh = 2400, 1500
+        cx, cy, half_w, half_h = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+        if half_w / half_h < w / hh: half_w = half_h * w / hh
+        else: half_h = half_w * hh / w
+        bbox = [cx - half_w, cy - half_h, cx + half_w, cy + half_h]
+        if (h.get("map") or {}).get("v") == 2 and (h.get("map") or {}).get("bbox") == [round(v, 1) for v in bbox] and os.path.exists(os.path.join(HUB, h["map"]["light"])):
+            return
+        out = {"bbox": [round(v, 1) for v in bbox], "w": w, "h": hh, "v": 2}
+        for k in ("light", "dark"):
+            b = export(BASES[k], bbox, size=(w, hh))
+            if not b:
+                return
+            ref = export(BASES[k + "_ref"], bbox, size=(w, hh), transparent=True)
+            from PIL import Image
+            import io
+            im = Image.open(io.BytesIO(b)).convert("RGB")
+            if ref:
+                lab = Image.open(io.BytesIO(ref)).convert("RGBA")
+                im.paste(lab, (0, 0), lab)
+            fn = f"overview-{k}.jpg"
+            im.save(os.path.join(HUB, fn), "JPEG", quality=84, optimize=True, progressive=True)
+            out[k] = fn
+        h["map"] = out
+    except Exception as e:
+        print(f"hub: overview map skipped ({e})", file=sys.stderr)
 
 
 def views(rid: str, path: str):

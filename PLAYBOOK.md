@@ -107,7 +107,7 @@ The hub is the owner's private page: every report, who opened what, and client f
 
 1. For each report artifact, read its views with `db_query` (collection `views`), and the names with `db_profiles`.
 2. Write `hub/hub.json` (format in `hub/README.md`).
-3. Publish `hub/` (index.html + hub.json) with `publish_files`, as a republish of the same hub artifact once it exists. Keep it private to the owner.
+3. Publish `hub/` with `publish_files` (index.html, hub.json, overview-light.jpg, overview-dark.jpg, every file in thumbs/ and digest/), as a republish of the same hub artifact once it exists. Keep it private to the owner. The hub declares `files` (this project's id), `sample` and `desktop`: it reads hub.json live from the project, answers questions with Claude from digest/, and can be installed as a desktop app.
 
 ## Design
 
