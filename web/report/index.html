@@ -293,11 +293,15 @@ tbody tr{transition:background .2s}
 .hov{transition:filter .2s}.hov:hover{filter:brightness(1.2)}
 .sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;place-items:center;padding:3vw;opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
 .sheet.on{opacity:1;pointer-events:auto}
-.sheet .inner{width:min(1440px,100%);max-height:100%;overflow:auto;background:var(--bg);border-radius:var(--r-xl);padding:20px;transform:scale(.96);transition:transform .35s var(--ease)}
+.sheet .inner{width:fit-content;max-width:100%;max-height:100%;overflow:auto;background:var(--bg);border-radius:var(--r-xl);padding:20px 24px 24px;transform:scale(.96);transition:transform .35s var(--ease)}
 .sheet.on .inner{transform:none}
-.sheet .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sheet .top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}
 .sheet h4{margin:0;font:600 21px var(--display);letter-spacing:-.02em}
-.sheet .mapwrap{width:min(100%,calc((100vh - 200px) * 1.5));margin:0 auto}
+.sheet .mapwrap{width:min(calc(94vw - 48px),1392px,calc((94vh - 190px) * 1.5));margin:0}
+.sheet .inner{overflow-x:hidden}
+@media(max-width:700px){.sheet{padding:12px}.sheet .inner{width:100%;padding:16px 16px 18px;border-radius:24px}.sheet .mapwrap{width:100%}}
+.sheet .x{width:32px;height:32px;padding:0;border-radius:50%;font-size:17px;line-height:1}
+.sheet .x:focus:not(:focus-visible){outline:none;box-shadow:none}
 .sheet .stage{aspect-ratio:3/2}
 /* insight cards */
 .ins-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
@@ -540,10 +544,10 @@ const sheet = $("#sheet");
 function openSheet(id, from) {
   const m = R.maps[id]; const r = from.getBoundingClientRect();
   $("#sheetIn").style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
-  $("#sheetIn").innerHTML = `<div class="top"><h4>${esc(m.title)}</h4><button class="btn" data-close>Close</button></div>${mapHTML(id)}`;
+  $("#sheetIn").innerHTML = `<div class="top"><h4>${esc(m.title)}</h4><button class="btn x" data-close aria-label="Close">✕</button></div>${mapHTML(id)}`;
   $("#sheetIn .expand")?.remove(); mountMaps($("#sheetIn"));
   sheet.classList.add("on"); track("map:" + id);
-  $("#sheetIn [data-close]").focus();
+  $("#sheetIn [data-close]").focus({focusVisible: false});
 }
 function closeSheet() { sheet.classList.remove("on"); }
 addEventListener("keydown", e => { if (e.key === "Escape") { closeSheet(); $("#ins").classList.remove("on"); } });
