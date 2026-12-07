@@ -228,6 +228,7 @@ details.more .in{display:grid;gap:16px;margin-top:16px}
 .minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media(max-width:900px){.minis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.minis{grid-template-columns:minmax(0,1fr)}}
+.minis.plain .mini .mb{padding:16px 18px}.minis.plain .mini details.more{margin-top:auto}
 .mini{background:var(--tile-alt);border-radius:var(--r-lg);overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:70px}
 .band.alt .mini{background:var(--tile)}
 .mini .stage{aspect-ratio:16/10;border-radius:0}
@@ -448,7 +449,7 @@ const mi = v => num(v) === null ? "–" : +v < 0.19 ? fi(+v * 5280) + " ft" : (+
 const ft = v => { v = num(v); if (v === null) return "–"; return v >= 2640 ? f1(v / 5280) + " mi" : fi(v) + " ft"; };
 const roadName = r => { r = String(r || ""); const m = r.match(/^([1-4])0*(\d{1,4})\d{3}$/); if (m && r.length >= 9) return ({1: "I-", 2: "US ", 3: "NC ", 4: "SR "})[m[1]] + m[2]; return title(r).replace(/\b(Sr|Nc|Us)\b/g, x => x.toUpperCase()); };
 const safeUrl = u => /^https:\/\//i.test(String(u || "")) ? String(u) : null;
-const title = s => String(s || "").toLowerCase().replace(/\b([a-z])/g, m => m.toUpperCase()).replace(/\b(Nc|Tn|Us|Sr|Nw|Ne|Sw|Se|Llc|Inc|Ii|Iii|Wwtp|Wtp|Emc|Msd)\b/g, m => m.toUpperCase());
+const title = s => String(s || "").toLowerCase().replace(/\b([a-z])/g, m => m.toUpperCase()).replace(/\b(Nc|Tn|Us|Sr|Nw|Ne|Sw|Se|Llc|Ii|Iii|Wwtp|Wtp|Emc|Msd|Mhp|Ncsu|Unc|Utk|Etsu|Ymca|Usda|Tva|Ncdot|Tdot|Hoa|Rv)\b/g, m => m.toUpperCase()).replace(/\bMtn\b/g, "Mountain").replace(/\bRes & Ext Ctr\b/g, "Research & Extension Center").replace(/\bCtr\b/g, "Center");
 const fmtDate = s => { if (!s) return "–"; const m = String(s).match(/^(\d{4})-(\d{2})(?:-(\d{2}))?/); if (!m) return esc(s);
   const d = new Date(+m[1], +m[2] - 1, +(m[3] || 1)); return d.toLocaleDateString("en-US", m[3] ? {month: "short", day: "numeric", year: "numeric"} : {month: "short", year: "numeric"}); };
 
@@ -486,7 +487,7 @@ const STY = {
   "aadt": {pill: "#0a84ff"}, "aadt-front": {pill: "#1d1d1f"}, "aadt-seg": {s: "#1d1d1f", w: 5, halo: 1}, "city": {p: "#ffffff", r: 5, lab: 1}, "airport": {p: "#64d2ff", r: 6, lab: 1, sq: 1}, "hospital": {p: "#ff453a", r: 5, sq: 1}, "interchange": {p: "#30d158", r: 6},
   "school-pub": {p: "#0a84ff", r: 6, lab: 1}, "school-pvt": {p: "#5e5ce6", r: 6, lab: 1}, "park": {p: "#30d158", r: 4}, "place": {p: "#ff9f0a", r: 4},
   "poi-grocery": {p: "#30d158", r: 4.5}, "poi-restaurant": {p: "#ff9f0a", r: 3.5}, "poi-retail": {p: "#bf5af2", r: 3.5}, "poi-fuel": {p: "#98989d", r: 3.5},
-  "poi-health": {p: "#ff453a", r: 3.5}, "poi-fitness": {p: "#64d2ff", r: 3.5}, "sale-land": {p: "#ff9f0a", r: 5}, "sale-home": {p: "#64d2ff", r: 4.5}, "comp": {p: "#ff9f0a", r: 6, lab: 1}
+  "poi-health": {p: "#ff453a", r: 3.5}, "poi-fitness": {p: "#64d2ff", r: 3.5}, "sale-land": {p: "#ff9f0a", r: 5}, "sale-home": {p: "#64d2ff", r: 4.5}, "comp": {p: "#ff9f0a", r: 6, lab: 1}, "dev-apt": {p: "#bf5af2", r: 7, lab: 1}, "dev-home": {p: "#30d158", r: 6, lab: 1}
 };
 const NLCD = {};
 const swatch = s => { if (s.startsWith("nlcd-")) return NLCD[s] || "#999"; const t = STY[s] || {}; return t.p || t.pill || t.s || "#888"; };
@@ -789,6 +790,7 @@ function research(k, lab, {vis = ""} = {}) {
   if (r.points?.length) d += `<div class="panel"><ul style="margin:0;padding-left:18px;display:grid;gap:8px">${r.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>`;
   // when there is no chart, show the first table openly; keep the rest behind details
   if (!b && d) { const first = d.match(/^<div class="tbl">[\s\S]*?<\/table><\/div>/); if (first) { b = `<div class="panel">${first[0]}</div>`; d = d.slice(first[0].length); } }
+  if (R.maps?.[k] && !vis) vis = `<div class="vis${b ? " two" : ""}">${mapHTML(k)}${b}</div>`, b = "";
   return sec("r-" + k, lab, esc(r.headline || R.research[k].title), {vis: vis + b, stats: (r.metrics || []).slice(0, 4).map(m => [esc(m.value), m.label]), lede: esc(r.summary || ""), details: d, sources: r.sources});
 }
 
@@ -928,7 +930,7 @@ function build() {
     if (!body && !mm) return;
     if (hid("ch:" + id)) return;
     const withMap = minis.filter(m => m && m.includes('class="mapwrap"')).join(""), plain = minis.filter(m => m && !m.includes('class="mapwrap"')).join("");
-    chapters.push({id, k, name, intro, html: body + (mm ? `<h3 class="sub-h">Also checked</h3><div class="minis" style="margin-top:20px">${withMap}${plain}</div>` : "")}); };
+    chapters.push({id, k, name, intro, html: body + (mm ? `<h3 class="sub-h">Also checked</h3>${withMap ? `<div class="minis" style="margin-top:20px">${withMap}</div>` : ""}${plain ? `<div class="minis plain" style="margin-top:16px">${plain}</div>` : ""}` : "")}); };
 
   // 01 The land
   CUR = "land";
@@ -997,8 +999,8 @@ function build() {
       sources: [...(S("water").sources || []), ...(S("watershed").sources || [])]}) : "",
     ok("hazards") || ok("environment") ? sec("risk", "Hazards and contamination", `${esc(hz.nri?.rating || "Moderate")} natural hazard risk${env.of_concern?.length ? `, ${env.of_concern.length} regulated site${env.of_concern.length > 1 ? "s" : ""} of note within a mile` : ", no regulated sites of concern"}`, {
       vis: `<div class="vis half">${hz.nri ? `<div class="panel"><h4>Top hazards here <small>FEMA national percentile, census tract</small></h4>${bars((hz.nri.top || []).map(t => ({l: t.hazard, v: t.score, tip: t.rating, c: /very high/i.test(t.rating || "") ? "var(--red)" : /relatively high/i.test(t.rating || "") ? "var(--amber)" : "var(--blue)"})), v => fi(v), 100)}<p class="note">Colors follow FEMA ratings: amber is relatively high, red is very high. A high percentile with a moderate rating is common for hazards that rarely cause much damage.</p></div>` : ""}
-        <div class="panel"><h4>Regulated sites within 1 mile <small>EPA</small></h4>${table([{l: "Facility"}, {l: "Program"}, {l: "Away", n: 1}], (env.of_concern || []).concat((env.all || []).filter(a => !(env.of_concern || []).some(o => o.name === a.name))).slice(0, 6).map(a => { const u = safeUrl(a.url); return [(u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(title(a.name))}</a>` : esc(title(a.name))), esc((a.programs || []).join(", ")), mi(a.miles)]; }), {stack: false})}</div></div>`,
-      stats: [hz.nri ? [f1(hz.nri.score), "FEMA risk index, county"] : null, hz.nri ? [esc(hz.nri.resilience || "–"), "Community resilience"] : null, [fi(env.count_1mi), "EPA-listed sites within 1 mi"], [fi((env.of_concern || []).length), "Of concern", (env.of_concern || []).length ? "watch" : "good"]],
+        <div class="panel"><h4>Regulated sites within 1 mile <small>EPA programs that matter for a site: cleanups, hazardous waste, tanks, discharge and air permits${env.other_listings_1mi ? `. ${fi(env.other_listings_1mi)} other listings (state inventories, drinking water systems) left out` : ""}</small></h4>${table([{l: "Facility"}, {l: "Program"}, {l: "Away", n: 1}], (env.of_concern || []).concat((env.all || []).filter(a => !(env.of_concern || []).some(o => o.name === a.name))).slice(0, 6).map(a => { const u = safeUrl(a.url); return [(u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(title(a.name))}</a>` : esc(title(a.name))), esc((a.programs || []).join(", ")), mi(a.miles)]; }), {stack: false})}</div></div>`,
+      stats: [hz.nri ? [f1(hz.nri.score), "FEMA risk index, census tract"] : null, hz.nri ? [esc(hz.nri.resilience || "–"), "Community resilience"] : null, [fi(env.count_1mi), "EPA-regulated sites within 1 mi"], [fi((env.of_concern || []).length), "Of concern", (env.of_concern || []).length ? "watch" : "good"]],
       sources: [...(S("hazards").sources || []), ...(S("environment").sources || [])]}) : "",
   ];
   const riskMinis = [

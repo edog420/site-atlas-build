@@ -1388,6 +1388,33 @@ def _clean(o):
     return o
 
 
+def _pipeline_map(d, rep, apt, com):
+    """A map of what has been built lately: apartments from the last five years and new-home communities still selling.
+    Drawn on the sales map's base (same frame), so it needs no new imagery."""
+    base = (rep.get("maps") or {}).get("sales")
+    if not base:
+        return
+    feats = [f for f in base.get("features", []) if f.get("s") in ("parcel", "site-pin")]
+    n = 0
+    for p in apt.get("picks", []) + apt.get("also", []) + apt.get("all", [])[:0]:
+        if p.get("lat") and (_num(p.get("year_built")) or 0) >= YEAR - 5:
+            feats.append({"k": "point", "c": [p["lon"], p["lat"]], "s": "dev-apt", "l": p["name"],
+                          "p": {"Built": p.get("year_built"), "Units": p.get("units"), "Type": "Apartments"}})
+            n += 1
+    for c in (com.get("all") or com.get("picks") or []):
+        if c.get("lat") and (c.get("first_year") or 0) >= YEAR - 5 and (c.get("homes_built") or 0) >= 10:
+            feats.append({"k": "point", "c": [c["lon"], c["lat"]], "s": "dev-home", "l": c["name"],
+                          "p": {"Homes so far": c.get("homes_built"), "Since": c.get("first_year"), "Sales a month": c.get("closings_per_month"), "Type": "New-home community"}})
+            n += 1
+    if not n:
+        return
+    m = {k: v for k, v in base.items() if k not in ("features", "legend")}
+    m.update({"id": "pipeline", "title": "Built in the last five years", "features": feats,
+              "legend": [{"l": "Site", "s": "parcel"}, {"l": "Apartments", "s": "dev-apt"}, {"l": "New-home community", "s": "dev-home"}]})
+    rep.setdefault("maps", {})["pipeline"] = m
+    json.dump(rep, open(os.path.join(d, "report.json"), "w"), separators=(",", ":"), default=str)
+
+
 def cli(a):
     t0 = time.time()
     rep = json.load(open(os.path.join(a.dir, "report.json")))
@@ -1421,6 +1448,7 @@ def cli(a):
         {"address": d.get("address"), "date": d.get("date"), "price": d.get("price"), "acres": d.get("acres"), "why": w} for d, w in land["excluded"]]},
         "benchmarks": {"fmr": fmr, "market_vacancy": mv, "permits": bp, "hpi_last": max(hpi.items())[1] if hpi else None},
         "gaps": inv_gaps + land["gaps"] + com.get("gaps", [])}
+    _pipeline_map(a.dir, rep, apt, com)
     json.dump(_clean(full), open(os.path.join(a.dir, "comps.json"), "w"), indent=1, default=str)
     json.dump(_clean(todo_file(apt, com, land)), open(os.path.join(a.dir, "comps-todo.json"), "w"), indent=1, default=str)
     p = os.path.join(a.dir, "research-comps.json")

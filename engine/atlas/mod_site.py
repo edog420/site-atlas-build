@@ -564,8 +564,10 @@ def environment(ctx):
                       count=500, timeout=90)
     except Exception as e:
         return R("error", note=f"EPA facility registry did not answer ({e}).")
-    flag = {"SEMS": "Superfund", "ACRES": "Brownfield", "RCRAINFO": "Hazardous waste", "TRIS": "Toxics release", "NPDES": "Water discharge",
-            "AIR": "Air permit", "ICIS": "Enforcement", "UST": "Underground tank", "LUST": "Leaking tank"}
+    # Only programs that bear on a site's environmental risk. State inventories (NC-FITS), drinking-water systems and the like are counted, not listed.
+    flag = {"SEMS": "Superfund (EPA cleanup)", "ACRES": "Brownfield", "RCRAINFO": "Hazardous waste (RCRA)", "TRIS": "Toxics release (TRI)",
+            "NPDES": "Water discharge permit (NPDES)", "AIR": "Air permit", "ICIS": "Enforcement case (ICIS)", "UST": "Underground storage tank",
+            "LUST": "Leaking underground tank"}
     sites = {}
     for x in f:
         a = x["attributes"]
@@ -573,12 +575,17 @@ def environment(ctx):
         d = hav_mi(c["lat"], c["lon"], a.get("LATITUDE83") or c["lat"], a.get("LONGITUDE83") or c["lon"])
         s = sites.setdefault(key, {"name": key, "miles": round(d, 2), "programs": set(), "url": a.get("FAC_URL")})
         prog = a.get("PGM_SYS_ACRNM") or ""
-        s["programs"].add(flag.get(prog, prog))
-    lst = sorted(sites.values(), key=lambda s: s["miles"])
+        if prog in flag:
+            s["programs"].add(flag[prog])
+    every = sorted(sites.values(), key=lambda s: s["miles"])
+    lst = [s for s in every if s["programs"]]
     for s in lst:
-        s["programs"] = sorted(p for p in s["programs"] if p)
-    concern = [s for s in lst if set(s["programs"]) & {"Superfund", "Brownfield", "Hazardous waste", "Toxics release", "Leaking tank"}]
-    return R(data={"count_1mi": len(lst), "of_concern": concern[:10], "all": lst[:25]},
+        s["programs"] = sorted(s["programs"])
+    worry = ("Superfund", "Brownfield", "Hazardous waste", "Toxics release", "Leaking")
+    concern = [s for s in lst if any(p.startswith(worry) for p in s["programs"])]
+    for s in every:
+        s["programs"] = sorted(s["programs"]) if isinstance(s["programs"], set) else s["programs"]
+    return R(data={"count_1mi": len(lst), "other_listings_1mi": len(every) - len(lst), "of_concern": concern[:10], "all": lst[:25]},
              sources=[S("EPA Facility Registry Service", "https://www.epa.gov/frs")])
 
 
