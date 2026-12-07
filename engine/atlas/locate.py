@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 
 from .core import FetchError, arc_query, centroid, get_json, qs, ring_area_acres
 
@@ -85,6 +86,25 @@ def _parcel_from(attrs: dict, geom: dict | None, pmap: dict, county: str, st: st
     pin = next((attrs.get(f) for f in pmap.get("pin", []) if attrs.get(f)), None)
     out.update({"pin": pin, "alt_pin": attrs.get(pmap.get("pin", [None, None])[1]) if len(pmap.get("pin", [])) > 1 else None,
                 "county": county, "state": st, "rings": rings, "source": source, "source_url": pmap.get("url")})
+    for k in ("sale_date", "updated", "deed_date"):  # epoch milliseconds (ArcGIS date fields) -> ISO date
+        v = out.get(k)
+        if isinstance(v, (int, float)) and v > 1e11:
+            out[k] = time.strftime("%Y-%m-%d", time.gmtime(v / 1000))
+    if isinstance(out.get("sale_price"), (int, float)) and out["sale_price"] < 100:
+        out["sale_price"] = None  # $1 and similar: a nominal deed, not a sale price
+    if "use_codes" in pmap and out.get("use") is not None:
+        out["use_code"] = str(out["use"]).strip()
+        out["use"] = pmap["use_codes"].get(out["use_code"])  # unpublished code table: keep the code, show no use
+    sa = pmap.get("site_address")
+    if sa and rings:  # the parcel layer carries only number + street name: take the full site address from the address points
+        try:
+            pts = arc_query(sa["url"], rings=rings[:1], fields="*", count=20)
+            num = str(attrs.get(sa.get("match_number", "")) or "").strip()
+            best = next((p for p in pts if num and str(p["attributes"].get(sa.get("number", "")) or "").strip() == num), pts[0] if pts else None)
+            if best and best["attributes"].get(sa["field"]):
+                out["address"] = str(best["attributes"][sa["field"]]).strip()
+        except FetchError:
+            pass
     if rings:
         out["gis_acres"] = round(sum(ring_area_acres(r) for r in rings[:1]) + sum(0 for _ in rings[1:]), 2)
     return out

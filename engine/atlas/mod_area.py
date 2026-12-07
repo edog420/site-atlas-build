@@ -534,6 +534,72 @@ def title_case(t):
     return " ".join(w if any(ch.isdigit() for ch in w) or w in ("NC", "US", "SR", "TN", "I") else w.capitalize() for w in str(t or "").split())
 
 
+def _sc_route(at: dict, a: dict) -> str:
+    pre = a.get("route_prefix", {}).get(str(at.get(a.get("route_type")) or "").strip(), "")
+    num = str(at.get(a["route"]) or "").strip()
+    aux = str(at.get(a.get("route_aux")) or "").strip()
+    out = f"{pre}{num}" if pre else num
+    return out + (f" ({aux.lower()})" if aux and aux.lower() not in ("main line", "0") else "")
+
+
+def _traffic_lines(a: dict, feats: list, c: dict) -> list[dict]:
+    """Segment layers (one AADT per stretch of road). The front-of-site pick still uses `segments`."""
+    from .core import arc_paths, dist_to_paths_mi
+    kx = math.cos(math.radians(c["lat"]))
+    best: dict = {}
+    for x in feats:
+        at = x["attributes"]
+        paths = arc_paths(x.get("geometry"))
+        verts = [pt for pth in paths for pt in pth]
+        if not verts:
+            continue
+        try:
+            v, y = int(float(at.get(a["value"]) or 0)), int(float(at.get(a["year"]) or 0))
+        except (TypeError, ValueError):
+            continue
+        if not v:
+            continue
+        px, py = min(verts, key=lambda q: ((q[0] - c["lon"]) * kx) ** 2 + (q[1] - c["lat"]) ** 2)
+        key = (at.get(a.get("county")), at.get(a.get("station")))
+        r = {"route": _sc_route(at, a), "where": tidy_termini(at.get(a.get("location"))), "miles": round(dist_to_paths_mi(c["lon"], c["lat"], paths), 2),
+             "aadt": v, "year": y, "history": [{"year": y, "aadt": v}], "lon": px, "lat": py, "_key": key}
+        if key not in best or r["miles"] < best[key]["miles"]:
+            best[key] = r
+    rows = list(best.values())
+    for h in a.get("history_layers", []):  # earlier years, joined by county + station number
+        try:
+            hf = arc_query(h["url"], point=(c["lon"], c["lat"]), miles=2.5, fields="*", geometry=False, count=400, timeout=60)
+        except Exception:
+            continue
+        for x in hf:
+            at = x["attributes"]
+            k = (at.get(h.get("county")), at.get(h.get("station")))
+            try:
+                hv, hy = int(float(at.get(h["value"]) or 0)), int(float(at.get(h["year"]) or 0))
+            except (TypeError, ValueError):
+                continue
+            for r in rows:
+                if r["_key"] == k and hv and hy and all(p["year"] != hy for p in r["history"]):
+                    r["history"].append({"year": hy, "aadt": hv})
+    for r in rows:
+        r.pop("_key", None)
+        r["history"].sort(key=lambda p: p["year"])
+    return rows
+
+
+def tidy_termini(t) -> str:
+    """'US 25 (AUGUSTA RD), S- 1147 TO SC 20 (PIEDMONT HWY)' -> 'Augusta Rd to Piedmont Hwy' style, keeping route numbers."""
+    t = re.sub(r"\s+", " ", str(t or "")).strip()
+    if not t:
+        return ""
+    t = re.sub(r"\b([SL])- ?(\d+)", r"\1-\2", t)
+    def cap(w):
+        if re.search(r"\d", w) or w in ("US", "SC", "TO", "I"):
+            return w
+        return re.sub(r"^([^A-Za-z]*)([A-Za-z])(.*)$", lambda m: m.group(1) + m.group(2).upper() + m.group(3).lower(), w)
+    return " ".join(cap(w) for w in t.split(" ")).replace(" TO ", " to ")
+
+
 def traffic(ctx):
     c, st = ctx["site"]["center"], ctx["st"]
     a = st.get("aadt")
@@ -544,6 +610,9 @@ def traffic(ctx):
     except Exception as e:
         return R("error", note=str(e))
     rows = []
+    if a.get("lines"):  # count segments only (SCDOT): one row per segment, placed at its point closest to the site
+        rows = _traffic_lines(a, f, c)
+        f = []
     for x in f:
         at, g = x["attributes"], x.get("geometry") or {}
         if "x" not in g:
@@ -570,7 +639,7 @@ def traffic(ctx):
         where = " ".join(str(at.get(k) or "").strip() for k in (a.get("approach"), a.get("location")) if k and at.get(k)).strip()
         rows.append({"route": str(at.get(a["route"]) or "").strip(), "where": where.title(), "miles": round(d, 2),
                      "aadt": cur["aadt"], "year": cur["year"], "history": hist[-12:], "lon": g["x"], "lat": g["y"]})
-    if not a.get("year_prefix"):  # one record per station per year (TDOT): fold into one row per station
+    if not a.get("year_prefix") and not a.get("lines"):  # one record per station per year (TDOT): fold into one row per station
         by: dict = {}
         for r in rows:
             k = (r["where"], round(r["lon"], 5), round(r["lat"], 5))
@@ -889,6 +958,8 @@ def schools(ctx):
     grades = None
     if ctx["site"].get("state", "").upper() in ("NC", "NORTH CAROLINA"):
         grades = _nc_grades(out[:25], src)
+    elif ctx["site"].get("state", "").upper() in ("SC", "SOUTH CAROLINA"):
+        grades = _sc_grades(out[:25], src)
     ms = ctx["maps"]
     ms.new("schools", "Schools", frame(c["lon"], c["lat"], 4.2), "light")
     ms.raster("schools", "Roads", BASES["transport"], opacity=0.55)
@@ -921,7 +992,28 @@ def _nc_grades(schools, src):
     gy = max((s["dpi"].get("grade_year", "") for s in schools if s.get("dpi")), default="")
     src.append(S(f"NC DPI School Performance Grades ({gy})", nc_dpi.SRC_PAGE, t["built"]))
     src.append(S("NC DPI School Assessment and Other Indicator Data", nc_dpi.SETS_PAGE, t["built"]))
-    return {"matched": n, "grade_year": gy}
+    return {"matched": n, "grade_year": gy, "scale": "letter", "label": "NC grades", "glp_label": "On grade level", "growth_label": "Growth",
+            "note": "Bar is the school's 0 to 100 performance score."}
+
+
+def _sc_grades(schools, src):
+    """SC Report Card overall ratings for nearby public schools. None when the state file can't be read."""
+    from . import sc_reportcards
+    ids = [s["id"] for s in schools if s["type"] == "Public" and s.get("id")]
+    if not ids:
+        return None
+    try:
+        f = arc_query("https://services1.arcgis.com/Ua5sjt3LWTPigjyD/arcgis/rest/services/School_Characteristics_Current/FeatureServer/1",
+                      where="NCESSCH IN (%s)" % ",".join("'%s'" % i for i in ids), fields="NCESSCH,ST_LEAID", ttl=90 * 86400)
+        lea = {x["attributes"]["NCESSCH"]: x["attributes"]["ST_LEAID"] for x in f}
+        n, t = sc_reportcards.match(schools, lea)
+    except Exception:
+        return None
+    if not n:
+        return None
+    src.append(S(f"SC School Report Card ratings ({t['year']})", t["url"], t["built"]))
+    return {"matched": n, "grade_year": t["year"], "scale": "rating", "label": "SC ratings", "glp_label": "Achievement", "growth_label": "Progress",
+            "note": "Bar is the school's 0 to 100 overall points; the rating bands are Excellent, Good, Average, Below Average and Unsatisfactory."}
 
 
 def outdoors(ctx):

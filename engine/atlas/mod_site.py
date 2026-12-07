@@ -8,7 +8,7 @@ import time
 import urllib.parse
 from collections import Counter
 
-from .core import (FetchError, arc_paths, arc_query, bbox_of, dist_to_paths_mi, dist_to_rings_mi, envelope, fetch,
+from .core import (ring_area_acres, FetchError, arc_paths, arc_query, bbox_of, dist_to_paths_mi, dist_to_rings_mi, envelope, fetch,
                    get_json, grid_in, hav_mi, now_iso, osm_point, overpass, pmap, point_in_rings, qs, simplify, unmerc, centroid as cen)
 from .maps import BASES, frame, frame_for_rings
 
@@ -833,7 +833,11 @@ def sales(ctx):
     if not sr:
         return R("partial", data={"needs_research": True}, note="No open sales layer is registered for this county. Claude finds land comps in research.")
     try:
-        f = arc_query(sr["url"], point=(c["lon"], c["lat"]), miles=5.0, fields="*", geometry=True, count=2000, timeout=120)
+        where = "1=1"
+        if sr.get("months"):  # parcel layers that carry the last deed (SC): only recent, priced sales
+            since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - sr["months"] * 30.4 * 86400))
+            where = f"{sr['date']} >= DATE '{since}' AND {sr['price']} >= {sr.get('min_price', 20000)}"
+        f = arc_query(sr["url"], point=(c["lon"], c["lat"]), miles=5.0, fields="*", geometry=True, count=2000, timeout=120, where=where)
     except Exception as e:
         return R("error", note=str(e))
     rows = []
@@ -859,11 +863,17 @@ def sales(ctx):
             except ValueError:
                 return None
         yb = _n(a.get(sr.get("year_built", "")))
-        rows.append({"price": price, "date": date, "acres": round(ac, 2) if ac else None, "address": (a.get(sr.get("address", "")) or "").strip(),
-                     "type": a.get(sr.get("type", "")), "year_built": int(yb) if yb and yb > 1700 else None, "sqft": _n(a.get(sr.get("size", ""))) or None,
+        ad = sr.get("address", "")
+        addr = " ".join(str(a.get(k) or "").strip() for k in ad if str(a.get(k) or "").strip()) if isinstance(ad, list) else str(a.get(ad) or "").strip()
+        if not ac and ring:
+            ac = sum(ring_area_acres(r) for r in ring[:1])
+        if yb is None and sr.get("improved_if") and (_n(a.get(sr["improved_if"])) or 0) > 0:
+            yb = 1  # improved, year not published: kept out of the land set
+        rows.append({"price": price, "date": date, "acres": round(ac, 2) if ac else None, "address": addr.title() if addr.isupper() else addr,
+                     "type": a.get(sr.get("type", "")), "year_built": int(yb) if yb and yb > 1700 else None, "improved": bool(yb), "sqft": _n(a.get(sr.get("size", ""))) or None,
                      "miles": round(hav_mi(c["lat"], c["lon"], lat, lon), 2), "lon": round(lon, 6), "lat": round(lat, 6)})
     rows.sort(key=lambda r: r["date"], reverse=True)
-    land = [r for r in rows if not r.get("year_built") and (r.get("acres") or 0) >= 1]
+    land = [r for r in rows if not r.get("improved") and (r.get("acres") or 0) >= 1]
     for r in land:
         r["per_acre"] = round(r["price"] / r["acres"]) if r.get("acres") else None
     homes = [r for r in rows if r.get("year_built") and r.get("sqft")]

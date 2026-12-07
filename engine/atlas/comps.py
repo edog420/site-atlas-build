@@ -29,7 +29,7 @@ import sys
 import time
 from datetime import date, datetime, timedelta
 
-from .core import arc_paths, centroid, get_json, hav_mi, overpass, osm_point, pmap, qs
+from .core import ring_area_acres, arc_paths, centroid, get_json, hav_mi, overpass, osm_point, pmap, qs
 from .reliability import rate
 
 TODAY = date.today()
@@ -201,6 +201,11 @@ def _src(name, url, as_of=None, extra=None):
     return s
 
 
+def _short(v) -> str:
+    """$850k, $2.19M"""
+    return "–" if v is None else f"${v / 1e6:.2f}M" if v >= 1e6 else f"${v / 1000:.0f}k"
+
+
 def _money(v, d=0):
     return "–" if v is None else f"${v:,.{d}f}"
 
@@ -270,11 +275,13 @@ def sales_for_county(state: str, county: str, sub: dict, miles: float, months: i
         addr = a.get(cfg.get("address")) if isinstance(cfg.get("address"), str) else \
             " ".join(str(a.get(k) or "").strip() for k in cfg.get("address", []) if a.get(k))
         rows.append({
-            "county": county, "state": state, "price": price, "date": d, "acres": _num(a.get(cfg.get("acres"))),
+            "county": county, "state": state, "price": price, "date": d,
+            "acres": _num(a.get(cfg.get("acres"))) or (round(ring_area_acres(arc_paths(f.get("geometry"))[0]), 2) if arc_paths(f.get("geometry")) else None),
             "address": _addr(addr, a.get(cfg.get("pin"))), "owner": str(a.get(cfg.get("owner")) or "").strip(),
             "year_built": int(_num(a.get(cfg.get("year_built"))) or 0) or None, "sqft": _num(a.get(cfg.get("size"))),
             "vacant": (str(a.get(cfg["type"])).upper() == cfg.get("vacant_value", "LAND ONLY")) if cfg.get("type")
-            else (str(a.get(cfg.get("improved"))).upper() == "N") if cfg.get("improved") else None,
+            else (str(a.get(cfg.get("improved"))).upper() == "N") if cfg.get("improved")
+            else ((_num(a.get(cfg["vacant_if_zero"])) or 0) == 0) if cfg.get("vacant_if_zero") else None,
             "qual_flag": str(a.get(cfg.get("qual")) or "").strip() if cfg.get("qual") else "",
             "instrument": str(a.get(cfg.get("instrument")) or "").strip() if cfg.get("instrument") else "",
             "price_source": str(a.get(cfg.get("price_source")) or "").strip() if cfg.get("price_source") else ("Excise stamps" if cfg.get("stamps") else ""),
@@ -727,7 +734,31 @@ def apartment_inventory(sub: dict, miles: float) -> tuple[list[dict], list[dict]
                         "year_built": a.get("structyear") or None, "lon": round(p[0], 6), "lat": round(p[1], 6), "parno": a["parno"]}
         srcs.append(_src("NC OneMap statewide parcels (assessor land use: apartments)", ONEMAP))
     else:
-        gaps.append("Apartment inventory from assessor parcels is built for North Carolina only; TN uses LIHTC, HUD and OpenStreetMap.")
+        got = False
+        for stt, cn in sub.get("_counties") or [(sub["state"], sub.get("county"))]:
+            ap = _registry(stt, cn).get("apartments") if cn else None
+            if not ap:
+                continue
+            m = ap["map"]
+            try:
+                feats = _arc_all(ap["url"], ap["where"], point=(sub["lon"], sub["lat"]), miles=miles, fields="*", centroid_=True, max_rows=5000)
+            except Exception as e:
+                gaps.append(f"{cn} County apartment parcels failed: {e}"); continue
+            for f in feats:
+                a, p = f["attributes"], _pt(f)
+                if not p:
+                    continue
+                addr = " ".join(str(a.get(k) or "").strip() for k in m["address"] if str(a.get(k) or "").strip()) if isinstance(m["address"], list) else (a.get(m["address"]) or "")
+                k = (a.get(m["owner"]) or "", addr)
+                if k in props:
+                    continue
+                props[k] = {"owner": a.get(m["owner"]), "address": addr.strip().title(), "county": cn, "assessed": _num(a.get(m["value"])),
+                            "acres": round(_num(a.get(m.get("acres"))) or 0, 2) or None, "year_built": _num(a.get(m.get("year_built"))) or None,
+                            "lon": round(p[0], 6), "lat": round(p[1], 6), "parno": a.get(m["pin"])}
+            srcs.append(_src(f"{cn} County parcels (assessor land use: apartments)", ap["url"]))
+            got = True
+        if not got:
+            gaps.append("No assessor apartment layer registered here; uses LIHTC, HUD and OpenStreetMap.")
     inv = list(props.values())
     # merge same-owner phases that sit together; keep the total value
     inv.sort(key=lambda x: -(x["assessed"] or 0))
@@ -1155,7 +1186,7 @@ def build_research(sub, apt, com, land, fmr, fmr_src, mv, mv_src, bp, bp_src, hp
             rows.append([_cell(p["name"], url), f"{p['miles']} mi", f"{p['year_built']:.0f}" if _num(p.get("year_built")) else "–",
                          f"{_num(p['units']):.0f}" if _num(p.get("units")) else "–", p.get("class") or p.get("class_stated") or "–",
                          rc(1), rc(2), rc(3), vac, f"{p['comparability']}", f"{p['confidence']} {_grade(p['confidence'])}"])
-        tables = [{"title": "Five best apartment comps", "columns": ["Community", "Away", "Built", "Units", "Class", "1 bed", "2 bed", "3 bed", "Vacancy",
+        tables = [{"title": f"{["No", "One", "Two", "Three", "Four", "Five"][min(5, len(apt['picks']))]} best apartment comp{'' if len(apt['picks']) == 1 else 's'}", "columns": ["Community", "Away", "Built", "Units", "Class", "1 bed", "2 bed", "3 bed", "Vacancy",
                                                                        "Match /100", "Confidence"], "numeric": [1, 2, 3, 5, 6, 7, 8, 9], "rows": rows}]
         mrows = []
         for b, lab in ((0, "Studio"), (1, "1 bed"), (2, "2 bed"), (3, "3 bed")):
@@ -1222,7 +1253,7 @@ def build_research(sub, apt, com, land, fmr, fmr_src, mv, mv_src, bp, bp_src, hp
         if av_items:
             charts.append({"label": "Listed availability", "note": "units advertised ÷ total units, overstates true vacancy", "unit": "%", "items": av_items})
         out["apartment_comps"] = {"status": "done", "headline": head, "charts": charts,
-                                  "summary": f"Five communities picked from {apt['pool']} in county records by how closely they match a new class {sub['klass']} "
+                                  "summary": f"{["No", "One", "Two", "Three", "Four", "Five"][min(5, len(apt['picks']))]} communit{'y' if len(apt['picks']) == 1 else 'ies'} picked from {apt['pool']} in county records by how closely they match a new class {sub['klass']} "
                                              f"{sub['product']} project, then by how well their rents are confirmed.",
                                   "metrics": metrics, "chart": chart, "tables": tables, "points": pts, "sources": srcs, "method": "atlas comps"}
     else:
@@ -1256,13 +1287,13 @@ def build_research(sub, apt, com, land, fmr, fmr_src, mv, mv_src, bp, bp_src, hp
         best = com["picks"][0]
         out["home_comps"] = {"status": "done",
                              "headline": f"{best['name']} is the closest match: {_money(best.get('median_price'))} median new-home sale, {best['closings_per_month']} closings a month",
-                             "summary": f"Five communities with homes built since {YEAR - 6}, ranked by distance, recent building, product and scale, then by how many recorded sales back the prices.",
+                             "summary": f"{["No", "One", "Two", "Three", "Four", "Five"][min(5, len(com['picks']))]} communit{'y' if len(com['picks']) == 1 else 'ies'} with homes built since {YEAR - 6}, ranked by distance, recent building, product and scale, then by how many recorded sales back the prices.",
                              "metrics": [{"label": "Median new-home sale, top pick", "value": _money(best.get("median_price"))},
                                          {"label": "Per sq ft, top pick", "value": _money(best.get("median_ppsf"))},
                                          {"label": "Closings a month, top 5", "value": f"{sum(c['closings_per_month'] for c in com['picks']):.1f}"},
                                          {"label": "Communities found", "value": f"{len(com.get('all', []))}"}],
                              "chart": {"label": "Median recorded new-home price", "unit": "$", "items": [{"label": c["name"], "value": c["median_price"]} for c in com["picks"] if c.get("median_price")]},
-                             "tables": [{"title": "Five best new-home communities", "columns": ["Community", "Away", "Type", "Homes built", "Years", "Median sale",
+                             "tables": [{"title": f"{["No", "One", "Two", "Three", "Four", "Five"][min(5, len(com['picks']))]} best new-home communit{'y' if len(com['picks']) == 1 else 'ies'}", "columns": ["Community", "Away", "Type", "Homes built", "Years", "Median sale",
                                          "Per sq ft", "Asking", "Sales, 12 mo", "Per month", "Match /100", "Confidence"], "numeric": [1, 3, 5, 6, 7, 8, 9, 10], "rows": rows}],
                              "points": pts, "sources": srcs, "method": "atlas comps"}
     # ---- land
@@ -1306,7 +1337,7 @@ def build_research(sub, apt, com, land, fmr, fmr_src, mv, mv_src, bp, bp_src, hp
         srcs += [_src(x.get("source") or "Listing", x["url"], x.get("asOf")) for x in land.get("listings", []) if (x.get("url") or "").startswith("https")]
         lo, hi = land["range_per_acre"]
         out["land_comps"] = {"status": "done",
-                             "headline": f"Land comps point to about ${land['indicated_per_acre'] / 1000:.0f}k an acre, about ${land['indicated_value'] / 1000:.0f}k for the site",
+                             "headline": f"Land comps point to about ${land['indicated_per_acre'] / 1000:.0f}k an acre, about {_short(land['indicated_value'])} for the site",
                              "summary": f"Six closest-matching vacant land sales from recorded deeds, screened for arm's length, bundled deals and outliers. "
                                         f"Middle range {_money(lo)} to {_money(hi)} an acre.",
                              "metrics": [{"label": "Indicated per acre", "value": _money(land["indicated_per_acre"])},

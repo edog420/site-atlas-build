@@ -171,18 +171,22 @@ a.chk:hover{text-decoration:none;transform:translateY(-2px)}
 .chapcard .ans{grid-column:1;font-size:13px;color:var(--ink-2);line-height:1.35}
 .chapcard .ch{grid-row:1/3;grid-column:2;align-self:center;color:var(--ink-3)}
 /* chapters */
-.chap{padding:clamp(72px,10vw,128px) 0 clamp(24px,3vw,40px)}
-.chap .k{font:600 17px var(--display);color:var(--blue);margin:0 0 8px;letter-spacing:-.02em}
+.chap{padding:clamp(56px,7vw,96px) 0 clamp(4px,1vw,12px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,25rem);column-gap:clamp(24px,5vw,64px);align-items:end}
+.chap .k{grid-column:1/-1;font:600 17px var(--display);color:var(--blue);margin:0 0 6px;letter-spacing:-.02em}
 .chap h2{font:600 clamp(44px,7vw,80px)/1.02 var(--display);letter-spacing:-.04em;margin:0}
-.chap p.i{font:400 clamp(19px,2vw,24px)/1.3 var(--display);color:var(--ink-2);letter-spacing:-.02em;margin:14px 0 0;max-width:34ch}
+.chap p.i{font:400 clamp(17px,1.6vw,21px)/1.35 var(--display);color:var(--ink-2);letter-spacing:-.015em;margin:0 0 .45em;text-wrap:pretty}
+@media(max-width:760px){.chap{grid-template-columns:1fr}.chap p.i{margin:12px 0 0}}
+.band.chb{padding-bottom:clamp(40px,5vw,72px)}
 .sec{padding:clamp(40px,5vw,64px) 0;border-top:1px solid var(--hair-2)}
-.chap+.sec,.chap+div .sec:first-child{border-top:0}
+.chap+.sec,.chap+div .sec:first-child{border-top:0;padding-top:clamp(24px,3vw,40px)}
 .sec-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end;margin-bottom:24px}
 .sec-head .lab{grid-column:1/-1;font:600 14px var(--sans);letter-spacing:-.01em;color:var(--ink-2);margin:0}
 .sec-head h3{font:600 clamp(26px,3.2vw,40px)/1.1 var(--display);letter-spacing:-.03em;margin:0;max-width:30ch;text-wrap:balance}
 .sec-head .lede{grid-column:1/-1;font-size:17px;color:var(--ink-2);max-width:62ch;margin:6px 0 0;text-wrap:pretty}
 .vis{display:grid;gap:16px}
 .vis.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+/* a side panel taller than its map: the map grows to match instead of leaving a hole under it */
+@media(min-width:761px){.vis.two>.mapwrap{display:flex;flex-direction:column}.vis.two>.mapwrap>.stage{flex:1 1 auto;aspect-ratio:auto;min-height:0}.vis.two>.mapwrap>.stage::before{content:"";display:block;padding-top:66.667%}}
 .vis.half{grid-template-columns:repeat(2,minmax(0,1fr))}
 .vis.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:860px){.vis.two,.vis.half,.vis.three{grid-template-columns:minmax(0,1fr)}}
@@ -298,11 +302,12 @@ tbody tr{transition:background .2s}
 .zl{position:absolute;inset:0;transform-origin:0 0;will-change:transform}.zl path[style*="--sw"]{stroke-width:calc(var(--sw) * 1px / var(--z, 1))}
 .stage.zoomable{touch-action:pan-x pan-y}.stage.zoomed{touch-action:none;cursor:grab}.stage.panning{cursor:grabbing}.stage.panning .zl *{pointer-events:none}
 .stage [data-i]{cursor:pointer}
-.zctl{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;opacity:0;transition:opacity .25s var(--ease);flex-direction:column;border-radius:12px;overflow:hidden;background:rgba(30,30,32,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.zctl{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;opacity:0;transition:opacity .25s var(--ease);flex-direction:column;border-radius:10px;overflow:hidden;background:light-dark(rgba(255,255,255,.82),rgba(44,44,46,.82));backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.16)}
 .stage:hover .zctl,.stage:focus-within .zctl,.stage.zoomed .zctl,.sheet .zctl{opacity:1}@media(hover:none){.zctl{opacity:1}}
-.zctl button{width:34px;height:32px;border:0;background:none;color:#fff;font:500 19px/1 var(--sans);cursor:pointer;display:grid;place-items:center}
-.zctl button+button{box-shadow:inset 0 .5px 0 rgba(255,255,255,.25)}
-.zctl button:hover:not(:disabled){background:rgba(255,255,255,.12)}.zctl button:disabled{opacity:.35;cursor:default}
+.zctl button{width:36px;height:34px;border:0;background:none;color:var(--ink);font:500 17px/1 var(--sans);cursor:pointer;display:grid;place-items:center}
+.zctl button svg{position:static;inset:auto;width:14px;height:14px;overflow:visible}
+.zctl button+button{box-shadow:inset 0 .5px 0 var(--hair-2)}
+.zctl button:hover:not(:disabled){background:var(--fill-2)}.zctl button:disabled{opacity:.3;cursor:default}
 .mpop{position:absolute;z-index:4;min-width:180px;max-width:260px;padding:12px 14px 12px;border-radius:14px;background:light-dark(rgba(255,255,255,.97),rgba(44,44,46,.97));color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.1);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font-size:12.5px;line-height:1.35;animation:pop .18s var(--ease)}
 @keyframes pop{from{opacity:0;transform:scale(.96)}}
 .mpop b{display:block;font:600 14px var(--display);letter-spacing:-.01em;padding-right:22px}
@@ -622,7 +627,7 @@ function mapHTML(id, opts = {}) {
   const nice = [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50].find(v => v >= widthMi / 6) || 50;
   const scale = opts.hero || opts.bare ? "" : `<div class="scale">${scaleBar(widthMi)}</div>`;
   const zoomable = !(opts.hero || opts.bare || opts.mini);
-  const stage = `<div class="stage${zoomable ? " zoomable" : ""}" id="${k}" role="img" aria-label="${esc(m.title)} map" data-map-id="${esc(id)}" data-w="${W}" data-h="${H}" data-mi="${widthMi.toFixed(4)}"><div class="zl">${imgs}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${halos}${shapes}${hits}${labels}${pts}</svg></div>${zoomable ? `<div class="zctl"><button data-zoom="1" aria-label="Zoom in"><svg data-sf="plus" data-sf-size="21" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-zoom="-1" aria-label="Zoom out" disabled><svg data-sf="minus" data-sf-size="21" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>` : ""}${opts.hero || opts.bare ? "" : `<button class="expand" data-expand="${esc(id)}" aria-label="Expand map"><svg data-sf="arrow.up.left.and.arrow.down.right" data-sf-size="15" data-sf-weight="500" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8.5 1.5h4v4M5.5 12.5h-4v-4M12.5 1.5 8 6M1.5 12.5 6 8"/></svg></button>`}${scale}${m.missing ? `<div class="mapmissing">${esc(m.missing)}</div>` : ""}</div>`;
+  const stage = `<div class="stage${zoomable ? " zoomable" : ""}" id="${k}" role="img" aria-label="${esc(m.title)} map" data-map-id="${esc(id)}" data-w="${W}" data-h="${H}" data-mi="${widthMi.toFixed(4)}"><div class="zl">${imgs}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${halos}${shapes}${hits}${labels}${pts}</svg></div>${zoomable ? `<div class="zctl"><button data-zoom="1" aria-label="Zoom in"><svg data-sf="plus" data-sf-size="17" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-zoom="-1" aria-label="Zoom out" disabled><svg data-sf="minus" data-sf-size="17" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>` : ""}${opts.hero || opts.bare ? "" : `<button class="expand" data-expand="${esc(id)}" aria-label="Expand map"><svg data-sf="arrow.up.left.and.arrow.down.right" data-sf-size="15" data-sf-weight="500" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8.5 1.5h4v4M5.5 12.5h-4v-4M12.5 1.5 8 6M1.5 12.5 6 8"/></svg></button>`}${scale}${m.missing ? `<div class="mapmissing">${esc(m.missing)}</div>` : ""}</div>`;
   if (opts.hero || opts.bare) return stage;
   if (opts.mini) return `<div class="mapwrap">${stage}</div>`;
   // A picture layer that shows the same thing as a legend item is switched by that item, so nothing is listed twice
@@ -638,7 +643,9 @@ function mapHTML(id, opts = {}) {
 const stageRO = new ResizeObserver(es => { for (const e of es) scaleStage(e.target); });
 function scaleStage(st) { const W = +st.dataset.w, H = +st.dataset.h, cw = st.clientWidth, ch = st.clientHeight; if (!cw) return;
   const k = 1 / Math.max(cw / W, ch / H) * Math.min(1, Math.max(.62, cw / 640)) / (st._z?.z || 1);
-  st.querySelectorAll(".pt").forEach(g => g.setAttribute("transform", `translate(${g.dataset.x} ${g.dataset.y}) scale(${k.toFixed(3)})`)); }
+  st.querySelectorAll(".pt").forEach(g => g.setAttribute("transform", `translate(${g.dataset.x} ${g.dataset.y}) scale(${k.toFixed(3)})`));
+  // a stage stretched taller than its 3:2 map crops the sides, so the scale bar follows what is actually visible
+  const sc = st.querySelector(".scale"); if (sc && st.dataset.mi) sc.innerHTML = scaleBar(+st.dataset.mi * Math.min(1, (cw / ch) / (W / H)) / (st._z?.z || 1)); }
 function mountMaps(root = document) { root.querySelectorAll(".stage[data-w]").forEach(st => { scaleStage(st); stageRO.observe(st); }); }
 document.addEventListener("click", e => {
   const c = e.target.closest(".chip[data-map]");
@@ -671,7 +678,6 @@ function panBy(st, dx, dy) { const S = st._z, w = st.clientWidth, h = st.clientH
   zl.style.setProperty("--z", Math.sqrt(S.z).toFixed(3)); // lines thicken a little as you zoom, not eight times
   st.classList.toggle("zoomed", S.z > 1.01);
   const b = st.querySelectorAll(".zctl button"); if (b.length) { b[0].disabled = S.z >= 8; b[1].disabled = S.z <= 1; }
-  const sc = st.querySelector(".scale"); if (sc && st.dataset.mi) sc.innerHTML = scaleBar(+st.dataset.mi / S.z);
   scaleStage(st); closePop(st);
 }
 document.addEventListener("click", e => { const b = e.target.closest(".zctl button"); if (!b) return;
@@ -1010,7 +1016,7 @@ function build() {
   CUR = "land";
   const gentle = tp.gentle_share_pct;
   const land = [
-    ok("overview") ? sec("parcel", "Parcel", `${f1(acres)} acres${D("jurisdiction").municipality ? " in " + esc(title(D("jurisdiction").municipality).replace(/^(Town|City|Village) Of /, "")) : ""}`, {
+    ok("overview") ? sec("parcel", "Parcel", `${f1(acres)} acres${(() => { const m = D("jurisdiction").municipality, c = D("jurisdiction").county || ""; return !m ? "" : /^unincorporated$/i.test(m) ? (c ? " in unincorporated " + esc(c) : "") : " in " + esc(title(m).replace(/^(Town|City|Village) Of /, "")); })()}`, {
       lede: p0.use ? "Used today as " + esc(title(p0.use).replace(/^Res-/, "Residential, ").toLowerCase()) + "." : "",
       vis: mapHTML("site"),
       stats: [[f1(acres), "Acres"], [usd(ov.value_per_acre), "Assessed land, per acre"], [money(ov.total_value), "Total assessed value"], [fmtDate(p0.sale_date), "Last sale"]],
@@ -1187,11 +1193,13 @@ function build() {
   const rated = rok("school_ratings") ? RS("school_ratings") : null;
   const rateOf = n => (rated?.ratings || []).find(r => r.name && n && r.name.toLowerCase() === n.toLowerCase());
   const isAssigned = s => !!(rated?.ratings || []).find(r => /assigned/i.test(r.rating || "") && r.name && s.name && r.name.toLowerCase() === s.name.toLowerCase());
-  const gradeTone = g => /^A/.test(g) ? "good" : /^B/.test(g) ? "good" : /^C/.test(g) ? null : /^D/.test(g) ? "watch" : "bad";
+  const gradeTone = g => /^(A|B|Excellent|Good)/.test(g) ? "good" : /^(C|Average)/.test(g) ? null : /^(D|Below)/.test(g) ? "watch" : /^(F|Unsat)/.test(g) ? "bad" : null;
+  const topBand = sc => sc.grades && sc.grades.scale === "rating" ? ["rated Excellent or Good", /^(Excellent|Good)/] : ["graded A or B", /^[AB]/];
+  const pctOrText = v => v == null ? "–" : typeof v === "number" ? fi(v) + "%" : /^[<>≤≥]?\d/.test(v) ? esc(v) + "%" : esc(v);
   const gradePill = g => `<span class="pill ${gradeTone(g) || ""}">${esc(g)}</span>`;
-  const gradeList = list => { const all = [...list].filter(s => s.dpi && s.type === "Public").sort((a, b) => a.miles - b.miles), xs = all.filter((s, i) => i < 7 || isAssigned(s));
-    return `<div class="glist">${xs.map(s => `<div class="g${isAssigned(s) ? " as" : ""}"><span class="n">${esc(s.name)}<small>${esc(s.level || "")} · ${mi(s.miles)}${isAssigned(s) ? " · assigned" : ""}</small></span><span class="b"><i style="width:${Math.max(4, Math.min(100, +s.dpi.score || 0))}%"></i></span>${gradePill(s.dpi.grade)}</div>`).join("")}</div><p class="note">Bar is the school's 0 to 100 performance score.</p>`; };
-  const schoolHead = sc => { const a = sc.schools.filter(isAssigned).filter(s => s.dpi); if (sc.grades && a.length) { const g = a.map(s => s.dpi.grade); return new Set(g).size === 1 ? `${a.length > 1 ? ["", "", "Both", "All three", "All four"][a.length] || "All" : "The"} assigned school${a.length > 1 ? "s" : ""} ${a.length > 1 ? "rate" : "rates"} ${g[0]} with the state` : `Assigned schools grade ${g.slice(0, -1).join(", ")} and ${g.at(-1)} with the state`; } return `${(sc.schools || []).filter(s => s.drive_min && s.drive_min <= 10).length} schools within a 10-minute drive`; };
+  const gradeList = (list, sc0 = {}) => { const all = [...list].filter(s => s.dpi && s.type === "Public").sort((a, b) => a.miles - b.miles), xs = all.filter((s, i) => i < 7 || isAssigned(s));
+    return `<div class="glist">${xs.map(s => `<div class="g${isAssigned(s) ? " as" : ""}"><span class="n">${esc(s.name)}<small>${esc(s.level || "")} · ${mi(s.miles)}${isAssigned(s) ? " · assigned" : ""}</small></span><span class="b"><i style="width:${Math.max(4, Math.min(100, +s.dpi.score || 0))}%"></i></span>${gradePill(s.dpi.grade)}</div>`).join("")}</div><p class="note">${esc((sc0.grades || {}).note || "Bar is the school's 0 to 100 performance score.")}</p>`; };
+  const schoolHead = sc => { const a = sc.schools.filter(isAssigned).filter(s => s.dpi); if (sc.grades && a.length) { const g = a.map(s => s.dpi.grade); return new Set(g).size === 1 ? `${a.length > 1 ? ["", "", "Both", "All three", "All four"][a.length] || "All" : "The"} assigned school${a.length > 1 ? "s" : ""} ${a.length > 1 ? "rate" : "rates"} ${g[0]} with the state` : `Assigned schools ${sc.grades.scale === "rating" ? "are rated" : "grade"} ${g.slice(0, -1).join(", ")} and ${g.at(-1)} with the state`; } return `${(sc.schools || []).filter(s => s.drive_min && s.drive_min <= 10).length} schools within a 10-minute drive`; };
   const locParts = [
     ok("access") ? sec("access", "Access", interstate?.drive_min ? `${esc(interstate.road)} is ${fi(interstate.drive_min)} minutes away${airport ? `, the airport ${fi(airport.drive_min)}` : ""}` : `${airport ? esc(airport.code || airport.name) + " is " + fi(airport.drive_min) + " minutes away" : "Access"}`, {
       vis: `<div class="vis two">${mapHTML("access")}<div class="panel"><h4>Drive times</h4>${bars([...(ac.interstate || []).slice(0, 1).map(i => ({l: `${i.road} ${i.name}`, v: i.drive_min, mi: i.drive_mi})), ...(ac.hospitals || []).filter(h => h.emergency === "yes").slice(0, 1).map(h => ({l: "Emergency room", v: h.drive_min, tip: h.name, mi: h.drive_mi})),
@@ -1211,10 +1219,10 @@ function build() {
         (ok("grocery") ? table([{l: "Supermarket"}, {l: "Drive", n: 1}, {l: "Miles", n: 1}], (gro.nearest || []).map(g => [esc(title(g.name)) + `<br><span class="note">${esc(title(g.address || ""))}</span>`, fi(g.drive_min) + " min", f1(g.drive_miles)]), {title: "Nearest supermarkets (USDA)"}) : ""),
       sources: [...(S("nearby").sources || []), ...(S("grocery").sources || [])]}) : "",
     ok("schools") && (sc.schools || []).length ? sec("schools", "Schools", schoolHead(sc), {
-      vis: `<div class="vis two">${mapHTML("schools")}<div class="panel"><h4>${sc.grades ? `State grade by distance, ${esc(sc.grades.grade_year)}` : "Assigned and nearest"}</h4>${sc.grades ? gradeList(sc.schools) : table([{l: "School"}, {l: "Rating", n: 1}, {l: "Drive", n: 1}], [...sc.schools].sort((a, b) => (a.drive_min ?? 99) - (b.drive_min ?? 99)).slice(0, 6).map(s => { const r = rateOf(s.name); return [esc(s.name) + `<br><span class="note">${esc(s.level || "")} · ${esc(s.type)}</span>`, r ? `<span class="pill info">${esc(r.rating)}</span>` : "–", s.drive_min ? fi(s.drive_min) + " min" : mi(s.miles)]; }), {stack: false})}</div></div>`,
-      stats: sc.grades && !sc.schools.some(isAssigned) ? (() => { const pub = sc.schools.filter(s => s.dpi && s.miles <= 5), good = pub.filter(s => /^[AB]/.test(s.dpi.grade)), n0 = [...sc.schools].filter(s => s.dpi).sort((a, b) => a.miles - b.miles)[0];
-        return [n0 ? [n0.dpi.grade, `${esc(n0.name)}, the closest graded school`, gradeTone(n0.dpi.grade)] : null, pub.length ? [`${good.length} of ${pub.length}`, "Public schools within 5 miles graded A or B"] : null]; })() : sc.grades ? sc.schools.filter(isAssigned).sort((a, b) => ["Elementary", "Middle", "High"].indexOf(a.level) - ["Elementary", "Middle", "High"].indexOf(b.level)).slice(0, 3).map(s => [s.dpi ? s.dpi.grade : "–", `${esc(s.name)}, assigned`, s.dpi ? gradeTone(s.dpi.grade) : null]) : [],
-      details: sc.grades ? table([{l: "School"}, {l: "Grade", n: 1}, {l: "On grade level", n: 1}, {l: "Growth"}, {l: "Drive", n: 1}], [...sc.schools].filter(s => s.dpi).sort((a, b) => a.miles - b.miles).map(s => [esc(s.name) + `<br><span class="note">${esc(s.level || "")}${isAssigned(s) ? " · assigned" : ""}</span>`, `${gradePill(s.dpi.grade)} <span class="note">${fi(s.dpi.score)}</span>`, s.dpi.glp != null ? (typeof s.dpi.glp === "number" ? fi(s.dpi.glp) + "%" : esc(s.dpi.glp) + "%") : "–", esc(s.dpi.growth || "–"), s.drive_min ? fi(s.drive_min) + " min" : mi(s.miles)]), {title: `NC grades are ${esc(sc.grades.grade_year)}; grade level and growth are ${esc((sc.schools.find(s => s.dpi?.glp_year) || {}).dpi?.glp_year || "latest")}`}) : "",
+      vis: `<div class="vis two">${mapHTML("schools")}<div class="panel"><h4>${sc.grades ? `State ${sc.grades.scale === "rating" ? "rating" : "grade"} by distance, ${esc(sc.grades.grade_year)}` : "Assigned and nearest"}</h4>${sc.grades ? gradeList(sc.schools, sc) : table([{l: "School"}, {l: "Rating", n: 1}, {l: "Drive", n: 1}], [...sc.schools].sort((a, b) => (a.drive_min ?? 99) - (b.drive_min ?? 99)).slice(0, 6).map(s => { const r = rateOf(s.name); return [esc(s.name) + `<br><span class="note">${esc(s.level || "")} · ${esc(s.type)}</span>`, r ? `<span class="pill info">${esc(r.rating)}</span>` : "–", s.drive_min ? fi(s.drive_min) + " min" : mi(s.miles)]; }), {stack: false})}</div></div>`,
+      stats: sc.grades && !sc.schools.some(isAssigned) ? (() => { const pub = sc.schools.filter(s => s.dpi && s.miles <= 5), good = pub.filter(s => topBand(sc)[1].test(s.dpi.grade)), n0 = [...sc.schools].filter(s => s.dpi).sort((a, b) => a.miles - b.miles)[0];
+        return [n0 ? [n0.dpi.grade, `${esc(n0.name)}, the closest graded school`, gradeTone(n0.dpi.grade)] : null, pub.length ? [`${good.length} of ${pub.length}`, `Public schools within 5 miles ${topBand(sc)[0]}`] : null]; })() : sc.grades ? sc.schools.filter(isAssigned).sort((a, b) => ["Elementary", "Middle", "High"].indexOf(a.level) - ["Elementary", "Middle", "High"].indexOf(b.level)).slice(0, 3).map(s => [s.dpi ? s.dpi.grade : "–", `${esc(s.name)}, assigned`, s.dpi ? gradeTone(s.dpi.grade) : null]) : [],
+      details: sc.grades ? table([{l: "School"}, {l: sc.grades.scale === "rating" ? "Rating" : "Grade", n: 1}, {l: sc.grades.glp_label || "On grade level", n: 1}, {l: sc.grades.growth_label || "Growth"}, {l: "Drive", n: 1}], [...sc.schools].filter(s => s.dpi).sort((a, b) => a.miles - b.miles).map(s => [esc(s.name) + `<br><span class="note">${esc(s.level || "")}${isAssigned(s) ? " · assigned" : ""}</span>`, `${gradePill(s.dpi.grade)} <span class="note">${fi(s.dpi.score)}</span>`, pctOrText(s.dpi.glp), esc(s.dpi.growth || "–"), s.drive_min ? fi(s.drive_min) + " min" : mi(s.miles)]), {title: `${esc(sc.grades.label || "NC grades")} are ${esc(sc.grades.grade_year)}; ${esc((sc.grades.glp_label || "grade level").toLowerCase())} and ${esc((sc.grades.growth_label || "growth").toLowerCase())} are ${esc((sc.schools.find(s => s.dpi?.glp_year) || {}).dpi?.glp_year || "latest")}`}) : "",
       sources: [...(S("schools").sources || []), ...(rated?.sources || [])]}) : "",
   ];
   const locMinis = [
@@ -1261,7 +1269,7 @@ function build() {
   if (interstate || airport) tile("access", "Access", fi((interstate || airport).drive_min) + "<small>min</small>", `to ${esc(interstate ? interstate.road : airport.code)}${airport && interstate ? `. Airport ${fi(airport.drive_min)} min` : ""}${city ? `, ${esc(city.name)} ${fi(city.drive_min)}` : ""}.`, {viz: bars([interstate && {l: interstate.road, v: interstate.drive_min}, airport && {l: airport.code || "Airport", v: airport.drive_min}, city && {l: city.name, v: city.drive_min}].filter(Boolean), v => fi(v) + " min")});
   if (sa.land_large_median_per_acre || sa.land_median_per_acre || compsPerAcre()) tile(compsPerAcre() ? "r-land_comps" : "sales", "Land value", money(compsPerAcre() || sa.land_large_median_per_acre || sa.land_median_per_acre) + "<small>/ac</small>", compsPerAcre() ? `from the closest-matching land comps. All larger tracts nearby: ${money(sa.land_large_median_per_acre || sa.land_median_per_acre)}/ac.` : `recorded sales nearby${IN.value_gap ? `, ${f1(IN.value_gap.value)}× the assessed value` : ""}.`, {viz: (() => { const v = compsPerAcre() || sa.land_large_median_per_acre || sa.land_median_per_acre, a = ov.value_per_acre; return a ? `<div class="cmp"><div><span>${compsPerAcre() ? "Comps" : "Sales"}</span><b>${money(v)}</b>${meter(100, "var(--blue)")}</div><div><span>Assessed</span><b>${money(a)}</b>${meter(a / v * 100, "var(--ink-3)")}</div></div>` : ""; })()});
   if (ok("water") || ok("watershed")) tile("water", "Streams and watershed", wt.stream_on_site ? "Stream on site" : "Clear", ws.inside ? `Inside a ${esc(ws.in[0].class)} water supply watershed.` : (ws.nearest || []).length ? `Outside any water supply watershed (nearest ${mi(ws.nearest[0].miles)}).` : "No water supply watershed nearby.", {map: "water", tone: wt.stream_on_site || ws.inside ? "watch" : "good"});
-  if (ok("schools") && (sc.schools || []).length) { const s0 = [...sc.schools].sort((a, b) => (a.drive_min ?? 99) - (b.drive_min ?? 99))[0]; const as = sc.grades ? sc.schools.filter(s => isAssigned(s) && s.dpi) : []; if (as.length) tile("schools", "Schools", esc(as.map(s => s.dpi.grade).join(" · ")), `State grades for the assigned ${as.map(s => esc(s.level || "").toLowerCase()).join(", ")} schools (${esc(sc.grades.grade_year)}).`); else tile("schools", "Schools", fi(s0.drive_min) + "<small>min</small>", `to ${esc(s0.name)}. ${(sc.schools || []).filter(s => s.drive_min && s.drive_min <= 10).length} schools within 10 minutes.`); }
+  if (ok("schools") && (sc.schools || []).length) { const s0 = [...sc.schools].sort((a, b) => (a.drive_min ?? 99) - (b.drive_min ?? 99))[0]; const as = sc.grades ? sc.schools.filter(s => isAssigned(s) && s.dpi) : []; if (as.length) tile("schools", "Schools", esc(as.map(s => s.dpi.grade).join(" · ")), `State ${sc.grades.scale === "rating" ? "ratings" : "grades"} for the assigned ${as.map(s => esc(s.level || "").toLowerCase()).join(", ")} schools (${esc(sc.grades.grade_year)}).`); else tile("schools", "Schools", fi(s0.drive_min) + "<small>min</small>", `to ${esc(s0.name)}. ${(sc.schools || []).filter(s => s.drive_min && s.drive_min <= 10).length} schools within 10 minutes.`); }
   if (ok("incentives")) tile("incentives", "Incentives", incIn.length ? esc(incIn.map(k => k.toUpperCase()).join(" + ")) : "None", incIn.length ? incIn.map(k => esc(inc[k].label.replace(/\s*\(.*\)/, ""))).join(", ") + "." : "Not in an Opportunity Zone, QCT or DDA.", {tone: incIn.length ? "good" : ""});
   { let cells = 0; const isW = t => t.includes(" w2"); T.forEach(t => cells += isW(t) ? 2 : 1);
     for (let i = T.length - 1; cells % 4 && i >= 0; i--) if (!isW(T[i])) { T[i] = T[i].replace(/class="tile( map)?/, m => m + " w2"); cells++; } }
@@ -1314,7 +1322,7 @@ function build() {
     <div class="chapcard reveal"><h3><small>${String(chapters.length + 1).padStart(2, "0")}</small>Sources</h3><a href="#sources"><span class="q">Every source, rated</span><span class="ans">Reliability from 1 to 5 for each dataset used.</span><span class="ch">${chev}</span></a>${insights ? `<a href="#numbers"><span class="q">By the numbers</span><span class="ans">Cross-source math with every input shown.</span><span class="ch">${chev}</span></a>` : ""}</div></div></div></section>`;
 
   /* ---------- chapters html ---------- */
-  const chHTML = chapters.map((c, i) => `<div class="${i % 2 ? "band alt" : "band"}" style="padding-top:0" id="c-${c.id}" data-group="${c.id}"><div class="wrap"><header class="chap"><p class="k">${c.k}</p><h2>${esc(c.name)}</h2><p class="i">${esc(c.intro)}</p></header>${c.html}</div></div>`).join("");
+  const chHTML = chapters.map((c, i) => `<div class="${i % 2 ? "band chb alt" : "band chb"}" style="padding-top:0" id="c-${c.id}" data-group="${c.id}"><div class="wrap"><header class="chap"><p class="k">${c.k}</p><h2>${esc(c.name)}</h2><p class="i">${esc(c.intro)}</p></header>${c.html}</div></div>`).join("");
 
   /* ---------- sources ---------- */
   const all = [...ALLSRC.values()].sort((a, b) => (b.reliability?.score || 0) - (a.reliability?.score || 0) || a.name.localeCompare(b.name));

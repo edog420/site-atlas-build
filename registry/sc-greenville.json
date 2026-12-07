@@ -1,0 +1,166 @@
+{
+ "county": "Greenville",
+ "state": "SC",
+ "fips": "45045",
+ "gis_home": "https://www.gcgis.org/arcgis3/rest/services",
+ "parcels": {
+  "url": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/FeatureServer/10",
+  "source": "Greenville County GIS tax parcels",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "OWNAM1",
+   "address": [
+    "STRNUM",
+    "LOCATE"
+   ],
+   "city": "CITY",
+   "acres": "TACRES",
+   "use": "LANDUSE",
+   "land_value": "TAXMKTVAL",
+   "total_value": "FAIRMKTVAL",
+   "sale_price": "SLPRICE",
+   "sale_date": "DEEDDATE",
+   "subdivision": "SUBDIV",
+   "mail": [
+    "STREET",
+    "CITY",
+    "STATE",
+    "ZIP5"
+   ],
+   "updated": "VERDATE",
+   "tax_district": "DIST",
+   "deed_book": "CUBOOK",
+   "deed_page": "CUPAGE"
+  },
+  "use_note": "LANDUSE is the county assessor's land use code.",
+  "site_address": {
+   "url": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/FeatureServer/0",
+   "field": "ADDRESS",
+   "number": "HOUSENUM",
+   "match_number": "STRNUM"
+  },
+  "use_codes": {}
+ },
+ "zoning": [
+  {
+   "name": "Greenville County",
+   "url": "https://services3.arcgis.com/bjOyhhlaaCIcmO3H/arcgis/rest/services/Current_Zoning_Designation/FeatureServer/7",
+   "field": "ZONING",
+   "code": "https://greenvillecountysc.gov/Zoning",
+   "note": "Setbacks in the layer: Front_Residential, Front_Collector, Front_Arterial, Side, Rear"
+  },
+  {
+   "name": "Greenville County (county GIS)",
+   "url": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/FeatureServer/13",
+   "field": "ZONING",
+   "code": "https://greenvillecountysc.gov/Zoning"
+  }
+ ],
+ "overlays": [
+  {
+   "name": "Zoning overlay",
+   "url": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/FeatureServer/12",
+   "label": "{TYPE} {NAME}"
+  },
+  {
+   "name": "Rezoning cases",
+   "url": "https://services3.arcgis.com/bjOyhhlaaCIcmO3H/arcgis/rest/services/Rezoning_Active_Docket/FeatureServer/1",
+   "label": "{DOCKET}: {EXISTZONING} to {REQUESTZONING}, {STATUS}"
+  },
+  {
+   "name": "Future land use",
+   "url": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/FeatureServer/21",
+   "label": "{FLU} ({CharacterA}, {Place})",
+   "note": "Greenville County Plan future land use"
+  },
+  {
+   "name": "Recent BZA cases",
+   "url": "https://services3.arcgis.com/bjOyhhlaaCIcmO3H/arcgis/rest/services/2026_Zoning_Data_WFL1/FeatureServer/1",
+   "label": "Board of Zoning Appeals case"
+  },
+  {
+   "name": "Piedmont Area Plan conservation areas",
+   "url": "https://services3.arcgis.com/bjOyhhlaaCIcmO3H/arcgis/rest/services/Piedmont_Area_Plan_Online_WFL1/FeatureServer/2",
+   "label": "Piedmont Area Plan potential conservation area: {OWNAM1}"
+  },
+  {
+   "name": "Piedmont Area Plan land conservation",
+   "url": "https://services3.arcgis.com/bjOyhhlaaCIcmO3H/arcgis/rest/services/Piedmont_Area_Plan_Online_WFL1/FeatureServer/99",
+   "label": "Piedmont Area Plan place type: {DESCR}"
+  }
+ ],
+ "municipal": {
+  "url": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/FeatureServer/14",
+  "field": "NAME"
+ },
+ "fire_district": {
+  "url": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/FeatureServer/18",
+  "field": "FIREDIST"
+ },
+ "sewer_district": {
+  "url": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/FeatureServer/17",
+  "field": "SEWERDIST"
+ },
+ "contours": {
+  "url": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/FeatureServer/4",
+  "field": "ELEVATION",
+  "interval_ft": 2
+ },
+ "buildings": {
+  "url": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/FeatureServer/7"
+ },
+ "sales": {
+  "url": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/FeatureServer/10",
+  "price": "SLPRICE",
+  "date": "DEEDDATE",
+  "acres": "TACRES",
+  "address": [
+   "STRNUM",
+   "LOCATE"
+  ],
+  "months": 30,
+  "improved_if": "SQFEET",
+  "size": "SQFEET",
+  "min_price": 20000
+ },
+ "comps_sales": {
+  "url": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/FeatureServer/10",
+  "price": "SLPRICE",
+  "date": "DEEDDATE",
+  "acres": "TACRES",
+  "address": [
+   "STRNUM",
+   "LOCATE"
+  ],
+  "owner": "OWNAM1",
+  "pin": "PIN",
+  "size": "SQFEET",
+  "note": "Last deed price and date on each Greenville County parcel record.",
+  "where": "SLPRICE >= 20000",
+  "vacant_if_zero": "SQFEET",
+  "land_value": "TAXMKTVAL"
+ },
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "utility_notes": "Sewer: the site is in the MetroConnects sewer subdistrict; ReWa treats. Water: Greenville Water serves most of the county. Line maps are not public; confirm capacity and tap fees with the providers.",
+ "identify_all": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/MapServer",
+ "apartments": {
+  "url": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/FeatureServer/10",
+  "where": "LANDUSE IN ('1182','1183','122') AND FAIRMKTVAL >= 1500000",
+  "map": {
+   "owner": "OWNAM1",
+   "address": [
+    "STRNUM",
+    "LOCATE"
+   ],
+   "value": "FAIRMKTVAL",
+   "acres": "TACRES",
+   "pin": "PIN"
+  },
+  "note": "Assessor land use 1182, 1183 and 122 hold the county's apartment communities."
+ }
+}

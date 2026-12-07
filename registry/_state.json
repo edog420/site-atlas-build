@@ -71,5 +71,65 @@
    "year": "AADTYEAR",
    "source": "TDOT"
   }
+ },
+ "SC": {
+  "fips": "45",
+  "parcels_note": "South Carolina has no public statewide parcel layer; each county registry supplies its own.",
+  "aadt": {
+   "url": "https://services1.arcgis.com/VaY7cY9pvUYUP1Lf/arcgis/rest/services/2025_Statewide_Traffic_Lines/FeatureServer/0",
+   "lines": true,
+   "route": "RouteNumbe",
+   "route_type": "RouteTypeN",
+   "route_aux": "RouteAuxi1",
+   "route_prefix": {
+    "Interstate": "I-",
+    "US Route": "US ",
+    "SC Route": "SC ",
+    "Secondary road": "S-",
+    "Local road": "L-"
+   },
+   "location": "Termini",
+   "value": "FactoredAA",
+   "year": "FactoredA1",
+   "station": "StationNum",
+   "county": "County",
+   "source": "SCDOT Traffic Counts 2025",
+   "history_layers": [
+    {
+     "url": "https://services1.arcgis.com/VaY7cY9pvUYUP1Lf/arcgis/rest/services/Traffic_Point_2024/FeatureServer/0",
+     "station": "StationNum",
+     "county": "County",
+     "value": "FactoredAA",
+     "year": "FactoredA1"
+    },
+    {
+     "url": "https://services1.arcgis.com/VaY7cY9pvUYUP1Lf/arcgis/rest/services/Traffic_Counts_2023/FeatureServer/0",
+     "station": "StationNum",
+     "county": "County",
+     "value": "FactoredAA",
+     "year": "FactoredA1"
+    },
+    {
+     "url": "https://services1.arcgis.com/VaY7cY9pvUYUP1Lf/arcgis/rest/services/2019_Statewide_Traffic_Lines/FeatureServer/0",
+     "station": "StationNum",
+     "county": "County",
+     "value": "FactoredAA",
+     "year": "FactoredA1"
+    },
+    {
+     "url": "https://services1.arcgis.com/VaY7cY9pvUYUP1Lf/arcgis/rest/services/Traffic_Counts_2017/FeatureServer/0",
+     "station": "Station_Nu",
+     "county": "County_Num",
+     "value": "Factored_A",
+     "year": "Factored_1"
+    }
+   ],
+   "segments": {
+    "url": "https://services1.arcgis.com/VaY7cY9pvUYUP1Lf/arcgis/rest/services/2025_Statewide_Traffic_Lines/FeatureServer/0",
+    "aadt": "FactoredAA",
+    "year": "FactoredA1",
+    "route": "RouteNumbe"
+   }
+  }
  }
 }
