@@ -17,8 +17,8 @@ TYPE    San Francisco (system font). Large titles, tight tracking, tabular figur
  --bg:light-dark(#fff,#000);--side:light-dark(#f5f5f7,#161618);--card:light-dark(#fff,#1c1c1e);--card-2:light-dark(#f5f5f7,#2c2c2e);
  --ink:light-dark(#1d1d1f,#f5f5f7);--ink-2:light-dark(#6e6e73,#a1a1a6);--ink-3:light-dark(#86868b,#7c7c80);
  --hair:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.1));--fill:light-dark(rgba(0,0,0,.045),rgba(255,255,255,.07));--fill-2:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.13));
- --accent:light-dark(#0071e3,#2997ff);--accent-soft:light-dark(rgba(0,113,227,.1),rgba(41,151,255,.18));
- --ok:light-dark(#248a3d,#30d158);--warn:light-dark(#c93400,#ff9f0a);--danger:light-dark(#d70015,#ff453a);
+ --accent:light-dark(#007aff,#0a84ff);--accent-soft:light-dark(rgba(0,113,227,.1),rgba(41,151,255,.18));
+ --ok:light-dark(#34c759,#30d158);--warn:light-dark(#ff9500,#ff9f0a);--danger:light-dark(#ff3b30,#ff453a);
  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.06);--shadow-lg:0 12px 48px rgba(0,0,0,.18);
  --r:16px;--ctl:36px;--ease:cubic-bezier(.25,.1,.25,1);--side-w:248px;--insp-w:420px}
 *{box-sizing:border-box;margin:0}
@@ -27,7 +27,7 @@ body{font:15px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Displ
  color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
 a{color:var(--accent);text-decoration:none}
-svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:3px solid var(--accent-soft);outline-offset:2px;border-radius:8px}
 
 /* layout */
@@ -35,7 +35,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .side{background:var(--side);border-right:1px solid var(--hair);display:flex;flex-direction:column;padding:18px 12px 14px;min-height:0}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 16px}
 .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(160deg,#2997ff,#0060c7);display:grid;place-items:center;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.logo svg{width:17px;height:17px;stroke-width:2}
+.logo svg{width:17px;height:17px;stroke-width:1.8}
 .brand b{font-size:17px;font-weight:600;letter-spacing:-.02em}
 .search{position:relative;margin:0 2px 16px}
 .search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--ink-3)}
@@ -52,7 +52,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .side .spacer{flex:1}
 .newbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:var(--ctl);padding:0 12px;border-radius:10px;background:var(--accent);color:#fff;font-weight:500;font-size:14px;transition:filter .15s}
 .newbtn:hover{filter:brightness(1.08)}
-.newbtn svg{width:16px;height:16px;stroke-width:2.2}
+.newbtn svg{width:16px;height:16px;stroke-width:1.9}
 .upd{font-size:11px;color:var(--ink-3);text-align:center;padding-top:10px}
 
 .main{position:relative;min-width:0;min-height:0;display:flex}
@@ -136,7 +136,7 @@ button.lrow.sel{background:var(--accent-soft)}
 .zoom button{width:38px;height:38px;display:grid;place-items:center;color:var(--ink-2);border-top:.5px solid var(--hair)}
 .zoom button:first-child{border-top:0}
 .zoom button:hover{background:var(--fill)}
-.zoom svg{width:16px;height:16px;stroke-width:2}
+.zoom svg{width:16px;height:16px;stroke-width:1.8}
 .mapwrap .dk{display:none}
 @media (prefers-color-scheme:dark){.mapwrap .lt{display:none}.mapwrap .dk{display:block}}
 :root[data-theme=dark] .mapwrap .lt{display:none} :root[data-theme=dark] .mapwrap .dk{display:block}
@@ -196,7 +196,7 @@ button.lrow.sel{background:var(--accent-soft)}
 .insp .in{width:var(--insp-w);height:100%;overflow:auto;overscroll-behavior:contain}
 .insp .hero{aspect-ratio:3/2;background:var(--card-2) center/cover;position:relative}
 .insp .close{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.5);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.insp .close svg{width:15px;height:15px;stroke-width:2.2}
+.insp .close svg{width:15px;height:15px;stroke-width:2}
 .insp .back{display:none}
 .insp .body{padding:20px 22px 40px}
 .insp h2{font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.02em}
@@ -250,7 +250,7 @@ button.lrow.sel{background:var(--accent-soft)}
 .askbox textarea{flex:1;font:inherit;font-size:14px;color:var(--ink);background:none;border:0;outline:none;resize:none;padding:6px 0;max-height:120px;line-height:1.4}
 .askbox button{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
 .askbox button:disabled{opacity:.35;cursor:default}
-.askbox button svg{width:15px;height:15px;stroke-width:2.4}
+.askbox button svg{width:15px;height:15px;stroke-width:2}
 .fine{font-size:12px;color:var(--ink-3);margin-top:6px}
 .askpage{max-width:760px}
 .askpage .chat{margin:8px 0 16px}
@@ -293,14 +293,14 @@ button.lrow.sel{background:var(--accent-soft)}
  .insp .in{width:100%}
  .insp .close{display:none}
  .insp .back{display:flex;position:absolute;left:12px;top:12px;align-items:center;gap:4px;height:34px;padding:0 14px 0 10px;border-radius:99px;background:rgba(0,0,0,.5);color:#fff;font-weight:500;font-size:15px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
- .insp .back svg{width:16px;height:16px;stroke-width:2.4}
+ .insp .back svg{width:16px;height:16px;stroke-width:2}
  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
   background:color-mix(in srgb,var(--side) 80%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--hair)}
  .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:500;color:var(--ink-3);padding:4px 0}
  .tabbar button svg{width:23px;height:23px}
  .tabbar button.on{color:var(--accent)}
  .fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:21;width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,113,227,.4)}
- .fab svg{width:22px;height:22px;stroke-width:2.2}
+ .fab svg{width:22px;height:22px;stroke-width:1.9}
 }
 .msearch{display:none}
 .msearch input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--fill-2);border:0;border-radius:10px;padding:9px 12px 9px 34px;outline:none}
@@ -398,38 +398,71 @@ const SF = {paintbrush: 0x100391, "square.grid.2x2": 0x1001f7, "list.bullet": 0x
   "arrow.clockwise": 0x100148, "bubble.left.and.bubble.right": 0x1004a4, paperplane: 0x10021f, "square.and.arrow.up": 0x100202,
   "square.and.arrow.down": 0x100204, table: 0x1003e3, plus: 0x10017c, minus: 0x10017d, location: 0x1002d1, magnifyingglass: 0x1002ab,
   "slider.horizontal.3": 0x100306, "doc.on.doc": 0x100241, "checkmark.circle.fill": 0x100063, "exclamationmark.triangle.fill": 0x1001ff,
-  "arrow.down.doc": 0x10023d, "doc.text": 0x10023f, "plus.circle": 0x10004c, "location.fill": 0x1002d2, "arrow.down.circle": 0x100078, paperclip: 0x100262, "checkmark.circle": 0x100062, "arrow.up": 0x100128, house: 0x10039e};
+  "arrow.down.doc": 0x10023d, "doc.text": 0x10023f, "plus.circle": 0x10004c, "location.fill": 0x1002d2, "arrow.down.circle": 0x100078, "checkmark.circle": 0x100062, "arrow.up": 0x100128, house: 0x10039e, "arrow.down": 0x100129, "arrow.up.left.and.arrow.down.right": 0x10014a, "mappin.circle.fill": 0x100708, "xmark.circle.fill": 0x100061, "map.fill": 0x10064b};
 const SF_FONT = '"SF Pro", "SF Pro Text", -apple-system, system-ui';
-const SF_OK = (() => { try {
-  const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d");
-  const ink = cp => { x.clearRect(0, 0, 40, 40); x.font = "28px " + SF_FONT; x.fillText(String.fromCodePoint(cp), 4, 30); return Array.from(x.getImageData(0, 0, 40, 40).data.filter((v, i) => i % 4 === 3 && v > 128)).length + ":" + Math.round(x.measureText(String.fromCodePoint(cp)).width); };
-  const none = ink(0x10fffd);
-  return [0x10017c, 0x1002ab, 0x10064a].every(cp => ink(cp) !== none);
-} catch { return false; } })();
+let SF_OK = false, SF_WHY = {};
+function sfDetect() {
+  // Canvas readback can be blocked inside a sandboxed frame, so ask layout too: a font that has
+  // the symbol gives it its own width; a missing glyph has the same width as any other missing one.
+  try {
+    const box = document.createElement("div"); box.setAttribute("aria-hidden", "true");
+    box.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font-size:40px;line-height:1;font-family:" + SF_FONT;
+    const ws = [0x10fffd, 0x10fffc, 0x10017c, 0x1002ab, 0x10064a, 0x100184].map(cp => { const e = document.createElement("span"); e.textContent = String.fromCodePoint(cp); box.appendChild(e); return e; });
+    (document.body || document.documentElement).appendChild(box);
+    const w = ws.map(e => e.getBoundingClientRect().width); box.remove();
+    SF_WHY.dom = w.map(v => Math.round(v * 10) / 10);
+    const miss = w[0];
+    SF_WHY.domOk = w[0] === w[1] && w.slice(2).filter(v => Math.abs(v - miss) > 0.5).length >= 2 && new Set(w.slice(2).map(v => Math.round(v))).size >= 2;
+  } catch (e) { SF_WHY.domErr = String(e); }
+  try {
+    const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d");
+    const ink = cp => { x.clearRect(0, 0, 40, 40); x.font = "28px " + SF_FONT; x.fillText(String.fromCodePoint(cp), 4, 30); return Array.from(x.getImageData(0, 0, 40, 40).data.filter((v, i) => i % 4 === 3 && v > 128)).length + ":" + Math.round(x.measureText(String.fromCodePoint(cp)).width); };
+    const none = ink(0x10fffd);
+    SF_WHY.canvasOk = [0x10017c, 0x1002ab, 0x10064a].every(cp => ink(cp) !== none);
+  } catch (e) { SF_WHY.canvasErr = String(e); }
+  SF_WHY.ua = navigator.userAgent.slice(0, 160);
+  return !!(SF_WHY.domOk || SF_WHY.canvasOk);
+}
+let SF_CTX = null;
 function sfUp(root) {
   if (!SF_OK) return;
+  SF_CTX ||= document.createElement("canvas").getContext("2d");
   for (const s of (root.querySelectorAll ? root.querySelectorAll("svg[data-sf]:not([data-sfd])") : [])) {
     const cp = SF[s.dataset.sf]; if (!cp) continue;
     const vb = (s.getAttribute("viewBox") || "0 0 24 24").split(/[\s,]+/).map(Number), cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2;
-    const sw = parseFloat(getComputedStyle(s).strokeWidth) || 1.7, w = sw <= 1.5 ? 300 : sw <= 1.9 ? 400 : sw <= 2.25 ? 500 : 600;
-    const sz = +(s.dataset.sfSize || Math.min(vb[2], vb[3]) * 0.78);
+    const sw = parseFloat(getComputedStyle(s).strokeWidth) || 1.6, w = sw <= 1.45 ? 300 : sw <= 1.95 ? 400 : sw <= 2.3 ? 500 : 600;
+    const ch = String.fromCodePoint(cp);
+    // Size like Apple does: the symbol's point size tracks the icon box, then the ink is centered
+    // exactly (from the glyph's measured ink, not the font's line box) and wide symbols may run a
+    // little past the box instead of shrinking, the way SF Symbols sit beside text.
+    let sz = +(s.dataset.sfSize || Math.min(vb[2], vb[3]) * 0.74);
+    const ink = n => { SF_CTX.font = `${w} ${n}px ${SF_FONT}`; const m = SF_CTX.measureText(ch); return {l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight, a: m.actualBoundingBoxAscent, d: m.actualBoundingBoxDescent}; };
+    let m = ink(sz);
+    const iw = m.l + m.r, ih = m.a + m.d, k = Math.min(1, (vb[2] * 1.3) / iw, (vb[3] * 1.0) / ih);
+    if (k < 1) { sz *= k; m = ink(sz); }
+    const x = cx - (m.r - m.l) / 2, y = cy + (m.a - m.d) / 2;
     s.setAttribute("data-sfd", "");
-    s.innerHTML = `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family='${SF_FONT}' font-size="${sz}" font-weight="${w}" fill="currentColor" stroke="none">${String.fromCodePoint(cp)}</text>`;
+    s.style.overflow = "visible";
+    s.innerHTML = `<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-family='${SF_FONT}' font-size="${sz.toFixed(2)}" font-weight="${w}" fill="currentColor" stroke="none">${ch}</text>`;
   }
 }
-if (SF_OK) {
+function sfStart() {
+  SF_OK = sfDetect();
+  if (!SF_OK) return;
   document.documentElement.classList.add("sf");
-  const go = () => sfUp(document);
-  new MutationObserver(go).observe(document.documentElement, {childList: true, subtree: true});
-  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go();
+  sfUp(document);
+  new MutationObserver(() => sfUp(document)).observe(document.documentElement, {childList: true, subtree: true});
 }
+document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", sfStart) : sfStart();
+// Fonts can finish loading after the first check: look once more.
+setTimeout(() => { if (!SF_OK) sfStart(); }, 1200);
 </script>
 </head>
 <body>
 <div class="app">
  <aside class="side">
-  <div class="brand"><span class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><b>Site Atlas</b></div>
-  <label class="search"><svg class="i" viewBox="0 0 24 24" data-sf="magnifyingglass"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search sites"></label>
+  <div class="brand"><span class="logo"><svg class="i" viewBox="0 0 24 24" data-sf="map.fill" data-sf-size="17"><circle cx="12" cy="7.4" r="3.5"/><path d="M12 10.9v6.6"/><path d="M7.2 17.4c-1.7.4-2.7 1.1-2.7 1.8 0 1.3 3.4 2.3 7.5 2.3s7.5-1 7.5-2.3c0-.7-1-1.4-2.7-1.8"/></svg></span><b>Site Atlas</b></div>
+  <label class="search"><svg class="i" viewBox="0 0 24 24" data-sf="magnifyingglass"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search sites"></label>
   <div class="grp">Library</div>
   <nav class="nav" id="nav1"></nav>
   <div class="grp">Activity</div>
@@ -471,25 +504,33 @@ const COLORS = ["#0a84ff", "#30d158", "#ff9f0a", "#bf5af2", "#ff375f", "#64d2ff"
 const hue = s => COLORS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 const initials = s => String(s || "?").split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toUpperCase();
 const av = n => `<span class="av" style="background:${hue(n)}" title="${esc(n)}">${esc(initials(n))}</span>`;
-const I = {brush: '<path d="M20 4c-1.2-.4-6.2 3.7-8.6 7.1l1.5 1.5C16.3 10.2 20.4 5.2 20 4z"/><path d="M10.2 12.6c-1.9-.2-3.7 1.1-3.9 3.1-.1 1.3-.8 2.2-2.3 2.6 1.4.9 3.1 1.2 4.7.8 1.9-.5 3.1-2.1 3-4z"/>', 
-  grid: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
-  list: '<path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/><circle cx="5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="5" cy="17.5" r="1.1" fill="currentColor" stroke="none"/>',
-  map: '<path d="M3.5 6.6c0-.4.3-.8.7-.9l4.3-1.5c.3-.1.7-.1 1 0l5 1.7c.3.1.7.1 1 0l3.8-1.4c.6-.2 1.2.2 1.2.9v11.9c0 .4-.3.8-.7.9l-4.3 1.5c-.3.1-.7.1-1 0l-5-1.7c-.3-.1-.7-.1-1 0l-3.8 1.4c-.6.2-1.2-.2-1.2-.9z"/><path d="M9 4.2v14.2M15 5.8v14"/>',
-  sites: '<path d="M3.5 11 11.3 4.4c.4-.3 1-.3 1.4 0L20.5 11"/><path d="M5.5 9.4V18.5c0 .8.7 1.5 1.5 1.5h3v-5c0-.6.4-1 1-1h2c.6 0 1 .4 1 1v5h3c.8 0 1.5-.7 1.5-1.5V9.4"/>',
-  eye: '<path d="M12 5.5c-5.3 0-8.7 4.9-9.4 6-.1.3-.1.7 0 1 .7 1.1 4.1 6 9.4 6s8.7-4.9 9.4-6c.1-.3.1-.7 0-1-.7-1.1-4.1-6-9.4-6z"/><circle cx="12" cy="12" r="3.2"/>',
-  people: '<circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.2c.4-3.3 2.9-5.4 6.2-5.4s5.8 2.1 6.2 5.4c0 .4-.3.8-.7.8H3.5c-.4 0-.7-.4-.7-.8z"/><circle cx="17" cy="8.8" r="2.6"/><path d="M17.6 14c2.2.3 3.6 2 3.8 4.4 0 .4-.3.7-.7.7h-2.4"/>',
-  pin: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
-  x: '<path d="M6 6l12 12M18 6L6 18"/>', back: '<path d="M15 5l-7 7 7 7"/>',
-  open: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
-  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16 9.5"/>', warn: '<path d="M10.3 4.6 3.1 17.4c-.8 1.3.2 3.1 1.7 3.1h14.4c1.5 0 2.5-1.7 1.7-3.1L13.7 4.6c-.8-1.3-2.6-1.3-3.4 0z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/>',
-  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
-  refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/>',
-  chat: '<path d="M12 4.5c-4.7 0-8.5 3.1-8.5 7 0 2.1 1.1 4 2.9 5.3-.2 1.2-.8 2.3-1.6 3.2 1.8-.1 3.4-.8 4.6-1.8.8.2 1.7.3 2.6.3 4.7 0 8.5-3.1 8.5-7s-3.8-7-8.5-7z"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>', upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/>', sheet: '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 9h16M4 14.5h16M10 3.5v17"/>', down: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>', plus: '<path d="M12 5v14M5 12h14"/>',
-  locate: '<path d="M19.6 4.4 4.9 10.6c-.7.3-.6 1.3.1 1.5l6.1 1.7 1.7 6.1c.2.7 1.2.8 1.5.1l6.2-14.7c.2-.6-.4-1.1-.9-.9z"/>',
-  minus: '<path d="M5.5 12h13"/>',
-  clip: '<path d="M16.5 7.5 9.3 14.7a1.8 1.8 0 0 0 2.5 2.5l7.4-7.4a3.6 3.6 0 0 0-5.1-5.1l-7.6 7.6a5.4 5.4 0 0 0 7.6 7.6l6.4-6.4"/>'
+const I = {
+  brush: '<path d="M19.7 4.3c.7.7.7 1.8 0 2.5l-6.2 6.2-2.5-2.5 6.2-6.2c.7-.7 1.8-.7 2.5 0z"/><path d="M10.9 10.6 13.4 13.1l-.6 1.3c-.9 1.9-3 2.8-5 2.1L4.5 20c-.4-2.6.2-5 1.9-6.6 1.2-1.2 2.6-1.8 4.5-2.8z"/>',
+  grid: '<rect x="3.75" y="3.75" width="6.75" height="6.75" rx="1.8"/><rect x="13.5" y="3.75" width="6.75" height="6.75" rx="1.8"/><rect x="3.75" y="13.5" width="6.75" height="6.75" rx="1.8"/><rect x="13.5" y="13.5" width="6.75" height="6.75" rx="1.8"/>',
+  list: '<path d="M9 6h11.5M9 12h11.5M9 18h11.5"/><circle cx="4.6" cy="6" r="1.25" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.25" fill="currentColor" stroke="none"/><circle cx="4.6" cy="18" r="1.25" fill="currentColor" stroke="none"/>',
+  map: '<path d="M3.5 6.4c0-.4.2-.7.6-.9l4.2-1.8c.3-.1.6-.1.9 0l5.6 2.2c.3.1.6.1.9 0l3.7-1.6c.6-.3 1.1.2 1.1.8v12.5c0 .4-.2.7-.6.9l-4.2 1.8c-.3.1-.6.1-.9 0l-5.6-2.2c-.3-.1-.6-.1-.9 0l-3.7 1.6c-.6.3-1.1-.2-1.1-.8z"/><path d="M8.8 3.7v14.5M15.2 6v14.4"/>',
+  sites: '<path d="M3 11.2 12 3.8l9 7.4"/><path d="M5.5 9.4v9.4c0 .9.7 1.7 1.7 1.7H10v-5.3c0-.4.3-.7.7-.7h2.6c.4 0 .7.3.7.7v5.3h2.8c.9 0 1.7-.8 1.7-1.7V9.4"/>',
+  eye: '<path d="M12 5.8c-4.9 0-8.1 4-8.9 5.6-.2.4-.2.8 0 1.2.8 1.6 4 5.6 8.9 5.6s8.1-4 8.9-5.6c.2-.4.2-.8 0-1.2-.8-1.6-4-5.6-8.9-5.6z"/><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+  people: '<circle cx="9" cy="8.2" r="3.3"/><path d="M3 19.3c0-3 2.6-5.3 6-5.3s6 2.3 6 5.3c0 .4-.3.7-.7.7H3.7c-.4 0-.7-.3-.7-.7z"/><circle cx="16.8" cy="9" r="2.6"/><path d="M17.3 14.1c2.2.2 3.7 1.9 3.7 4.3 0 .4-.3.6-.6.6h-2.6"/>',
+  pin: '<circle cx="12" cy="7.6" r="3.6" fill="currentColor" stroke="none"/><path d="M12 11v9.5"/>',
+  x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>', back: '<path d="M15 4.5 7.5 12l7.5 7.5"/>',
+  open: '<rect x="3.75" y="3.75" width="16.5" height="16.5" rx="3.6"/><path d="M9.3 14.7 15 9M10.3 9H15v4.7"/>',
+  link: '<path d="M10.6 13.4a3.7 3.7 0 0 0 5.2 0l3-3a3.7 3.7 0 0 0-5.2-5.2l-1.2 1.2"/><path d="M13.4 10.6a3.7 3.7 0 0 0-5.2 0l-3 3a3.7 3.7 0 0 0 5.2 5.2l1.2-1.2"/>',
+  check: '<circle cx="12" cy="12" r="8.75"/><path d="M8.2 12.4l2.6 2.7 5-5.6"/>',
+  warn: '<path d="M10.4 4.5 3.3 17.2c-.7 1.3.2 2.8 1.6 2.8h14.2c1.4 0 2.3-1.5 1.6-2.8L13.6 4.5c-.7-1.2-2.5-1.2-3.2 0z"/><path d="M12 9.3v4.6"/><circle cx="12" cy="16.9" r="1" fill="currentColor" stroke="none"/>',
+  spark: '<path d="M10 3.5c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6z"/><path d="M18 14.2c.3 1.5.9 2.1 2.4 2.4-1.5.3-2.1.9-2.4 2.4-.3-1.5-.9-2.1-2.4-2.4 1.5-.3 2.1-.9 2.4-2.4z"/><path d="M18.2 3.3c.2.9.6 1.3 1.5 1.5-.9.2-1.3.6-1.5 1.5-.2-.9-.6-1.3-1.5-1.5.9-.2 1.3-.6 1.5-1.5z"/>',
+  refresh: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M18 3.2v4.2h-4.2"/>',
+  chat: '<path d="M3.5 6.6A2.6 2.6 0 0 1 6.1 4h7.3A2.6 2.6 0 0 1 16 6.6v4.3a2.6 2.6 0 0 1-2.6 2.6H9.2l-3.6 2.9v-2.9h.5a2.6 2.6 0 0 1-2.6-2.6z"/><path d="M18.4 9.2A2.1 2.1 0 0 1 20.5 11.3v4a2.1 2.1 0 0 1-2.1 2.1v2.4l-3-2.4h-3.6a2.1 2.1 0 0 1-2-1.6"/>',
+  send: '<path d="M12 19.5V5M6 11l6-6 6 6"/>',
+  upload: '<path d="M8.8 9.5H7.2a1.7 1.7 0 0 0-1.7 1.7v7.6c0 .9.8 1.7 1.7 1.7h9.6c.9 0 1.7-.8 1.7-1.7v-7.6c0-.9-.8-1.7-1.7-1.7h-1.6"/><path d="M12 14.5V3.6M8.6 7 12 3.6 15.4 7"/>',
+  sheet: '<rect x="3.75" y="4.25" width="16.5" height="15.5" rx="2.8"/><path d="M3.75 9.3h16.5M3.75 14.5h16.5M9.6 9.3v10.4"/>',
+  down: '<path d="M8.8 9.5H7.2a1.7 1.7 0 0 0-1.7 1.7v7.6c0 .9.8 1.7 1.7 1.7h9.6c.9 0 1.7-.8 1.7-1.7v-7.6c0-.9-.8-1.7-1.7-1.7h-1.6"/><path d="M12 3.6v11M8.6 11.1 12 14.6l3.4-3.5"/>',
+  plus: '<path d="M12 4.75v14.5M4.75 12h14.5"/>',
+  locate: '<path d="M19.5 4.5 4.9 10.8c-.6.3-.5 1.1.1 1.3l6 1.6 1.6 6c.2.6 1 .7 1.3.1z"/>',
+  minus: '<path d="M4.75 12h14.5"/>',
+  clip: '<path d="M16.3 7.6 9.4 14.5a1.7 1.7 0 0 0 2.4 2.4l7-7a3.5 3.5 0 0 0-4.9-4.9l-7.2 7.2a5.2 5.2 0 0 0 7.4 7.4l6.1-6.1"/>'
 };
+
 const SFN = {"brush": "paintbrush", "grid": "square.grid.2x2", "list": "list.bullet", "map": "map", "sites": "house", "eye": "eye", "people": "person.2", "pin": "mappin", "x": "xmark", "back": "chevron.left", "open": "arrow.up.right.square", "link": "link", "check": "checkmark.circle", "warn": "exclamationmark.triangle", "spark": "sparkles", "refresh": "arrow.clockwise", "chat": "bubble.left.and.bubble.right", "send": "arrow.up", "upload": "square.and.arrow.up", "sheet": "table", "down": "square.and.arrow.down", "plus": "plus", "locate": "location", "minus": "minus", "clip": "paperclip"};
 const ic = (k, c = "i") => `<svg class="${c}" viewBox="0 0 24 24" data-sf="${SFN[k] || ""}" aria-hidden="true">${I[k]}</svg>`;
 const LS = (() => { try { return localStorage; } catch { return null; } })();
@@ -542,7 +583,7 @@ function go(v) {
   const apply = () => { view = v; if (innerWidth <= 760 || !["sites", "map"].includes(view)) { sel = null; $("#main").classList.remove("open"); } render(); };
   if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(apply); else apply();
 }
-const msearch = () => `<label class="msearch search" style="position:relative">${`<svg class="i" viewBox="0 0 24 24" data-sf="magnifyingglass" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ink-3)"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>`}<input data-q type="search" placeholder="Search sites" value="${esc(q)}" aria-label="Search sites"></label>`;
+const msearch = () => `<label class="msearch search" style="position:relative">${`<svg class="i" viewBox="0 0 24 24" data-sf="magnifyingglass" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ink-3)"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/></svg>`}<input data-q type="search" placeholder="Search sites" value="${esc(q)}" aria-label="Search sites"></label>`;
 const img = p => blobs[p] || p;
 const empty = (icon, h, p, prompt) => `<div class="empty fade"><div class="ic">${ic(icon)}</div><b>${h}</b><p>${p}</p>${prompt ? `<button class="btn" data-copytext="${esc(prompt)}" data-msg="Copied. Paste it into a chat with Claude.">${ic("chat")}Copy a request for Claude</button><span class="ask-q">“${esc(prompt)}”</span>` : ""}</div>`;
 
@@ -733,7 +774,7 @@ function readers() {
 }
 /* ---------- branding: default client-facing look for new reports (db brand/default; Claude copies it into each report) ---------- */
 let BRAND = null, brandT = 0;
-const SW = ["#0071e3", "#5856d6", "#248a3d", "#0a7c8c", "#c93400", "#bf4800", "#3a3a3c"];
+const SW = ["#007aff", "#af52de", "#ff2d55", "#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#8e8e93"];
 const okLogo = u => typeof u === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : "";
 async function loadBrand() { try { if (!CAP.db) return; const s = await CAP.db.doc("brand/default").get(); const v = s?.data ? (typeof s.data === "function" ? s.data() : s.data) : s; BRAND = v && typeof v === "object" ? v : {}; if (view === "brand") render(false); } catch { BRAND = BRAND || {}; } }
 function saveBrand() { clearTimeout(brandT); const st = $("#brSt"); if (st) st.textContent = "Saving";
@@ -741,7 +782,7 @@ function saveBrand() { clearTimeout(brandT); const st = $("#brSt"); if (st) st.t
 function brandView() {
   const head = `<div class="head"><div><h1>Branding</h1><p class="lede">How your reports look to clients. New reports start with this, and you can change any single report with its Customize button.</p></div></div>`;
   if (!CAP.db) return head + empty("brush", "Branding needs the live app", "Open this page in Claude to save your branding.");
-  const b = BRAND || {}, ac = /^#[0-9a-f]{6}$/i.test(b.accent || "") ? b.accent : "#0071e3";
+  const b = BRAND || {}, ac = /^#[0-9a-f]{6}$/i.test(b.accent || "") ? b.accent : "#007aff";
   const pv = [...(H?.reports || [])].sort((x, y) => String(y.created || "").localeCompare(String(x.created || "")))[0];
   return head + `<div class="brandg fade"><div class="box" style="padding:20px">
     <label class="fl">Your company<input data-br="firm" value="${esc(b.firm || "")}" placeholder="Shown as Prepared by"></label>
@@ -1033,6 +1074,7 @@ async function caps() {
   if (!window.claude?.use) return;
   const [files, sample, desktop, db, user, comments] = await Promise.all(["files", "sample", "desktop", "db", "user", "comments"].map(n => window.claude.use(n).catch(() => null)));
   Object.assign(CAP, {files, sample, desktop, db, user, comments});
+  setTimeout(() => { try { if (db && typeof SF_WHY === "object") db.doc("diag/sf").set({...SF_WHY, ok: !!SF_OK, at: new Date().toISOString()}).catch(() => {}); } catch {} }, 2000);
   loadFits(); loadJobs(); loadBrand();
   if (desktop?.window) desk(desktop);
   else if (desktop?.install) { try { const st = await desktop.install.state(); if (st === "available" || (st === "installed" && desktop.install.open))

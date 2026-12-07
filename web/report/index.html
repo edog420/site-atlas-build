@@ -19,8 +19,8 @@ TYPE    San Francisco (the system font on Apple devices). Display sizes tight, f
  --ink:light-dark(#1d1d1f,#f5f5f7);--ink-2:light-dark(#6e6e73,#a1a1a6);--ink-3:light-dark(#86868b,#7c7c80);
  --hair:light-dark(#d2d2d7,#3a3a3c);--hair-2:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));
  --fill:light-dark(rgba(0,0,0,.035),rgba(255,255,255,.06));--fill-2:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.12));
- --blue:light-dark(#0071e3,#2997ff);--green:light-dark(#248a3d,#30d158);--orange:light-dark(#c93400,#ff9f0a);--amber:light-dark(#ff9500,#ff9f0a);--red:light-dark(#d70015,#ff453a);
- --indigo:light-dark(#5856d6,#5e5ce6);--teal:light-dark(#0a7ea4,#64d2ff);--yellow:light-dark(#b25000,#ffd60a);
+ --blue:light-dark(#007aff,#0a84ff);--green:light-dark(#34c759,#30d158);--orange:light-dark(#ff9500,#ff9f0a);--amber:light-dark(#ff9500,#ff9f0a);--red:light-dark(#ff3b30,#ff453a);
+ --indigo:light-dark(#5856d6,#5e5ce6);--teal:light-dark(#30b0c7,#40c8e0);--yellow:light-dark(#ffcc00,#ffd60a);
  --r-xl:28px;--r-lg:22px;--r-md:16px;--r-sm:12px;--r-xs:8px;--ease:cubic-bezier(.28,.11,.32,1);
  --shadow:light-dark(0 2px 12px rgba(0,0,0,.06),0 0 0 1px rgba(255,255,255,.06));
  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
@@ -429,40 +429,73 @@ const SF = {paintbrush: 0x100391, "square.grid.2x2": 0x1001f7, "list.bullet": 0x
   "arrow.clockwise": 0x100148, "bubble.left.and.bubble.right": 0x1004a4, paperplane: 0x10021f, "square.and.arrow.up": 0x100202,
   "square.and.arrow.down": 0x100204, table: 0x1003e3, plus: 0x10017c, minus: 0x10017d, location: 0x1002d1, magnifyingglass: 0x1002ab,
   "slider.horizontal.3": 0x100306, "doc.on.doc": 0x100241, "checkmark.circle.fill": 0x100063, "exclamationmark.triangle.fill": 0x1001ff,
-  "arrow.down.doc": 0x10023d, "doc.text": 0x10023f, "plus.circle": 0x10004c, "location.fill": 0x1002d2, "arrow.down.circle": 0x100078, "checkmark.circle": 0x100062, "arrow.up": 0x100128, house: 0x10039e};
+  "arrow.down.doc": 0x10023d, "doc.text": 0x10023f, "plus.circle": 0x10004c, "location.fill": 0x1002d2, "arrow.down.circle": 0x100078, "checkmark.circle": 0x100062, "arrow.up": 0x100128, house: 0x10039e, "arrow.down": 0x100129, "arrow.up.left.and.arrow.down.right": 0x10014a, "mappin.circle.fill": 0x100708, "xmark.circle.fill": 0x100061, "map.fill": 0x10064b};
 const SF_FONT = '"SF Pro", "SF Pro Text", -apple-system, system-ui';
-const SF_OK = (() => { try {
-  const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d");
-  const ink = cp => { x.clearRect(0, 0, 40, 40); x.font = "28px " + SF_FONT; x.fillText(String.fromCodePoint(cp), 4, 30); return Array.from(x.getImageData(0, 0, 40, 40).data.filter((v, i) => i % 4 === 3 && v > 128)).length + ":" + Math.round(x.measureText(String.fromCodePoint(cp)).width); };
-  const none = ink(0x10fffd);
-  return [0x10017c, 0x1002ab, 0x10064a].every(cp => ink(cp) !== none);
-} catch { return false; } })();
+let SF_OK = false, SF_WHY = {};
+function sfDetect() {
+  // Canvas readback can be blocked inside a sandboxed frame, so ask layout too: a font that has
+  // the symbol gives it its own width; a missing glyph has the same width as any other missing one.
+  try {
+    const box = document.createElement("div"); box.setAttribute("aria-hidden", "true");
+    box.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font-size:40px;line-height:1;font-family:" + SF_FONT;
+    const ws = [0x10fffd, 0x10fffc, 0x10017c, 0x1002ab, 0x10064a, 0x100184].map(cp => { const e = document.createElement("span"); e.textContent = String.fromCodePoint(cp); box.appendChild(e); return e; });
+    (document.body || document.documentElement).appendChild(box);
+    const w = ws.map(e => e.getBoundingClientRect().width); box.remove();
+    SF_WHY.dom = w.map(v => Math.round(v * 10) / 10);
+    const miss = w[0];
+    SF_WHY.domOk = w[0] === w[1] && w.slice(2).filter(v => Math.abs(v - miss) > 0.5).length >= 2 && new Set(w.slice(2).map(v => Math.round(v))).size >= 2;
+  } catch (e) { SF_WHY.domErr = String(e); }
+  try {
+    const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d");
+    const ink = cp => { x.clearRect(0, 0, 40, 40); x.font = "28px " + SF_FONT; x.fillText(String.fromCodePoint(cp), 4, 30); return Array.from(x.getImageData(0, 0, 40, 40).data.filter((v, i) => i % 4 === 3 && v > 128)).length + ":" + Math.round(x.measureText(String.fromCodePoint(cp)).width); };
+    const none = ink(0x10fffd);
+    SF_WHY.canvasOk = [0x10017c, 0x1002ab, 0x10064a].every(cp => ink(cp) !== none);
+  } catch (e) { SF_WHY.canvasErr = String(e); }
+  SF_WHY.ua = navigator.userAgent.slice(0, 160);
+  return !!(SF_WHY.domOk || SF_WHY.canvasOk);
+}
+let SF_CTX = null;
 function sfUp(root) {
   if (!SF_OK) return;
+  SF_CTX ||= document.createElement("canvas").getContext("2d");
   for (const s of (root.querySelectorAll ? root.querySelectorAll("svg[data-sf]:not([data-sfd])") : [])) {
     const cp = SF[s.dataset.sf]; if (!cp) continue;
     const vb = (s.getAttribute("viewBox") || "0 0 24 24").split(/[\s,]+/).map(Number), cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2;
-    const sw = parseFloat(getComputedStyle(s).strokeWidth) || 1.7, w = sw <= 1.5 ? 300 : sw <= 1.9 ? 400 : sw <= 2.25 ? 500 : 600;
-    const sz = +(s.dataset.sfSize || Math.min(vb[2], vb[3]) * 0.78);
+    const sw = parseFloat(getComputedStyle(s).strokeWidth) || 1.6, w = sw <= 1.45 ? 300 : sw <= 1.95 ? 400 : sw <= 2.3 ? 500 : 600;
+    const ch = String.fromCodePoint(cp);
+    // Size like Apple does: the symbol's point size tracks the icon box, then the ink is centered
+    // exactly (from the glyph's measured ink, not the font's line box) and wide symbols may run a
+    // little past the box instead of shrinking, the way SF Symbols sit beside text.
+    let sz = +(s.dataset.sfSize || Math.min(vb[2], vb[3]) * 0.74);
+    const ink = n => { SF_CTX.font = `${w} ${n}px ${SF_FONT}`; const m = SF_CTX.measureText(ch); return {l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight, a: m.actualBoundingBoxAscent, d: m.actualBoundingBoxDescent}; };
+    let m = ink(sz);
+    const iw = m.l + m.r, ih = m.a + m.d, k = Math.min(1, (vb[2] * 1.3) / iw, (vb[3] * 1.0) / ih);
+    if (k < 1) { sz *= k; m = ink(sz); }
+    const x = cx - (m.r - m.l) / 2, y = cy + (m.a - m.d) / 2;
     s.setAttribute("data-sfd", "");
-    s.innerHTML = `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family='${SF_FONT}' font-size="${sz}" font-weight="${w}" fill="currentColor" stroke="none">${String.fromCodePoint(cp)}</text>`;
+    s.style.overflow = "visible";
+    s.innerHTML = `<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-family='${SF_FONT}' font-size="${sz.toFixed(2)}" font-weight="${w}" fill="currentColor" stroke="none">${ch}</text>`;
   }
 }
-if (SF_OK) {
+function sfStart() {
+  SF_OK = sfDetect();
+  if (!SF_OK) return;
   document.documentElement.classList.add("sf");
-  const go = () => sfUp(document);
-  new MutationObserver(go).observe(document.documentElement, {childList: true, subtree: true});
-  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go();
+  sfUp(document);
+  new MutationObserver(() => sfUp(document)).observe(document.documentElement, {childList: true, subtree: true});
 }
+document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", sfStart) : sfStart();
+// Fonts can finish loading after the first check: look once more.
+setTimeout(() => { if (!SF_OK) sfStart(); }, 1200);
 </script>
 </head>
 <body>
 <header class="gnav"><div class="wrap">
  <a class="brand" href="#top">Site Atlas</a>
  <nav class="chapters" id="chapters" aria-label="Chapters"></nav>
- <button class="btn ib" id="cusBtn" hidden aria-label="Customize"><svg data-sf="slider.horizontal.3" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span>Customize</span></button>
- <button class="btn ib" id="insBtn" hidden aria-label="Readers"><svg data-sf="eye" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5c-5.3 0-8.7 4.9-9.4 6-.1.3-.1.7 0 1 .7 1.1 4.1 6 9.4 6s8.7-4.9 9.4-6c.1-.3.1-.7 0-1-.7-1.1-4.1-6-9.4-6z"/><circle cx="12" cy="12" r="3.2"/></svg><span>Readers</span></button>
- <button class="btn blue ib" data-pdf hidden aria-label="Download PDF"><svg data-sf="arrow.down.doc" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg><span>Download PDF</span></button>
+ <button class="btn ib" id="cusBtn" hidden aria-label="Customize"><svg data-sf="slider.horizontal.3" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6h8.8M17.7 6h2.8M3.5 12h2.8M11.7 12h8.8M3.5 18h6.8M15.7 18h4.8"/><circle cx="15" cy="6" r="2.4"/><circle cx="9" cy="12" r="2.4"/><circle cx="13" cy="18" r="2.4"/></svg><span>Customize</span></button>
+ <button class="btn ib" id="insBtn" hidden aria-label="Readers"><svg data-sf="eye" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.8c-4.9 0-8.1 4-8.9 5.6-.2.4-.2.8 0 1.2.8 1.6 4 5.6 8.9 5.6s8.1-4 8.9-5.6c.2-.4.2-.8 0-1.2-.8-1.6-4-5.6-8.9-5.6z"/><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span>Readers</span></button>
+ <button class="btn blue ib" data-pdf hidden aria-label="Download PDF"><svg data-sf="arrow.down.doc" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.8 3.5H7.4a1.9 1.9 0 0 0-1.9 1.9v13.2c0 1 .9 1.9 1.9 1.9h9.2c1 0 1.9-.9 1.9-1.9V8.2z"/><path d="M13.8 3.5v4.7h4.7"/><path d="M12 10.6v6.6M9.3 14.5 12 17.2l2.7-2.7"/></svg><span>Download PDF</span></button>
 </div></header>
 <main id="app"><div class="loading">Loading report</div></main>
 <div class="tip" id="tip" role="tooltip"></div>
@@ -589,7 +622,7 @@ function mapHTML(id, opts = {}) {
   const nice = [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50].find(v => v >= widthMi / 6) || 50;
   const scale = opts.hero || opts.bare ? "" : `<div class="scale">${scaleBar(widthMi)}</div>`;
   const zoomable = !(opts.hero || opts.bare || opts.mini);
-  const stage = `<div class="stage${zoomable ? " zoomable" : ""}" id="${k}" role="img" aria-label="${esc(m.title)} map" data-map-id="${esc(id)}" data-w="${W}" data-h="${H}" data-mi="${widthMi.toFixed(4)}"><div class="zl">${imgs}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${halos}${shapes}${hits}${labels}${pts}</svg></div>${zoomable ? `<div class="zctl"><button data-zoom="1" aria-label="Zoom in">+</button><button data-zoom="-1" aria-label="Zoom out" disabled>−</button></div>` : ""}${opts.hero || opts.bare ? "" : `<button class="expand" data-expand="${esc(id)}" aria-label="Expand map"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8.5 1.5h4v4M5.5 12.5h-4v-4M12.5 1.5 8 6M1.5 12.5 6 8"/></svg></button>`}${scale}${m.missing ? `<div class="mapmissing">${esc(m.missing)}</div>` : ""}</div>`;
+  const stage = `<div class="stage${zoomable ? " zoomable" : ""}" id="${k}" role="img" aria-label="${esc(m.title)} map" data-map-id="${esc(id)}" data-w="${W}" data-h="${H}" data-mi="${widthMi.toFixed(4)}"><div class="zl">${imgs}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${halos}${shapes}${hits}${labels}${pts}</svg></div>${zoomable ? `<div class="zctl"><button data-zoom="1" aria-label="Zoom in"><svg data-sf="plus" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-zoom="-1" aria-label="Zoom out" disabled><svg data-sf="minus" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>` : ""}${opts.hero || opts.bare ? "" : `<button class="expand" data-expand="${esc(id)}" aria-label="Expand map"><svg data-sf="arrow.up.left.and.arrow.down.right" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8.5 1.5h4v4M5.5 12.5h-4v-4M12.5 1.5 8 6M1.5 12.5 6 8"/></svg></button>`}${scale}${m.missing ? `<div class="mapmissing">${esc(m.missing)}</div>` : ""}</div>`;
   if (opts.hero || opts.bare) return stage;
   if (opts.mini) return `<div class="mapwrap">${stage}</div>`;
   // A picture layer that shows the same thing as a legend item is switched by that item, so nothing is listed twice
@@ -680,7 +713,7 @@ document.addEventListener("click", e => {
   const title = f.l || f.p?.n || kind || "Map feature";
   const rows = props.map(([k, v]) => `<div><dt>${esc(PROP_NAMES[k] || k)}</dt><dd>${esc(typeof v === "number" ? v.toLocaleString("en-US") : String(v))}</dd></div>`).join("");
   const pop = document.createElement("div"); pop.className = "mpop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", title);
-  pop.innerHTML = `<button class="x" aria-label="Close">✕</button><b>${esc(title)}</b>${kind && kind !== title ? `<span class="k"><i style="background:${swatch(f.s)}"></i>${esc(kind)}</span>` : ""}${rows ? `<dl>${rows}</dl>` : ""}`;
+  pop.innerHTML = `<button class="x" aria-label="Close"><svg data-sf="xmark" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>${esc(title)}</b>${kind && kind !== title ? `<span class="k"><i style="background:${swatch(f.s)}"></i>${esc(kind)}</span>` : ""}${rows ? `<dl>${rows}</dl>` : ""}`;
   if (st.clientWidth < 520) { pop.classList.add("dock"); st.after(pop); track("feature"); return; } // phones: a card under the map
   st.appendChild(pop);
   const r = st.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
@@ -693,7 +726,7 @@ const sheet = $("#sheet");
 function openSheet(id, from) {
   const m = R.maps[id]; const r = from.getBoundingClientRect();
   $("#sheetIn").style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
-  $("#sheetIn").innerHTML = `<div class="top"><h4>${esc(m.title)}</h4><button class="btn x" data-close aria-label="Close">✕</button></div>${mapHTML(id)}`;
+  $("#sheetIn").innerHTML = `<div class="top"><h4>${esc(m.title)}</h4><button class="btn x" data-close aria-label="Close"><svg data-sf="xmark" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>${mapHTML(id)}`;
   $("#sheetIn .expand")?.remove(); mountMaps($("#sheetIn"));
   sheet.classList.add("on"); track("map:" + id);
   $("#sheetIn [data-close]").focus({focusVisible: false});
@@ -1399,7 +1432,7 @@ const PRESETS = {
   "Quick look": ["ch:market", "ch:people", "ch:location", "ch:more", "atlas", "numbers"],
 };
 const SPECIAL = [["glance", "Answers"], ["story", "Verdict"], ["numbers", "By the numbers"], ["atlas", "Index"], ["sources", "Sources"]];
-const SWATCH = ["#0071e3", "#5856d6", "#248a3d", "#0a7c8c", "#c93400", "#bf4800", "#3a3a3c"];
+const SWATCH = ["#007aff", "#af52de", "#ff2d55", "#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#8e8e93"];
 let cusRef = null, saveT = 0, previewT = 0;
 async function loadCustom() {
   try { db = db || await claude.use("db"); if (!db) return null; return docData(await db.doc("custom/report").get()); } catch { return null; }
@@ -1436,7 +1469,7 @@ function drawCus() {
     <label class="f">Client<input type="text" data-f="client" value="${esc(CFG.client)}" placeholder="Who this report is for"></label>
     <label class="f">Prepared by<input type="text" data-f="firm" value="${esc(CFG.firm)}" placeholder="Your company"></label>
     <div class="f logo">${safeLogo(CFG.logo) ? `<img src="${safeLogo(CFG.logo)}" alt="Logo">` : ""}<button class="btn" id="logoB">${CFG.logo ? "Change logo" : "Add logo"}</button>${CFG.logo ? `<button class="btn" id="logoX">Remove</button>` : ""}<input type="file" id="logoF" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></div>
-    <label class="f" style="margin-top:14px">Accent color</label><div class="sw">${SWATCH.map(c => `<button data-ac="${c}" class="${(CFG.accent || "#0071e3").toLowerCase() === c ? "on" : ""}" style="background:${c}" aria-label="Color ${c}"></button>`).join("")}<input type="color" id="acC" value="${/^#[0-9a-f]{6}$/i.test(CFG.accent) ? CFG.accent : "#0071e3"}" aria-label="Custom color"></div>
+    <label class="f" style="margin-top:14px">Accent color</label><div class="sw">${SWATCH.map(c => `<button data-ac="${c}" class="${(CFG.accent || "#007aff").toLowerCase() === c ? "on" : ""}" style="background:${c}" aria-label="Color ${c}"></button>`).join("")}<input type="color" id="acC" value="${/^#[0-9a-f]{6}$/i.test(CFG.accent) ? CFG.accent : "#007aff"}" aria-label="Custom color"></div>
     <h5>Words</h5>
     <label class="f">Title<input type="text" data-f="title" value="${esc(CFG.title)}" placeholder="${esc(R.meta.title)}"></label>
     <label class="f">Headline<input type="text" data-f="headline" value="${esc(CFG.headline)}" placeholder="${esc(RS("story").headline || "One line under the title")}"></label>
@@ -1444,7 +1477,7 @@ function drawCus() {
     <h5>Opening pages</h5>${SPECIAL.map(([k, n]) => `<div class="sr"><span>${esc(n)}</span>${tg(k, !hid(k))}</div>`).join("")}
     <h5>Chapters <small style="text-transform:none;letter-spacing:0;font-weight:400">tap a name for its sections</small></h5>
     ${chs.map((c, i) => `<div class="chr${hid("ch:" + c.id) ? " off" : ""}${open.has(c.id) ? " open" : ""}" data-ch="${esc(c.id)}"><div class="chh"><span class="nm">${esc(c.name)}</span>
-      <button class="mv" data-mv="-1" ${i ? "" : "disabled"} aria-label="Move up">↑</button><button class="mv" data-mv="1" ${i < chs.length - 1 ? "" : "disabled"} aria-label="Move down">↓</button>${tg("ch:" + c.id, !hid("ch:" + c.id))}</div>
+      <button class="mv" data-mv="-1" ${i ? "" : "disabled"} aria-label="Move up"><svg data-sf="arrow.up" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button class="mv" data-mv="1" ${i < chs.length - 1 ? "" : "disabled"} aria-label="Move down"><svg data-sf="arrow.down" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>${tg("ch:" + c.id, !hid("ch:" + c.id))}</div>
       <div class="secs">${c.secs.map(x => `<div class="sr"><span>${esc(x.lab)}</span><button class="nb" data-nt="${esc(x.id)}">${CFG.notes[x.id] ? "Edit note" : "Add note"}</button>${tg(x.id, !hid(x.id))}</div>${CFG.notes[x.id] !== undefined ? `<textarea class="sn" data-note="${esc(x.id)}" placeholder="Your note on this section">${esc(CFG.notes[x.id])}</textarea>` : ""}`).join("")}</div></div>`).join("")}
     </div><div class="cf"><span class="st" id="cusSt">Changes save as you go.</span><button class="btn" id="cusR">Reset</button></div>`;
   p.querySelector(".cb").scrollTop = st;
@@ -1459,7 +1492,7 @@ function setupCustomize() {
     if (t.id === "logoB") return $("#logoF").click();
     if (t.id === "logoX") { CFG.logo = ""; return changed(); }
     if (t.dataset.pre) { CFG.preset = t.dataset.pre; CFG.hidden = [...PRESETS[t.dataset.pre]]; return changed(); }
-    if (t.dataset.ac) { CFG.accent = t.dataset.ac === "#0071e3" ? "" : t.dataset.ac; return changed(); }
+    if (t.dataset.ac) { CFG.accent = t.dataset.ac === "#007aff" ? "" : t.dataset.ac; return changed(); }
     if (t.dataset.nt) { if (CFG.notes[t.dataset.nt] === undefined) CFG.notes[t.dataset.nt] = ""; drawCus(); p.querySelector(`[data-note="${CSS.escape(t.dataset.nt)}"]`)?.focus(); return; }
     const mv = t.closest("[data-mv]"); if (mv) { const ids = chapterList().map(c => c.id), id = mv.closest("[data-ch]").dataset.ch, i = ids.indexOf(id), j = i + +mv.dataset.mv;
       if (j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; CFG.order = ids; return changed(); }
