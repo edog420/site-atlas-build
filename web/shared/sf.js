@@ -39,7 +39,7 @@ function sfUp(root) {
   for (const s of (root.querySelectorAll ? root.querySelectorAll("svg[data-sf]:not([data-sfd])") : [])) {
     const cp = SF[s.dataset.sf]; if (!cp) continue;
     const vb = (s.getAttribute("viewBox") || "0 0 24 24").split(/[\s,]+/).map(Number), cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2;
-    const sw = parseFloat(getComputedStyle(s).strokeWidth) || 1.6, w = sw <= 1.45 ? 300 : sw <= 1.95 ? 400 : sw <= 2.3 ? 500 : 600;
+    const sw = parseFloat(getComputedStyle(s).strokeWidth) || 1.6, w = +s.dataset.sfWeight || (sw <= 1.45 ? 300 : sw <= 1.95 ? 400 : sw <= 2.3 ? 500 : 600);
     const ch = String.fromCodePoint(cp);
     // Size like Apple does: the symbol's point size tracks the icon box, then the ink is centered
     // exactly (from the glyph's measured ink, not the font's line box) and wide symbols may run a

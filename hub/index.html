@@ -430,7 +430,7 @@ function sfUp(root) {
   for (const s of (root.querySelectorAll ? root.querySelectorAll("svg[data-sf]:not([data-sfd])") : [])) {
     const cp = SF[s.dataset.sf]; if (!cp) continue;
     const vb = (s.getAttribute("viewBox") || "0 0 24 24").split(/[\s,]+/).map(Number), cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2;
-    const sw = parseFloat(getComputedStyle(s).strokeWidth) || 1.6, w = sw <= 1.45 ? 300 : sw <= 1.95 ? 400 : sw <= 2.3 ? 500 : 600;
+    const sw = parseFloat(getComputedStyle(s).strokeWidth) || 1.6, w = +s.dataset.sfWeight || (sw <= 1.45 ? 300 : sw <= 1.95 ? 400 : sw <= 2.3 ? 500 : 600);
     const ch = String.fromCodePoint(cp);
     // Size like Apple does: the symbol's point size tracks the icon box, then the ink is centered
     // exactly (from the glyph's measured ink, not the font's line box) and wide symbols may run a
@@ -532,7 +532,7 @@ const I = {
 };
 
 const SFN = {"brush": "paintbrush", "grid": "square.grid.2x2", "list": "list.bullet", "map": "map", "sites": "house", "eye": "eye", "people": "person.2", "pin": "mappin", "x": "xmark", "back": "chevron.left", "open": "arrow.up.right.square", "link": "link", "check": "checkmark.circle", "warn": "exclamationmark.triangle", "spark": "sparkles", "refresh": "arrow.clockwise", "chat": "bubble.left.and.bubble.right", "send": "arrow.up", "upload": "square.and.arrow.up", "sheet": "table", "down": "square.and.arrow.down", "plus": "plus", "locate": "location", "minus": "minus", "clip": "paperclip"};
-const ic = (k, c = "i") => `<svg class="${c}" viewBox="0 0 24 24" data-sf="${SFN[k] || ""}" aria-hidden="true">${I[k]}</svg>`;
+const ic = (k, c = "i", x = "") => `<svg class="${c}" viewBox="0 0 24 24" data-sf="${SFN[k] || ""}"${x} aria-hidden="true">${I[k]}</svg>`;
 const LS = (() => { try { return localStorage; } catch { return null; } })();
 const pref = (k, d) => (LS && LS.getItem("atlas." + k)) || d;
 const save = (k, v) => { try { LS && LS.setItem("atlas." + k, v); } catch {} };
@@ -688,6 +688,10 @@ ${text.trim() ? "FILE TEXT:\n" + text : "The file is the attached picture."}`;
 async function startReport(f) {
   const a = f.a.value.trim(), c = f.c.value.trim(), t = f.t.value;
   if (!a) { QNOTE = "Type an address or a parcel number, with the county and state."; const n = $("#qnote"); if (n) n.textContent = QNOTE; f.a.focus(); f.querySelector(".qa")?.animate([{transform: "translateX(0)"}, {transform: "translateX(-6px)"}, {transform: "translateX(6px)"}, {transform: "translateX(0)"}], {duration: 280}); return; }
+  const hasState = /(\b[A-Z]{2}\b|North Carolina|Tennessee|South Carolina|Georgia|Virginia)\s*$/i.test(a.replace(/[.\s]+$/, "")), hasCounty = /\b(county|parish)\b/i.test(a), street = /^\d+[a-z]?\s+[a-z]/i.test(a);
+  if (!hasState || (!hasCounty && !street)) {
+    QNOTE = street ? "Add the state at the end, like “Mills River, NC”." : "A parcel number needs its county and state, like “Henderson County, NC”."; const n = $("#qnote"); if (n) n.textContent = QNOTE; f.a.focus();
+    f.querySelector(".qa")?.animate([{transform: "translateX(0)"}, {transform: "translateX(-6px)"}, {transform: "translateX(6px)"}, {transform: "translateX(0)"}], {duration: 280}); return; }
   const id = "j" + Date.now().toString(36), job = {address: a.slice(0, 200), client: c.slice(0, 120), type: t, status: "sent", at: new Date().toISOString()};
   const facts = QFACTS && QFACTS.a === a ? QFACTS.note : "";
   const txt = `Run a site report for ${job.address}, for ${t}.${job.client ? ` Client: ${job.client}.` : ""}${facts ? ` From the uploaded ${QFACTS.file}: ${facts}` : ""} Job ${id}.`;
@@ -699,7 +703,7 @@ async function startReport(f) {
   if (sent) {
     try { if (CAP.db) await CAP.db.doc("jobs/" + id).set(job); } catch {}
     JOBS.unshift({id, ...job}); f.a.value = ""; f.c.value = "";
-    note(`Sent. Claude is building the report for ${job.address}. It appears here when it is ready, usually in 10 to 20 minutes.`);
+    note(`Sent. Claude is building the report for ${job.address}. It appears here when it is ready, usually in 20 to 30 minutes.`);
     const s = $(".jobs"), html = jobsStrip(); if (s) s.outerHTML = html; else $("#qnote")?.insertAdjacentHTML("afterend", html);
     clearTimeout(jobT); jobT = setTimeout(loadJobs, 45000); toast("Sent to Claude");
   } else {
@@ -728,7 +732,7 @@ function mapView() {
   const pins = R.map(r => { const px = (mx(r.center.lon) - x0) / (x1 - x0) * 100, py = (y1 - my(r.center.lat)) / (y1 - y0) * 100;
     return `<button class="pin ${sel === r._i ? "sel" : ""}" data-i="${r._i}" style="left:${px.toFixed(2)}%;top:${py.toFixed(2)}%" aria-label="${esc(r.title)}"><span class="lb">${esc(r.title)}</span><span class="dot">${ic("pin")}</span></button>`; }).join("");
   return head + `<div class="mapwrap fade"><div class="stage" id="stage"><div class="pan" id="pan"><img class="lt" src="${esc(img(M.light))}" alt="Map of the region"><img class="dk" src="${esc(img(M.dark || M.light))}" alt="">${pins}</div>
-   <div class="zoom"><button data-zoom="1.6" aria-label="Zoom in">${ic("plus")}</button><button data-zoom="0.625" aria-label="Zoom out">${ic("minus")}</button><button data-zoom="fit" aria-label="Fit all sites">${ic("locate")}</button></div></div></div>
+   <div class="zoom"><button data-zoom="1.6" aria-label="Zoom in">${ic("plus", "i", ' data-sf-size="21" data-sf-weight="500"')}</button><button data-zoom="0.625" aria-label="Zoom out">${ic("minus", "i", ' data-sf-size="21" data-sf-weight="500"')}</button><button data-zoom="fit" aria-label="Fit all sites">${ic("locate")}</button></div></div></div>
    <div class="maplist">${R.map(r => `<button class="mini ${sel === r._i ? "sel" : ""}" data-i="${r._i}"><span class="th" style="${r.thumb ? `background-image:url('${esc(img(r.thumb))}')` : ""}"></span><span><b>${esc(r.title)}</b><span>${esc(r.subtitle)}</span></span></button>`).join("")}</div>
    <p class="mapnote">Basemap: Esri Light and Dark Gray Canvas.</p>`;
 }
@@ -880,7 +884,7 @@ function inspector(i) {
     ["people", "Find clients who fit", `Here is my client list. Which clients fit ${r.title}?`],
     ["eye", "Who has read it?", `Who has read the ${r.title} report? Update the hub.`],
     ["chat", "Ask about this site", `About ${r.title}: `]];
-  $("#inspIn").innerHTML = `<div class="hero" style="${r.thumb ? `background-image:url('${esc(img(r.thumb))}')` : ""}"><button class="close" data-close aria-label="Close">${ic("x")}</button><button class="back" data-close>${ic("back")}Sites</button></div>
+  $("#inspIn").innerHTML = `<div class="hero" style="${r.thumb ? `background-image:url('${esc(img(r.thumb))}')` : ""}"><button class="close" data-close aria-label="Close">${ic("x", "i", ' data-sf-size="20" data-sf-weight="500"')}</button><button class="back" data-close>${ic("back")}Sites</button></div>
    <div class="body"><h2>${esc(r.title)}</h2><div class="loc">${esc(r.subtitle)}${r.type ? " · " + esc(title(r.type)) : ""}</div>
    ${r.headline ? `<p class="hl">${esc(r.headline)}</p>` : ""}
    <div class="acts">${u ? `<a class="btn primary" href="${esc(u)}" target="_blank" rel="noopener">${ic("open")}Open report</a><button class="btn" data-copytext="${esc(u)}" data-msg="Link copied">${ic("link")}Copy link</button>` : ""}</div>
