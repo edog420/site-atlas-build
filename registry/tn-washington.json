@@ -4,7 +4,23 @@
  "fips": "47179",
  "gis_home": "https://gis.johnsoncitytn.org/arcgis/rest/services",
  "reachable_from_cloud": false,
- "zoning": [],
+ "zoning": [
+  {
+   "name": "Town of Jonesborough",
+   "url": "https://services3.arcgis.com/nLnrKGwI08veJ5uu/arcgis/rest/services/Jonesborough_Zoning/FeatureServer/9",
+   "field": "Zoning",
+   "as_of": "2025-09",
+   "note": "Adopted map, uploaded 2025-09-11."
+  },
+  {
+   "name": "Washington County",
+   "url": "https://services3.arcgis.com/nLnrKGwI08veJ5uu/arcgis/rest/services/ZoningMap/FeatureServer/6",
+   "field": "ZONECLASS",
+   "link_field": "URL",
+   "as_of": "2026-11",
+   "note": "Unincorporated county; ZONEDESC names the district, URL links the ordinance section. Johnson City's own GIS host does not answer from the cloud."
+  }
+ ],
  "overlays": [
   {
    "name": "Major thoroughfare plan (within 500 ft)",

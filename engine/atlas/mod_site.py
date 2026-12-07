@@ -317,7 +317,8 @@ def water(ctx):
         items.sort(key=lambda i: i["miles"])
         named = {}
         for i in items:
-            named.setdefault(i["name"], i)
+            k = named.setdefault(i["name"], dict(i))
+            k["crosses"] = k["crosses"] or i["crosses"]  # any segment of that stream crossing counts
         out["streams"] = list(named.values())[:6]
         out["stream_on_site"] = any(i["crosses"] for i in items)
         out["nearest_stream_ft"] = round(items[0]["miles"] * 5280) if items else None
@@ -938,6 +939,38 @@ ELEC = "https://services3.arcgis.com/OYP7N6mAJJCyH6hd/arcgis/rest/services/Elect
 TLINES = "https://services2.arcgis.com/LYMgRMwHfrWWEg3s/arcgis/rest/services/HIFLD_US_Electric_Power_Transmission_Lines/FeatureServer/0"
 
 
+# Counties where HIFLD draws both Duke companies over the same ground. The retail split follows the old
+# Carolina Power & Light (now Duke Energy Progress) western region around Asheville; Duke Energy Carolinas
+# serves the foothills and the far west. County-level only: the address still needs confirming with Duke.
+DUKE_SPLIT = {
+    "37021": ("Duke Energy Progress", "Buncombe County is in Duke Energy Progress's Asheville-area region."),
+    "37089": ("Duke Energy Progress", "Henderson County is in Duke Energy Progress's Asheville-area region."),
+    "37115": ("Duke Energy Progress", "Madison County is in Duke Energy Progress's Asheville-area region."),
+    "37175": ("Duke Energy Progress", "Transylvania County is in Duke Energy Progress's Asheville-area region."),
+    "37087": ("Duke Energy Progress", "Most of Haywood County's Duke customers are in the Progress (Asheville-area) region."),
+    "37149": ("Duke Energy Carolinas", "Polk County is in Duke Energy Carolinas's territory."),
+    "37161": ("Duke Energy Carolinas", "Rutherford County is in Duke Energy Carolinas's territory."),
+    "37111": ("Duke Energy Carolinas", "McDowell County is in Duke Energy Carolinas's territory."),
+    "37099": ("Duke Energy Carolinas", "Jackson County's Duke customers are in the Carolinas territory (former Nantahala Power)."),
+    "37113": ("Duke Energy Carolinas", "Macon County's Duke customers are in the Carolinas territory (former Nantahala Power)."),
+    "37173": ("Duke Energy Carolinas", "Swain County's Duke customers are in the Carolinas territory (former Nantahala Power)."),
+}
+
+
+def _likely_provider(ctx, provs):
+    """When the federal territory map lists both Duke companies, say which one most likely serves the site, and why."""
+    names = [p["name"] for p in provs]
+    if not (any(n.startswith("Duke Energy Progress") for n in names) and any(n.startswith("Duke Energy Carolinas") for n in names)):
+        return
+    hit = DUKE_SPLIT.get(str(ctx["site"].get("county_fips") or ""))
+    if not hit:
+        return
+    for p in provs:
+        if p["name"].startswith(hit[0]):
+            p["likely"], p["why"] = True, hit[1]
+    provs.sort(key=lambda p: not p.get("likely"))
+
+
 def power(ctx):
     """Which electric utilities serve the area, and how close the high-voltage lines are."""
     c, ms, rings = ctx["site"]["center"], ctx["maps"], site_rings(ctx)
@@ -947,6 +980,7 @@ def power(ctx):
     out["providers"] = [{"name": (p["attributes"]["NAME"] or "").title().replace("Llc", "LLC").replace(" - (Nc)", "").replace("Emc", "EMC"),
                          "type": (p["attributes"].get("TYPE") or "").title(), "customers": p["attributes"].get("CUSTOMERS"),
                          "year": p["attributes"].get("YEAR")} for p in prov]
+    _likely_provider(ctx, out["providers"])
     tl = arc_query(TLINES, point=pt, miles=3, fields="VOLTAGE,VOLT_CLASS,OWNER,STATUS,SUB_1,SUB_2,TYPE", geometry=True, count=60, timeout=90)
     lines = []
     for f in tl:

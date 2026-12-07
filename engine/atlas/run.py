@@ -112,12 +112,22 @@ def run(args) -> str:
     # Start the slowest modules first so they never wait in the queue.
     SLOW = ["access", "outdoors", "water", "flood", "topography", "nearby", "utilities", "schools", "demographics", "traffic", "overview"]
     mods.sort(key=lambda m: SLOW.index(m) if m in SLOW else len(SLOW))
-    with ThreadPoolExecutor(max_workers=args.workers) as ex:
-        futs = [ex.submit(go, m) for m in mods]
-        for f in as_completed(futs):
+    # A slow federal server must never hold the whole report: modules still running after the budget are marked and skipped.
+    budget = getattr(args, "budget", None) or 300
+    ex = ThreadPoolExecutor(max_workers=args.workers)
+    futs = {ex.submit(go, m): m for m in mods}
+    try:
+        for f in as_completed(futs, timeout=budget):
             m, r = f.result()
             results[m] = r
             print(f"  {r['status']:<11} {m:<13} {r['ms'] / 1000:5.1f}s  {r.get('note') or ''}", file=sys.stderr)
+    except TimeoutError:
+        for f, m in futs.items():
+            if m not in results:
+                results[m] = {"status": "error", "data": {}, "sources": [], "ms": budget * 1000,
+                              "note": f"The source did not answer within {budget // 60} minutes. Run `atlas refresh` with this module later."}
+                print(f"  timed out   {m}", file=sys.stderr)
+    ex.shutdown(wait=False, cancel_futures=True)
     research = {k: {"group": g, "title": t, "status": "todo"} for k, (g, t, types) in RESEARCH.items() if args.type in types}
     report = {
         "meta": {"id": rid, "engine": VERSION, "created": now_iso(), "project_type": args.type, "title": args.title or site["label"],
@@ -225,6 +235,7 @@ def main(argv=None):
     r.add_argument("--id")
     r.add_argument("--out", default="reports")
     r.add_argument("--workers", type=int, default=12)
+    r.add_argument("--budget", type=int, default=300, help="seconds to wait for all modules before skipping stragglers")
     r.add_argument("-v", "--verbose", action="store_true")
     m = sub.add_parser("merge", help="merge research JSON into a report")
     m.add_argument("dir"); m.add_argument("file")
@@ -268,6 +279,8 @@ def main(argv=None):
         from .match import cli as match_cli
         return match_cli(a)
     {"run": run, "merge": merge, "catalog": catalog, "refresh": refresh}[a.cmd](a)
+    sys.stdout.flush(); sys.stderr.flush()
+    os._exit(0)  # do not wait on a straggling request thread once the report is written
 
 
 if __name__ == "__main__":

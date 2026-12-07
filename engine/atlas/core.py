@@ -248,7 +248,7 @@ def simplify(path: list, tol: float) -> list:
 def arc_query(layer: str, *, where: str = "1=1", point: tuple | None = None, rings: list | None = None,
               env: list | None = None, miles: float | None = None, fields: str = "*", geometry: bool = False,
               order: str | None = None, count: int | None = None, rel: str = "esriSpatialRelIntersects",
-              ttl: int = 3 * 86400, timeout: int = 60, centroid_: bool = False) -> list[dict]:
+              ttl: int = 3 * 86400, timeout: int = 60, centroid_: bool = False, offset: float | None = None) -> list[dict]:
     p: dict[str, Any] = {
         "f": "json", "where": where, "outFields": fields, "returnGeometry": str(geometry).lower(),
         "outSR": 4326, "inSR": 4326, "geometryPrecision": 6, "spatialRel": rel,
@@ -256,6 +256,8 @@ def arc_query(layer: str, *, where: str = "1=1", point: tuple | None = None, rin
     }
     if centroid_:
         p["returnCentroid"] = "true"
+    if offset:
+        p["maxAllowableOffset"] = offset
     if point:
         p["geometry"] = json.dumps({"x": point[0], "y": point[1]})
         p["geometryType"] = "esriGeometryPoint"

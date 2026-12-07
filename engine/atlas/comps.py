@@ -1331,7 +1331,13 @@ def build_research(sub, apt, com, land, fmr, fmr_src, mv, mv_src, bp, bp_src, hp
             m.append({"label": "Months of supply (MLS)", "value": f"{s['months_of_supply']}"})
         pts.append("MLS figures are from the export or feed merged into this report.")
     if m:
-        out["absorption"] = {"status": "done", "headline": m[0]["label"] + ": " + m[0]["value"],
+        if picks:
+            head = f"The five busiest nearby communities close about {tot:.0f} new homes a month"
+        elif lu:
+            head = f"New apartments here lease about {m[0]['value']} units a month"
+        else:
+            head = m[0]["label"] + ": " + m[0]["value"]
+        out["absorption"] = {"status": "done", "headline": head,
                              "summary": "What is measured: recorded closings per community, lease-up from published occupancy, county permits and Census vacancy. Nothing here is modeled.",
                              "metrics": m, "points": pts, "sources": [x for x in src if x], "method": "atlas comps"}
     return out

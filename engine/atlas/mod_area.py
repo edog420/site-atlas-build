@@ -48,13 +48,37 @@ def _median_from_bins(counts: list[float]) -> float | None:
     return 200000
 
 
+# Bin edges for medians computed from distributions (the way the Census Bureau does it): linear inside the median's bin.
+AGE_EDGES = [0, 5, 10, 15, 18, 20, 21, 22, 25, 30, 35, 40, 45, 50, 55, 60, 62, 65, 67, 70, 75, 80, 85, 95]  # B01001 _003.._025 (+24 female)
+RENT_EDGES = [0, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 900, 1000, 1250, 1500, 2000, 2500, 3000, 3500, 4500]  # B25063 _003.._026
+VALUE_EDGES = [0, 10, 15, 20, 25, 30, 35, 40, 50, 60, 70, 80, 90, 100, 125, 150, 175, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000, 3000]  # $k, B25075 _002.._027
+RENT_VARS = [f"B25063_{i:03d}E" for i in range(3, 27)]
+VALUE_VARS = [f"B25075_{i:03d}E" for i in range(2, 28)]
+
+
+def _median_edges(counts, edges):
+    tot = sum(counts)
+    if not tot:
+        return None
+    half, run = tot / 2, 0.0
+    for i, n in enumerate(counts):
+        if run + n >= half:
+            lo, hi = edges[i], edges[i + 1]
+            return lo + (hi - lo) * (half - run) / max(n, 1e-9)
+        run += n
+    return edges[-1]
+
+
 def _census_bgs(c, key):
     bgs = arc_query(f"{TIGER}/10", point=(c["lon"], c["lat"]), miles=10.5, fields="GEOID,STATE,COUNTY,INTPTLAT,INTPTLON",
-                    count=5000, ttl=30 * 86400, timeout=120)
-    pts = {}
+                    geometry=True, offset=0.0003, count=5000, ttl=30 * 86400, timeout=120)
+    pts, polys = {}, {}
     for f in bgs:
         a = f["attributes"]
         pts[a["GEOID"]] = (hav_mi(c["lat"], c["lon"], float(a["INTPTLAT"]), float(a["INTPTLON"])), a["STATE"], a["COUNTY"])
+        rr = arc_paths(f.get("geometry"))
+        if rr:
+            polys[a["GEOID"]] = rr
     counties = sorted({(v[1], v[2]) for v in pts.values()})
     yr = _acs_year(key)
     age_vars = [f"B01001_{i:03d}E" for i in range(1, 50)]
@@ -67,7 +91,8 @@ def _census_bgs(c, key):
         (st, co), vs = a
         return get_json(f"https://api.census.gov/data/{yr}/acs/acs5?" + qs({"get": ",".join(vs), "for": "block group:*",
                         "in": f"state:{st} county:{co} tract:*", "key": key}), ttl=30 * 86400, timeout=90)
-    for j in pmap(pull, [((st, co), age_vars) for st, co in counties] + [((st, co), v2) for st, co in counties], 6):
+    groups = [age_vars, v2, RENT_VARS + VALUE_VARS]
+    for j in pmap(pull, [((st, co), g) for g in groups for st, co in counties], 6):
         head = j[0]
         for r in j[1:]:
             d = dict(zip(head, r))
@@ -79,7 +104,7 @@ def _census_bgs(c, key):
             row["_bach"] = sum(float(row.get(f"B15003_{i:03d}E") or 0) for i in (22, 23, 24, 25))
         except (TypeError, ValueError):
             pass
-    return pts, rows, yr
+    return pts, rows, yr, polys
 
 
 ESRI_ACS = "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services"
@@ -149,10 +174,10 @@ def _esri_tracts(c) -> tuple[dict, dict, str]:
 def demographics(ctx):
     c, ms = ctx["site"]["center"], ctx["maps"]
     key = _census_key()
-    unit, yr, rows, pts = "tract", None, {}, {}
+    unit, yr, rows, pts, polys = "tract", None, {}, {}, {}
     if key:
         try:
-            pts, rows, yr = _census_bgs(c, key)
+            pts, rows, yr, polys = _census_bgs(c, key)
             unit = "block group"
         except Exception:
             rows = {}
@@ -172,8 +197,13 @@ def demographics(ctx):
         except (TypeError, ValueError):
             return 0.0
 
-    # Share of each area inside each ring: tracts are split by land area, block groups go by their center.
+    # Share of each area inside each ring, by land area: an area half inside a ring counts half its people.
     share = {g: {R_: (1.0 if v[0] <= R_ else 0.0) for R_ in RINGS} for g, v in pts.items()}
+    for g, rr in polys.items():
+        if g in rows:
+            gp = grid_in(rr, 12)
+            ds = [hav_mi(c["lat"], c["lon"], y, x) for x, y in gp]
+            share[g] = {R_: sum(1 for d in ds if d <= R_) / len(ds) for R_ in RINGS}
     if unit == "tract":
         try:
             polys = arc_query(f"{TIGER}/8", point=(c["lon"], c["lat"]), miles=10.5, fields="GEOID", geometry=True,
@@ -223,13 +253,20 @@ def demographics(ctx):
             s = [(num(rows[g], k), num(rows[g], w)) for g in sel if num(rows[g], k) > 0]
             tw = sum(b for _, b in s)
             return round(sum(a * b for a, b in s) / tw) if tw else None
+        age_bins = [sum(num(rows[g], f"B01001_{i:03d}E") + num(rows[g], f"B01001_{i + 24:03d}E") for g in sel) for i in range(3, 26)]
+        a = _median_edges(age_bins, AGE_EDGES)
+        age_med = round(a, 1) if a is not None else None
+        r = _median_edges([sum(num(rows[g], k) for g in sel) for k in RENT_VARS], RENT_EDGES)
+        rent_med = round(r) if r else None
+        v = _median_edges([sum(num(rows[g], k) for g in sel) for k in VALUE_VARS], VALUE_EDGES)
+        val_med = int(round(v * 1000, -3)) if v else None
         rings[str(R_)] = {
             "population": round(pop), "households": round(hh), "median_income": _median_from_bins(inc),
             "per_capita_income": wavg("B19301_001E", "B01001_001E") if unit == "block group" else None,
-            "median_age": round(sum(num(rows[g], "B01002_001E") * num(rows[g], "B01001_001E") for g in sel if num(rows[g], "B01002_001E") > 0) / pop, 1) if pop else None,
+            "median_age": age_med if age_med is not None else (round(sum(num(rows[g], "B01002_001E") * num(rows[g], "B01001_001E") for g in sel if num(rows[g], "B01002_001E") > 0) / pop, 1) if pop else None),
             "ages": ages, "income": inc_groups,
             "owner_pct": round(own * 100 / (own + rent), 1) if own + rent else None, "renter_pct": round(rent * 100 / (own + rent), 1) if own + rent else None,
-            "median_rent": wavg("B25064_001E", "B25003_003E"), "median_home_value": wavg("B25077_001E", "B25003_002E"),
+            "median_rent": rent_med or wavg("B25064_001E", "B25003_003E"), "median_home_value": val_med or wavg("B25077_001E", "B25003_002E"),
             "bachelors_pct": round(bach * 100 / ed_base, 1) if ed_base else None,
             "housing_units": round(units), "vacancy_pct": round(vac * 100 / units, 1) if units else None,
             "unemployment_pct": round(unemp * 100 / lf, 1) if lf else None,
@@ -250,7 +287,7 @@ def demographics(ctx):
     srcs.append(S("US Census TIGERweb block groups") if unit == "block group" else
                 S("Esri Living Atlas, ACS tract centroids", "https://livingatlas.arcgis.com"))
     return R(data={"year": yr, "survey": f"ACS 5-year {span}".strip(), "unit": unit, "rings": rings,
-                   "method": "Census tracts split by the share of their land inside each ring" if unit == "tract" else "Census block groups whose center falls inside each ring"}, sources=srcs,
+                   "method": f"Census {unit}s split by the share of their land inside each ring; medians computed from the combined distributions"}, sources=srcs,
              note=("Uses census tracts, not block groups: the Census API key has not been activated yet." if unit == "tract" and key_env("CENSUS_API_KEY") else None))
 
 
@@ -493,6 +530,10 @@ def jobs(ctx):
     return R("done" if out.get("industries") or out.get("unemployment") else "partial", data=out, sources=src)
 
 
+def title_case(t):
+    return " ".join(w if any(ch.isdigit() for ch in w) or w in ("NC", "US", "SR", "TN", "I") else w.capitalize() for w in str(t or "").split())
+
+
 def traffic(ctx):
     c, st = ctx["site"]["center"], ctx["st"]
     a = st.get("aadt")
@@ -573,6 +614,12 @@ def traffic(ctx):
                 tr = tr * 100 if tr < 1 else tr  # NCDOT SU_PCT / MU_PCT are fractions (0.02 = 2%)
                 front = {"route": at.get(seg["route"]), "route_id": at.get(seg["route"]), "aadt": at.get(seg["aadt"]), "year": at.get(seg["year"]),
                          "feet": round(best[0] * 5280), "trucks_pct": round(tr, 1)}
+                fpaths = arc_paths(best[1].get("geometry"))
+                verts = [pt for pth in fpaths for pt in pth]
+                if verts:  # where the count applies: the point of the segment closest to the site
+                    kx = math.cos(math.radians(c["lat"]))
+                    px, py = min(verts, key=lambda v: ((v[0] - c["lon"]) * kx) ** 2 + (v[1] - c["lat"]) ** 2)
+                    front.update({"lon": px, "lat": py, "paths": fpaths})
                 # RouteID is an LRS code (e.g. 50098935088); name the road from a count station on the same segment
                 near = [r for r in rows if r["miles"] <= 0.3 and r["aadt"] == front["aadt"]] or [r for r in rows if r["miles"] <= best[0] + 0.05]
                 rid = str(front["route_id"] or "")
@@ -589,9 +636,17 @@ def traffic(ctx):
     if rows:
         ms.new("traffic", "Traffic counts", frame(c["lon"], c["lat"], 1.0), "streets")
         for r in rows[:14]:
-            ms.add("traffic", "point", [r["lon"], r["lat"]], style="aadt", label=f"{r['aadt']:,}", props={"route": r["route"]})
+            ms.add("traffic", "point", [r["lon"], r["lat"]], style="aadt", label=f"{r['aadt']:,}",
+                   props={"route": r["route"], "where": title_case(r.get("where")), "Count year": str(r.get("year") or "")})
+        if front and front.get("lon") is not None and front.get("aadt"):
+            ms.add("traffic", "line", front.pop("paths"), style="aadt-seg")
+            ms.add("traffic", "point", [front["lon"], front["lat"]], style="aadt-front", label=f"{int(front['aadt']):,}",
+                   props={"route": front["route"], "where": "Road in front of the site", "Count year": str(front.get("year") or "")})
+            ms.legend("traffic", f"In front of the site ({front.get('year')})", "aadt-front")
         add_parcel(ms, "traffic", ctx)
-        ms.legend("traffic", "Daily traffic count (AADT)", "aadt")
+        ms.legend("traffic", "Count station (AADT)", "aadt")
+    if front:
+        front.pop("paths", None)
     return R("done" if rows else "unavailable", data={"stations": rows[:12], "front": front}, sources=[S(a["source"] + " AADT", a["url"])])
 
 
