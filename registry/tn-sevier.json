@@ -1,0 +1,18 @@
+{
+ "county": "Sevier",
+ "state": "TN",
+ "fips": "47155",
+ "zoning": [
+  {
+   "name": "Sevier County",
+   "url": "https://services1.arcgis.com/Qu4yM4JJvNoC2GKw/arcgis/rest/services/Zoning_Sevier_County_CURRENT_view_layer/FeatureServer/0",
+   "field": "Zoning",
+   "as_of": "2026-12-04"
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}

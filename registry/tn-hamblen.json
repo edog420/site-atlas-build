@@ -1,0 +1,27 @@
+{
+ "county": "Hamblen",
+ "state": "TN",
+ "fips": "47063",
+ "zoning": [
+  {
+   "name": "Hamblen County / Morristown",
+   "url": "https://services.mh-gis.com/server/rest/services/LandUsePlanning/ZoningDistricts/FeatureServer/0",
+   "reachable_from_cloud": false,
+   "note": "Field not verified (host blocked from the cloud); the engine auto-detects ZONING/ZONE/DISTRICT."
+  }
+ ],
+ "overlays": [
+  {
+   "name": "Rezoning requests within 1/4 mile",
+   "url": "https://services.arcgis.com/xhDV83hFoiDFnMbw/arcgis/rest/services/HamblenCounty_RezoningRequests/FeatureServer/0",
+   "miles": 0.25,
+   "max": 10,
+   "label": "Resolution {Resolution}: {Zone_From} to {Zone_To}",
+   "as_of": "2026-06-09"
+  }
+ ],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}

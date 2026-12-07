@@ -1,0 +1,35 @@
+{
+ "county": "Polk",
+ "state": "NC",
+ "fips": "37149",
+ "zoning": [
+  {
+   "name": "Polk municipalities (Tryon, Columbus, Saluda)",
+   "url": "https://services1.arcgis.com/23uf7jKvz6SRPFWJ/arcgis/rest/services/Zoning1/FeatureServer/53",
+   "field": "MZone",
+   "where": "Zone_ = 'M' AND MZone IS NOT NULL AND MZone <> '' AND MZone <> 'Unzoned'",
+   "as_of": "2026-05-02",
+   "note": "Town district name is in MZONENAM; code prefix T/C/S = Tryon/Columbus/Saluda."
+  },
+  {
+   "name": "Polk County",
+   "url": "https://services1.arcgis.com/23uf7jKvz6SRPFWJ/arcgis/rest/services/Zoning1/FeatureServer/53",
+   "field": "Zone_",
+   "where": "Zone_ IS NOT NULL AND Zone_ <> 'M'",
+   "as_of": "2026-05-02"
+  }
+ ],
+ "overlays": [],
+ "skipped_stale": [
+  {
+   "name": "Polk County tax parcels",
+   "url": "https://services1.arcgis.com/23uf7jKvz6SRPFWJ/arcgis/rest/services/TaxParcels/FeatureServer/0",
+   "last_edit": "2019-07-16",
+   "note": "NC OneMap statewide parcels used instead."
+  }
+ ],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}

@@ -1,0 +1,32 @@
+{
+ "county": "Knox",
+ "state": "TN",
+ "fips": "47093",
+ "parcels_note": "Knox is not in the TN Comptroller statewide layer and KGIS parcels need a subscription, so parcels are not available; the site resolves to the geocoded point.",
+ "zoning": [
+  {
+   "name": "Knoxville-Knox County",
+   "url": "https://services1.arcgis.com/QWaOgwdmpqI9HUzf/arcgis/rest/services/KnoxvilleKnoxCountyZoning/FeatureServer/2",
+   "field": "ZONE1",
+   "name_field": "ZONE_TYPE",
+   "as_of": "2026-09-03",
+   "code": "https://knoxplanning.org/zoning"
+  }
+ ],
+ "overlays": [
+  {
+   "name": "City zoning overlays",
+   "url": "https://services1.arcgis.com/QWaOgwdmpqI9HUzf/arcgis/rest/services/KnoxvilleKnoxCountyZoning/FeatureServer/0",
+   "label": "{OVERLAY_TYPE} overlay {DISTRICT_NAME}"
+  },
+  {
+   "name": "City planned districts",
+   "url": "https://services1.arcgis.com/QWaOgwdmpqI9HUzf/arcgis/rest/services/KnoxvilleKnoxCountyZoning/FeatureServer/1",
+   "label": "{ZONE1} {PD_TYPE} {RZ_FILENUM}"
+  }
+ ],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}

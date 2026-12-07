@@ -1,0 +1,48 @@
+{
+ "county": "Blount",
+ "state": "TN",
+ "fips": "47009",
+ "parcels": {
+  "url": "https://services3.arcgis.com/NIOS5f3vobGvnGtD/arcgis/rest/services/BlountParcels/FeatureServer/0",
+  "source": "Blount County parcels",
+  "pin": [
+   "GISLINK",
+   "PARCELID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "acres": "CALC_ACRE",
+   "deed_acres": "CAMADEEDAC",
+   "land_value": "LANDVAL",
+   "total_value": "APPRAISAL",
+   "sale_date": "SALEDATE",
+   "subdivision": "SUBDIV",
+   "year_built": "YRBLT",
+   "use": "PT",
+   "mail": [
+    "MAILADDR",
+    "MAILCITY",
+    "STATE",
+    "ZIP"
+   ],
+   "updated": "UPDATED",
+   "zoning": "ZONING",
+   "utilities": "WATERSEWER"
+  }
+ },
+ "zoning": [
+  {
+   "name": "Blount County (zoning on assessor record)",
+   "url": "https://services3.arcgis.com/NIOS5f3vobGvnGtD/arcgis/rest/services/BlountParcels/FeatureServer/0",
+   "field": "ZONING",
+   "as_of": "2026-12-02",
+   "note": "Assessor's zoning code, not an adopted zoning map: confirm with Blount County / city planning."
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}

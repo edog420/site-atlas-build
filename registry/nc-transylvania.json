@@ -1,0 +1,53 @@
+{
+ "county": "Transylvania",
+ "state": "NC",
+ "fips": "37175",
+ "gis_home": "https://gis.transylvaniacounty.org/server/rest/services",
+ "reachable_from_cloud": false,
+ "parcels": {
+  "url": "https://gis.transylvaniacounty.org/server/rest/services/Parcels/FeatureServer/2",
+  "source": "Transylvania County parcels",
+  "reachable_from_cloud": false,
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "OWNER_NAME",
+   "address": "LEGAL_ADDR",
+   "acres": "ACRES",
+   "land_value": "LAND_VALUE",
+   "total_value": "ASSESSED_V",
+   "sale_date": "SALE_DATE",
+   "mail": [
+    "ADDRESS_1",
+    "ADDRESS_2",
+    "ADDRESS_3",
+    "CITY",
+    "STATE",
+    "ZIP_CODE"
+   ],
+   "zoning": "ZONING",
+   "card": "Report_URL"
+  }
+ },
+ "zoning": [
+  {
+   "name": "City of Brevard",
+   "url": "https://gis.transylvaniacounty.org/server/rest/services/Brevard_Zoning_Districts/MapServer/0",
+   "field": "District",
+   "reachable_from_cloud": false
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [
+  {
+   "name": "Sewer lines",
+   "url": "https://gis.transylvaniacounty.org/server/rest/services/Sewer_Lines/FeatureServer/0",
+   "size_field": "Diameter",
+   "reachable_from_cloud": false
+  }
+ ],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}

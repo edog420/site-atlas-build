@@ -1,0 +1,48 @@
+{
+ "county": "Greene",
+ "state": "TN",
+ "fips": "47059",
+ "parcels": {
+  "url": "https://services8.arcgis.com/vvyxpgJWEnRl6LgB/arcgis/rest/services/Greeneville_Parcels/FeatureServer/1",
+  "source": "Greene County parcels (Jan 2025)",
+  "pin": [
+   "GISLINK",
+   "PARCELID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "acres": "CALC_ACRE",
+   "deed_acres": "CAMADEEDAC",
+   "land_value": "LANDVAL",
+   "total_value": "APPRAISAL",
+   "sale_date": "SALEDATE",
+   "subdivision": "SUBDIV",
+   "year_built": "YRBLT",
+   "use": "PT",
+   "mail": [
+    "MAILADDR",
+    "MAILCITY",
+    "STATE",
+    "ZIP"
+   ],
+   "updated": "UPDATED",
+   "zoning": "ZONING",
+   "utilities": "WATERSEWER"
+  }
+ },
+ "zoning": [
+  {
+   "name": "Greene County (zoning on assessor record)",
+   "url": "https://services8.arcgis.com/vvyxpgJWEnRl6LgB/arcgis/rest/services/Greeneville_Parcels/FeatureServer/1",
+   "field": "ZONING",
+   "as_of": "2025-01-30",
+   "note": "Assessor's zoning code, not an adopted zoning map: confirm with Greene County / Greeneville planning."
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}

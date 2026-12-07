@@ -1,0 +1,800 @@
+"""Area modules: people, money, jobs, traffic, and what is nearby."""
+from __future__ import annotations
+
+import csv
+import io
+import json
+import math
+import time
+from collections import Counter, defaultdict
+
+from .core import (arc_paths, arc_query, grid_in, drive_table, fetch, get_json, hav_mi, osm_point, overpass, pmap, qs, unmerc)
+from .maps import BASES, frame
+from .mod_site import R, S, add_parcel
+
+RINGS = (2, 5, 10)
+TIGER = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Current/MapServer"
+
+
+def _acs_year(key: str | None = None) -> int:
+    y = int(time.strftime("%Y"))
+    for yr in range(y - 1, y - 5, -1):
+        try:
+            j = get_json(f"https://api.census.gov/data/{yr}/acs/acs5?get=NAME&for=state:37" + (f"&key={key}" if key else ""), ttl=7 * 86400, timeout=30, retries=0)
+            if j:
+                return yr
+        except Exception:
+            continue
+    return y - 3
+
+
+AGE_GROUPS = [("Under 18", range(3, 7)), ("18–24", range(7, 11)), ("25–34", range(11, 13)), ("35–44", range(13, 15)),
+              ("45–54", range(15, 17)), ("55–64", range(17, 20)), ("65–74", range(20, 23)), ("75+", range(23, 26))]
+INC_BINS = [(0, 10), (10, 15), (15, 20), (20, 25), (25, 30), (30, 35), (35, 40), (40, 45), (45, 50), (50, 60), (60, 75), (75, 100),
+            (100, 125), (125, 150), (150, 200), (200, 300)]
+INC_GROUPS = [("< $25k", 0, 4), ("$25–50k", 4, 9), ("$50–75k", 9, 11), ("$75–100k", 11, 12), ("$100–150k", 12, 14), ("$150–200k", 14, 15), ("$200k+", 15, 16)]
+
+
+def _median_from_bins(counts: list[float]) -> float | None:
+    tot = sum(counts)
+    if not tot:
+        return None
+    half, run = tot / 2, 0.0
+    for (lo, hi), n in zip(INC_BINS, counts):
+        if run + n >= half:
+            return round((lo + (hi - lo) * (half - run) / max(n, 1e-9)) * 1000)
+        run += n
+    return 200000
+
+
+def _census_bgs(c, key):
+    bgs = arc_query(f"{TIGER}/10", point=(c["lon"], c["lat"]), miles=10.5, fields="GEOID,STATE,COUNTY,INTPTLAT,INTPTLON",
+                    count=5000, ttl=30 * 86400, timeout=120)
+    pts = {}
+    for f in bgs:
+        a = f["attributes"]
+        pts[a["GEOID"]] = (hav_mi(c["lat"], c["lon"], float(a["INTPTLAT"]), float(a["INTPTLON"])), a["STATE"], a["COUNTY"])
+    counties = sorted({(v[1], v[2]) for v in pts.values()})
+    yr = _acs_year(key)
+    age_vars = [f"B01001_{i:03d}E" for i in range(1, 50)]
+    v2 = ["B19001_%03dE" % i for i in range(2, 18)] + ["B11001_001E", "B19013_001E", "B25003_002E", "B25003_003E", "B25064_001E",
+                                                       "B25077_001E", "B15003_001E", "B15003_022E", "B15003_023E", "B15003_024E",
+                                                       "B15003_025E", "B25001_001E", "B25002_003E", "B01002_001E", "B19301_001E",
+                                                       "B23025_003E", "B23025_005E", "B25024_001E", "B25024_007E", "B25024_008E", "B25024_009E"]
+    rows: dict[str, dict] = {}
+    def pull(a):
+        (st, co), vs = a
+        return get_json(f"https://api.census.gov/data/{yr}/acs/acs5?" + qs({"get": ",".join(vs), "for": "block group:*",
+                        "in": f"state:{st} county:{co} tract:*", "key": key}), ttl=30 * 86400, timeout=90)
+    for j in pmap(pull, [((st, co), age_vars) for st, co in counties] + [((st, co), v2) for st, co in counties], 6):
+        head = j[0]
+        for r in j[1:]:
+            d = dict(zip(head, r))
+            g = d["state"] + d["county"] + d["tract"] + d["block group"]
+            row = rows.setdefault(g, {})
+            row.update({k: v for k, v in d.items() if k.startswith("B")})
+    for row in rows.values():
+        try:
+            row["_bach"] = sum(float(row.get(f"B15003_{i:03d}E") or 0) for i in (22, 23, 24, 25))
+        except (TypeError, ValueError):
+            pass
+    return pts, rows, yr
+
+
+ESRI_ACS = "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services"
+ESRI_LAYERS = {  # Living Atlas ACS 5-year, tract centroids (layer 2), keyless
+    "ACS_Population_View_Centroids": ",".join(["GEOID"] + [f"B01001_{i:03d}E" for i in range(1, 50)]),
+    "ACS_Household_Income_Distribution_View_Centroids": ",".join(["GEOID"] + [f"B19001_{i:03d}E" for i in range(1, 18)]),
+    "ACS_Population_and_Housing_Basics_View_Centroids": "GEOID,B01002_001E,B19049_001E,B25002_001E,B25002_003E,B25003_001E,B25003_002E,B25003_003E,B25058_001E,B25077_001E",
+    "ACS_Educational_Attainment_View_Centroids": "GEOID,B15002_001E,B15002_calc_numGEBAE",
+}
+
+
+def _census_key() -> str | None:
+    import os
+    return os.environ.get("CENSUS_API_KEY") or None
+
+
+def _esri_tracts(c) -> tuple[dict, dict, str]:
+    """Tract-level ACS from Esri Living Atlas. Returns (pts, rows, vintage)."""
+    pts, rows, vintage = {}, {}, ""
+    def one(name):
+        url = f"{ESRI_ACS}/{name}/FeatureServer/2"
+        return name, arc_query(url, point=(c["lon"], c["lat"]), miles=10.5, fields=ESRI_LAYERS[name], geometry=True,
+                               count=2000, ttl=30 * 86400, timeout=120)
+    for name, feats in pmap(one, list(ESRI_LAYERS), 4):
+        for f in feats:
+            a, g = f["attributes"], f.get("geometry") or {}
+            gid = a.get("GEOID")
+            if not gid:
+                continue
+            if "x" in g and gid not in pts:
+                pts[gid] = (hav_mi(c["lat"], c["lon"], g["y"], g["x"]), gid[:2], gid[2:5])
+            d = rows.setdefault(gid, {})
+            for k, v in a.items():
+                if k.startswith("B"):
+                    d[k] = v
+            if "B15002_calc_numGEBAE" in a:
+                d["B15003_001E"], d["_bach"] = a.get("B15002_001E"), a.get("B15002_calc_numGEBAE")
+            if "B25058_001E" in a:
+                d["B25064_001E"] = a.get("B25058_001E")
+    try:
+        import re
+        meta = json.dumps(get_json(f"{ESRI_ACS}/ACS_Population_View_Centroids/FeatureServer/2?f=json", ttl=7 * 86400))
+        m = re.search(r"_(20\d\d)_(20\d\d)_", meta)
+        vintage = f"{m.group(1)}–{m.group(2)}" if m else ""
+    except Exception:
+        pass
+    return pts, rows, vintage
+
+
+def demographics(ctx):
+    c, ms = ctx["site"]["center"], ctx["maps"]
+    key = _census_key()
+    unit, yr, rows, pts = "tract", None, {}, {}
+    if key:
+        try:
+            pts, rows, yr = _census_bgs(c, key)
+            unit = "block group"
+        except Exception:
+            rows = {}
+    if not rows:
+        try:
+            pts, rows, vintage = _esri_tracts(c)
+        except Exception as e:
+            return R("error", note=f"Census data did not answer ({e}).")
+        yr = int(vintage[-4:]) if vintage else None
+    if not rows:
+        return R("error", note="No census data came back for this area.")
+
+    def num(d, k):
+        try:
+            v = float(d.get(k))
+            return v if v >= 0 else 0.0
+        except (TypeError, ValueError):
+            return 0.0
+
+    # Share of each area inside each ring: tracts are split by land area, block groups go by their center.
+    share = {g: {R_: (1.0 if v[0] <= R_ else 0.0) for R_ in RINGS} for g, v in pts.items()}
+    if unit == "tract":
+        try:
+            polys = arc_query(f"{TIGER}/8", point=(c["lon"], c["lat"]), miles=10.5, fields="GEOID", geometry=True,
+                              count=2000, ttl=30 * 86400, timeout=120)
+            for f in polys:
+                g, rr = f["attributes"]["GEOID"], arc_paths(f.get("geometry"))
+                if not rr or g not in rows:
+                    continue
+                gp = grid_in(rr, 16)
+                ds = [hav_mi(c["lat"], c["lon"], y, x) for x, y in gp]
+                share[g] = {R_: sum(1 for d in ds if d <= R_) / len(ds) for R_ in RINGS}
+        except Exception:
+            pass
+    MEDIANS = {"B01002_001E", "B19049_001E", "B19013_001E", "B19301_001E", "B25058_001E", "B25064_001E", "B25077_001E"}
+    base_rows = rows
+    rings = {}
+    for R_ in RINGS:
+        rows = {}
+        for g, d in base_rows.items():
+            w = share.get(g, {}).get(R_, 0.0)
+            if w <= 0:
+                continue
+            rows[g] = {}
+            for k, v in d.items():
+                try:
+                    fv = float(v)
+                except (TypeError, ValueError):
+                    continue
+                rows[g][k] = fv if k in MEDIANS else (fv * w if fv >= 0 else fv)
+        sel = list(rows)
+        pop = sum(num(rows[g], "B01001_001E") for g in sel)
+        ages = []
+        for label, idx in AGE_GROUPS:
+            n = sum(num(rows[g], f"B01001_{i:03d}E") + num(rows[g], f"B01001_{i + 24:03d}E") for g in sel for i in idx)
+            ages.append({"group": label, "n": round(n), "pct": round(n * 100 / pop, 1) if pop else 0})
+        inc = [sum(num(rows[g], "B19001_%03dE" % (i + 2)) for g in sel) for i in range(16)]
+        hh = sum(inc)
+        inc_groups = [{"group": lab, "n": round(sum(inc[a:b])), "pct": round(sum(inc[a:b]) * 100 / hh, 1) if hh else 0} for lab, a, b in INC_GROUPS]
+        own, rent = sum(num(rows[g], "B25003_002E") for g in sel), sum(num(rows[g], "B25003_003E") for g in sel)
+        ed_base = sum(num(rows[g], "B15003_001E") for g in sel)
+        bach = sum(num(rows[g], "_bach") for g in sel)
+        units = sum(num(rows[g], "B25001_001E") or num(rows[g], "B25002_001E") for g in sel)
+        vac = sum(num(rows[g], "B25002_003E") for g in sel)
+        lf, unemp = sum(num(rows[g], "B23025_003E") for g in sel), sum(num(rows[g], "B23025_005E") for g in sel)
+        mf = sum(num(rows[g], k) for g in sel for k in ("B25024_007E", "B25024_008E", "B25024_009E"))
+        def wavg(k, w):
+            s = [(num(rows[g], k), num(rows[g], w)) for g in sel if num(rows[g], k) > 0]
+            tw = sum(b for _, b in s)
+            return round(sum(a * b for a, b in s) / tw) if tw else None
+        rings[str(R_)] = {
+            "population": round(pop), "households": round(hh), "median_income": _median_from_bins(inc),
+            "per_capita_income": wavg("B19301_001E", "B01001_001E") if unit == "block group" else None,
+            "median_age": round(sum(num(rows[g], "B01002_001E") * num(rows[g], "B01001_001E") for g in sel if num(rows[g], "B01002_001E") > 0) / pop, 1) if pop else None,
+            "ages": ages, "income": inc_groups,
+            "owner_pct": round(own * 100 / (own + rent), 1) if own + rent else None, "renter_pct": round(rent * 100 / (own + rent), 1) if own + rent else None,
+            "median_rent": wavg("B25064_001E", "B25003_003E"), "median_home_value": wavg("B25077_001E", "B25003_002E"),
+            "bachelors_pct": round(bach * 100 / ed_base, 1) if ed_base else None,
+            "housing_units": round(units), "vacancy_pct": round(vac * 100 / units, 1) if units else None,
+            "unemployment_pct": round(unemp * 100 / lf, 1) if lf else None,
+            "multifamily_units_pct": round(mf * 100 / units, 1) if units and unit == "block group" else None,
+            "areas": len(sel), "unit": unit,
+        }
+    # Region map with the three rings
+    ms.new("region", "Trade area", frame(c["lon"], c["lat"], 11.5), "light")
+    ms.raster("region", "Roads", BASES["transport"], opacity=0.5, on=False)
+    ms.raster("region", "Labels", BASES["light_ref"])
+    for R_ in RINGS:
+        ring = [[c["lon"] + R_ / (69.172 * math.cos(math.radians(c["lat"]))) * math.cos(t * math.pi / 64), c["lat"] + R_ / 69.0 * math.sin(t * math.pi / 64)] for t in range(129)]
+        ms.add("region", "polygon", [ring], style=f"ring-{R_}", label=f"{R_} mi")
+        ms.legend("region", f"{R_}-mile ring", f"ring-{R_}")
+    ms.add("region", "point", [c["lon"], c["lat"]], style="site-pin", label="Site")
+    span = f"{yr - 4}–{yr}" if yr else ""
+    srcs = [S(f"US Census Bureau, American Community Survey 5-year {span}".strip(), "https://data.census.gov")]
+    srcs.append(S("US Census TIGERweb block groups") if unit == "block group" else
+                S("Esri Living Atlas, ACS tract centroids", "https://livingatlas.arcgis.com"))
+    return R(data={"year": yr, "survey": f"ACS 5-year {span}".strip(), "unit": unit, "rings": rings,
+                   "method": "Census tracts split by the share of their land inside each ring" if unit == "tract" else "Census block groups whose center falls inside each ring"}, sources=srcs)
+
+
+PEP = "https://www2.census.gov/programs-surveys/popest/datasets"
+
+
+def _pep_rows(span: str, st: str, co: str) -> tuple[dict, dict, list]:
+    """County row, state row, and all county rows of a state from a Census PEP county file."""
+    end = span.split("-")[1]
+    t = fetch(f"{PEP}/{span}/counties/totals/co-est{end}-alldata.csv", ttl=30 * 86400, timeout=120, binary=True).decode("latin-1")
+    cty, state, peers = {}, {}, []
+    for r in csv.DictReader(io.StringIO(t)):
+        if r["STATE"] != st:
+            continue
+        if r["COUNTY"] == "000":
+            state = r
+        else:
+            peers.append(r)
+            if r["COUNTY"] == co:
+                cty = r
+    return cty, state, peers
+
+
+def growth(ctx):
+    """County population every year since 2010 (Census estimates), what drives it, and how it ranks in the state."""
+    fips = ctx["site"].get("county_fips")
+    if not fips:
+        return R("unavailable", note="County not identified.")
+    st, co = fips[:2], fips[2:]
+    y = int(time.strftime("%Y"))
+    latest = None
+    for end in range(y, y - 3, -1):
+        try:
+            cur = _pep_rows(f"2020-{end}", st, co)
+            latest = end
+            break
+        except Exception:
+            continue
+    if not latest or not cur[0]:
+        return R("error", note="Census population estimates did not answer.")
+    try:
+        old = _pep_rows("2010-2020", st, co)
+    except Exception:
+        old = ({}, {}, [])
+    cty, state, peers = cur
+    def n(r, k):
+        try:
+            return int(float(r.get(k) or 0))
+        except ValueError:
+            return 0
+    series = [{"year": yr, "population": n(old[0], f"POPESTIMATE{yr}")} for yr in range(2010, 2020) if old[0]]
+    for yr in range(2020, latest + 1):
+        series.append({"year": yr, "population": n(cty, f"POPESTIMATE{yr}"), "births": n(cty, f"BIRTHS{yr}"),
+                       "deaths": n(cty, f"DEATHS{yr}"), "domestic": n(cty, f"DOMESTICMIG{yr}"),
+                       "international": n(cty, f"INTERNATIONALMIG{yr}"), "natural": n(cty, f"NATURALCHG{yr}")})
+    series = [r for r in series if r["population"]]
+    first, last = series[0], series[-1]
+    five = next((r for r in series if r["year"] == latest - 5), first)
+    def pct(a, b):
+        return round((b - a) * 100 / a, 1) if a else None
+    rank = sorted(peers, key=lambda r: -(n(r, f"POPESTIMATE{latest}") - n(r, f"POPESTIMATE{latest - 5}")) / max(n(r, f"POPESTIMATE{latest - 5}"), 1))
+    pos = next((i + 1 for i, r in enumerate(rank) if r["COUNTY"] == co), None)
+    since20 = [r for r in series if r["year"] > 2020]
+    data = {
+        "county": cty.get("CTYNAME"), "state": state.get("STNAME"), "latest_year": latest,
+        "population": last["population"],
+        "change_5yr_pct": pct(five["population"], last["population"]), "span_5yr": f"{five['year']}–{latest}",
+        "change_since_2010_pct": pct(first["population"], last["population"]) if first["year"] == 2010 else None,
+        "state_change_5yr_pct": pct(n(state, f"POPESTIMATE{latest - 5}") or n(old[1], f"POPESTIMATE{latest - 5}"), n(state, f"POPESTIMATE{latest}")),
+        "growth_rank_in_state": pos, "counties_in_state": len(peers),
+        "domestic_movers_since_2020": sum(r.get("domestic", 0) for r in since20),
+        "international_since_2020": sum(r.get("international", 0) for r in since20),
+        "natural_since_2020": sum(r.get("natural", 0) for r in since20),
+        "county_series": series,
+    }
+    return R(data=data, sources=[S(f"US Census Bureau, Population Estimates Program (Vintage {latest})",
+                                   "https://www.census.gov/programs-surveys/popest.html")])
+
+
+def housing_market(ctx):
+    """Zillow home values and rents for the county and ZIP, plus Census building permits."""
+    fips = ctx["site"].get("county_fips") or ""
+    out, src = {}, []
+    zbase = "https://files.zillowstatic.com/research/public_csvs"
+    def series(url, match):
+        t = fetch(url, ttl=3 * 86400, timeout=120)
+        rd = csv.reader(io.StringIO(t))
+        head = next(rd)
+        for row in rd:
+            d = dict(zip(head, row))
+            if match(d):
+                dates = [h for h in head if h[:2] in ("19", "20")]
+                vals = [(h, float(d[h])) for h in dates if d.get(h)]
+                return vals
+        return None
+    def cmatch(d):
+        return d.get("StateCodeFIPS", "").zfill(2) + d.get("MunicipalCodeFIPS", "").zfill(3) == fips
+    try:
+        v = series(f"{zbase}/zhvi/County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv", cmatch)
+        if v:
+            out["home_value"] = [{"m": d[:7], "v": round(x)} for d, x in v[-121:]]
+            src.append(S("Zillow Home Value Index (county)", "https://www.zillow.com/research/data/"))
+    except Exception:
+        pass
+    try:
+        v = series(f"{zbase}/zori/County_zori_uc_sfrcondomfr_sm_month.csv", cmatch)
+        if v:
+            out["rent"] = [{"m": d[:7], "v": round(x)} for d, x in v[-121:]]
+            src.append(S("Zillow Observed Rent Index (county)", "https://www.zillow.com/research/data/"))
+    except Exception:
+        pass
+    # Census building permits by county, last years available
+    y = int(time.strftime("%Y"))
+    def bps(yr):
+        try:
+            t = fetch(f"https://www2.census.gov/econ/bps/County/co{yr}a.txt", ttl=30 * 86400, timeout=60, retries=0)
+        except Exception:
+            return None
+        for line in t.splitlines()[3:]:
+            p = line.split(",")
+            if len(p) > 20 and p[1].strip().zfill(2) + p[2].strip().zfill(3) == fips:
+                n = lambda i: int(float(p[i] or 0))
+                return {"year": yr, "single_family": n(7), "two_units": n(10), "three_four": n(13), "five_plus": n(16)}
+        return None
+    permits = [p for p in pmap(bps, list(range(y - 10, y)), 5) if p]
+    if permits:
+        out["permits"] = permits
+        src.append(S("US Census Bureau Building Permits Survey", "https://www.census.gov/construction/bps/"))
+    return R("done" if out else "unavailable", data=out, sources=src)
+
+
+def jobs(ctx):
+    fips = ctx["site"].get("county_fips")
+    if not fips:
+        return R("unavailable")
+    out, src = {}, []
+    y = int(time.strftime("%Y"))
+    try:
+        sid = [f"LAUCN{fips}000000000{k}" for k in (3, 5, 6)]
+        j = get_json("https://api.bls.gov/publicAPI/v2/timeseries/data/", data=json.dumps({"seriesid": sid, "startyear": str(y - 10), "endyear": str(y), "annualaverage": True}).encode(),
+                     headers={"Content-Type": "application/json"}, ttl=3 * 86400, timeout=60)
+        series = {}
+        for s in j.get("Results", {}).get("series", []):
+            k = s["seriesID"][-1]
+            rows = [d for d in s["data"] if d["period"] == "M13"] or [d for d in s["data"]]
+            series[k] = sorted([(int(d["year"]), float(d["value"])) for d in rows if d["period"] == "M13"])
+            latest = s["data"][0] if s["data"] else None
+            if latest:
+                series[k + "_latest"] = {"period": f"{latest['periodName']} {latest['year']}", "value": float(latest["value"])}
+        out["unemployment"] = [{"year": a, "rate": b} for a, b in series.get("3", [])]
+        out["employment"] = [{"year": a, "n": b} for a, b in series.get("5", [])]
+        out["latest"] = {"unemployment": series.get("3_latest"), "employment": series.get("5_latest"), "labor_force": series.get("6_latest")}
+        src.append(S("US Bureau of Labor Statistics, LAUS", "https://www.bls.gov/lau/"))
+    except Exception as e:
+        out["laus_error"] = str(e)
+    # QCEW: jobs and pay by industry, latest annual and five years before
+    def qcew(yr):
+        try:
+            t = fetch(f"https://data.bls.gov/cew/data/api/{yr}/a/area/{fips}.csv", ttl=30 * 86400, timeout=60, retries=0)
+            return yr, list(csv.DictReader(io.StringIO(t)))
+        except Exception:
+            return yr, None
+    got = dict(pmap(qcew, [y - 1, y - 2, y - 6, y - 7], 4))
+    latest = next((yr for yr in (y - 1, y - 2) if got.get(yr)), None)
+    base = next((yr for yr in (latest - 5 if latest else 0,) if got.get(yr)), None) if latest else None
+    if latest:
+        def sect(rows):
+            d = {}
+            for r in rows:
+                if r["own_code"] == "5" and r["agglvl_code"] == "74":  # private, NAICS sector
+                    d[r["industry_code"]] = (int(r["annual_avg_emplvl"] or 0), int(r["avg_annual_pay"] or 0))
+                if r["own_code"] == "0" and r["agglvl_code"] == "70":
+                    d["_total"] = (int(r["annual_avg_emplvl"] or 0), int(r["avg_annual_pay"] or 0))
+            return d
+        names = {"11": "Agriculture", "21": "Mining", "22": "Utilities", "23": "Construction", "31-33": "Manufacturing", "42": "Wholesale",
+                 "44-45": "Retail", "48-49": "Transportation", "51": "Information", "52": "Finance", "53": "Real estate", "54": "Professional services",
+                 "55": "Management", "56": "Admin and support", "61": "Education", "62": "Health care", "71": "Arts and recreation",
+                 "72": "Hotels and food", "81": "Other services", "99": "Unclassified"}
+        L = sect(got[latest]); B = sect(got[base]) if base else {}
+        inds = []
+        for code, (n, pay) in L.items():
+            if code.startswith("_") or code not in names:
+                continue
+            b = B.get(code, (0, 0))[0]
+            inds.append({"industry": names[code], "jobs": n, "pay": pay, "growth_pct": round((n - b) * 100 / b, 1) if b else None})
+        inds.sort(key=lambda r: -r["jobs"])
+        out["industries"] = inds
+        out["qcew_year"] = latest
+        out["qcew_base_year"] = base
+        if "_total" in L:
+            out["total_jobs"] = L["_total"][0]; out["avg_pay"] = L["_total"][1]
+            if "_total" in B and B["_total"][0]:
+                out["job_growth_pct"] = round((L["_total"][0] - B["_total"][0]) * 100 / B["_total"][0], 1)
+        src.append(S(f"US Bureau of Labor Statistics, QCEW {latest}", "https://www.bls.gov/cew/"))
+    return R("done" if out.get("industries") or out.get("unemployment") else "partial", data=out, sources=src)
+
+
+def traffic(ctx):
+    c, st = ctx["site"]["center"], ctx["st"]
+    a = st.get("aadt")
+    if not a:
+        return R("unavailable", note="No statewide traffic count layer registered for this state.")
+    try:
+        f = arc_query(a["url"], point=(c["lon"], c["lat"]), miles=1.5, fields="*", geometry=True, count=200, timeout=90)
+    except Exception as e:
+        return R("error", note=str(e))
+    rows = []
+    for x in f:
+        at, g = x["attributes"], x.get("geometry") or {}
+        if "x" not in g:
+            continue
+        d = hav_mi(c["lat"], c["lon"], g["y"], g["x"])
+        if a.get("year_prefix"):
+            hist = []
+            for k, v in at.items():
+                if k.startswith(a["year_prefix"]) and k[len(a["year_prefix"]):].isdigit():
+                    try:
+                        hist.append({"year": int(k[len(a["year_prefix"]):]), "aadt": int(float(str(v).strip()))})
+                    except ValueError:
+                        pass
+            hist.sort(key=lambda h: h["year"])
+            if not hist:
+                continue
+            cur = hist[-1]
+        else:
+            try:
+                cur = {"year": int(at.get(a["year"]) or 0), "aadt": int(at.get(a["value"]) or 0)}
+            except (TypeError, ValueError):
+                continue
+            hist = [cur]
+        where = " ".join(str(at.get(k) or "").strip() for k in (a.get("approach"), a.get("location")) if k and at.get(k)).strip()
+        rows.append({"route": str(at.get(a["route"]) or "").strip(), "where": where.title(), "miles": round(d, 2),
+                     "aadt": cur["aadt"], "year": cur["year"], "history": hist[-12:], "lon": g["x"], "lat": g["y"]})
+    rows.sort(key=lambda r: r["miles"])
+    for r in rows:
+        h = [p for p in r["history"] if p["year"] >= r["year"] - 10]
+        if len(h) >= 2 and h[0]["aadt"]:
+            r["change_pct"] = round((h[-1]["aadt"] - h[0]["aadt"]) * 100 / h[0]["aadt"], 1)
+    front = None
+    seg = a.get("segments")
+    if seg:
+        try:
+            from .core import arc_paths, dist_to_paths_mi
+            fs = arc_query(seg["url"], point=(c["lon"], c["lat"]), miles=0.25, fields="*", geometry=True, count=50)
+            best = None
+            for x in fs:
+                d = dist_to_paths_mi(c["lon"], c["lat"], arc_paths(x.get("geometry")))
+                if best is None or d < best[0]:
+                    best = (d, x)
+            if best:
+                at = best[1]["attributes"]
+                front = {"route": at.get(seg["route"]), "aadt": at.get(seg["aadt"]), "year": at.get(seg["year"]), "feet": round(best[0] * 5280),
+                         "trucks_pct": round((at.get(seg.get("trucks_su")) or 0) + (at.get(seg.get("trucks_mu")) or 0), 1)}
+        except Exception:
+            pass
+    ms = ctx["maps"]
+    if rows:
+        ms.new("traffic", "Traffic counts", frame(c["lon"], c["lat"], 1.0), "streets")
+        for r in rows[:14]:
+            ms.add("traffic", "point", [r["lon"], r["lat"]], style="aadt", label=f"{r['aadt']:,}", props={"route": r["route"]})
+        add_parcel(ms, "traffic", ctx)
+        ms.legend("traffic", "Daily traffic count (AADT)", "aadt")
+    return R("done" if rows else "unavailable", data={"stations": rows[:12], "front": front}, sources=[S(a["source"] + " AADT", a["url"])])
+
+
+# ---------------------------------------------------------------- nearby places (OpenStreetMap)
+
+CATS = [
+    ("grocery", "Grocery", lambda t: t.get("shop") in ("supermarket", "grocery", "greengrocer", "wholesale")),
+    ("restaurant", "Restaurants", lambda t: t.get("amenity") in ("restaurant", "fast_food", "cafe", "bar", "pub", "ice_cream")),
+    ("retail", "Retail", lambda t: t.get("shop") in ("department_store", "mall", "general", "variety_store", "hardware", "doityourself", "clothes",
+                                                        "convenience", "electronics", "furniture", "sports", "garden_centre", "chemist", "books", "shoes", "pet")
+     or t.get("amenity") in ("pharmacy",)),
+    ("fuel", "Gas and services", lambda t: t.get("amenity") in ("fuel", "bank", "post_office", "car_wash")),
+    ("health", "Health", lambda t: t.get("amenity") in ("clinic", "doctors", "dentist", "urgent_care") or t.get("healthcare") in ("clinic", "doctor", "urgent_care")),
+    ("fitness", "Fitness", lambda t: t.get("leisure") in ("fitness_centre", "sports_centre") ),
+]
+
+
+def nearby(ctx):
+    c, ms = ctx["site"]["center"], ctx["maps"]
+    q = f"""[out:json][timeout:80];
+(nwr(around:8047,{c['lat']},{c['lon']})[shop];
+ nwr(around:8047,{c['lat']},{c['lon']})[amenity~"^(restaurant|fast_food|cafe|bar|pub|ice_cream|pharmacy|fuel|bank|post_office|clinic|doctors|dentist|car_wash)$"];
+ nwr(around:8047,{c['lat']},{c['lon']})[leisure~"^(fitness_centre|sports_centre)$"];
+ nwr(around:8047,{c['lat']},{c['lon']})[healthcare];);
+out center tags;"""
+    try:
+        els = overpass(q)
+        source = "OpenStreetMap"
+    except Exception:
+        els = []
+        source = None
+    items = []
+    for e in els:
+        t = e.get("tags", {})
+        p = osm_point(e)
+        if not p or not t.get("name"):
+            continue
+        cat = next((k for k, _, fn in CATS if fn(t)), None)
+        if not cat:
+            continue
+        items.append({"name": t["name"], "cat": cat, "brand": t.get("brand"), "lon": round(p[0], 6), "lat": round(p[1], 6),
+                      "miles": round(hav_mi(c["lat"], c["lon"], p[1], p[0]), 2)})
+    if len(items) < 10:  # fall back to Esri's place search
+        items += _esri_places(c, {"Grocery": "grocery", "Restaurant": "restaurant", "Shopping Center": "retail", "Pharmacy": "retail",
+                                  "Gas Station": "fuel", "Coffee Shop": "restaurant"}, 5)
+        source = (source + " and " if source else "") + "Esri World Geocoder places"
+    seen = set()
+    uniq = []
+    for i in sorted(items, key=lambda i: i["miles"]):
+        k = (i["name"].lower(), round(i["lon"], 3), round(i["lat"], 3))
+        if k in seen:
+            continue
+        seen.add(k); uniq.append(i)
+    by = defaultdict(list)
+    for i in uniq:
+        by[i["cat"]].append(i)
+    summary = {k: {"label": lab, "count_1mi": sum(1 for i in by[k] if i["miles"] <= 1), "count_3mi": sum(1 for i in by[k] if i["miles"] <= 3),
+                   "count_5mi": len(by[k]), "nearest": by[k][:6]} for k, lab, _ in CATS}
+    # anchors: named grocery chains and big boxes
+    anchors = [i for i in uniq if i["cat"] in ("grocery", "retail") and (i.get("brand") or "").strip()][:12]
+    ms.new("retail", "Shops, groceries and restaurants", frame(c["lon"], c["lat"], 3.2), "light")
+    ms.raster("retail", "Roads", BASES["transport"], opacity=0.6)
+    for i in uniq:
+        if i["miles"] <= 3.6:
+            ms.add("retail", "point", [i["lon"], i["lat"]], style=f"poi-{i['cat']}", label=i["name"] if i in anchors[:8] or (i["cat"] == "grocery" and i["miles"] < 3) else None,
+                   props={"n": i["name"], "c": i["cat"]})
+    for k, lab, _ in CATS:
+        if by[k]:
+            ms.legend("retail", lab, f"poi-{k}")
+    ms.add("retail", "point", [c["lon"], c["lat"]], style="site-pin", label="Site")
+    for r in range(1, 4):
+        ring = [[c["lon"] + r / (69.172 * math.cos(math.radians(c["lat"]))) * math.cos(t * math.pi / 48), c["lat"] + r / 69.0 * math.sin(t * math.pi / 48)] for t in range(97)]
+        ms.add("retail", "line", [ring], style="ring-thin", label=f"{r} mi")
+    return R(data={"categories": summary, "anchors": anchors, "total_5mi": len(uniq)}, sources=[S(source or "OpenStreetMap")])
+
+
+def _esri_places(c, cats: dict, miles: float) -> list[dict]:
+    out = []
+    x0, y0 = c["lon"] - miles / 55, c["lat"] - miles / 69
+    x1, y1 = c["lon"] + miles / 55, c["lat"] + miles / 69
+    for cat, key in cats.items():
+        try:
+            j = get_json("https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?" + qs({
+                "f": "json", "category": cat, "location": f"{c['lon']},{c['lat']}", "searchExtent": f"{x0},{y0},{x1},{y1}",
+                "maxLocations": 50, "outFields": "PlaceName,Type,Place_addr"}), ttl=7 * 86400)
+            for k in j.get("candidates", []):
+                a = k["attributes"]
+                lon, lat = k["location"]["x"], k["location"]["y"]
+                out.append({"name": a.get("PlaceName"), "cat": key, "lon": lon, "lat": lat, "miles": round(hav_mi(c["lat"], c["lon"], lat, lon), 2)})
+        except Exception:
+            pass
+    return out
+
+
+AIRPORTS = [
+    ("AVL", "Asheville Regional", -82.5418, 35.4362, "Regional"), ("GSP", "Greenville-Spartanburg International", -82.2189, 34.8957, "Medium hub"),
+    ("CLT", "Charlotte Douglas International", -80.9431, 35.2140, "Large hub"), ("TYS", "Knoxville McGhee Tyson", -83.9940, 35.8110, "Small hub"),
+    ("TRI", "Tri-Cities Regional", -82.4074, 36.4752, "Regional"), ("ATL", "Atlanta Hartsfield-Jackson", -84.4277, 33.6407, "Large hub"),
+    ("CHA", "Chattanooga Metropolitan", -85.2038, 35.0353, "Small hub"), ("GSO", "Piedmont Triad International", -79.9373, 36.0978, "Small hub"),
+    ("RDU", "Raleigh-Durham International", -78.7880, 35.8801, "Medium hub"), ("BNA", "Nashville International", -86.6782, 36.1263, "Large hub"),
+    ("CAE", "Columbia Metropolitan", -81.1195, 33.9388, "Small hub"), ("ROA", "Roanoke-Blacksburg Regional", -79.9754, 37.3255, "Small hub"),
+]
+CITIES = [
+    ("Asheville", -82.5515, 35.5951), ("Hendersonville", -82.4609, 35.3187), ("Charlotte", -80.8431, 35.2271), ("Knoxville", -83.9207, 35.9606),
+    ("Greenville, SC", -82.3940, 34.8526), ("Spartanburg", -81.9320, 34.9496), ("Johnson City", -82.3535, 36.3134), ("Chattanooga", -85.3097, 35.0456),
+    ("Atlanta", -84.3880, 33.7490), ("Raleigh", -78.6382, 35.7796), ("Nashville", -86.7816, 36.1627), ("Winston-Salem", -80.2442, 36.0999),
+    ("Greensboro", -79.7920, 36.0726), ("Columbia, SC", -81.0348, 34.0007), ("Boone", -81.6746, 36.2168), ("Waynesville", -82.9890, 35.4887),
+    ("Brevard", -82.7343, 35.2334), ("Morganton", -81.6848, 35.7454), ("Hickory", -81.3412, 35.7332),
+]
+
+
+def access(ctx):
+    """Drive distance to hospitals, airports, big cities and the nearest interstate."""
+    c, ms = ctx["site"]["center"], ctx["maps"]
+    o = (c["lon"], c["lat"])
+    out, src = {}, [S("OpenStreetMap"), S("OSRM road routing (OpenStreetMap)")]
+    hosp = []
+    try:
+        els = overpass(f'[out:json][timeout:60];nwr(around:64000,{c["lat"]},{c["lon"]})["amenity"="hospital"];out center tags;')
+        for e in els:
+            p = osm_point(e); t = e.get("tags", {})
+            nm = (t.get("name") or "").lower()
+            if p and nm and "veterinar" not in nm and (t.get("emergency") == "yes" or t.get("beds") or any(w in nm for w in ("hospital", "medical center", "health system"))):
+                hosp.append({"name": t["name"], "lon": p[0], "lat": p[1], "beds": t.get("beds"), "emergency": t.get("emergency")})
+    except Exception:
+        pass
+    for h in hosp:
+        h["crow_mi"] = hav_mi(c["lat"], c["lon"], h["lat"], h["lon"])
+    hosp.sort(key=lambda h: h["crow_mi"])
+    hosp = hosp[:10]
+    ap = [{"code": a, "name": n, "lon": x, "lat": y, "size": s, "crow_mi": hav_mi(c["lat"], c["lon"], y, x)} for a, n, x, y, s in AIRPORTS]
+    ap.sort(key=lambda a: a["crow_mi"]); ap = ap[:6]
+    ci = [{"name": n, "lon": x, "lat": y, "crow_mi": hav_mi(c["lat"], c["lon"], y, x)} for n, x, y in CITIES]
+    ci = [x for x in ci if x["crow_mi"] > 2]
+    ci.sort(key=lambda x: x["crow_mi"]); ci = ci[:8]
+    for must in ("Asheville", "Charlotte", "Knoxville"):
+        if not any(x["name"] == must for x in ci):
+            m = next(x for x in [{"name": n, "lon": xx, "lat": yy, "crow_mi": hav_mi(c["lat"], c["lon"], yy, xx)} for n, xx, yy in CITIES] if x["name"] == must)
+            ci.append(m)
+    # interstate access: nearest interchange on each interstate (junction node, then the motorway it sits on)
+    ix = []
+    try:
+        els = overpass(f'[out:json][timeout:80];node(around:40000,{c["lat"]},{c["lon"]})["highway"="motorway_junction"];'
+                       'foreach(out;way(bn)["highway"="motorway"];out tags;);')
+        cur = None
+        for e in els:
+            if e["type"] == "node":
+                t = e.get("tags", {})
+                cur = {"name": (t.get("ref") and f"Exit {t['ref']}") or t.get("name") or "Interchange", "road": "", "lon": e["lon"], "lat": e["lat"],
+                       "crow_mi": hav_mi(c["lat"], c["lon"], e["lat"], e["lon"]), "exit_to": t.get("exit_to") or t.get("destination") or ""}
+                ix.append(cur)
+            elif cur is not None and not cur["road"]:
+                ref = (e.get("tags", {}).get("ref") or "").split(";")[0].strip()
+                if ref:
+                    cur["road"] = ref.replace("I ", "I-")
+        best = {}
+        for i in sorted(ix, key=lambda i: i["crow_mi"]):
+            k = i["road"]
+            if k and k not in best:
+                best[k] = i
+        ix = sorted(best.values(), key=lambda i: i["crow_mi"])[:3]
+        for i in ix:
+            i["label"] = f'{i["road"]} {i["name"]}'.strip()
+    except Exception:
+        pass
+    allp = hosp + ap + ci + ix
+    dt = drive_table(o, [(p["lon"], p["lat"]) for p in allp])
+    for p, (mi, mn) in zip(allp, dt):
+        p["drive_mi"] = round(mi, 1) if mi else None
+        p["drive_min"] = round(mn) if mn else None
+        p["crow_mi"] = round(p["crow_mi"], 1)
+    out = {"hospitals": hosp, "airports": ap, "cities": sorted(ci, key=lambda x: x["crow_mi"]), "interstate": ix}
+    ms.new("access", "Access", frame(c["lon"], c["lat"], 75), "light")
+    ms.raster("access", "Highways", BASES["transport"], opacity=0.7)
+    ms.raster("access", "Labels", BASES["light_ref"])
+    for a in ap:
+        ms.add("access", "point", [a["lon"], a["lat"]], style="airport", label=a["code"])
+    for x in out["cities"]:
+        ms.add("access", "point", [x["lon"], x["lat"]], style="city", label=x["name"])
+    for h in hosp[:4]:
+        ms.add("access", "point", [h["lon"], h["lat"]], style="hospital")
+    for i in ix:
+        ms.add("access", "point", [i["lon"], i["lat"]], style="interchange", label=i["label"])
+    ms.add("access", "point", [c["lon"], c["lat"]], style="site-pin", label="Site")
+    if ix:
+        ms.legend("access", "Interstate exit", "interchange")
+    ms.legend("access", "Airport", "airport"); ms.legend("access", "Hospital", "hospital"); ms.legend("access", "City", "city")
+    return R(data=out, sources=src)
+
+
+def schools(ctx):
+    c = ctx["site"]["center"]
+    out = []
+    src = []
+    for name, url in (("Public", "https://services1.arcgis.com/Ua5sjt3LWTPigjyD/arcgis/rest/services/Public_School_Locations_Current/FeatureServer/0"),
+                      ("Private", "https://services1.arcgis.com/Ua5sjt3LWTPigjyD/arcgis/rest/services/Private_School_Locations_Current/FeatureServer/0")):
+        try:
+            f = arc_query(url, point=(c["lon"], c["lat"]), miles=7, fields="NCESSCH,NAME,STREET,CITY,LAT,LON,LOCALE,SCHOOLYEAR", count=200, ttl=30 * 86400)
+            for x in f:
+                a = x["attributes"]
+                out.append({"name": a["NAME"].title() if a["NAME"].isupper() else a["NAME"], "type": name, "id": a.get("NCESSCH"), "city": (a.get("CITY") or "").title(),
+                            "lon": a["LON"], "lat": a["LAT"], "miles": round(hav_mi(c["lat"], c["lon"], a["LAT"], a["LON"]), 1), "year": a.get("SCHOOLYEAR")})
+            src.append(S(f"NCES {name} School Locations", url))
+        except Exception:
+            pass
+    out.sort(key=lambda s: s["miles"])
+    def level(n):
+        n = n.lower()
+        if "high" in n or "early college" in n:
+            return "High"
+        if "middle" in n:
+            return "Middle"
+        if "elementary" in n or "primary" in n:
+            return "Elementary"
+        return "Other"
+    for s in out:
+        s["level"] = level(s["name"])
+    dt = drive_table((c["lon"], c["lat"]), [(s["lon"], s["lat"]) for s in out[:25]])
+    for s, (mi, mn) in zip(out[:25], dt):
+        s["drive_mi"], s["drive_min"] = (round(mi, 1) if mi else None), (round(mn) if mn else None)
+    ms = ctx["maps"]
+    ms.new("schools", "Schools", frame(c["lon"], c["lat"], 4.2), "light")
+    ms.raster("schools", "Roads", BASES["transport"], opacity=0.55)
+    for s in out[:30]:
+        ms.add("schools", "point", [s["lon"], s["lat"]], style="school-pub" if s["type"] == "Public" else "school-pvt", label=s["name"] if s["miles"] < 4 else None)
+    ms.legend("schools", "Public school", "school-pub"); ms.legend("schools", "Private school", "school-pvt")
+    ms.add("schools", "point", [c["lon"], c["lat"]], style="site-pin", label="Site")
+    return R(data={"schools": out[:25], "needs_ratings": True}, sources=src)
+
+
+def outdoors(ctx):
+    """Parks, greenways, trails and notable places."""
+    c, ms = ctx["site"]["center"], ctx["maps"]
+    items, src = [], []
+    try:
+        els = overpass(f"""[out:json][timeout:80];
+(nwr(around:16000,{c['lat']},{c['lon']})[leisure~"^(park|nature_reserve|golf_course|playground|sports_centre|dog_park)$"][name];
+ nwr(around:16000,{c['lat']},{c['lon']})[boundary~"^(national_park|protected_area)$"][name];
+ nwr(around:16000,{c['lat']},{c['lon']})[tourism~"^(attraction|museum|viewpoint|winery|zoo|theme_park)$"][name];
+ nwr(around:16000,{c['lat']},{c['lon']})[craft="brewery"][name];
+ way(around:8000,{c['lat']},{c['lon']})[highway~"^(cycleway|path|footway)$"][name~"[Gg]reenway|[Tt]rail"];);
+out center tags;""")
+        for e in els:
+            t = e.get("tags", {}); p = osm_point(e)
+            if not p:
+                continue
+            kind = ("Greenway or trail" if t.get("highway") else "Park" if t.get("leisure") in ("park", "dog_park", "playground") else
+                    "Nature" if t.get("leisure") == "nature_reserve" or t.get("boundary") else "Golf" if t.get("leisure") == "golf_course" else
+                    "Brewery" if t.get("craft") == "brewery" else (t.get("tourism") or t.get("leisure") or "Place").replace("_", " ").title())
+            items.append({"name": t["name"], "kind": kind, "lon": p[0], "lat": p[1], "miles": round(hav_mi(c["lat"], c["lon"], p[1], p[0]), 1)})
+        src.append(S("OpenStreetMap"))
+    except Exception:
+        pass
+    seen, uniq = set(), []
+    for i in sorted(items, key=lambda i: i["miles"]):
+        if i["name"].lower() in seen:
+            continue
+        seen.add(i["name"].lower()); uniq.append(i)
+    wiki = []
+    try:
+        j = get_json("https://en.wikipedia.org/w/api.php?" + qs({"action": "query", "list": "geosearch", "gscoord": f"{c['lat']}|{c['lon']}",
+                                                                 "gsradius": 10000, "gslimit": 40, "format": "json"}), ttl=7 * 86400)
+        for g in j.get("query", {}).get("geosearch", []):
+            wiki.append({"title": g["title"], "miles": round(g["dist"] / 1609.344, 1), "url": "https://en.wikipedia.org/wiki/" + g["title"].replace(" ", "_")})
+        src.append(S("Wikipedia nearby articles"))
+    except Exception:
+        pass
+    for g in ctx["reg"].get("greenways", []):
+        try:
+            f = arc_query(g["url"], point=(c["lon"], c["lat"]), miles=3, fields="*", count=50)
+            if f:
+                uniq.append({"name": g["name"], "kind": "Planned greenway", "miles": None, "count": len(f)})
+        except Exception:
+            pass
+    ms.new("outdoors", "Parks and places", frame(c["lon"], c["lat"], 6.5), "light")
+    ms.raster("outdoors", "Roads", BASES["transport"], opacity=0.5)
+    for i in uniq:
+        if i.get("lon") and i["miles"] is not None and i["miles"] < 7:
+            ms.add("outdoors", "point", [i["lon"], i["lat"]], style="park" if i["kind"] in ("Park", "Nature", "Golf", "Greenway or trail") else "place",
+                   label=i["name"] if i["kind"] in ("Nature", "Attraction", "Museum") and i["miles"] < 6 else None)
+    ms.legend("outdoors", "Park, trail or nature", "park"); ms.legend("outdoors", "Attraction", "place")
+    ms.add("outdoors", "point", [c["lon"], c["lat"]], style="site-pin", label="Site")
+    kinds = Counter(i["kind"] for i in uniq)
+    return R(data={"places": uniq[:40], "kinds": dict(kinds), "wikipedia": wiki[:20]}, sources=src)
+
+
+def walkability(ctx):
+    c = ctx["site"]["center"]
+    try:
+        f = arc_query("https://geodata.epa.gov/arcgis/rest/services/OA/WalkabilityIndex/MapServer/0", point=(c["lon"], c["lat"]),
+                      fields="NatWalkInd,D2B_E8MIX,D3B,D4A,D1B,TotEmp,TotPop,CBSA_Name", ttl=30 * 86400)
+    except Exception as e:
+        return R("error", note=str(e))
+    if not f:
+        return R("unavailable")
+    a = f[0]["attributes"]
+    score = a.get("NatWalkInd")
+    band = None if score is None else ("Least walkable" if score < 5.76 else "Below average" if score < 10.5 else "Above average" if score < 15.25 else "Most walkable")
+    d4a = a.get("D4A")
+    return R(data={"index": round(score, 1) if score is not None else None, "scale": "1 to 20", "band": band, "metro": a.get("CBSA_Name"),
+                   "transit_ft": None if d4a is None or d4a < 0 else round(d4a * 3.281), "intersection_density": a.get("D3B"),
+                   "jobs_in_block_group": a.get("TotEmp")},
+             sources=[S("US EPA National Walkability Index", "https://www.epa.gov/smartgrowth/smart-location-mapping")],
+             note="Walk Score is a paid service; Claude can add it if you provide a key.")

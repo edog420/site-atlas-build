@@ -1,0 +1,123 @@
+{
+ "county": "Henderson",
+ "state": "NC",
+ "fips": "37089",
+ "gis_home": "https://gisweb.hendersoncountync.gov/arcgis/rest/services",
+ "zoning": [
+  {
+   "name": "Town of Mills River",
+   "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/Tax/Data_for_MapMetrics/MapServer/26",
+   "field": "CLASSIFICA",
+   "code": "https://library.municode.com/nc/mills_river/codes/code_of_ordinances"
+  },
+  {
+   "name": "City of Hendersonville",
+   "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/Tax/Data_for_MapMetrics/MapServer/22",
+   "field": "Zoning"
+  },
+  {
+   "name": "Town of Laurel Park",
+   "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/Tax/Data_for_MapMetrics/MapServer/24"
+  },
+  {
+   "name": "Town of Fletcher",
+   "url": "https://services1.arcgis.com/dUkMSguHjSnNcU9J/arcgis/rest/services/FletcherZoning_02052025/FeatureServer/0",
+   "field": "Zoning",
+   "link_field": "CodeOfOrd",
+   "as_of": "2026-10-14",
+   "source": "Land of Sky Regional Council"
+  },
+  {
+   "name": "Town of Fletcher",
+   "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/Tax/Data_for_MapMetrics/MapServer/25"
+  },
+  {
+   "name": "Village of Flat Rock",
+   "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/Tax/Data_for_MapMetrics/MapServer/27"
+  },
+  {
+   "name": "Henderson County",
+   "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/Tax/Data_for_MapMetrics/MapServer/23",
+   "field": "ZONING",
+   "code": "https://www.hendersoncountync.gov/planning/page/land-development-code"
+  }
+ ],
+ "overlays": [
+  {
+   "name": "Rezoning cases",
+   "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/Planning/Rezonings/MapServer/0",
+   "label": "{Name}: {CurrentZoning} to {RequestedZoning}, {Status}"
+  },
+  {
+   "name": "County land use plan",
+   "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/Planning/HendersonCountyLandUse/MapServer/0",
+   "label": "{lu_current}",
+   "note": "Henderson County 2045 Comprehensive Plan, by parcel"
+  }
+ ],
+ "municipal": {
+  "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/Tax/Data_for_MapMetrics/MapServer/21",
+  "field": "CITY"
+ },
+ "fire_district": {
+  "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/Tax/Data_for_MapMetrics/MapServer/20"
+ },
+ "contours": {
+  "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/Tax/Data_for_MapMetrics/MapServer/31",
+  "field": "Z_Feet",
+  "interval_ft": 5
+ },
+ "buildings": {
+  "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/Tax/Data_for_MapMetrics/MapServer/3"
+ },
+ "sales": {
+  "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/Tax/Data_for_MapMetrics/MapServer/100",
+  "price": "PRICE",
+  "date": "SALE_DATE",
+  "acres": "ACREAGE",
+  "address": "LOCATION_ADDR",
+  "type": "SALE_TYPE",
+  "year_built": "YEAR_BUILT",
+  "size": "BLDG_SIZE"
+ },
+ "slope_image": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/Percent_Slope/MapServer",
+ "hillshade_image": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/LIDAR_Elevation_2025_Multidirectional_Hillshade/MapServer",
+ "aerial_image": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/Orthos2025_NC/MapServer",
+ "greenways": [
+  {
+   "name": "Future greenways",
+   "url": "https://services1.arcgis.com/UTZTmZoX2rsa9yFA/arcgis/rest/services/Future_HC_Greenways/FeatureServer/0"
+  }
+ ],
+ "sewer_lines": [
+  {
+   "name": "MSD sewer gravity main",
+   "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/GISWeb/Utilities/MapServer/176",
+   "size_field": "DIAMETER"
+  },
+  {
+   "name": "MSD sewer force main",
+   "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/GISWeb/Utilities/MapServer/174",
+   "size_field": "DIAMETER"
+  },
+  {
+   "name": "Hendersonville gravity sewer",
+   "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/GISWeb/Utilities/MapServer/0"
+  }
+ ],
+ "water_lines": [],
+ "manholes": [
+  {
+   "name": "Sewer manhole",
+   "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/GISWeb/Utilities/MapServer/164"
+  }
+ ],
+ "hydrants": [
+  {
+   "name": "Fire hydrant (Hendersonville)",
+   "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/GISWeb/Utilities/MapServer/1"
+  }
+ ],
+ "utility_notes": "Sewer: MSD of Buncombe and City of Hendersonville lines are mapped. Water: City of Hendersonville (hydrants mapped; mains not public). Confirm capacity and tap fees with the provider.",
+ "identify_all": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/GISWeb/Primary_GISWeb_Layers/MapServer"
+}

@@ -1,0 +1,75 @@
+{
+ "NC": {
+  "fips": "37",
+  "parcels": {
+   "url": "https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1",
+   "pin": [
+    "parno",
+    "altparno",
+    "nparno"
+   ],
+   "county_field": "cntyname",
+   "map": {
+    "owner": "ownname",
+    "address": "siteadd",
+    "city": "scity",
+    "acres": "gisacres",
+    "use": "parusedesc",
+    "land_value": "landval",
+    "total_value": "parval",
+    "sale_date": "saledatetx",
+    "subdivision": "subdivisio",
+    "year_built": "structyear",
+    "deed_acres": "recareano",
+    "mail": "mailadd",
+    "updated": "revdatetx"
+   }
+  },
+  "aadt": {
+   "url": "https://services.arcgis.com/NuWFvHYDMVmmxMeM/arcgis/rest/services/NCDOT_2025_AADTandTrafficSegments_gdb/FeatureServer/1",
+   "route": "Located_On",
+   "location": "Crossroad",
+   "approach": "Approach",
+   "year_prefix": "AADT_",
+   "source": "NCDOT Traffic Survey 2025",
+   "segments": {
+    "url": "https://services.arcgis.com/NuWFvHYDMVmmxMeM/arcgis/rest/services/NCDOT_2025_AADTandTrafficSegments_gdb/FeatureServer/0",
+    "aadt": "AADT",
+    "year": "AADT_Year",
+    "route": "RouteID",
+    "trucks_su": "SU_PCT",
+    "trucks_mu": "MU_PCT"
+   }
+  },
+  "landslides": {
+   "url": "https://services2.arcgis.com/kCu40SDxsCGcuUWO/arcgis/rest/services/NC_Landslide_Inventory/FeatureServer/0",
+   "source": "NC Geological Survey"
+  }
+ },
+ "TN": {
+  "fips": "47",
+  "parcels": {
+   "url": "https://services1.arcgis.com/YuVBSS7Y1of2Qud1/arcgis/rest/services/Tennessee_Property_Boundaries_Public_Use/FeatureServer/0",
+   "pin": [
+    "PARCELID",
+    "GISLINK",
+    "PARCEL"
+   ],
+   "county_field": "COUNTY_NAME",
+   "map": {
+    "owner": "OWNER",
+    "address": "ADDRESS",
+    "acres": "DEEDAC",
+    "subdivision": "SUBDIV"
+   }
+  },
+  "aadt": {
+   "url": "https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Traffic_Points/FeatureServer/0",
+   "route": "ON_ROAD",
+   "location": "LOCAL_ID",
+   "value": "AADT",
+   "year": "AADTYEAR",
+   "source": "TDOT"
+  }
+ }
+}

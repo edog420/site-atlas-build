@@ -1,0 +1,332 @@
+"""Shared plumbing: HTTP with retries and a disk cache, geometry, ArcGIS and Overpass helpers."""
+from __future__ import annotations
+
+import gzip
+import hashlib
+import io
+import json
+import math
+import os
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Iterable
+
+UA = "SiteAtlas/1.0 (parcel site analysis; contact via project owner)"
+CACHE = os.environ.get("ATLAS_CACHE", os.path.expanduser("~/.cache/site-atlas"))
+os.makedirs(CACHE, exist_ok=True)
+MI = 1609.344
+
+
+class FetchError(Exception):
+    pass
+
+
+def _cache_path(key: str) -> str:
+    return os.path.join(CACHE, hashlib.sha1(key.encode()).hexdigest())
+
+
+def fetch(url: str, *, data: bytes | None = None, headers: dict | None = None, timeout: int = 45,
+          retries: int = 2, ttl: int = 6 * 3600, binary: bool = False) -> Any:
+    """GET (or POST when data is given). Cached on disk for ttl seconds. Returns text or bytes."""
+    key = url + (hashlib.sha1(data).hexdigest() if data else "")
+    path = _cache_path(key)
+    if ttl and os.path.exists(path) and time.time() - os.path.getmtime(path) < ttl:
+        with open(path, "rb") as f:
+            raw = f.read()
+        return raw if binary else raw.decode("utf-8", "replace")
+    h = {"User-Agent": UA, "Accept-Encoding": "gzip"}
+    if headers:
+        h.update(headers)
+    last: Exception | None = None
+    for i in range(retries + 1):
+        try:
+            req = urllib.request.Request(url, data=data, headers=h)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                raw = r.read()
+                if r.headers.get("Content-Encoding") == "gzip":
+                    raw = gzip.decompress(raw)
+            if ttl:
+                with open(path, "wb") as f:
+                    f.write(raw)
+            return raw if binary else raw.decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code in (400, 401, 403, 404):
+                break
+        except Exception as e:  # timeouts, resets
+            last = e
+        time.sleep(0.8 * (2 ** i))
+    raise FetchError(f"{urllib.parse.urlsplit(url).netloc}: {last}")
+
+
+def get_json(url: str, **kw) -> Any:
+    t = fetch(url, **kw)
+    try:
+        return json.loads(t)
+    except json.JSONDecodeError:
+        raise FetchError(f"{urllib.parse.urlsplit(url).netloc}: not JSON ({t[:80]!r})")
+
+
+def qs(params: dict) -> str:
+    return urllib.parse.urlencode({k: v for k, v in params.items() if v is not None})
+
+
+# ---------- geometry ----------
+
+def hav_mi(lat1, lon1, lat2, lon2) -> float:
+    r = 3958.7613
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+def merc(lon: float, lat: float) -> tuple[float, float]:
+    x = lon * 20037508.34 / 180
+    y = math.log(math.tan((90 + lat) * math.pi / 360)) / (math.pi / 180) * 20037508.34 / 180
+    return x, y
+
+
+def unmerc(x: float, y: float) -> tuple[float, float]:
+    lon = x / 20037508.34 * 180
+    lat = 180 / math.pi * (2 * math.atan(math.exp(y / 20037508.34 * math.pi)) - math.pi / 2)
+    return lon, lat
+
+
+def ring_area_acres(ring: list) -> float:
+    """Planar area of a lon/lat ring, in acres (local equirectangular; fine at parcel scale)."""
+    if len(ring) < 3:
+        return 0.0
+    lat0 = sum(p[1] for p in ring) / len(ring)
+    kx, ky = 111320 * math.cos(math.radians(lat0)), 110540
+    s = 0.0
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]):
+        s += (x1 * kx) * (y2 * ky) - (x2 * kx) * (y1 * ky)
+    return abs(s) / 2 / 4046.856
+
+
+def bbox_of(rings: Iterable[list]) -> list[float]:
+    xs, ys = [], []
+    for r in rings:
+        for x, y in r:
+            xs.append(x); ys.append(y)
+    return [min(xs), min(ys), max(xs), max(ys)]
+
+
+def point_in_ring(x: float, y: float, ring: list) -> bool:
+    inside = False
+    n = len(ring)
+    j = n - 1
+    for i in range(n):
+        xi, yi = ring[i]; xj, yj = ring[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi + 1e-15) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def point_in_rings(x: float, y: float, rings: list) -> bool:
+    """Even-odd over all rings (holes handled)."""
+    c = 0
+    for r in rings:
+        if point_in_ring(x, y, r):
+            c += 1
+    return c % 2 == 1
+
+
+def grid_in(rings: list, n: int = 7) -> list[tuple[float, float]]:
+    """About n*n sample points inside the polygon, always at least the centroid."""
+    x0, y0, x1, y1 = bbox_of(rings)
+    pts = []
+    for i in range(n):
+        for j in range(n):
+            x = x0 + (x1 - x0) * (i + 0.5) / n
+            y = y0 + (y1 - y0) * (j + 0.5) / n
+            if point_in_rings(x, y, rings):
+                pts.append((x, y))
+    if not pts:
+        pts.append(((x0 + x1) / 2, (y0 + y1) / 2))
+    return pts
+
+
+def centroid(rings: list) -> tuple[float, float]:
+    pts = grid_in(rings, 9)
+    return sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+
+
+def dist_point_seg_mi(px, py, ax, ay, bx, by) -> float:
+    kx = math.cos(math.radians(py))
+    ax2, bx2, px2 = ax * kx, bx * kx, px * kx
+    dx, dy = bx2 - ax2, by - ay
+    t = 0 if dx == dy == 0 else max(0, min(1, ((px2 - ax2) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    qx, qy = (ax2 + t * dx) / kx, ay + t * dy
+    return hav_mi(py, px, qy, qx)
+
+
+def dist_to_paths_mi(lon, lat, paths: list) -> float:
+    best = 1e9
+    for p in paths:
+        for a, b in zip(p, p[1:]):
+            best = min(best, dist_point_seg_mi(lon, lat, a[0], a[1], b[0], b[1]))
+    return best
+
+
+def dist_to_rings_mi(lon, lat, rings: list) -> float:
+    if point_in_rings(lon, lat, rings):
+        return 0.0
+    return dist_to_paths_mi(lon, lat, rings)
+
+
+def envelope(lon, lat, miles: float) -> list[float]:
+    dlat = miles / 69.0
+    dlon = miles / (69.172 * math.cos(math.radians(lat)))
+    return [lon - dlon, lat - dlat, lon + dlon, lat + dlat]
+
+
+def simplify(path: list, tol: float) -> list:
+    """Douglas-Peucker in degrees; keeps files small."""
+    if len(path) < 3:
+        return path
+    keep = [False] * len(path)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(path) - 1)]
+    while stack:
+        s, e = stack.pop()
+        ax, ay = path[s]; bx, by = path[e]
+        dmax, idx = 0.0, -1
+        for i in range(s + 1, e):
+            px, py = path[i]
+            dx, dy = bx - ax, by - ay
+            if dx == dy == 0:
+                d = math.hypot(px - ax, py - ay)
+            else:
+                t = max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+                d = math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+            if d > dmax:
+                dmax, idx = d, i
+        if dmax > tol and idx > 0:
+            keep[idx] = True
+            stack += [(s, idx), (idx, e)]
+    return [[round(p[0], 6), round(p[1], 6)] for p, k in zip(path, keep) if k]
+
+
+# ---------- ArcGIS REST ----------
+
+def arc_query(layer: str, *, where: str = "1=1", point: tuple | None = None, rings: list | None = None,
+              env: list | None = None, miles: float | None = None, fields: str = "*", geometry: bool = False,
+              order: str | None = None, count: int | None = None, rel: str = "esriSpatialRelIntersects",
+              ttl: int = 6 * 3600, timeout: int = 60, centroid_: bool = False) -> list[dict]:
+    p: dict[str, Any] = {
+        "f": "json", "where": where, "outFields": fields, "returnGeometry": str(geometry).lower(),
+        "outSR": 4326, "inSR": 4326, "geometryPrecision": 6, "spatialRel": rel,
+        "orderByFields": order, "resultRecordCount": count,
+    }
+    if centroid_:
+        p["returnCentroid"] = "true"
+    if point:
+        p["geometry"] = json.dumps({"x": point[0], "y": point[1]})
+        p["geometryType"] = "esriGeometryPoint"
+    elif rings:
+        p["geometry"] = json.dumps({"rings": rings})
+        p["geometryType"] = "esriGeometryPolygon"
+    elif env:
+        p["geometry"] = ",".join(str(round(v, 6)) for v in env)
+        p["geometryType"] = "esriGeometryEnvelope"
+    if miles:
+        p["distance"] = miles
+        p["units"] = "esriSRUnit_StatuteMile"
+    body = qs(p)
+    url = layer.rstrip("/") + "/query"
+    if len(body) > 1800:
+        j = get_json(url, data=body.encode(), headers={"Content-Type": "application/x-www-form-urlencoded"}, ttl=ttl, timeout=timeout)
+    else:
+        j = get_json(url + "?" + body, ttl=ttl, timeout=timeout)
+    if isinstance(j, dict) and j.get("error"):
+        raise FetchError(f"{urllib.parse.urlsplit(layer).netloc}: {j['error'].get('message')}")
+    return j.get("features", [])
+
+
+def arc_paths(geom: dict | None) -> list:
+    if not geom:
+        return []
+    return geom.get("paths") or geom.get("rings") or []
+
+
+# ---------- Overpass (OpenStreetMap) ----------
+
+OVERPASS = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+]
+
+
+def overpass(q: str, timeout: int = 90) -> list[dict]:
+    last = None
+    for m in OVERPASS:
+        try:
+            t = fetch(m, data=("data=" + urllib.parse.quote(q)).encode(),
+                      headers={"Content-Type": "application/x-www-form-urlencoded"}, timeout=timeout, retries=1, ttl=24 * 3600)
+            if not t.lstrip().startswith("{"):
+                raise FetchError("mirror error")
+            return json.loads(t).get("elements", [])
+        except Exception as e:
+            last = e
+    raise FetchError(f"OpenStreetMap: {last}")
+
+
+def osm_point(el: dict) -> tuple[float, float] | None:
+    if "lat" in el:
+        return el["lon"], el["lat"]
+    c = el.get("center")
+    return (c["lon"], c["lat"]) if c else None
+
+
+# ---------- drive times (OSRM) ----------
+
+def drive_table(origin: tuple[float, float], dests: list[tuple[float, float]]) -> list[tuple[float | None, float | None]]:
+    """Road miles and minutes from origin to each destination."""
+    if not dests:
+        return []
+    out: list[tuple[float | None, float | None]] = []
+    for chunk_start in range(0, len(dests), 60):
+        chunk = dests[chunk_start:chunk_start + 60]
+        coords = ";".join(f"{x:.6f},{y:.6f}" for x, y in [origin] + chunk)
+        try:
+            j = get_json(f"https://router.project-osrm.org/table/v1/driving/{coords}?sources=0&annotations=distance,duration",
+                         ttl=7 * 86400, timeout=40)
+            d, t = j["distances"][0][1:], j["durations"][0][1:]
+            out += [(None if a is None else a / MI, None if b is None else b / 60) for a, b in zip(d, t)]
+        except Exception:
+            out += [(None, None)] * len(chunk)
+    return out
+
+
+def pmap(fn, items, workers: int = 8):
+    with ThreadPoolExecutor(workers) as ex:
+        return list(ex.map(fn, items))
+
+
+def png_bytes_ok(b: bytes) -> bool:
+    return b[:4] == b"\x89PNG" or b[:3] == b"\xff\xd8\xff"
+
+
+def now_iso() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def compress_image(b: bytes, quality: int = 82) -> tuple[bytes, str]:
+    """Re-encode big PNG basemaps as JPEG; keep transparent overlays as PNG."""
+    try:
+        from PIL import Image
+        im = Image.open(io.BytesIO(b))
+        if im.mode in ("RGBA", "LA", "P"):
+            out = io.BytesIO(); im.save(out, "PNG", optimize=True); return out.getvalue(), "png"
+        out = io.BytesIO(); im.convert("RGB").save(out, "JPEG", quality=quality, optimize=True, progressive=True)
+        return out.getvalue(), "jpg"
+    except Exception:
+        return b, "png" if b[:4] == b"\x89PNG" else "jpg"

@@ -1,0 +1,67 @@
+{
+ "county": "Madison",
+ "state": "NC",
+ "fips": "37115",
+ "gis_home": "https://services3.arcgis.com/NwIC4HArqo0JlKGT/arcgis/rest/services",
+ "parcels": {
+  "url": "https://services3.arcgis.com/NwIC4HArqo0JlKGT/arcgis/rest/services/2025_Parcels/FeatureServer/19",
+  "source": "Madison County parcels (2025)",
+  "pin": [
+   "PIN",
+   "REID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "acres": "TACRES",
+   "mail": [
+    "ADDRESS",
+    "CITY",
+    "STATE",
+    "ZIP"
+   ],
+   "zoning": "ZONING",
+   "township": "TSHIP",
+   "fire_district": "FD"
+  }
+ },
+ "zoning": [
+  {
+   "name": "Town of Marshall",
+   "url": "https://services3.arcgis.com/NwIC4HArqo0JlKGT/arcgis/rest/services/Marshall_Zoning2023v2/FeatureServer/0",
+   "field": "CLASSIFICA",
+   "as_of": "2023-10-10",
+   "note": "Last edited Oct 2023: confirm with the town."
+  },
+  {
+   "name": "Town of Mars Hill",
+   "url": "https://services3.arcgis.com/NwIC4HArqo0JlKGT/arcgis/rest/services/Mars_Hill_Zoning/FeatureServer/0",
+   "field": "ZoningCode",
+   "as_of": "2023-10-10",
+   "note": "Last edited Oct 2023: confirm with the town."
+  },
+  {
+   "name": "Madison County",
+   "url": "https://services3.arcgis.com/NwIC4HArqo0JlKGT/arcgis/rest/services/CtyZoningWO_MH_Marsh/FeatureServer/0",
+   "field": "Zoning",
+   "as_of": "2026-07-15"
+  },
+  {
+   "name": "Madison County (zoning on parcel record)",
+   "url": "https://services3.arcgis.com/NwIC4HArqo0JlKGT/arcgis/rest/services/2025_Parcels/FeatureServer/19",
+   "field": "ZONING",
+   "as_of": "2026-10-26"
+  }
+ ],
+ "overlays": [
+  {
+   "name": "Water supply watershed critical area",
+   "url": "https://services3.arcgis.com/NwIC4HArqo0JlKGT/arcgis/rest/services/Watershed_Critical_Area/FeatureServer/0",
+   "label": "Inside critical area ({BufferDist} ft buffer)",
+   "as_of": "2023-10-10"
+  }
+ ],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}

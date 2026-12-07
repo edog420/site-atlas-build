@@ -1,0 +1,22 @@
+{
+ "county": "Washington",
+ "state": "TN",
+ "fips": "47179",
+ "gis_home": "https://gis.johnsoncitytn.org/arcgis/rest/services",
+ "reachable_from_cloud": false,
+ "zoning": [],
+ "overlays": [
+  {
+   "name": "Major thoroughfare plan (within 500 ft)",
+   "url": "https://services3.arcgis.com/nLnrKGwI08veJ5uu/arcgis/rest/services/Major_Thoroughfare_Plan___Washington_County__TN/FeatureServer/0",
+   "miles": 0.095,
+   "max": 5,
+   "label": "{LABEL}: {ThroughfareDes}",
+   "as_of": "2026-08-12"
+  }
+ ],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}

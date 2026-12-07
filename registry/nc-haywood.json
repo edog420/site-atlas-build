@@ -1,0 +1,52 @@
+{
+ "county": "Haywood",
+ "state": "NC",
+ "fips": "37087",
+ "gis_home": "https://maps.haywoodcountync.gov/arcgis/rest/services/Land_Records/Open_Data/MapServer",
+ "reachable_from_cloud": false,
+ "parcels": {
+  "url": "https://maps.haywoodcountync.gov/arcgis/rest/services/Land_Records/Open_Data/MapServer/3",
+  "source": "Haywood County parcels",
+  "reachable_from_cloud": false,
+  "pin": [
+   "ALPHA"
+  ],
+  "map": {
+   "owner": "Owner_1",
+   "address": "Prop_Addr",
+   "acres": "Calc_Acres",
+   "land_value": "Land_Value",
+   "total_value": "Mkt_Value",
+   "sale_date": "Sale_Date_String",
+   "subdivision": "SubDivName",
+   "year_built": "Yr_Built",
+   "use": "Bldg_Use_Desc",
+   "mail": [
+    "Addr_1",
+    "Addr_2",
+    "CSZ"
+   ],
+   "township": "Township"
+  }
+ },
+ "zoning": [
+  {
+   "name": "Haywood County and towns",
+   "url": "https://maps.haywoodcountync.gov/arcgis/rest/services/Land_Records/Open_Data/MapServer/9",
+   "field": "ALPHA",
+   "reachable_from_cloud": false,
+   "as_of": "2026-08-17",
+   "note": "One layer for county and municipal districts; ZONING_DEF has the district name."
+  }
+ ],
+ "municipal": {
+  "url": "https://maps.haywoodcountync.gov/arcgis/rest/services/Land_Records/Open_Data/MapServer/5",
+  "field": "ALPHA",
+  "reachable_from_cloud": false
+ },
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}
