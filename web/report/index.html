@@ -19,7 +19,7 @@ TYPE    San Francisco (the system font on Apple devices). Display sizes tight, f
  --ink:light-dark(#1d1d1f,#f5f5f7);--ink-2:light-dark(#6e6e73,#a1a1a6);--ink-3:light-dark(#86868b,#7c7c80);
  --hair:light-dark(#d2d2d7,#3a3a3c);--hair-2:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));
  --fill:light-dark(rgba(0,0,0,.035),rgba(255,255,255,.06));--fill-2:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.12));
- --blue:light-dark(#0071e3,#2997ff);--green:light-dark(#248a3d,#30d158);--orange:light-dark(#c93400,#ff9f0a);--red:light-dark(#d70015,#ff453a);
+ --blue:light-dark(#0071e3,#2997ff);--green:light-dark(#248a3d,#30d158);--orange:light-dark(#c93400,#ff9f0a);--amber:light-dark(#ff9500,#ff9f0a);--red:light-dark(#d70015,#ff453a);
  --indigo:light-dark(#5856d6,#5e5ce6);--teal:light-dark(#0a7ea4,#64d2ff);--yellow:light-dark(#b25000,#ffd60a);
  --r-xl:28px;--r-lg:22px;--r-md:16px;--r-sm:12px;--r-xs:8px;--ease:cubic-bezier(.28,.11,.32,1);
  --shadow:light-dark(0 2px 12px rgba(0,0,0,.06),0 0 0 1px rgba(255,255,255,.06));
@@ -36,6 +36,8 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 /* nav */
 .gnav{position:sticky;top:0;z-index:40;height:52px;background:light-dark(rgba(255,255,255,.72),rgba(22,22,23,.72));backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair-2)}
 .gnav .wrap{display:flex;align-items:center;gap:20px;height:52px}
+.btn.ib svg{display:none}
+@media(max-width:700px){.gnav .btn.ib{width:36px;height:36px;padding:0;border-radius:50%;display:inline-grid;place-items:center}.gnav .btn.ib[hidden]{display:none}.gnav .btn.ib svg{display:block}.gnav .btn.ib span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 #chapters{position:relative}
 .brand{font:600 19px/1 var(--display);letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
 .chapters{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:safe center;scroll-behavior:smooth}.chapters::-webkit-scrollbar{display:none}
@@ -203,6 +205,8 @@ body.pdf .t3d .ui,body.pdf .t3d .hint{display:none}
 .stat{padding:2px 20px 2px 18px;border-left:1px solid var(--hair)}
 .stat:first-child{border-left:0;padding-left:0}
 .stat b{display:block;font:600 clamp(26px,2.6vw,34px)/1.1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat b.sm{font-size:clamp(20px,2vw,25px);line-height:1.25}
+.stats.col{grid-template-columns:1fr 1fr;gap:22px 0}.stats.col .stat:nth-child(odd){border-left:0;padding-left:0}
 .stat b.wrapv{white-space:normal;font-size:22px;line-height:1.2}
 .stat span{display:block;font-size:13px;color:var(--ink-2);margin-top:6px;line-height:1.35}
 .stat.good b{color:var(--green)}.stat.watch b{color:var(--orange)}.stat.bad b{color:var(--red)}
@@ -412,9 +416,9 @@ body.pdf .band,body.pdf .chap{padding-top:48px;padding-bottom:48px}
 <header class="gnav"><div class="wrap">
  <a class="brand" href="#top">Site Atlas</a>
  <nav class="chapters" id="chapters" aria-label="Chapters"></nav>
- <button class="btn" id="cusBtn" hidden>Customize</button>
- <button class="btn" id="insBtn" hidden>Readers</button>
- <button class="btn blue" data-pdf hidden>Download PDF</button>
+ <button class="btn ib" id="cusBtn" hidden aria-label="Customize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span>Customize</span></button>
+ <button class="btn ib" id="insBtn" hidden aria-label="Readers"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5c-5.3 0-8.7 4.9-9.4 6-.1.3-.1.7 0 1 .7 1.1 4.1 6 9.4 6s8.7-4.9 9.4-6c.1-.3.1-.7 0-1-.7-1.1-4.1-6-9.4-6z"/><circle cx="12" cy="12" r="3.2"/></svg><span>Readers</span></button>
+ <button class="btn blue ib" data-pdf hidden aria-label="Download PDF"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg><span>Download PDF</span></button>
 </div></header>
 <main id="app"><div class="loading">Loading report</div></main>
 <div class="tip" id="tip" role="tooltip"></div>
@@ -713,7 +717,8 @@ const minibars = vals => { const hi = Math.max(...vals.map(v => +v || 0)) || 1; 
 const toneTag = t => t && t !== "neutral" ? `<span class="tone ${t}"><i></i>${{good: "Good", watch: "Watch", bad: "Concern"}[t]}</span>` : "";
 const chev = `<svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 6.5 6.5 1.5 11.5"/></svg>`;
 const metricTone = (v, good, watch, lowGood = true) => v == null ? "" : lowGood ? (v <= good ? "good" : v <= watch ? "watch" : "bad") : (v >= good ? "good" : v >= watch ? "watch" : "bad");
-const stat = (v, l, t = "") => `<div class="stat ${t}"><b class="${String(v).replace(/<[^>]+>/g, "").length > 12 && /[a-z]{4}/i.test(v) ? "wrapv" : ""}">${v}</b><span>${esc(l)}</span></div>`;
+const stat = (v, l, t = "") => { const plain = String(v).replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, "x");
+  return `<div class="stat ${t}"><b class="${plain.length > 12 && /[a-z]{4}/i.test(plain) ? "wrapv" : plain.length > 11 ? "sm" : ""}">${v}</b><span>${esc(l)}</span></div>`; };
 const stats = list => { list = list.filter(Boolean); return list.length ? `<div class="stats">${list.map(s => stat(...s)).join("")}</div>` : ""; };
 const table = (cols, rows, {stack = true, title: tt = "", head = true} = {}) => rows.length ? `<div class="tbl">${tt ? `<h5>${esc(tt)}</h5>` : ""}<table class="${stack ? "stack" : ""}${head ? "" : " kv"}">${head ? `<thead><tr>${cols.map(c => `<th class="${c.n ? "n" : ""}">${esc(c.l)}</th>`).join("")}</tr></thead>` : ""}<tbody>${rows.map(r => `<tr>${r.map((v, i) => `<td class="${cols[i]?.n ? "n" : ""}" data-l="${esc(cols[i]?.l)}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : "";
 const relMeter = r => r && r.score ? `<span class="rel r${r.score >= 4 ? "hi" : r.score === 3 ? "mid" : "lo"}" data-tip="${esc(`Reliability ${r.score} of 5. ${r.why || ""}`)}" aria-label="Reliability ${r.score} of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= r.score ? "on" : ""}"></i>`).join("")}</span>` : "";
@@ -1173,7 +1178,7 @@ function build() {
 
   /* ---------- the verdict ---------- */
   const check = `<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="var(--green)"/><path d="M5 9.2 7.7 12 13 6.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  const warn = `<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="var(--orange)"/><path d="M9 4.8v5" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><circle cx="9" cy="13" r="1.1" fill="#fff"/></svg>`;
+  const warn = `<svg width="18" height="18" viewBox="0 0 18 18"><path d="M7.6 2.3c.6-1.1 2.2-1.1 2.8 0l7 12.4c.6 1.1-.2 2.4-1.4 2.4H2c-1.2 0-2-1.3-1.4-2.4z" fill="var(--amber)"/><path d="M9 6.4v4.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="13.6" r="1.05" fill="#fff"/></svg>`;
   const verdict = rok("story") ? `<section class="band alt" id="verdict" data-sec="story"><div class="wrap"><div class="band-head"><p class="eyebrow blue">The verdict</p><h2>Why this site works.</h2></div>
     <div class="verdict reveal"><div class="body">${(story.paragraphs || []).map(p => `<p>${esc(p)}</p>`).join("")}</div>
     ${(story.scores || []).length ? `<div class="scorecard">${story.scores.map(x => `<div class="score"><b>${esc(x.label)}</b>${pips(x.score)}<em>${x.score}/5</em><span>${esc(x.note || "")}</span></div>`).join("")}</div>` : ""}</div>
@@ -1200,8 +1205,8 @@ function build() {
     const avg = all.reduce((t, x) => t + (x.reliability?.score || 3), 0) / all.length, top = all.filter(x => (x.reliability?.score || 0) >= 4).length;
     const dist = [5, 4, 3, 2, 1].map(s => ({s, n: all.filter(x => (x.reliability?.score || 0) === s).length}));
     sources = `<section class="band" id="sources" data-sec="sources" data-group="sources"><div class="wrap"><div class="band-head"><p class="eyebrow blue">Sources</p><h2>${all.length} sources. ${top} official or measured.</h2><p>Each source is rated 1 to 5. Five is an official record or a direct measurement. Lower scores are models, surveys or community data.</p></div>
-      <div class="vis two reveal"><div class="panel"><h4>Reliability</h4>${bars(dist.map(d => ({l: d.s + " of 5", v: d.n, c: d.s >= 4 ? "var(--green)" : d.s === 3 ? "var(--orange)" : "var(--red)"})), fi)}</div>
-      <div class="panel">${stats([[f1(avg) + "/5", "Average reliability"], [fi(top), "Rated 4 or 5"], [fmtDate(R.meta.updated || R.meta.created), "Data pulled"]]).replace('class="stats"', 'class="stats" style="margin-top:0"')}</div></div>
+      <div class="vis two reveal"><div class="panel"><h4>Reliability</h4>${bars(dist.map(d => ({l: d.s + " of 5", v: d.n, c: d.s >= 4 ? "var(--green)" : d.s === 3 ? "var(--amber)" : "var(--red)"})), fi)}</div>
+      <div class="panel">${stats([[f1(avg) + "/5", "Average reliability"], [fi(top), "Rated 4 or 5"], [fmtDate(R.meta.updated || R.meta.created), "Data pulled"]]).replace('class="stats"', 'class="stats col" style="margin-top:0"')}</div></div>
       ${more(table([{l: "Source"}, {l: "Reliability"}, {l: "Why"}, {l: "Used in"}], all.map(x => { const u = safeUrl(x.url);
         return [(u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name)) + (x.asOf ? `<br><span class="note">${esc(fmtDate(x.asOf))}</span>` : ""), relMeter(x.reliability) + `<span class="note"> ${esc(x.reliability?.score ?? "–")}</span>`, esc(x.reliability?.why || ""), esc([...x.used].join(", "))]; })), "All sources")}</div></section>`;
   }
@@ -1466,11 +1471,11 @@ async function setupPDF() {
   if (!dl) return;
   PDFREADY = true;
   document.addEventListener("click", async e => { const b = e.target.closest("[data-pdf]"); if (!b) return; {
-    if (b.disabled) return; b.disabled = true; const t0 = b.textContent; b.textContent = "Preparing";
+    if (b.disabled) return; b.disabled = true; const lab = b.querySelector("span") || b, t0 = lab.textContent; lab.textContent = "Preparing";
     try { const blob = await makePDF(b);
       await dl.save({filename: (R.meta.title || "site-report").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + ".pdf", data: blob});
       if (view) { view.pdf = (view.pdf || 0) + 1; dirty = true; } } catch (e) { console.warn(e); }
-    b.textContent = t0; b.disabled = false; } });
+    lab.textContent = t0; b.disabled = false; } });
   document.querySelectorAll("[data-pdf]").forEach(b => { b.hidden = false; });
 }
 window.atlasPDF = makePDF;
