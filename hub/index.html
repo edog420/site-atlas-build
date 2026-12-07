@@ -97,6 +97,8 @@ h1{font-size:34px;line-height:1.12;font-weight:700;letter-spacing:-.025em}
 .card .hl{font-size:14px;color:var(--ink);margin-top:8px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card .ft{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:14px}
 .card .facts{display:flex;gap:16px;margin-top:12px}
+.sdots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px}.sdots div{min-width:0}.sdots span{display:block;font-size:11px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdots i{display:flex;gap:2px;margin-top:4px}.sdots b{flex:1;height:4px;border-radius:2px;background:var(--fill-2)}.sdots b.g{background:var(--ok)}.sdots b.n{background:var(--ink-3)}.sdots b.a{background:light-dark(#ff9500,#ff9f0a)}.sdots b.r{background:var(--danger)}
 .card .facts div b{display:block;font-size:15px;font-weight:600}
 .card .facts div span{font-size:11px;color:var(--ink-3)}
 .pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:3px 9px;border-radius:99px;background:var(--fill-2);color:var(--ink-2);white-space:nowrap}
@@ -145,7 +147,7 @@ button.lrow.sel{background:var(--accent-soft)}
 .pin .lb{position:absolute;bottom:calc(100% + 6px);white-space:nowrap;font-size:12px;font-weight:600;padding:5px 10px;border-radius:9px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);opacity:0;transform:translateY(4px);transition:.2s var(--ease);pointer-events:none}
 .pin:hover .lb,.pin.sel .lb{opacity:1;transform:none}
 .mapnote{font-size:12px;color:var(--ink-3);margin-top:10px}
-.maplist{display:flex;gap:12px;overflow-x:auto;padding:16px 2px 4px;scrollbar-width:none}
+.maplist{display:flex;gap:12px;overflow-x:auto;padding:16px 4px 12px;margin:0 -4px;scrollbar-width:none}
 .maplist .mini{flex:0 0 260px;display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:var(--card-2)}
 .maplist .mini:hover,.maplist .mini.sel{background:var(--accent-soft)}
 .maplist .mini .th{width:56px;height:56px;border-radius:9px;background:center/cover;flex:none}
@@ -461,7 +463,7 @@ function reports() {
   if (k) R = R.filter(r => [r.title, r.subtitle, r.county, r.state, r.type, r.headline].join(" ").toLowerCase().includes(k));
   const acres = r => parseFloat((r.facts || []).find(f => f.l === "Acres")?.v) || 0;
   const by = {new: (a, b) => String(b.created).localeCompare(String(a.created)), read: (a, b) => (b.views || []).length - (a.views || []).length,
-    acres: (a, b) => acres(b) - acres(a), name: (a, b) => String(a.title).localeCompare(String(b.title))};
+    acres: (a, b) => acres(b) - acres(a), score: (a, b) => total(b) - total(a), name: (a, b) => String(a.title).localeCompare(String(b.title))};
   return R.sort(by[sort] || by.new).map((r, n) => (r._n = n, r));
 }
 function counts() {
@@ -476,10 +478,10 @@ function chrome() {
   $("#nav1").innerHTML = `<span class="hl"></span>` + V.filter(v => ["sites", "map", "ask"].includes(v[0])).map(item).join("");
   $("#nav2").innerHTML = `<span class="hl"></span>` + V.filter(v => ["readers", "clients", "brand"].includes(v[0])).map(item).join("");
   moveHL();
-  $("#tabbar").innerHTML = V.filter(v => v[0] !== "brand").map(([v, l, i]) => `<button data-v="${v}" class="${view === v ? "on" : ""}">${ic(i)}<span>${l === "All sites" ? "Sites" : l === "Ask Atlas" ? "Ask" : l}</span></button>`).join("");
+  $("#tabbar").innerHTML = V.filter(v => v[0] !== "ask").map(([v, l, i]) => `<button data-v="${v}" class="${view === v ? "on" : ""}">${ic(i)}<span>${l === "All sites" ? "Sites" : l === "Ask Atlas" ? "Ask" : l}</span></button>`).join("");
   $("#upd").textContent = H.updated ? "Updated " + ago(H.updated) : "";
   $("#bart").textContent = VIEWS.find(x => x[0] === view)[1];
-  $("#tools").innerHTML = view === "sites" ? `<select class="sort" id="sort" aria-label="Sort">${[["new", "Newest"], ["read", "Most read"], ["acres", "Largest"], ["name", "Name"]].map(([v, l]) => `<option value="${v}" ${sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+  $("#tools").innerHTML = view === "sites" ? `<select class="sort" id="sort" aria-label="Sort">${[["new", "Newest"], ["score", "Best score"], ["read", "Most read"], ["acres", "Largest"], ["name", "Name"]].map(([v, l]) => `<option value="${v}" ${sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>
     <div class="seg" role="group" aria-label="Layout"><button data-layout="grid" class="${layout === "grid" ? "on" : ""}" aria-label="Grid">${ic("grid")}</button><button data-layout="list" class="${layout === "list" ? "on" : ""}" aria-label="List">${ic("list")}</button></div>` : "";
 }
 let hlPos = {};
@@ -503,9 +505,13 @@ const empty = (icon, h, p, prompt) => `<div class="empty fade"><div class="ic">$
 function stats() {
   const R = H.reports, V = R.flatMap(r => r.views || []);
   const time = V.reduce((t, v) => t + (+v.seconds || 0), 0), c = counts();
+  if (!V.length && !c.clients) return "";  // nothing to count yet: no wall of zeros
   return `<div class="stats"><div class="stat"><b>${R.length}</b><span>${R.length === 1 ? "Site" : "Sites"}</span></div><div class="stat"><b>${c.readers}</b><span>People reading</span></div>
    <div class="stat"><b>${mins(time)}</b><span>Reading time</span></div><div class="stat"><b>${c.clients}</b><span>Client fits</span></div></div>`;
 }
+// The five verdict scores as small dot rows, so sites compare at a glance.
+const total = r => (r.scores || []).reduce((t, x) => t + (+x.score || 0), 0) / Math.max(1, (r.scores || []).length);
+const scoreDots = r => (r.scores || []).length ? `<div class="sdots" aria-label="Scores">${r.scores.slice(0, 5).map(x => `<div title="${esc(x.label)}: ${+x.score}/5. ${esc(x.note || "")}"><span>${esc(x.label)}</span><i>${[1, 2, 3, 4, 5].map(k => `<b class="${k <= x.score ? (x.score >= 4 ? "g" : x.score === 3 ? "n" : x.score === 2 ? "a" : "r") : ""}"></b>`).join("")}</i></div>`).join("")}</div>` : "";
 function card(r) {
   const vw = r.views || [], fit = (r.picks || r.matches || []).length;
   return `<button class="card ${sel === r._i ? "sel" : ""}" data-i="${r._i}" style="--k:${Math.min(12, r._n || 0)}">
@@ -513,6 +519,7 @@ function card(r) {
    <div class="tx"><b>${esc(r.title)}</b><span class="loc">${esc(r.subtitle)}</span>
     ${r.headline ? `<span class="hl">${esc(r.headline)}</span>` : ""}
     <div class="facts">${(r.facts || []).slice(0, 3).map(f => `<div><b>${esc(f.v)}</b><span>${esc(f.l)}</span></div>`).join("")}</div>
+    ${scoreDots(r)}
     <div class="ft"><span class="pill">${vw.length ? `${ic("eye")} ${vw.length}` : "Not opened yet"}</span>${fit ? `<span class="pill ok">${fit} client ${fit === 1 ? "fit" : "fits"}</span>` : ""}${r.checks === false ? `<span class="pill warn">Needs a check</span>` : ""}
     <span class="who">${vw.slice(0, 4).map(v => av(v.name)).join("")}</span></div></div></button>`;
 }
@@ -540,7 +547,8 @@ async function loadJobs() {
   } catch {}
 }
 async function startReport(f) {
-  const a = f.a.value.trim(), c = f.c.value.trim(), t = f.t.value; if (!a) { f.a.focus(); return; }
+  const a = f.a.value.trim(), c = f.c.value.trim(), t = f.t.value;
+  if (!a) { QNOTE = "Type an address or a parcel number, with the county and state."; const n = $("#qnote"); if (n) n.textContent = QNOTE; f.a.focus(); f.querySelector(".qa")?.animate([{transform: "translateX(0)"}, {transform: "translateX(-6px)"}, {transform: "translateX(6px)"}, {transform: "translateX(0)"}], {duration: 280}); return; }
   const id = "j" + Date.now().toString(36), job = {address: a.slice(0, 200), client: c.slice(0, 120), type: t, status: "sent", at: new Date().toISOString()};
   const txt = `Run a site report for ${job.address}, for ${t}.${job.client ? ` Client: ${job.client}.` : ""} Job ${id}.`;
   const btn = f.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Sending";
@@ -597,11 +605,12 @@ function mapFit(anim) {
   const st = $("#stage"); if (!st) return; const P = [...st.querySelectorAll(".pin")].map(p => [parseFloat(p.style.left) / 100, parseFloat(p.style.top) / 100]);
   if (!P.length) { MV.z = 1; MV.x = MV.y = 0; return mapApply(anim); }
   const xs = P.map(p => p[0]), ys = P.map(p => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
-  MV.z = Math.min(3, 1 / Math.max(w * 1.6, h * 1.8, 1 / 3)); const W = st.clientWidth, Hh = st.clientHeight;
+  MV.z = Math.min(2.5, 1 / Math.max(w * 1.6, h * 1.8, 1 / 2.5)); const W = st.clientWidth, Hh = st.clientHeight;
   MV.x = W / 2 - (Math.min(...xs) + w / 2) * W * MV.z; MV.y = Hh * .58 - (Math.min(...ys) + h / 2) * Hh * MV.z; mapApply(anim);
 }
 function mapWire() {
-  const st = $("#stage"); if (!st) return; mapFit(false);
+  const st = $("#stage"); if (!st) return; mapFit(false); requestAnimationFrame(() => mapFit(false));
+  st.querySelector("img.lt")?.addEventListener("load", () => mapFit(false), {once: true});
   const pts = new Map(); let last = null, moved = 0;
   st.addEventListener("wheel", e => { e.preventDefault(); const r = st.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * .0025), e.clientX - r.left, e.clientY - r.top); }, {passive: false});
   st.addEventListener("pointerdown", e => { if (e.target.closest(".zoom")) return; pts.set(e.pointerId, [e.clientX, e.clientY]); last = null; moved = 0; st.classList.add("drag"); });
