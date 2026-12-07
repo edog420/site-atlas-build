@@ -892,8 +892,9 @@ def schools(ctx):
     ms = ctx["maps"]
     ms.new("schools", "Schools", frame(c["lon"], c["lat"], 4.2), "light")
     ms.raster("schools", "Roads", BASES["transport"], opacity=0.55)
-    for s in out[:30]:
-        ms.add("schools", "point", [s["lon"], s["lat"]], style="school-pub" if s["type"] == "Public" else "school-pvt", label=s["name"] if s["miles"] < 4 else None)
+    # Label only the closest few: in a town, every school within 4 miles piles labels on top of each other.
+    for i, s in enumerate(out[:30]):
+        ms.add("schools", "point", [s["lon"], s["lat"]], style="school-pub" if s["type"] == "Public" else "school-pvt", label=s["name"] if i < 6 and s["miles"] < 4 else None)
     ms.legend("schools", "Public school", "school-pub"); ms.legend("schools", "Private school", "school-pvt")
     ms.add("schools", "point", [c["lon"], c["lat"]], style="site-pin", label="Site")
     data = {"schools": out[:25], "needs_ratings": not grades}
