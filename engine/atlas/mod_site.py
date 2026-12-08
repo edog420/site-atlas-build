@@ -652,6 +652,8 @@ def zoning(ctx):
     if not hits and not rings:  # no parcel outline and the address point fell between districts (usually in the street)
         best = None
         for z in reg.get("zoning", []):
+            if z.get("parcel_based"):  # one polygon per parcel: the nearest one is a neighbour's record, not this site's district
+                continue
             try:
                 ff = arc_query(z["url"], where=z.get("where", "1=1"), point=(c["lon"], c["lat"]), miles=120 / 5280, fields="*", geometry=True, count=20)
             except Exception:
@@ -768,7 +770,7 @@ def utilities(ctx):
                 if best is None or d < best[0]:
                     best = (d, g["attributes"].get(L.get("size_field", ""), None))
             out["lines"].append({"name": L["name"], "kind": "sewer" if kind == "sewer_lines" else "water", "count": len(feats),
-                                 "nearest_ft": round(best[0]) if best else None, "size_in": best[1] if best else None})
+                                 "nearest_ft": round(best[0]) if best else None, "size_in": (str(best[1]).strip().rstrip("\"' ").strip() or None) if best and best[1] is not None else None})
             if best:
                 nearest_ft.append(best[0])
         else:
@@ -905,8 +907,8 @@ def sales(ctx):
     if not sr:
         return R("partial", data={"needs_research": True}, note=reg.get("sales_note") or "No open sales layer is registered for this county. Claude finds land comps in research.")
     try:
-        where = "1=1"
-        if sr.get("months"):  # parcel layers that carry the last deed (SC): only recent, priced sales
+        where = (sr.get("where") or "1=1").replace("{since_year}", str(int(time.strftime("%Y")) - round(sr.get("months", 36) / 12)))
+        if sr.get("months") and not sr.get("where"):  # parcel layers that carry the last deed (SC): only recent, priced sales
             since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - sr["months"] * 30.4 * 86400))
             where = f"{sr['date']} >= DATE '{since}' AND {sr['price']} >= {sr.get('min_price', 20000)}"
         f = arc_query(sr["url"], point=(c["lon"], c["lat"]), miles=5.0, fields="*", geometry=True, count=2000, timeout=120, where=where)
@@ -932,6 +934,9 @@ def sales(ctx):
             continue
         d = a.get(sr["date"])
         date = time.strftime("%Y-%m-%d", time.gmtime(d / 1000)) if isinstance(d, (int, float)) else (str(d)[:10] if d else "")
+        mdy = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})$", date)
+        if mdy:  # text dates (Jefferson TN CAMA): 12/31/2024
+            date = f"{mdy[3]}-{int(mdy[1]):02d}-{int(mdy[2]):02d}"
         def _n(v):
             try:
                 return float(str(v).replace(",", "")) if v not in (None, "", " ") else None

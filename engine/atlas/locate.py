@@ -56,7 +56,7 @@ def _clean_pin(p: str) -> str:
 def _pin_forms(raw: str) -> list[str]:
     """The PIN as typed (dashes kept: NC OneMap stores 8615-25-6364, P121-27), then with separators stripped."""
     typed = re.sub(r"[^0-9A-Za-z.\-]", "", raw.strip()).upper().replace("'", "")
-    out = [typed, _clean_pin(raw).upper()]
+    out = [typed, _clean_pin(raw).upper(), raw.strip().upper().replace("'", "")]  # last: TN GISLINK keeps its spaces ("045023E E 01500")
     return list(dict.fromkeys(f for f in out if f))
 
 
@@ -77,6 +77,8 @@ def _tn_where(raw: str) -> str | None:
         return None
     rest = t[:-1]
     gp = rest.pop() if rest and re.fullmatch(r"[A-Z]", rest[-1]) else None
+    if rest and re.fullmatch(r"\d{6}[A-Z]?", rest[-1]):  # GISLINK leads with the county number: 045 + 023E
+        rest[-1] = rest[-1][3:]
     cmap = rest[-1] if rest and re.fullmatch(r"\d{3}[A-Z]?", rest[-1]) else None
     if not cmap:
         return None
@@ -199,9 +201,9 @@ def _addr_key(a: str) -> tuple[str, str] | None:
     a = (a or "").upper()
     m = re.match(r"\s*(\d+)\s+(?:(?:N|S|E|W|NE|NW|SE|SW|NORTH|SOUTH|EAST|WEST)\.?\s+)?([A-Z0-9]+)", a)
     if m:
-        return (m[1], m[2])
+        return (m[1].lstrip("0") or "0", m[2])  # McDowell pads house numbers: "000136 LOGAN  ST"
     m = re.match(r"\s*(?:(?:N|S|E|W|NE|NW|SE|SW)\.?\s+)?([A-Z][A-Z0-9]*)\b.*?\s(\d+)\s*$", a)  # TN style: "MAIN ST W 104"
-    return (m[2], m[1]) if m else None
+    return (m[2].lstrip("0") or "0", m[1]) if m else None
 
 
 def parcel_near(lon: float, lat: float, st: str, county: str, address: str, feet: int = 250) -> dict | None:
