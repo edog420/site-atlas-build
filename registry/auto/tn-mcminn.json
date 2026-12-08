@@ -9,10 +9,38 @@
  },
  "zoning": [
   {
+   "name": "Charleston Zoning",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Charleston_Zoning_21926/FeatureServer/0",
+   "field": "ZONING",
+   "as_of": "2026-03",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
    "name": "Niota Zoning",
    "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Niota_Zoning_6102026/FeatureServer/0",
    "field": "Zone_Curre",
    "as_of": "2026-06",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Etowah Zoning",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Etowah_Zoning_05262023/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2023-05",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Englewood Zoning",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Englewood_Zoning_12082021/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2021-12",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None')",
    "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }

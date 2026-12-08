@@ -9,10 +9,20 @@
  },
  "zoning": [
   {
-   "name": "Erwin Zoning November",
+   "name": "Unicoi Zoning July",
+   "url": "https://services3.arcgis.com/duOXQT76rrwCBokY/arcgis/rest/services/July_2017_Unicoi_Zoning/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2022-09",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Erwin November Zoning",
    "url": "https://services3.arcgis.com/duOXQT76rrwCBokY/arcgis/rest/services/Erwin_Zoning_November_2017/FeatureServer/0",
    "field": "Zone_Curre",
    "as_of": "2026-01",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None')",
    "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }

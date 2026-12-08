@@ -9,10 +9,20 @@
  },
  "zoning": [
   {
-   "name": "Murphy Zoning",
+   "name": "Andrews NCZoning",
+   "url": "https://services5.arcgis.com/UmQCfTNQbyTzAV5N/arcgis/rest/services/AndrewsNCZoning/FeatureServer/0",
+   "field": "ZoneType",
+   "as_of": "2026-01",
+   "where": "ZoneType IS NOT NULL AND ZoneType NOT IN ('', ' ', 'None')",
+   "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Murphy NCZoning",
    "url": "https://services5.arcgis.com/UmQCfTNQbyTzAV5N/arcgis/rest/services/MurphyNCZoning/FeatureServer/0",
    "field": "ZoneType",
    "as_of": "2026-01",
+   "where": "ZoneType IS NOT NULL AND ZoneType NOT IN ('', ' ', 'None')",
    "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }

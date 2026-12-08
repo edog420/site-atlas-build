@@ -9,10 +9,29 @@
  },
  "zoning": [
   {
-   "name": "Rogersville Zoning December",
+   "name": "June Bulls Gap Zoning",
+   "url": "https://services3.arcgis.com/duOXQT76rrwCBokY/arcgis/rest/services/June_2017_BullsGap_Zoning/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2025-09",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "April2017 CH Zoning",
+   "url": "https://services3.arcgis.com/duOXQT76rrwCBokY/arcgis/rest/services/Church_Hill_April_2017_Zoning/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2023-02",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Rogersville Dec Zoning",
    "url": "https://services3.arcgis.com/duOXQT76rrwCBokY/arcgis/rest/services/Rogersville_Zoning_December_2017/FeatureServer/0",
    "field": "Zone_Curre",
    "as_of": "2026-03",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None')",
    "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }

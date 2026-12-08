@@ -9,18 +9,74 @@
  },
  "zoning": [
   {
+   "name": "Rutherford College Zoning",
+   "url": "https://services3.arcgis.com/axQ4OCSpcxALIQsV/arcgis/rest/services/Municipal_Zoning_FS/FeatureServer/76",
+   "field": "ZONE_ID",
+   "as_of": "2023-10",
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Glen Alpine Zoning",
+   "url": "https://services3.arcgis.com/axQ4OCSpcxALIQsV/arcgis/rest/services/Municipal_Zoning_FS/FeatureServer/72",
+   "field": "ZONE_ID",
+   "as_of": "2023-10",
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Morganton Zoning",
+   "url": "https://services3.arcgis.com/axQ4OCSpcxALIQsV/arcgis/rest/services/Municipal_Zoning_FS/FeatureServer/75",
+   "field": "Base_Distr",
+   "as_of": "2023-10",
+   "where": "Base_Distr IS NOT NULL AND Base_Distr NOT IN ('', ' ', 'None')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Valdese Zoning",
+   "url": "https://services3.arcgis.com/axQ4OCSpcxALIQsV/arcgis/rest/services/Municipal_Zoning_FS/FeatureServer/77",
+   "field": "ZONE_ID",
+   "as_of": "2023-10",
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
    "name": "Zoning (Burke County area)",
    "url": "https://gis.burkenc.org/arcgis/rest/services/BurkeMapMetricsSP/MapServer/23",
    "field": "ZONING",
    "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None')",
    "caveat": "Found automatically from gis.burkenc.org; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },
   {
-   "name": "Municipal Zoning (Burke County area)",
+   "name": "Hildebran Zoning",
+   "url": "https://services3.arcgis.com/axQ4OCSpcxALIQsV/arcgis/rest/services/Municipal_Zoning_FS/FeatureServer/74",
+   "field": "ZONE_ID",
+   "as_of": "2023-10",
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Connelly Springs Zoning",
+   "url": "https://services3.arcgis.com/axQ4OCSpcxALIQsV/arcgis/rest/services/Municipal_Zoning_FS/FeatureServer/70",
+   "field": "ZONE_ID",
+   "as_of": "2023-10",
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Drexel Zoning",
    "url": "https://services3.arcgis.com/axQ4OCSpcxALIQsV/arcgis/rest/services/Municipal_Zoning_FS/FeatureServer/71",
    "field": "ZONE_ID",
    "as_of": "2023-10",
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None')",
    "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }
@@ -64,14 +120,10 @@
  "hydrants": [
   {
    "name": "Water Hydrants (gis.burkenc.org)",
-   "url": "https://gis.burkenc.org/arcgis/rest/services/Burke_General_Services_EDITS/MapServer/7",
+   "url": "https://gis.burkenc.org/arcgis/rest/services/Burke_General_Services_EDITS/FeatureServer/7",
    "auto": true
   }
  ],
- "municipal": {
-  "url": "https://gis.burkenc.org/arcgis/rest/services/BurkeMapMetricsSP/MapServer/20",
-  "field": "NAME"
- },
  "parcels": {
   "url": "https://services1.arcgis.com/HFXT3ZVvUhhNGNnw/arcgis/rest/services/parcel_pwa/FeatureServer/0",
   "source": "Burke County parcels (found automatically, services1.arcgis.com)",
@@ -84,5 +136,9 @@
    "sale_date": "DEED_DATE"
   },
   "auto": true
+ },
+ "municipal": {
+  "url": "https://gis.burkenc.org/arcgis/rest/services/BurkeMapMetricsSP/MapServer/20",
+  "field": "NAME"
  }
 }

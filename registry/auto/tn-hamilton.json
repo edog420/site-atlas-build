@@ -9,10 +9,20 @@
  },
  "zoning": [
   {
-   "name": "existing zoning (Hamilton County area)",
+   "name": "existing zoning red bank",
    "url": "https://services9.arcgis.com/b7VbpZSIoQ7S1Sl6/arcgis/rest/services/existing_zoning/FeatureServer/9",
    "field": "ZONE",
    "as_of": "2026-09",
+   "where": "ZONE IS NOT NULL AND ZONE NOT IN ('', ' ', 'None')",
+   "caveat": "Found automatically from services9.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "zoning (Hamilton County area)",
+   "url": "https://services9.arcgis.com/b7VbpZSIoQ7S1Sl6/arcgis/rest/services/2014_zoning/FeatureServer/2",
+   "field": "ZONE",
+   "as_of": "2025-03",
+   "where": "ZONE IS NOT NULL AND ZONE NOT IN ('', ' ', 'None')",
    "caveat": "Found automatically from services9.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }

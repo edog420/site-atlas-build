@@ -9,18 +9,38 @@
  },
  "zoning": [
   {
-   "name": "KM Zoning",
-   "url": "https://services6.arcgis.com/2mzSgEVuNJwBvEDM/arcgis/rest/services/KM_Zoning/FeatureServer/58",
+   "name": "ZONING DISTRCTS",
+   "url": "https://services6.arcgis.com/2mzSgEVuNJwBvEDM/arcgis/rest/services/ZONING_DISTRCTS/FeatureServer/0",
    "field": "Zoning",
-   "as_of": "2026-12",
+   "as_of": "2021-08",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None')",
    "caveat": "Found automatically from services6.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },
   {
-   "name": "CC Zoning",
+   "name": "KM Zoning Master",
+   "url": "https://services6.arcgis.com/2mzSgEVuNJwBvEDM/arcgis/rest/services/KM_Zoning/FeatureServer/58",
+   "field": "Zoning",
+   "as_of": "2026-12",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None')",
+   "caveat": "Found automatically from services6.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Kings Mountain Zoning",
+   "url": "https://services5.arcgis.com/e0FcENYfYZslNJVM/arcgis/rest/services/CC_Zoning/FeatureServer/0",
+   "field": "ZoneType_Code",
+   "as_of": "2024-08",
+   "where": "ZoneType_Code IS NOT NULL AND ZoneType_Code NOT IN ('', ' ', 'None')",
+   "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "County Zoning",
    "url": "https://services5.arcgis.com/e0FcENYfYZslNJVM/arcgis/rest/services/CC_Zoning/FeatureServer/1",
    "field": "ZoneType",
    "as_of": "2024-08",
+   "where": "ZoneType IS NOT NULL AND ZoneType NOT IN ('', ' ', 'None')",
    "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }

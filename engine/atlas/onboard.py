@@ -129,7 +129,7 @@ def _classify(lyr: dict) -> tuple[str, dict] | None:
     if not fields:
         return None
     if geom == "esriGeometryPolygon" and re.search(r"zoning|zone ?dist|^zones?$|_zoning|zoning_", name, re.I) and not SKIP_NAME.search(name):
-        fld = _pick(fields, r"zone_?code", r"zoning", r"zone_?class", r"zon_?code", r"zone", r"zone_?id", r"zone1", r"zoning_?code", r"district", r"dist", r"(?!.*(objectid|_fid|globalid)).*zon(e|ing)(?!.*(objectid|_fid|globalid)).*")
+        fld = _pick(fields, r"base_?distr(ict)?", r"zone_?code", r"zoning", r"zone_?class", r"zon_?code", r"zone", r"zone_?id", r"zone1", r"zoning_?code", r"district", r"dist", r"(?!.*(objectid|_fid|globalid)).*zon(e|ing)(?!.*(objectid|_fid|globalid)).*")
         return ("zoning", {"field": fld}) if fld else None
     price = _pick(fields, r"sale_?price", r"saleprice", r"price", r"sapric", r"sale_?amt", r"sale_?amount", r"consideration")
     date = _pick(fields, r"sale_?date", r"saledt", r"saledate", r"deed_?date", r"sale_?dt", r"transfer_?date")
@@ -209,7 +209,7 @@ def _check(kind: str, lyr: dict, env: list, rings: list) -> dict | None:
         except FetchError:
             return None
         vals = [str(x["attributes"].get(lyr["_meta"]["field"]) or "").strip() for x in f]
-        vals = [v for v in vals if v]
+        vals = [v for v in vals if v and v.lower() not in ("none", "null")]
         if len(vals) < max(3, len(f) // 2) or sum(len(v) for v in vals) / len(vals) > 18:
             return None
     return {"count": n, "as_of": time.strftime("%Y-%m", time.gmtime(edit)) if edit else None, "title": meta.get("name")}
@@ -278,14 +278,19 @@ def discover(st: str, county: str, *, budget: float = 150, log=lambda *_: None) 
     for lyr, ok in found.get("zoning", []):
         if SKIP_NAME.search(services.get(lyr["_svc"]) or ""):  # e.g. a water utility's pressure "Zones"
             continue
-        k = org(lyr["_url"])
+        # one layer per publisher and town: the newest edition (a county may publish every town's zoning in one service)
+        k = org(lyr["_url"]) + "|" + re.sub(r"[^a-z]|zoning|districts?|official|current|existing|map|fs|wfl", "", (lyr.get("name") or "").lower())
         if any(v[0]["_url"] == lyr["_url"] or (v[0].get("name"), v[1]["count"]) == (lyr.get("name"), ok["count"]) for v in newest.values()):
             continue
         if k not in newest or (ok["as_of"] or "") > (newest[k][1]["as_of"] or ""):
             newest[k] = (lyr, ok)
-    for lyr, ok in sorted(newest.values(), key=lambda x: x[1]["count"])[:6]:
+    for lyr, ok in sorted(newest.values(), key=lambda x: x[1]["count"])[:10]:
         title = services.get(lyr["_svc"]) or ""
-        reg["zoning"].append({"name": _label(title if re.search(r"zon", title, re.I) else (title + " " + lyr.get("name", "")).strip() or ok["title"], reg["county"]), "url": lyr["_url"], "field": lyr["_meta"]["field"], "as_of": ok["as_of"],
+        own = _nice(lyr.get("name", ""))
+        place = re.sub(r"(?i)zoning|districts?|official|current|existing|map|\s+", "", own)
+        nm = own if len(place) > 2 else (title if re.search(r"zon", title, re.I) else (title + " " + lyr.get("name", "")).strip() or ok["title"])
+        reg["zoning"].append({"name": _label(nm, reg["county"]), "url": lyr["_url"], "field": lyr["_meta"]["field"], "as_of": ok["as_of"],
+                              "where": f"{lyr['_meta']['field']} IS NOT NULL AND {lyr['_meta']['field']} NOT IN ('', ' ', 'None')",
                               "caveat": cav.format(src=host(lyr["_url"])), "auto": True})
     if found.get("sales"):
         lyr, ok = max(found["sales"], key=lambda x: (x[1]["as_of"] or "", x[1]["count"]))
