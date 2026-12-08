@@ -581,7 +581,7 @@ function chrome() {
   $("#upd").textContent = H.updated ? "Updated " + ago(H.updated) : "";
   $("#bart").textContent = VIEWS.find(x => x[0] === view)[1];
   $("#tools").innerHTML = (view === "sites" ? `<select class="sort" id="sort" aria-label="Sort">${[["new", "Newest"], ["score", "Best score"], ["read", "Most read"], ["acres", "Largest"], ["name", "Name"]].map(([v, l]) => `<option value="${v}" ${sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>
-    <div class="seg" role="group" aria-label="Layout"><button data-layout="grid" class="${layout === "grid" ? "on" : ""}" aria-label="Grid">${ic("grid")}</button><button data-layout="list" class="${layout === "list" ? "on" : ""}" aria-label="List">${ic("list")}</button></div>` : "") + `<button class="addb" data-new aria-label="New report" title="New report">${ic("plus")}</button>`;
+    <div class="seg" role="group" aria-label="Layout"><button data-layout="grid" class="${layout === "grid" ? "on" : ""}" aria-label="Grid">${ic("grid")}</button><button data-layout="list" class="${layout === "list" ? "on" : ""}" aria-label="List">${ic("list")}</button></div>` : "");
 }
 let hlPos = {};
 function moveHL() {
