@@ -794,7 +794,7 @@ def utilities(ctx):
         near = [] if ws else arc_query(CWS_AREAS, point=(c["lon"], c["lat"]), miles=2, count=5, ttl=30 * 86400, timeout=60,
                                        fields="PWSID,PWS_Name,Population_Served_Count,Service_Connections_Count,Data_Provider_Type,Model_Method,Detailed_Facility_Report")
         def _ws(a, inside):
-            nm = re.sub(r"\s*\(\d+\)$", "", a.get("PWS_Name") or "").strip()
+            nm = re.sub(r"\s*\([A-Za-z]{0,2}\d+\)$", "", a.get("PWS_Name") or "").strip()
             m = re.match(r"^(.*?),\s*(TOWN|CITY|VILLAGE|COUNTY) OF$", nm, re.I)
             nm = f"{m.group(2)} of {m.group(1)}" if m else nm
             nm = re.sub(r"\b(Of|And|The)\b", lambda x: x.group(0).lower(), nm.title())
