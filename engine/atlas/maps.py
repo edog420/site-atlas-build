@@ -103,26 +103,35 @@ class MapSet:
             lg.append({"l": label, "s": style})
 
 
+def outline_image(out_dir: str, spec: dict, rings: list, width: int = 5):
+    """The site map's aerial (PIL image) with the parcel drawn in, or None."""
+    from PIL import Image, ImageDraw
+    from .core import merc
+    base = next((l for l in spec.get("layers", []) if l.get("base")), None)
+    if not base or not os.path.exists(os.path.join(out_dir, base["file"])):
+        return None
+    im = Image.open(os.path.join(out_dir, base["file"])).convert("RGB")
+    W, H = im.size
+    x0, y0, x1, y1 = spec["bbox"]
+    dr = ImageDraw.Draw(im, "RGBA")
+    for r in rings or []:
+        pts = []
+        for lon, lat in r:
+            x, y = merc(lon, lat)
+            pts.append(((x - x0) / (x1 - x0) * W, (y1 - y) / (y1 - y0) * H))
+        if len(pts) > 2:
+            dr.polygon(pts, fill=(255, 214, 10, 28))
+            dr.line(pts + [pts[0]], fill=(255, 214, 10, 255), width=width, joint="curve")
+    return im
+
+
 def make_thumb(out_dir: str, spec: dict, rings: list, path: str = "thumb.jpg") -> str | None:
     """A 1200×630 link-preview picture: the site map's aerial with the parcel drawn in."""
     try:
-        from PIL import Image, ImageDraw
-        from .core import merc
-        base = next((l for l in spec["layers"] if l.get("base")), None)
-        if not base:
+        im = outline_image(out_dir, spec, rings)
+        if im is None:
             return None
-        im = Image.open(os.path.join(out_dir, base["file"])).convert("RGB")
         W, H = im.size
-        x0, y0, x1, y1 = spec["bbox"]
-        dr = ImageDraw.Draw(im, "RGBA")
-        for r in rings or []:
-            pts = []
-            for lon, lat in r:
-                x, y = merc(lon, lat)
-                pts.append(((x - x0) / (x1 - x0) * W, (y1 - y) / (y1 - y0) * H))
-            if len(pts) > 2:
-                dr.polygon(pts, fill=(255, 214, 10, 28))
-                dr.line(pts + [pts[0]], fill=(255, 214, 10, 255), width=5, joint="curve")
         tw, th = 1200, 630
         s = max(tw / W, th / H)
         im = im.resize((round(W * s), round(H * s)))

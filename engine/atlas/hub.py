@@ -68,7 +68,13 @@ def add(dirp: str, url: str | None, slug: str | None = None):
         os.makedirs(os.path.join(HUB, "thumbs"), exist_ok=True)
         try:
             from PIL import Image
-            im = Image.open(src).convert("RGB")
+            from .maps import outline_image
+            spec = (rep.get("maps") or {}).get("site")
+            im = None
+            if spec:
+                w = Image.open(src).size[0]
+                im = outline_image(dirp, spec, rep["site"].get("rings"), width=max(3, round(w / 240)))
+            im = im or Image.open(src).convert("RGB")
             im.thumbnail((720, 480))
             im.save(os.path.join(HUB, "thumbs", f"{rid}.jpg"), "JPEG", quality=80)
         except Exception:
