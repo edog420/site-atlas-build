@@ -182,7 +182,7 @@ def run(args) -> str:
         "sections": {m: results[m] for m in mods if m in results},
         "research": research,
         "maps": ctx["maps"].maps,
-        "registry": {"county_known": bool(ctx["reg"]), "county": site["county"], "state": site["state"]},
+        "registry": {"county_known": bool(ctx["reg"]) and not ctx["reg"].get("auto"), "auto": ctx["reg"].get("auto"), "county": site["county"], "state": site["state"]},
     }
     if "site" in ctx["maps"].maps:
         make_thumb(out, ctx["maps"].maps["site"], site.get("rings"))
@@ -315,6 +315,8 @@ def main(argv=None):
     ed.add_argument("--custom", help="the working report's custom/report db doc, saved as JSON")
     ed.add_argument("--name", help="folder name under editions/ (default: from the client name)")
     ed.add_argument("--pdf", action="store_true", help="also render report.pdf from the locked layout")
+    ob = sub.add_parser("onboard", help="find a new county's open GIS layers (zoning, sales, utilities) and write registry/auto/<st>-<county>.json")
+    ob.add_argument("--county", required=True); ob.add_argument("--state", required=True); ob.add_argument("--budget", type=float, default=150)
     dr = sub.add_parser("doctor", help="check this project's setup: Python, packages, keys, network access")
     dr.add_argument("--quick", action="store_true", help="skip the network test")
     br = sub.add_parser("brand", help="set the firm branding every open report and the hub follow live (hub/brand.json)")
@@ -337,6 +339,12 @@ def main(argv=None):
     for f in (getattr(a, "file", None), getattr(a, "obs", None)):
         if f and f != "live" and not os.path.exists(f):
             raise SystemExit(f"atlas {a.cmd}: file not found: {f}")
+    if a.cmd == "onboard":
+        from .locate import REG_DIR
+        from .onboard import onboard
+        reg, path = onboard(a.state.upper(), a.county, REG_DIR, budget=a.budget)
+        print(f"Wrote {path}" if reg else "County not found.")
+        return 0 if reg else 1
     if a.cmd == "doctor":
         from .doctor import main as doctor_main
         sys.exit(doctor_main(["--quick"] if a.quick else []))

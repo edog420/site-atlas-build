@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import re
 import time
 
@@ -35,7 +36,20 @@ def load_county(st: str, county: str) -> dict:
     if os.path.exists(p):
         with open(p) as f:
             return json.load(f)
-    return {}
+    # No hand-made registry: use (or build) an automatic one. Rebuilt after 60 days; ATLAS_NO_ONBOARD=1 turns this off.
+    auto = os.path.join(REG_DIR, "auto", name)
+    if os.path.exists(auto) and os.path.getmtime(auto) > time.time() - 60 * 86400:
+        with open(auto) as f:
+            return json.load(f)
+    if os.environ.get("ATLAS_NO_ONBOARD") or st.upper() not in supported_states():
+        return {}
+    from .onboard import onboard
+    try:
+        reg, _ = onboard(st, county, REG_DIR, log=lambda m: print(m, file=sys.stderr))
+    except Exception as e:  # discovery must never stop a report
+        print(f"Automatic county setup failed ({e}); continuing with statewide data.", file=sys.stderr)
+        return {}
+    return reg
 
 
 def tidy(s):

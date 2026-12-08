@@ -1,0 +1,35 @@
+{
+ "county": "Oconee",
+ "state": "SC",
+ "fips": "45073",
+ "auto": {
+  "generated": "2026-12-08",
+  "services_checked": 104,
+  "layers_checked": 249
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [
+  {
+   "name": "WalhallaGravity 092420 (WaterWalhallaData June2025  WFL1)",
+   "url": "https://services3.arcgis.com/1ttwkTr24vz3npzH/arcgis/rest/services/WaterWalhallaData_June2025__WFL1/FeatureServer/6",
+   "auto": true,
+   "size_field": "Diameter"
+  },
+  {
+   "name": "Gravity notSurveyed (WaterWalhallaData June2025  WFL1)",
+   "url": "https://services3.arcgis.com/1ttwkTr24vz3npzH/arcgis/rest/services/WaterWalhallaData_June2025__WFL1/FeatureServer/5",
+   "auto": true
+  }
+ ],
+ "water_lines": [
+  {
+   "name": "Walhalla WaterLines (WaterWalhallaData June2025  WFL1)",
+   "url": "https://services3.arcgis.com/1ttwkTr24vz3npzH/arcgis/rest/services/WaterWalhallaData_June2025__WFL1/FeatureServer/0",
+   "auto": true
+  }
+ ],
+ "manholes": [],
+ "hydrants": []
+}

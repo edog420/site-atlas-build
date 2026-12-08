@@ -830,7 +830,7 @@ def utilities(ctx):
                                        fields="PWSID,PWS_Name,Population_Served_Count,Service_Connections_Count,Data_Provider_Type,Model_Method,Detailed_Facility_Report")
         def _ws(a, inside):
             nm = re.sub(r"\s*\([A-Za-z]{0,2}\d+\)$", "", a.get("PWS_Name") or "").strip()
-            m = re.match(r"^(.*?),\s*(TOWN|CITY|VILLAGE|COUNTY) OF$", nm, re.I)
+            m = re.match(r"^(.*?),?\s+(TOWN|CITY|VILLAGE|COUNTY) OF$", nm, re.I)  # "Seneca, City Of" and "Seneca City Of"
             nm = f"{m.group(2)} of {m.group(1)}" if m else nm
             nm = re.sub(r"\b(Of|And|The)\b", lambda x: x.group(0).lower(), nm.title())
             nm = re.sub(r"\b(Kub|Bgwc|Llc|Usa|Ud|Wsa|Psd)\b", lambda x: x.group(0).upper(), nm)

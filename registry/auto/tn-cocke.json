@@ -1,0 +1,28 @@
+{
+ "county": "Cocke",
+ "state": "TN",
+ "fips": "47029",
+ "auto": {
+  "generated": "2026-12-08",
+  "services_checked": 54,
+  "layers_checked": 144
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [
+  {
+   "name": "CockeCo Hydrants Projected (Cocke County CWPP Wildfire Resource Map WFL1)",
+   "url": "https://services6.arcgis.com/QEyiCvfuRZ3ukz4g/arcgis/rest/services/Cocke_County_CWPP_Wildfire_Resource_Map_WFL1/FeatureServer/7",
+   "auto": true
+  },
+  {
+   "name": "CockeCo Hydrants Projected (Cocke County CWPP Response Resource Map WFL1)",
+   "url": "https://services6.arcgis.com/QEyiCvfuRZ3ukz4g/arcgis/rest/services/Cocke_County_CWPP_Response_Resource_Map_WFL1/FeatureServer/7",
+   "auto": true
+  }
+ ]
+}
