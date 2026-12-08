@@ -239,6 +239,9 @@ def counties_near(sub: dict, miles: float) -> list[tuple[str, str]]:
         return [(sub["state"], sub["county"])]
 
 
+BAD_INSTRUMENTS = {"QCD", "DCL", "DTH", "CRD", "TRD", "ADJ", "PLT", "EAD", "WLL", "CMD", "ESM", "EST"}  # deeds that are not open-market sales
+
+
 def sales_for_county(state: str, county: str, sub: dict, miles: float, months: int) -> tuple[list[dict], dict | None]:
     """Recorded sales from the county's open layer, normalized. Uses registry 'comps_sales' (preferred) or 'sales'."""
     reg = _registry(state, county)
@@ -386,7 +389,7 @@ def land_comps(sub: dict, miles: float, months: int, counties, hpi, obs: dict) -
     land = [r for r in rows if r["vacant"] and (r["acres"] or 0) >= 0.5]
     excluded = []
     # 1. deed screen: assessor flags and non-warranty deeds
-    bad_inst = {"QCD", "DCL", "DTH", "CRD", "TRD", "ADJ", "PLT", "EAD", "WLL", "CMD", "ESM", "EST"}
+    bad_inst = BAD_INSTRUMENTS
     keep = []
     for r in land:
         if r["qual_flag"]:

@@ -865,6 +865,8 @@ def sales(ctx):
     reg = ctx["reg"]
     sr = reg.get("sales")
     c = ctx["site"]["center"]
+    if not sr and reg.get("comps_sales"):
+        return _sales_from_comps(ctx)
     if not sr:
         return R("partial", data={"needs_research": True}, note="No open sales layer is registered for this county. Claude finds land comps in research.")
     try:
@@ -907,6 +909,36 @@ def sales(ctx):
         rows.append({"price": price, "date": date, "acres": round(ac, 2) if ac else None, "address": addr.title() if addr.isupper() else addr,
                      "type": a.get(sr.get("type", "")), "year_built": int(yb) if yb and yb > 1700 else None, "improved": bool(yb), "sqft": _n(a.get(sr.get("size", ""))) or None,
                      "miles": round(hav_mi(c["lat"], c["lon"], lat, lon), 2), "lon": round(lon, 6), "lat": round(lat, 6)})
+    return _sales_summary(ctx, rows, sr["url"])
+
+
+def _sales_from_comps(ctx):
+    """Counties whose deed layer is set up for comps only (e.g. NC excise stamps): the same recorded sales, 3 years, 5 miles."""
+    from . import comps
+    c = ctx["site"]["center"]
+    reg = ctx["reg"]
+    try:
+        raw, _src = comps.sales_for_county(ctx["site"]["state"], ctx["site"]["county"], {"lon": c["lon"], "lat": c["lat"]}, 5.0, 36)
+    except Exception as e:
+        return R("error", note=str(e))
+    rows = []
+    for r in raw:
+        if not r.get("price") or r["price"] < 20000 or r.get("qual_flag") or r.get("instrument", "").upper() in comps.BAD_INSTRUMENTS:
+            continue  # flagged (non-arm's-length) and quitclaim deeds left out
+        improved = r.get("vacant") is False or bool(r.get("year_built"))
+        rows.append({"price": r["price"], "date": r["date"].isoformat(), "acres": round(r["acres"], 2) if r.get("acres") else None, "address": r.get("address"),
+                     "type": None, "year_built": r.get("year_built"), "improved": improved, "sqft": r.get("sqft"),
+                     "miles": r["miles"], "lon": r["lon"], "lat": r["lat"], "price_source": r.get("price_source") or None})
+    if not rows:
+        return R("partial", data={"needs_research": True}, note="No recorded sales found within 5 miles in the county deed layer. Claude finds land comps in research.")
+    out = _sales_summary(ctx, rows, reg["comps_sales"]["url"])
+    if reg["comps_sales"].get("note"):
+        out["note"] = ((out.get("note") or "") + " " + reg["comps_sales"]["note"]).strip()
+    return out
+
+
+def _sales_summary(ctx, rows, url):
+    c, ms = ctx["site"]["center"], ctx["maps"]
     rows.sort(key=lambda r: r["date"], reverse=True)
     land = [r for r in rows if not r.get("improved") and (r.get("acres") or 0) >= 1]
     for r in land:
@@ -936,7 +968,7 @@ def sales(ctx):
                    "land_large_median_per_acre": med(r.get("per_acre") for r in large) if len(large) >= 3 else None,
                    "home_median": med(r["price"] for r in homes[:60]), "home_median_per_sqft": med(r.get("per_sqft") for r in homes[:60]),
                    "new_home_median": med(r["price"] for r in new_homes), "count": len(rows)},
-             sources=[S(f"{ctx['site']['county']} County recorded sales", sr["url"])])
+             sources=[S(f"{ctx['site']['county']} County recorded sales", url)])
 
 
 # ---------------------------------------------------------------- water supply watershed (NC DWR)
