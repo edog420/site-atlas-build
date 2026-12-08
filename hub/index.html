@@ -334,28 +334,29 @@ body.desk .side button,body.desk .side input,body.desk .side label,body.desk .ba
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 /* quick start */
 .quick{margin:0 0 12px}
-.quick .qa{display:flex;align-items:center;gap:10px;height:56px;padding:0 8px 0 18px;border-radius:16px;background:var(--fill);transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.quick .qa{display:flex;align-items:center;gap:8px;height:44px;padding:0 6px 0 14px;border-radius:12px;background:var(--fill);transition:background .2s var(--ease),box-shadow .2s var(--ease)}
 .quick:focus-within .qa{background:var(--card);box-shadow:var(--lift),0 0 0 3px var(--accent-soft)}
-.quick .qa svg.i{color:var(--ink-3);flex:none;width:20px;height:20px}
-.quick .qa input{flex:1;min-width:0;font:inherit;font-size:19px;letter-spacing:-.01em;color:var(--ink);background:none;border:0;outline:none;padding:0}
+.quick .qa svg.i{color:var(--ink-3);flex:none;width:17px;height:17px}
+.quick .qa input{flex:1;min-width:0;font:inherit;font-size:15px;letter-spacing:-.01em;color:var(--ink);background:none;border:0;outline:none;padding:0}
 .quick .qa input::placeholder,.quick .qc::placeholder{color:var(--ink-3)}
 .quick .qsel{position:relative;display:inline-flex;flex:none}
-.quick select{field-sizing:content;max-width:170px;appearance:none;-webkit-appearance:none;height:36px;padding:0 30px 0 13px;border:0;border-radius:99px;font:inherit;font-size:14px;font-weight:500;color:var(--ink);background:light-dark(#fff,rgba(255,255,255,.12));box-shadow:0 .5px 2px light-dark(rgba(0,0,0,.14),transparent);cursor:pointer;outline:none}
+.quick select{field-sizing:content;max-width:160px;appearance:none;-webkit-appearance:none;height:28px;padding:0 26px 0 11px;border:0;border-radius:8px;font:inherit;font-size:13px;font-weight:500;color:var(--ink);background:light-dark(#fff,rgba(255,255,255,.12));box-shadow:0 .5px 2px light-dark(rgba(0,0,0,.14),transparent);cursor:pointer;outline:none}
 .quick select:focus-visible{box-shadow:0 0 0 2px var(--accent)}
-.quick .qsel::after{content:"";position:absolute;right:13px;top:50%;width:5px;height:5px;border-right:1.5px solid var(--ink-2);border-bottom:1.5px solid var(--ink-2);transform:translateY(-70%) rotate(45deg);pointer-events:none}
-.quick .qatt{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);cursor:pointer;transition:background .15s,color .15s}
+.quick .qsel::after{content:"";position:absolute;right:11px;top:50%;width:5px;height:5px;border-right:1.5px solid var(--ink-2);border-bottom:1.5px solid var(--ink-2);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.quick .qatt{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);cursor:pointer;transition:background .15s,color .15s}
 .quick .qatt:hover{background:var(--fill-2);color:var(--accent)}
 .quick .qatt input{display:none}
 .quick .qatt svg.i{color:inherit;width:19px;height:19px}
-.quick .go{flex:none;width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--accent-fill);color:#fff;cursor:pointer;transition:background .2s,color .2s,transform .15s}
-.quick .go svg{width:18px;height:18px}
+.quick .go{flex:none;width:32px;height:32px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--accent-fill);color:#fff;cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.quick .go svg{width:15px;height:15px}
 .quick .go:active{transform:scale(.94)}
 .quick:has(input[name=a]:placeholder-shown) .go{background:var(--fill-2);color:var(--ink-3)}
 .quick .go:disabled{opacity:.6}.quick .go.busy svg{animation:qspin 1s linear infinite}@keyframes qspin{to{transform:rotate(360deg)}}
 .quick.over .qa{box-shadow:0 0 0 3px var(--accent-soft);background:var(--accent-soft)}
 .quick.reading .qa{opacity:.55;pointer-events:none}
 .quick .qa input[name=a]{flex:2 1 0}
-.quick .qa .qc{flex:1 1 0;min-width:0;max-width:220px;height:28px;padding:0 0 0 14px;border:0;border-left:1px solid var(--hair);border-radius:0;font:inherit;font-size:16px;color:var(--ink);background:none;outline:none}
+.card .ft .seen{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--ink-3)}.card .ft .seen svg.i{width:15px;height:15px}
+.quick .qa .qc{flex:1 1 0;min-width:0;max-width:220px;height:22px;padding:0 0 0 12px;border:0;border-left:1px solid var(--hair);border-radius:0;font:inherit;font-size:15px;color:var(--ink);background:none;outline:none}
 .brandg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:900px){.brandg{grid-template-columns:1fr}}
 .fl{display:block;font-size:12px;color:var(--ink-2);margin:0 0 12px}.fl{font-size:13px;font-weight:500}.fl input{display:block;width:100%;height:var(--ctl);margin-top:6px;padding:0 12px;border-radius:10px;border:0;background:var(--fill-2);color:var(--ink);font:inherit;font-size:14px;font-weight:400;outline:none}.fl input:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .logo-row{display:flex;align-items:center;gap:10px}.logo-row img{height:40px;max-width:160px;object-fit:contain;border-radius:8px;background:#fff;padding:4px}
@@ -622,8 +623,7 @@ function card(r) {
    <div class="tx"><b>${esc(r.title)}</b><span class="loc">${esc(r.subtitle)}</span>
     ${r.headline ? `<span class="hl">${esc(r.headline)}</span>` : ""}
     <div class="facts">${(r.facts || []).slice(0, 3).map(f => `<div><b>${esc(f.v)}</b><span>${esc(f.l)}</span></div>`).join("")}</div>
-    ${scoreDots(r)}
-    <div class="ft"><span class="pill">${vw.length ? `${ic("eye")} ${vw.length}` : "Not opened yet"}</span>${fit ? `<span class="pill ok">${fit} client ${fit === 1 ? "fit" : "fits"}</span>` : ""}${r.checks === false ? `<span class="pill warn">Needs a check</span>` : ""}
+    <div class="ft"><span class="seen">${vw.length ? `${ic("eye")} ${vw.length} ${vw.length === 1 ? "reader" : "readers"}` : "Not opened yet"}</span>${fit ? `<span class="pill ok">${fit} client ${fit === 1 ? "fit" : "fits"}</span>` : ""}${r.checks === false ? `<span class="pill warn">Needs a check</span>` : ""}
     <span class="who">${vw.slice(0, 4).map(v => av(v.name)).join("")}</span></div></div></button>`;
 }
 const TYPES = ["multifamily", "townhomes", "single-family lots", "build-to-rent", "retail", "industrial", "office", "hospitality", "self-storage", "mixed use"];
@@ -754,7 +754,7 @@ async function syncReads(btn) {
 }
 function sites() {
   const R = reports();
-  const head = `<div class="head"><div><h1>All sites</h1><p class="lede">${H.reports.length ? "Every site you have run. Select one to see its story, who read it and which clients fit." : "Your site reports will live here."}</p></div></div>${msearch()}`;
+  const head = `<div class="head"><div><h1>All sites</h1><p class="lede">${H.reports.length ? `${fi(H.reports.length)} ${H.reports.length === 1 ? "site" : "sites"}` : "Your site reports will live here."}</p></div></div>${msearch()}`;
   if (!H.reports.length) return head + quickBar() + empty("pin", "No sites yet", "Start a report and it appears here with its aerial photo, readers and client fits.", "Run a site report for 5620 Old Haywood Rd, Mills River, Henderson County, NC, for multifamily.");
   if (!R.length) return head + empty("sites", "No matches", `Nothing matches “${esc(q)}”. Try a town, county or project type.`);
   const body = layout === "list"
