@@ -649,6 +649,28 @@ def zoning(ctx):
                      "caveat": z.get("caveat"), "as_of": z.get("as_of")})
         src.append(S(f"{z['name']} zoning", z["url"], z.get("as_of")))
         break  # first jurisdiction that covers the point governs
+    if not hits and not rings:  # no parcel outline and the address point fell between districts (usually in the street)
+        best = None
+        for z in reg.get("zoning", []):
+            try:
+                ff = arc_query(z["url"], where=z.get("where", "1=1"), point=(c["lon"], c["lat"]), miles=120 / 5280, fields="*", geometry=True, count=20)
+            except Exception:
+                continue
+            for g in ff:
+                a = g["attributes"]
+                fld = z.get("field") or next((k for k in a if k.upper() in ("ZONING", "ZONE", "ZONE_CODE", "CLASSIFICA", "DISTRICT", "DISTRICTS", "ZONINGCODE")), None)
+                code = str(a.get(fld) or "").strip() if fld else ""
+                if not code:
+                    continue
+                d = dist_to_rings_mi(c["lon"], c["lat"], arc_paths(g.get("geometry"))) * 5280
+                if best is None or d < best[0]:
+                    best = (d, z, code)
+        if best:
+            d, z, code = best
+            hits.append({"jurisdiction": z["name"], "code": code, "split": None, "ordinance": z.get("code"), "layer": z["url"], "as_of": z.get("as_of"),
+                         "near_ft": round(d), "caveat": f"No parcel outline was found, and the address point sits {round(d)} ft outside the nearest district "
+                         "(usually in the street). This is the closest district; confirm it against the parcel."})
+            src.append(S(f"{z['name']} zoning", z["url"], z.get("as_of")))
     overlays = []
     for o in reg.get("overlays", []):
         try:
@@ -691,7 +713,8 @@ def zoning(ctx):
     add_parcel(ms, "zoning", ctx)
     if not hits:
         return R("partial", data={"overlays": overlays, "needs_research": True},
-                 note="No open zoning layer is registered for this spot. Claude looks it up in the research step.", sources=src)
+                 note=" ".join(x for x in ("No open zoning layer covers this spot." if reg.get("zoning") else "No open zoning layer is registered for this spot.",
+                                           reg.get("zoning_note"), "Claude looks it up in the research step.") if x), sources=src)
     return R(data={"district": hits[0], "overlays": overlays}, sources=src)
 
 

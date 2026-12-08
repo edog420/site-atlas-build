@@ -1,0 +1,19 @@
+{
+ "county": "Pickens",
+ "state": "SC",
+ "fips": "45077",
+ "zoning": [
+  {
+   "name": "City of Easley",
+   "url": "https://services7.arcgis.com/xWLt4FVDOKzkUzCP/arcgis/rest/services/CityofEasley_Zoning/FeatureServer/2",
+   "field": "ZONE",
+   "as_of": "2026-07",
+   "note": "City of Easley zoning by parcel; some records carry setbacks."
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}
