@@ -1,0 +1,92 @@
+{
+ "county": "Anderson",
+ "state": "TN",
+ "fips": "47001",
+ "auto": {
+  "generated": "2026-12-08",
+  "services_checked": 135,
+  "layers_checked": 258
+ },
+ "zoning": [
+  {
+   "name": "Anderson PSALayers Zoning",
+   "url": "https://services8.arcgis.com/vL7QLF4BNi1wukPE/arcgis/rest/services/AndersonTN_PSALayers/FeatureServer/3",
+   "field": "DISTRICT",
+   "as_of": "2023-05",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [
+  {
+   "name": "Sewer Gravity Main (Oliver Springs 2023 WFL1)",
+   "url": "https://services3.arcgis.com/B1gNDBcfj2W0IO7D/arcgis/rest/services/Oliver_Springs_2023_WFL1/FeatureServer/2",
+   "auto": true
+  },
+  {
+   "name": "Sewer (Rocky Top Construction and Rehabilitation Areas)",
+   "url": "https://services8.arcgis.com/FyfDioaRpWMzMHLt/arcgis/rest/services/Rocky_Top_Construction_and_Rehabilitation_Areas/FeatureServer/6",
+   "auto": true,
+   "size_field": "Diameter"
+  },
+  {
+   "name": "Sewer Lines (CCTV Mapping View Layer)",
+   "url": "https://services8.arcgis.com/FyfDioaRpWMzMHLt/arcgis/rest/services/CCTV_Mapping_View_Layer/FeatureServer/2",
+   "auto": true,
+   "size_field": "Diameter"
+  }
+ ],
+ "water_lines": [
+  {
+   "name": "Water Main (Oliver Springs 2023 WFL1)",
+   "url": "https://services3.arcgis.com/B1gNDBcfj2W0IO7D/arcgis/rest/services/Oliver_Springs_2023_WFL1/FeatureServer/16",
+   "auto": true,
+   "size_field": "Diameter"
+  },
+  {
+   "name": "Water Line (Norris Water)",
+   "url": "https://services8.arcgis.com/FyfDioaRpWMzMHLt/arcgis/rest/services/Norris_Water/FeatureServer/5",
+   "auto": true,
+   "size_field": "size"
+  }
+ ],
+ "manholes": [
+  {
+   "name": "Sewer Manhole (Oliver Springs 2023 WFL1)",
+   "url": "https://services3.arcgis.com/B1gNDBcfj2W0IO7D/arcgis/rest/services/Oliver_Springs_2023_WFL1/FeatureServer/0",
+   "auto": true
+  },
+  {
+   "name": "Manholes (Rocky Top Construction and Rehabilitation Areas)",
+   "url": "https://services8.arcgis.com/FyfDioaRpWMzMHLt/arcgis/rest/services/Rocky_Top_Construction_and_Rehabilitation_Areas/FeatureServer/4",
+   "auto": true
+  },
+  {
+   "name": "ssManhole (CCTV Mapping View Layer)",
+   "url": "https://services8.arcgis.com/FyfDioaRpWMzMHLt/arcgis/rest/services/CCTV_Mapping_View_Layer/FeatureServer/1",
+   "auto": true
+  }
+ ],
+ "hydrants": [
+  {
+   "name": "Water Fire Hydrant (Oliver Springs 2023 WFL1)",
+   "url": "https://services3.arcgis.com/B1gNDBcfj2W0IO7D/arcgis/rest/services/Oliver_Springs_2023_WFL1/FeatureServer/8",
+   "auto": true
+  },
+  {
+   "name": "Hydrant (Norris Water)",
+   "url": "https://services8.arcgis.com/FyfDioaRpWMzMHLt/arcgis/rest/services/Norris_Water/FeatureServer/2",
+   "auto": true
+  },
+  {
+   "name": "Water Hydrant Valve (Oliver Springs 2023 WFL1)",
+   "url": "https://services3.arcgis.com/B1gNDBcfj2W0IO7D/arcgis/rest/services/Oliver_Springs_2023_WFL1/FeatureServer/5",
+   "auto": true
+  }
+ ],
+ "municipal": {
+  "url": "https://services8.arcgis.com/vL7QLF4BNi1wukPE/arcgis/rest/services/DynBase/FeatureServer/1",
+  "field": "NAME"
+ }
+}

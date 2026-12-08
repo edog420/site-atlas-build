@@ -1,0 +1,27 @@
+{
+ "county": "Carter",
+ "state": "TN",
+ "fips": "47019",
+ "auto": {
+  "generated": "2026-12-08",
+  "services_checked": 151,
+  "layers_checked": 212
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [
+  {
+   "name": "Elizabethton Hydrants (Area Hydrants)",
+   "url": "https://gis.johnsoncitytn.org/pub/rest/services/WaterDistribution/Area_Hydrants/MapServer/4",
+   "auto": true
+  }
+ ],
+ "municipal": {
+  "url": "https://services2.arcgis.com/sFeLdas1ukfB6i8T/arcgis/rest/services/CityLimits_JohnsonCity_PublicView/FeatureServer/0",
+  "field": "NAME"
+ }
+}

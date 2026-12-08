@@ -1,0 +1,35 @@
+{
+ "county": "Macon",
+ "state": "NC",
+ "fips": "37113",
+ "auto": {
+  "generated": "2026-12-08",
+  "services_checked": 76,
+  "layers_checked": 493
+ },
+ "zoning": [
+  {
+   "name": "Town of Franklin Zoning",
+   "url": "https://gis.maconnc.org/arcgis/rest/services/AdditionalLayers/MapServer/24",
+   "field": "Zoning",
+   "as_of": null,
+   "caveat": "Found automatically from gis.maconnc.org; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [
+  {
+   "name": "Fire Hydrants (gis.maconnc.org)",
+   "url": "https://gis.maconnc.org/arcgis/rest/services/SearchableLayers/MapServer/16",
+   "auto": true
+  }
+ ],
+ "municipal": {
+  "url": "https://gis.maconnc.org/arcgis/rest/services/BaseMapHillshade/MapServer/2",
+  "field": "LABEL"
+ }
+}

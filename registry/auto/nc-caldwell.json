@@ -1,0 +1,44 @@
+{
+ "county": "Caldwell",
+ "state": "NC",
+ "fips": "37027",
+ "auto": {
+  "generated": "2026-12-08",
+  "services_checked": 180,
+  "layers_checked": 249
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [
+  {
+   "name": "Lenoir Sewer Lines (gis.caldwellcountync.org)",
+   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/Public_Access2/MapServer/4",
+   "auto": true,
+   "size_field": "Diameter"
+  },
+  {
+   "name": "Sewer Lines (gis.caldwellcountync.org)",
+   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/Public_Access/MapServer/43",
+   "auto": true
+  }
+ ],
+ "water_lines": [
+  {
+   "name": "Water Lines (gis.caldwellcountync.org)",
+   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/Public_Access2/MapServer/5",
+   "auto": true
+  },
+  {
+   "name": "Lenoir Water Lines (gis.caldwellcountync.org)",
+   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/Public_Access2/MapServer/3",
+   "auto": true
+  }
+ ],
+ "manholes": [],
+ "hydrants": [],
+ "municipal": {
+  "url": "https://gis.caldwellcountync.org/arcgis/rest/services/Public_Access2/MapServer/32",
+  "field": "CITY_NAME"
+ }
+}

@@ -23,7 +23,7 @@ AGOL = "https://www.arcgis.com/sharing/rest/search"
 STATES = {"NC": ("37", "North Carolina"), "SC": ("45", "South Carolina"), "TN": ("47", "Tennessee"), "GA": ("13", "Georgia"),
           "VA": ("51", "Virginia"), "KY": ("21", "Kentucky"), "AL": ("01", "Alabama"), "WV": ("54", "West Virginia")}
 STALE_YEARS = 6  # zoning or sales layers not edited in this long are skipped
-SKIP_NAME = re.compile(r"storm|drain|overlay|parking|snow|trash|garbage|hunt|school|flood|fire|request|case|change|histor|propos|future|draft|old|archive|"
+SKIP_NAME = re.compile(r"storm|drain|overlay|parking|rezon|ems|police|sheriff|asset|priority|water|sewer|snow|trash|garbage|hunt|school|flood|fire|request|case|change|histor|propos|future|draft|old|archive|"
                        r"vote|elect|census|test|buffer|notif|permit|complaint|survey|_form|fieldworker", re.I)
 
 
@@ -128,7 +128,7 @@ def _classify(lyr: dict) -> tuple[str, dict] | None:
     fields = [f["name"] for f in lyr.get("fields") or []]
     if not fields:
         return None
-    if geom == "esriGeometryPolygon" and re.search(r"zon", name, re.I) and not SKIP_NAME.search(name):
+    if geom == "esriGeometryPolygon" and re.search(r"zoning|zone ?dist|^zones?$|_zoning|zoning_", name, re.I) and not SKIP_NAME.search(name):
         fld = _pick(fields, r"zone_?code", r"zoning", r"zone_?class", r"zon_?code", r"zone", r"zone_?id", r"zone1", r"zoning_?code", r"district", r"dist", r"(?!.*(objectid|_fid|globalid)).*zon(e|ing)(?!.*(objectid|_fid|globalid)).*")
         return ("zoning", {"field": fld}) if fld else None
     price = _pick(fields, r"sale_?price", r"saleprice", r"price", r"sapric", r"sale_?amt", r"sale_?amount", r"consideration")
@@ -172,6 +172,13 @@ def _check(kind: str, lyr: dict, env: list, rings: list) -> dict | None:
         return None
     if not n or (total and n / total < 0.5):  # mostly another county's layer that only touches this one
         return None
+    if kind == "sales":  # the engine filters by date on the server; the layer must accept that
+        m = lyr["_meta"]
+        since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 3 * 365 * 86400))
+        try:
+            arc_query(url, env=env, where=f"{m['date']} >= DATE '{since}' AND {m['price']} >= 20000", fields=m["price"], count=1, timeout=30)
+        except FetchError:
+            return None
     if kind == "zoning":  # the code field must hold short codes, not long text or blanks
         try:
             f = arc_query(url, env=env, fields=lyr["_meta"]["field"], count=25)
@@ -182,6 +189,18 @@ def _check(kind: str, lyr: dict, env: list, rings: list) -> dict | None:
         if len(vals) < max(3, len(f) // 2) or sum(len(v) for v in vals) / len(vals) > 18:
             return None
     return {"count": n, "as_of": time.strftime("%Y-%m", time.gmtime(edit)) if edit else None, "title": meta.get("name")}
+
+
+def _nice(name: str) -> str:
+    """'SC_GaffneyCity_01 Zoning Districts' -> 'Gaffney City Zoning Districts'."""
+    name = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", name.replace("_", " "))
+    words = [w for w in name.split() if not re.fullmatch(r"\d+|NC|SC|TN|GA|VA|FS|WFL\d*|View|Layer|Public|Publish", w)]
+    return re.sub(r"\s+", " ", " ".join(words)).strip() or name
+
+
+def _label(name: str, county: str) -> str:
+    n = _nice(name)
+    return f"{n} ({county} County area)" if re.fullmatch(r"(existing |municipal |current |official )?zoning( districts?)?", n, re.I) else n
 
 
 def discover(st: str, county: str, *, budget: float = 150, log=lambda *_: None) -> dict:
@@ -230,12 +249,16 @@ def discover(st: str, county: str, *, budget: float = 150, log=lambda *_: None) 
     org = lambda u: u.split("/rest/services")[0]
     newest: dict[str, tuple] = {}  # one zoning layer per publisher: the most recently edited
     for lyr, ok in found.get("zoning", []):
+        if SKIP_NAME.search(services.get(lyr["_svc"]) or ""):  # e.g. a water utility's pressure "Zones"
+            continue
         k = org(lyr["_url"])
+        if any(v[0]["_url"] == lyr["_url"] or (v[0].get("name"), v[1]["count"]) == (lyr.get("name"), ok["count"]) for v in newest.values()):
+            continue
         if k not in newest or (ok["as_of"] or "") > (newest[k][1]["as_of"] or ""):
             newest[k] = (lyr, ok)
     for lyr, ok in sorted(newest.values(), key=lambda x: x[1]["count"])[:6]:
         title = services.get(lyr["_svc"]) or ""
-        reg["zoning"].append({"name": title if re.search(r"zon", title, re.I) else (title + " " + lyr.get("name", "")).strip() or ok["title"], "url": lyr["_url"], "field": lyr["_meta"]["field"], "as_of": ok["as_of"],
+        reg["zoning"].append({"name": _label(title if re.search(r"zon", title, re.I) else (title + " " + lyr.get("name", "")).strip() or ok["title"], reg["county"]), "url": lyr["_url"], "field": lyr["_meta"]["field"], "as_of": ok["as_of"],
                               "caveat": cav.format(src=host(lyr["_url"])), "auto": True})
     if found.get("sales"):
         lyr, ok = max(found["sales"], key=lambda x: (x[1]["as_of"] or "", x[1]["count"]))

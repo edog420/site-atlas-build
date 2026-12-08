@@ -1,0 +1,17 @@
+{
+ "county": "Abbeville",
+ "state": "SC",
+ "fips": "45001",
+ "auto": {
+  "generated": "2026-12-08",
+  "services_checked": 46,
+  "layers_checked": 90
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}

@@ -1,0 +1,21 @@
+{
+ "county": "Union",
+ "state": "SC",
+ "fips": "45087",
+ "auto": {
+  "generated": "2026-12-08",
+  "services_checked": 22,
+  "layers_checked": 53
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "municipal": {
+  "url": "https://services8.arcgis.com/h9JHFVWvWofKfQhH/arcgis/rest/services/Union_LMI/FeatureServer/7",
+  "field": "CITY_NAME"
+ }
+}

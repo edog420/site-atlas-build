@@ -9,8 +9,8 @@
  },
  "zoning": [
   {
-   "name": "Andrews Zoning",
-   "url": "https://services5.arcgis.com/UmQCfTNQbyTzAV5N/arcgis/rest/services/AndrewsNCZoning/FeatureServer/0",
+   "name": "Murphy Zoning",
+   "url": "https://services5.arcgis.com/UmQCfTNQbyTzAV5N/arcgis/rest/services/MurphyNCZoning/FeatureServer/0",
    "field": "ZoneType",
    "as_of": "2026-01",
    "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",

@@ -1,0 +1,29 @@
+{
+ "county": "Claiborne",
+ "state": "TN",
+ "fips": "47025",
+ "auto": {
+  "generated": "2026-12-08",
+  "services_checked": 8,
+  "layers_checked": 16
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [
+  {
+   "name": "Cumberland Gap ARPA Sewer Lines (Map1 WFL1)",
+   "url": "https://services5.arcgis.com/3PUEJ3sBaB88uGz6/arcgis/rest/services/Map1_WFL1/FeatureServer/1",
+   "auto": true
+  }
+ ],
+ "water_lines": [],
+ "manholes": [
+  {
+   "name": "Cumberland Gap ARPA Sewer Manholes (Map1 WFL1)",
+   "url": "https://services5.arcgis.com/3PUEJ3sBaB88uGz6/arcgis/rest/services/Map1_WFL1/FeatureServer/0",
+   "auto": true
+  }
+ ],
+ "hydrants": []
+}

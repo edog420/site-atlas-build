@@ -18,11 +18,6 @@
    "name": "CockeCo Hydrants Projected (Cocke County CWPP Wildfire Resource Map WFL1)",
    "url": "https://services6.arcgis.com/QEyiCvfuRZ3ukz4g/arcgis/rest/services/Cocke_County_CWPP_Wildfire_Resource_Map_WFL1/FeatureServer/7",
    "auto": true
-  },
-  {
-   "name": "CockeCo Hydrants Projected (Cocke County CWPP Response Resource Map WFL1)",
-   "url": "https://services6.arcgis.com/QEyiCvfuRZ3ukz4g/arcgis/rest/services/Cocke_County_CWPP_Response_Resource_Map_WFL1/FeatureServer/7",
-   "auto": true
   }
  ]
 }
