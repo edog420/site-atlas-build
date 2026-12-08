@@ -52,5 +52,16 @@
  "sewer_lines": [],
  "water_lines": [],
  "manholes": [],
- "hydrants": []
+ "hydrants": [],
+ "sales": {
+  "url": "https://services1.arcgis.com/JvqluhO0W86g4m6C/arcgis/rest/services/Operational_Layers/FeatureServer/46",
+  "price": "SalePrice",
+  "date": "SaleDate",
+  "acres": "AssessedAcres",
+  "address": "PropAddr",
+  "months": 36,
+  "min_price": 20000,
+  "improved_if": "TotBldgValue",
+  "note": "Jackson County parcels (current sale on each parcel)."
+ }
 }

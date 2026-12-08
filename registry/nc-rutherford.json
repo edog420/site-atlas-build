@@ -74,8 +74,24 @@
   "min_price": 20000,
   "improved_type": "LAND & BLDG(S)"
  },
- "sewer_lines": [],
+ "sewer_lines": [
+  {
+   "name": "Lake Lure sewer mains (2013)",
+   "url": "https://services3.arcgis.com/iBmv3cMmOwxDbU3q/arcgis/rest/services/Sewer_Lines_WFL1/FeatureServer/4",
+   "size_field": "Diameter"
+  },
+  {
+   "name": "Lake Lure sewer trunk lines (2011)",
+   "url": "https://services3.arcgis.com/iBmv3cMmOwxDbU3q/arcgis/rest/services/Sewer_Lines_WFL1/FeatureServer/3",
+   "size_field": "Diameter"
+  }
+ ],
  "water_lines": [],
- "manholes": [],
+ "manholes": [
+  {
+   "name": "Lake Lure sewer manholes",
+   "url": "https://services3.arcgis.com/iBmv3cMmOwxDbU3q/arcgis/rest/services/Sewer_Lines_WFL1/FeatureServer/0"
+  }
+ ],
  "hydrants": []
 }
