@@ -60,7 +60,7 @@ CATALOG = {
     "slide_risk":   ("Site", "Landslide and debris-flow models", mod_extra.slide_risk, ALL),
     "grid_capacity": ("Site", "Grid capacity for new generation", mod_extra.grid_capacity, ALL),
     "rail":         ("Location", "Rail lines", mod_extra.rail, ALL),
-    "road_projects": ("Location", "Planned road projects (STIP)", mod_extra.road_projects, ALL),
+    "road_projects": ("Location", "Planned road projects (state DOT)", mod_extra.road_projects, ALL),
 }
 
 # Research sections Claude completes with the web (see PLAYBOOK.md). Listed here so the page knows the order.

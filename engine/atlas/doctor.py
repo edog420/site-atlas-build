@@ -40,6 +40,9 @@ HOSTS = [
     ("api.stlouisfed.org", "economy (FRED, needs a key)", False),
     ("www.huduser.gov", "HUD rents (needs a key)", False),
     ("en.wikipedia.org", "place descriptions", False),
+    ("echogeo.epa.gov", "sewer plants and their flow (EPA)", False),
+    ("services.arcgis.com", "hospitals and water systems", False),
+    ("spatial.tdot.tn.gov", "TN road projects", False),
 ]
 KEYS = [("CENSUS_API_KEY", "block-group demographics (tract-level without it)"), ("FRED_API_KEY", "economy section"),
         ("HUD_API_TOKEN", "HUD rents and income limits"), ("BLS_API_KEY", "higher BLS limits"),

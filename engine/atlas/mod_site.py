@@ -788,9 +788,39 @@ def utilities(ctx):
         except Exception:
             pass
     add_parcel(ms, "utilities", ctx, "parcel-light")
+    try:  # which public water system covers this spot (EPA national service area boundaries), any state
+        ws = arc_query(CWS_AREAS, point=(c["lon"], c["lat"]), miles=None, count=10, ttl=30 * 86400, timeout=60,
+                       fields="PWSID,PWS_Name,Population_Served_Count,Service_Connections_Count,Data_Provider_Type,Model_Method,Detailed_Facility_Report")
+        near = [] if ws else arc_query(CWS_AREAS, point=(c["lon"], c["lat"]), miles=2, count=5, ttl=30 * 86400, timeout=60,
+                                       fields="PWSID,PWS_Name,Population_Served_Count,Service_Connections_Count,Data_Provider_Type,Model_Method,Detailed_Facility_Report")
+        def _ws(a, inside):
+            nm = re.sub(r"\s*\(\d+\)$", "", a.get("PWS_Name") or "").strip()
+            m = re.match(r"^(.*?),\s*(TOWN|CITY|VILLAGE|COUNTY) OF$", nm, re.I)
+            nm = f"{m.group(2)} of {m.group(1)}" if m else nm
+            nm = re.sub(r"\b(Of|And|The)\b", lambda x: x.group(0).lower(), nm.title())
+            nm = re.sub(r"\b(Kub|Bgwc|Llc|Usa|Ud|Wsa|Psd)\b", lambda x: x.group(0).upper(), nm)
+            return {"name": nm[0].upper() + nm[1:], "pwsid": a.get("PWSID"),
+                    "inside": inside, "people_served": a.get("Population_Served_Count"), "connections": a.get("Service_Connections_Count"),
+                    "boundary": "Modeled by EPA" if a.get("Model_Method") else "From the state or utility",
+                    "record": (a.get("Detailed_Facility_Report") or "").replace("http://", "https://") or None}
+        out["water_systems"] = sorted([_ws(f["attributes"], True) for f in ws], key=lambda w: (w["boundary"] != "From the state or utility", -(w["people_served"] or 0))) \
+            + sorted([_ws(f["attributes"], False) for f in near], key=lambda w: -(w["people_served"] or 0))
+        if out["water_systems"]:
+            src.append(S("EPA Community Water System Service Area Boundaries", CWS_AREAS))
+    except Exception as e:
+        out["water_systems_error"] = str(e)
     have_lines = any(l["count"] for l in out["lines"])
-    return R("done" if have_lines else "partial", data=out, sources=src,
-             note=None if have_lines else "Line data is not public here. Claude confirms the provider and nearest mains in research.")
+    inside_ws = [w for w in out.get("water_systems") or [] if w["inside"]]
+    note = None
+    if not have_lines:
+        note = "Line data is not public here. Claude confirms the provider and nearest mains in research."
+        if inside_ws:
+            note = (f"The site is inside {inside_ws[0]['name']}'s water service area ({inside_ws[0]['boundary'].lower()}). "
+                    "Line locations are not public here; Claude confirms the nearest mains and sewer in research.")
+    return R("done" if have_lines else "partial", data=out, sources=src, note=note)
+
+
+CWS_AREAS = "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/Water_System_Boundaries/FeatureServer/0"
 
 
 # ---------------------------------------------------------------- incentive zones

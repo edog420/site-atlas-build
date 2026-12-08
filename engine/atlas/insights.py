@@ -142,4 +142,19 @@ def build(rep: dict) -> list[dict]:
              {"label": f"Population growth, {gr.get('span_5yr')}", "value": pg, "unit": "%", "source": _src(rep, "growth")}],
             f"Jobs grew {jg}% while population grew {pg}%. " + ("Jobs are outpacing people, which pulls in new residents." if jg > pg else "Population is outpacing jobs."),
             "good" if jg > pg else "neutral")
+    # 9. Sewer plant headroom: design capacity against reported flow at the nearest public plant
+    sp = _g(S, "sewer_plants", "data") or {}
+    npub = sp.get("nearest_public") or {}
+    des, act = _num(npub.get("design_mgd")), _num(npub.get("actual_mgd"))
+    if des and act is not None:
+        used = round(act / des * 100)
+        spare_gpd = round((des - act) * 1e6)
+        homes = round(spare_gpd / 300 / 100) * 100  # 300 gallons per home per day, a common planning figure; rounded to 100
+        tone = "good" if used < 70 else "watch" if used < 90 else "bad"
+        add("sewer_headroom", "Sewer plant in use", used, "%", "nearest public plant: actual average flow ÷ design flow",
+            [{"label": f"Design flow, {npub.get('name')}", "value": des, "unit": "MGD", "source": _src(rep, "sewer_plants")},
+             {"label": "Actual average flow", "value": act, "unit": "MGD", "source": _src(rep, "sewer_plants")}],
+            f"{npub.get('name')} runs at {used}% of its design flow, leaving about {des - act:.2f} MGD, roughly {homes:,} homes at 300 gallons a day. "
+            "That is a ceiling, not an allocation; the utility decides what it can commit.", tone)
+
     return out

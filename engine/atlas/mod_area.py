@@ -827,6 +827,18 @@ CITIES = [
 ]
 
 
+HIFLD_HOSP = "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/Hospitals_RAPT/FeatureServer/6"
+HOSP_SKIP = ("PSYCHIATRIC", "LONG TERM CARE", "CHRONIC DISEASE")
+
+
+def _hosp_name(n):
+    n = " ".join((n or "").split()).title()
+    n = re.sub(r"(?<=\S )(Of|And|The|For|At|In|On)\b", lambda m: m.group(0).lower(), n)
+    n = re.sub(r"\b(Unc|Va|Ut|Hca|Ecu|Musc|Llc|Ii|Iii|Mcleod|Ahec)\b",
+               lambda m: {"Mcleod": "McLeod", "Ahec": "AHEC"}.get(m.group(0), m.group(0).upper()), n)
+    return n
+
+
 KEY_CITIES = ("Asheville", "Charlotte", "Knoxville")          # always shown, with miles
 KEY_AIRPORTS = ("AVL", "GSP", "CLT", "TYS")
 
@@ -837,14 +849,35 @@ def access(ctx):
     o = (c["lon"], c["lat"])
     out, src = {}, [S("OpenStreetMap"), S("OSRM road routing (OpenStreetMap)")]
     hosp, hosp_err = [], None
-    try:
+    try:  # HIFLD hospitals (federal, with beds, type and trauma level); OpenStreetMap only if it fails
+        seen = set()
+        for f in arc_query(HIFLD_HOSP, point=o, miles=40, where="STATUS='OPEN'",
+                           fields="NAME,TYPE,BEDS,TRAUMA,HELIPAD,CITY,LATITUDE,LONGITUDE", count=200, ttl=30 * 86400, timeout=60):
+            a = f["attributes"]
+            if a.get("LATITUDE") is None or (a.get("TYPE") or "") in HOSP_SKIP:
+                continue
+            nm = _hosp_name(a.get("NAME"))
+            if nm.lower() in seen:
+                continue
+            seen.add(nm.lower())
+            tr = a.get("TRAUMA") if a.get("TRAUMA") and not str(a.get("TRAUMA")).startswith("NOT") else None
+            beds = a.get("BEDS") if isinstance(a.get("BEDS"), (int, float)) and a["BEDS"] > 0 else None
+            hosp.append({"name": nm, "lon": a["LONGITUDE"], "lat": a["LATITUDE"], "beds": beds,
+                         "type": (a.get("TYPE") or "").title() or None, "trauma": re.sub(r"\b[IV]{1,4}\b", lambda m: m.group(0).upper(), tr.title(), flags=re.I) if tr else None,
+                         "emergency": "yes" if (a.get("TYPE") in ("GENERAL ACUTE CARE", "CRITICAL ACCESS")) else None})
+        if hosp:
+            src.insert(0, S("HIFLD Hospitals (DHS, via FEMA)", HIFLD_HOSP))
+    except Exception:
+        hosp = []
+    if not hosp:
+      try:
         els = overpass(f'[out:json][timeout:60];nwr(around:64000,{c["lat"]},{c["lon"]})["amenity"="hospital"];out center tags;')
         for e in els:
             p = osm_point(e); t = e.get("tags", {})
             nm = (t.get("name") or "").lower()
             if p and nm and "veterinar" not in nm and (t.get("emergency") == "yes" or t.get("beds") or any(w in nm for w in ("hospital", "medical center", "health system"))):
                 hosp.append({"name": t["name"], "lon": p[0], "lat": p[1], "beds": t.get("beds"), "emergency": t.get("emergency")})
-    except Exception as e:
+      except Exception as e:
         hosp_err = f"Hospital lookup failed (OpenStreetMap did not answer: {e}). Re-run access or add hospitals in research."
     for h in hosp:
         h["crow_mi"] = hav_mi(c["lat"], c["lon"], h["lat"], h["lon"])
