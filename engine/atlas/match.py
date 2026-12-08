@@ -16,7 +16,8 @@ import os
 import re
 import sys
 
-from .tables import guess, key, num, read_table
+from .core import save_json
+from .tables import guess, num, read_table
 
 FIELDS = {
     "name": [r"^(client|contact|investor|buyer)( name)?$", r"^name$", r"full name", r"contact name", r"first name", r"\bname\b"],
@@ -120,7 +121,10 @@ def site_profile(rep: dict) -> dict:
     for f in feats:
         if f.get("l") == code and f.get("s", "").startswith("z-"):
             zoning_style = f["s"]
-    supports = set(TYPE_FROM_PROJECT.get(rep["meta"].get("project_type", ""), set())) | ZONE_FAMILY.get(zoning_style, set())
+    ptype = (rep["meta"].get("project_type_asked") or rep["meta"].get("project_type") or "").replace("-", "_").replace(" ", "_")
+    ptype = {"commercial": "retail", "townhomes": "single_family", "single_family_lots": "single_family", "build_to_rent": "multifamily",
+             "btr": "multifamily", "storage": "self_storage", "hotel": "hospitality", "apartments": "multifamily"}.get(ptype, ptype)
+    supports = set(TYPE_FROM_PROJECT.get(ptype, set())) | ZONE_FAMILY.get(zoning_style, set())
     sa = g("sales", "data") or {}
     ppa = sa.get("land_large_median_per_acre") or sa.get("land_median_per_acre")
     ut = g("utilities", "data") or {}
@@ -275,7 +279,7 @@ def cli(a):
     res = {"report": rep["meta"].get("id"), "site": site, "mapping": mapping,
            "unmapped_columns": [h for h in head if h not in mapping.values()], "clients": len(out), "matches": ranked}
     path = a.out or os.path.join(os.path.dirname(os.path.abspath(a.file)), f"matches-{rep['meta'].get('id')}.json")
-    json.dump(res, open(path, "w"), indent=1, default=str)
+    save_json(path, res, indent=1)
     print(json.dumps({"mapping": mapping, "unmapped": res["unmapped_columns"], "site": site}, indent=1, default=str), file=sys.stderr)
     for m in ranked[:15]:
         print(f"{m['score'] if m['score'] is not None else '–':>4}  {m['confidence']:<6} {m['name'][:28]:<28} {m['company'][:24]:<24} "

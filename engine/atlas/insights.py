@@ -41,7 +41,7 @@ def build(rep: dict) -> list[dict]:
 
     S = rep.get("sections", {})
     d5 = _g(S, "demographics", "data", "rings", "5") or {}
-    inc5, rent5, renters5, hh5 = _num(d5.get("median_income")), _num(d5.get("median_rent")), _num(d5.get("renter_pct")), _num(d5.get("households"))
+    inc5, renters5, hh5 = _num(d5.get("median_income")), _num(d5.get("renter_pct")), _num(d5.get("households"))
     hs = _g(S, "housing", "data") or {}
     zori = _num((hs.get("rent") or [{}])[-1].get("v")) if hs.get("rent") else None
 
@@ -78,7 +78,8 @@ def build(rep: dict) -> list[dict]:
                     for p in permits if p.get("year") in yrs)
         if units > 0 and new_people > 0:
             ppu = round(new_people / units, 2)
-            hhsize = round((_num(d5.get("population")) or 0) / hh5, 2) if hh5 else 2.3
+            pop5 = _num(d5.get("population"))
+            hhsize = round(pop5 / hh5, 2) if pop5 and hh5 else 2.3  # US average when the ring has no count
             add("people_per_unit", "New residents per new home", ppu, "people",
                 "county population added ÷ housing units permitted, same five years",
                 [{"label": f"Population added, {min(yrs)}–{max(yrs)}", "value": new_people, "source": _src(rep, "growth")},
@@ -119,7 +120,8 @@ def build(rep: dict) -> list[dict]:
             [{"label": "Median sale per acre", "value": comp, "unit": "$", "source": _src(rep, "sales")},
              {"label": "Assessed land per acre", "value": val, "unit": "$", "source": _src(rep, "overview")}],
             f"Nearby land is selling at {r}× this parcel's assessed land value per acre. Expect asking prices well above tax value."
-            if r >= 1.3 else "Nearby land sells close to assessed value.")
+            if r >= 1.3 else f"Nearby land is selling at {r}× this parcel's assessed land value per acre, below tax value."
+            if r < 0.8 else "Nearby land sells close to assessed value.")
 
     # 7. Traffic exposure
     front = _g(S, "traffic", "data", "front") or (_g(S, "traffic", "data", "stations") or [None])[0]

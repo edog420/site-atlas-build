@@ -23,6 +23,10 @@ The hub's "Build report" button sends the request to Claude as a comment on the 
 3. When published and the hub is updated: `db_write` `jobs/<job id>` with `"status": "done"`, `"url": "<report link>"`, `"report_id": "<id>"`, `"updated": "<ISO time>"`. On a dead end, `"status": "failed"` and a short `"note"`.
 4. Reply in the comment thread in one or two plain lines with the link, and resolve it.
 
+The same comment path carries two more requests from the hub, each with a job id (the job doc has `"kind"`):
+- "Make a locked client copy of the <title> report (report <id>) for <client>. Job j123." (`kind: copy`): run "Send to a client" below for that report and client, then set the job done with `"url"` of the client copy.
+- "Refresh the reads for every report and client copy in the hub. Job j123." (`kind: sync`): run "Sync reads" below, then set the job done.
+
 ## Private API keys
 
 Keys (FRED, HUD, Census, BLS) live in `/mnt/project-files/.private/site-atlas-keys.env` as `NAME=value` lines, outside every repo and published page. The engine loads that file by itself (`engine/atlas/core.py`, `key()`). Never print, commit, publish or paste a key, and never put one in a URL that lands in report.json (sources keep clean URLs). Sections that need a missing key say so and the rest of the report still runs. Census and BLS keys only work after the owner clicks the activation link in the email each agency sent; until then the engine falls back to keyless sources by itself.
@@ -31,10 +35,12 @@ Keys (FRED, HUD, Census, BLS) live in `/mnt/project-files/.private/site-atlas-ke
 
 Show the person a checklist and move through it. Each step is short.
 
-1. **Find the site.** `python3 -m atlas run --pin <PIN> [--pin <PIN2>] --county <County> --state NC --type <multifamily|single_family|retail|industrial|mixed_use|office|hospitality|self_storage|land> --modules all --out reports --id <short-id>`. Or `--address "..."` instead of `--pin`. It takes about a minute. If the parcel is not found, try the other PIN format the county uses, then the address. Confirm the owner, acres and address it found in one line to the person.
+0. **First task in a new project:** run `python3 -m atlas doctor` once. It checks Python, packages, keys and network access to every data source, and says what to fix. Tell the person in one line about any FAIL (usually a host to allow in the environment's network settings) and keep going with what works.
+
+1. **Find the site.** `python3 -m atlas run --pin <PIN> [--pin <PIN2>] --county <County> --state <ST> --type <multifamily|single-family|mixed-use|commercial|industrial|land> --modules all --out reports --id <short-id>`. Or `--address "..."` instead of `--pin`. It takes about a minute. Other names work too (single_family, townhomes, build-to-rent, retail, office, self-storage...) and map to the closest of those six; the report keeps the name asked for. The engine stops with a one-line reason if the state is not a US state, a PIN has no county, or the parcel it finds sits in a different county than the one given; never work around that, fix the input. If the parcel is not found, try the other PIN format the county uses, then the address. Confirm the owner, acres and address it found in one line to the person.
 2. **Read what came back.** Open `reports/<id>/report.json`. Note every section whose status is `error` or `partial`, and every `needs_research` flag. Those are yours.
 3. **Teach the engine the county, if it is new.** If `registry.county_known` is false, find the county's GIS (search "<county> county GIS ArcGIS REST"), test each layer with a query at the site, and add `registry/<st>-<county>.json` the way `nc-henderson.json` does: zoning layers for each town and the county, overlays, municipal limits, contours, sales, sewer and water lines, manholes, hydrants. Re-run. The next report in that county gets all of it for free.
-4. **RPR, every report, never skipped.** RPR (narrpr.com) is Ethan's MLS-backed data: current sales, listings, days on market, months of supply, values and the ZIP beside the county and state. Ethan signs in to it in the **Claude app's built-in browser** (the Browser pane, not Chrome). Claude never types or stores the password.
+4. **RPR, every report, never skipped (owner's project).** This step applies when the private keys file has `RPR_EMAIL` (the owner's project). In a project without it, skip this step: `atlas check` notes the missing section as a warning, not an error, and the report goes out without "Housing market now". RPR (narrpr.com) is the owner's MLS-backed data: current sales, listings, days on market, months of supply, values and the ZIP beside the county and state. Ethan signs in to it in the **Claude app's built-in browser** (the Browser pane, not Chrome). Claude never types or stores the password.
    - Open `https://www.narrpr.com/neighborhoods/details/summary/700<ZIP>` (the site's ZIP) in the pane, then run `engine/atlas/rpr_extract.js` there with the browser's javascript tool (send `await ` plus the file's contents).
    - If it returns `{"signed_out": true}` or the page is RPR's sign-in form: fill in the account email (`RPR_EMAIL` in the private keys file, never committed), leave "Keep me signed in" ticked, and **tell Ethan right away, every time**: "RPR signed you out. Open this thread in the Claude Mac app, open the Browser pane, type the password and click Sign In." Keep building everything else meanwhile, and collect RPR as soon as Ethan says he's in. `atlas check` fails until RPR is in, so a report cannot go out without it unless Ethan says to ship without it (then set `"waived_by_owner": true` on `research.market_now`).
    - Save the JSON as `reports/<id>/rpr.json`, run `python3 -m atlas rpr reports/<id>`, merge `research-rpr.json`. It becomes "Housing market now" in the Market chapter.
@@ -42,11 +48,13 @@ Show the person a checklist and move through it. Each step is short.
 5. **Research** (next section). Write one JSON file, `reports/<id>/research.json`, with the sections below.
 6. **Merge and check.** `python3 -m atlas merge reports/<id> reports/<id>/research.json`. It recomputes the cross-source insights and runs the checks. Fix every error, merge again.
 7. **Write the story last**, when everything else is in (see "The story").
-8. **Publish.** Copy `web/report/index.html` and the `web/report/lib/` folder into `reports/<id>/`, then publish the folder as one artifact with `publish_files`: `index.html`, `report.json`, both files in `lib/` (the PDF button needs them), and every file in `maps/`. Do not publish `research.json`. Title it with the address. Then call `declare_capabilities` with:
-   `{"db": {"rules": [{"path": "views", "read": "admin", "write": "admin"}, {"path": "views/{self}", "read": "interact", "write": "interact"}, {"path": "custom", "read": "view", "write": "admin"}]}, "user": {"scopes": ["profile"]}, "downloads": true}`
+8. **Publish.** Copy `web/report/index.html` and the `web/report/lib/` and `web/report/brand/` folders into `reports/<id>/`, then publish the folder as one artifact with `publish_files`: `index.html`, `report.json`, `report.pdf` (from `python3 -m atlas pdf <dir>`), both logos in `brand/` (Impact Real Estate Group, light and dark), all three files in `lib/` (the PDF button needs them), and every file in `maps/`. Do not publish `research.json`. Title it with the address. Then call `declare_capabilities` with:
+   `{"db": {"rules": [{"path": "views", "read": "admin", "write": "admin"}, {"path": "views/{self}", "read": "interact", "write": "interact"}, {"path": "custom", "read": "view", "write": "admin"}]}, "user": {"scopes": ["profile"]}, "downloads": true, "files": {"project": "<this project's id>"}}`
    This lets the report record who opened it, lets readers save a PDF, and lets the owner customize it (the Customize button: preset, sections on or off, chapter order, client name, firm, logo, accent color, title, headline, a note to the reader and notes on any section; saved in the db doc `custom/report` and shown to every reader and in the PDF).
    If the request named a client, or the hub has branding saved, write it before publishing with `db_write` to `custom/report` after the declaration: `{"client": "...", "firm": "...", "logo": "data:image/png;base64,...", "accent": "#0071e3"}`. Read the hub's branding with `db_get` on the hub artifact, doc `brand/default`, if it exists. Publish `thumb.jpg` too (the share preview).
-   Tell the person: share it with each recipient at **Can interact** access. Readers with view-only access can read it, but their visits are not recorded.
+   **Live updates.** Every open copy of a report follows `custom/report` as it changes, so a logo or client name saved anywhere shows in every open view within seconds, with no reload. Firm branding lives in `hub/brand.json`: when someone sends a logo (or a firm name or color), run `python3 -m atlas brand --logo <image> [--firm "..."] [--accent "#rrggbb"]`. The owner's open reports and the hub read that file every 20 seconds and apply it; the owner's view saves it into each report, so clients' open views update too. When the hub's own Brand panel (db `brand/default`) is newer than `hub/brand.json`, copy it over with the same command at the start of a task. When you republish a page, pass `deadline: "now"` so views already open move to the new version at once.
+   **PDF.** The button saves `report.pdf` as is when nothing is customized, adds a branded cover and header to it when only client, firm, logo, color or the note changed (vector, a few seconds), and pictures the page in the browser behind a progress sheet only when sections, order, notes or title changed. Always publish `report.pdf`; regenerate it after any refresh.
+   This is the owner's working copy. Tell the person: customize it here, never send this link, and ask for a locked client copy when it is ready to go out (see "Send to a client").
 9. **Update the hub** (see "The hub"), then reply with the link and three lines: what the site is, the strongest point, the biggest open question.
 
 If the person adds an MLS export or a client list at any point, run those steps too (see below).
@@ -115,6 +123,18 @@ Every number in it must already be in the report. The check will catch any that 
 - Live (when Canopy MLS keys arrive): set `CANOPY_RESO_URL` and `CANOPY_TOKEN` (or client id, secret and token URL) in the environment, then `python3 -m atlas mls reports/<id> live`. Same output, no file needed.
 - MLS data is the members' own. It goes into the report only as comps and market statistics, never as a raw list.
 
+## Send to a client
+
+The working report is the owner's: its Customize button saves to the db doc `custom/report`, and those changes show live. Clients never get that link. Each client gets a locked copy:
+
+1. Read the owner's setup: `db_get` on the working report's artifact, path `custom/report`. Save the data as `reports/<id>/editions/<client-slug>.custom.json` (empty `{}` if it does not exist).
+2. `python3 -m atlas edition reports/<id> --client "<client name>" --custom <that file> --pdf`. It writes `reports/<id>/editions/<client-slug>/` with the layout and branding baked into `report.json` (`meta.locked`), and prints the folder, a title and the file list.
+3. Publish that folder as a **new** artifact with `publish_files` (every file it listed), titled as printed. Then `declare_capabilities` with
+   `{"db": {"rules": [{"path": "views", "read": "admin", "write": "admin"}, {"path": "views/{self}", "read": "interact", "write": "interact"}]}, "user": {"scopes": ["profile"]}, "downloads": true}`
+   (no `custom` rule: a locked copy never reads or writes its layout). It shows no Customize button to anyone, the owner included, and nothing the owner changes later reaches it.
+4. `python3 -m atlas hub edition <id> --client "<client name>" --url <client copy url> --slug <client copy slug>` (hub.json is read live by the hub, so no republish is needed), and reply with the client link. Tell the person to share that link at **Can interact** to see their reads.
+5. To change what a client sees, the owner edits the working copy and asks again: rebuild the edition and republish **the same** client artifact (look up its url in `hub.json` `editions`), so the link they already have shows the new version.
+
 ## Clients who fit
 
 When someone shares a client or buyer list (any spreadsheet), run `python3 -m atlas match reports/<id> <file>`. Then:
@@ -135,13 +155,24 @@ If the person asks what data would make matching better, the most useful columns
 
 The hub is the owner's private page: every report, who opened what, and client fits. It lives in `hub/`. After each report, and whenever the person asks for an update:
 
-1. For each report artifact, read its views with `db_query` (collection `views`), and the names with `db_profiles`.
-2. Write `hub/hub.json` (format in `hub/README.md`).
-3. Publish `hub/` with `publish_files` (index.html, hub.json, overview-light.jpg, overview-dark.jpg, lib/xlsx.mini.min.js, every file in thumbs/ and digest/), as a republish of the same hub artifact once it exists. Keep it private to the owner. The hub declares `files` (this project's id), `sample`, `desktop`, `db` and `user`: it reads hub.json live from the project, answers questions with Claude from digest/, matches uploaded client spreadsheets to sites (saved privately per user in db), and can be installed as a desktop app. Declare capabilities before publishing a page that needs a new one.
+1. Sync reads (below).
+2. Update `hub/hub.json` with `python3 -m atlas hub add | views | matches` (format in `hub/README.md`).
+3. Publish `hub/` with `publish_files` (index.html, hub.json, overview-light.jpg, overview-dark.jpg, lib/xlsx.mini.min.js, both logos in brand/, every file in thumbs/ and digest/), as a republish of the same hub artifact once it exists. Keep it private to the owner. The hub declares `files` (this project's id), `sample`, `desktop`, `db` and `user`: it reads hub.json live from the project, answers questions with Claude from digest/, matches uploaded client spreadsheets to sites (saved privately per user in db), and can be installed as a desktop app. Declare capabilities before publishing a page that needs a new one.
+
+## Sync reads
+
+Every report page and client copy records each signed-in reader at Can interact in its own db (`views/<user id>`: opens, visits with per-chapter seconds, depth, device, PDF, maps opened, source links clicked, and which client copy). The hub's Audience section shows them once they are copied into hub.json:
+
+1. `python3 -m atlas hub sync-list` lists every artifact to read (report id, client copy name, slug, url). If a slug is missing, get it with `get_artifact` on the url and pass `--slug` to `hub add` or `hub edition` so it is stored.
+2. For each one: `db_query` collection `views` (limit 1000), then `db_profiles` with the doc ids. Write a JSON list of the docs' data, each with `"id"` (the doc id) and `"name"` (the profile name, or "Someone"), to a scratch file.
+3. `python3 -m atlas hub views <report id> <file>` for a working copy, or with `--copy "<client>"` for a client copy. It replaces only that copy's reads.
+4. hub.json is read live by the hub, so no republish is needed. A scheduled task runs this every few hours; the hub's "Refresh reads" button asks for it on demand.
+
+Reads are only recorded for people signed in to Claude who were added at **Can interact**. Opens at view-only or through a public link cannot write to the db, so they are not counted: say so when someone asks why a reader is missing.
 
 ## Design
 
-Reports and the hub follow one design language: calm, dark glass, one blue accent, SF Pro, Title Case for names only, short plain words. Data first, then words. Do not restyle the pages per report; consistency signals quality. If something looks wrong, fix `web/report/index.html` once, for every report.
+Reports and the hub follow one design language: calm, dark glass, the Impact Real Estate Group navy as the one accent (periwinkle in dark mode), the Impact logo in the nav, hero, footer and PDF cover, SF Pro, Title Case for names only, short plain words. Data first, then words. Do not restyle the pages per report; consistency signals quality. If something looks wrong, fix `web/report/index.html` once, for every report.
 
 ## Updating an existing report
 

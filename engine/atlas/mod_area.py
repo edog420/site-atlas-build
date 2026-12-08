@@ -9,7 +9,7 @@ import math
 import time
 from collections import Counter, defaultdict
 
-from .core import (arc_paths, arc_query, grid_in, drive_table, fetch, get_json, hav_mi, osm_point, overpass, pmap, qs, unmerc)
+from .core import (arc_paths, arc_query, grid_in, drive_table, fetch, get_json, hav_mi, osm_point, overpass, pmap, qs)
 from .maps import BASES, frame
 from .mod_site import R, S, add_parcel
 
@@ -145,7 +145,7 @@ def _esri_tracts(c) -> tuple[dict, dict, str]:
         url = f"{ESRI_ACS}/{name}/FeatureServer/2"
         return name, arc_query(url, point=(c["lon"], c["lat"]), miles=10.5, fields=ESRI_LAYERS[name], geometry=True,
                                count=2000, ttl=30 * 86400, timeout=120)
-    for name, feats in pmap(one, list(ESRI_LAYERS), 4):
+    for _name, feats in pmap(one, list(ESRI_LAYERS), 4):
         for f in feats:
             a, g = f["attributes"], f.get("geometry") or {}
             gid = a.get("GEOID")
@@ -162,7 +162,6 @@ def _esri_tracts(c) -> tuple[dict, dict, str]:
             if "B25058_001E" in a:
                 d["B25064_001E"] = a.get("B25058_001E")
     try:
-        import re
         meta = json.dumps(get_json(f"{ESRI_ACS}/ACS_Population_View_Centroids/FeatureServer/2?f=json", ttl=7 * 86400))
         m = re.search(r"_(20\d\d)_(20\d\d)_", meta)
         vintage = f"{m.group(1)}–{m.group(2)}" if m else ""
@@ -344,6 +343,8 @@ def growth(ctx):
                        "deaths": n(cty, f"DEATHS{yr}"), "domestic": n(cty, f"DOMESTICMIG{yr}"),
                        "international": n(cty, f"INTERNATIONALMIG{yr}"), "natural": n(cty, f"NATURALCHG{yr}")})
     series = [r for r in series if r["population"]]
+    if not series:
+        return R("error", note="Census population estimates had no rows for this county.")
     first, last = series[0], series[-1]
     five = next((r for r in series if r["year"] == latest - 5), first)
     def pct(a, b):
@@ -470,8 +471,7 @@ def jobs(ctx):
         series = {}
         for s in j.get("Results", {}).get("series", []):
             k = s["seriesID"][-1]
-            rows = [d for d in s["data"] if d["period"] == "M13"] or [d for d in s["data"]]
-            series[k] = sorted([(int(d["year"]), float(d["value"])) for d in rows if d["period"] == "M13"])
+            series[k] = sorted((int(d["year"]), float(d["value"])) for d in s["data"] if d["period"] == "M13")
             latest = s["data"][0] if s["data"] else None
             if latest:
                 series[k + "_latest"] = {"period": f"{latest['periodName']} {latest['year']}", "value": float(latest["value"])}

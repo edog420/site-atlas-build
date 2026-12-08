@@ -5,11 +5,10 @@ import json
 import math
 import re
 import time
-import urllib.parse
 from collections import Counter
 
-from .core import (ring_area_acres, FetchError, arc_paths, arc_query, bbox_of, dist_to_paths_mi, dist_to_rings_mi, envelope, fetch,
-                   get_json, grid_in, hav_mi, now_iso, osm_point, overpass, pmap, point_in_rings, qs, simplify, unmerc, centroid as cen)
+from .core import (arc_paths, arc_query, bbox_of, centroid as cen, dist_to_paths_mi, dist_to_rings_mi, envelope, get_json, grid_in, hav_mi,
+                   overpass, pmap, point_in_rings, ring_area_acres, simplify, unmerc)
 from .maps import BASES, frame, frame_for_rings
 
 NFHL = "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer"
@@ -194,10 +193,32 @@ ZONE_NAMES = {
 }
 
 
+def flood_zone_at(x: float, y: float, feats: list) -> str:
+    """The flood zone at a point. Where zones overlap (panel edges, map revisions) the stricter one governs:
+    floodway, then the 100-year zone, then the 500-year zone, else minimal risk."""
+    best = (0, "X (minimal)")
+    for f in feats:
+        if not point_in_rings(x, y, arc_paths(f.get("geometry"))):
+            continue
+        a = f["attributes"]
+        fz, sub = a.get("FLD_ZONE") or "X", (a.get("ZONE_SUBTY") or "").upper()
+        if "FLOODWAY" in sub:
+            z = (3, f"{fz} floodway")
+        elif fz != "X":
+            z = (2, fz)
+        elif "0.2" in sub:
+            z = (1, "X (500-year)")
+        else:
+            continue
+        if z[0] > best[0]:
+            best = z
+    return best[1]
+
+
 def flood(ctx):
     rings, ms = site_rings(ctx), ctx["maps"]
     c = ctx["site"]["center"]
-    feats, src_name, layer = None, "FEMA National Flood Hazard Layer", f"{NFHL}/28"
+    feats, src_name, layer, err = None, "FEMA National Flood Hazard Layer", f"{NFHL}/28", None
     for attempt in range(3):
         try:
             feats = arc_query(layer, rings=rings, fields="FLD_ZONE,ZONE_SUBTY,SFHA_TF,STATIC_BFE", geometry=True, timeout=120) if rings \
@@ -209,31 +230,15 @@ def flood(ctx):
     if feats is None and ctx["reg"].get("flood_layer"):
         try:
             layer = ctx["reg"]["flood_layer"]
-            feats = arc_query(layer, rings=rings, fields="*", geometry=True, timeout=120)
+            feats = arc_query(layer, rings=rings, fields="*", geometry=True, timeout=120) if rings \
+                else arc_query(layer, point=(c["lon"], c["lat"]), fields="*", geometry=True, timeout=120)
             src_name = f"{ctx['site']['county']} County copy of FEMA flood zones"
         except Exception as e:
             err = e
     if feats is None:
         return R("error", note=f"FEMA flood service did not answer ({err}). Run again, or check msc.fema.gov.")
     pts = grid_in(rings, 14) if rings else [(c["lon"], c["lat"])]
-    tally: Counter = Counter()
-    for x, y in pts:
-        z = "X (minimal)"
-        for f in feats:
-            if point_in_rings(x, y, arc_paths(f.get("geometry"))):
-                a = f["attributes"]
-                sub = (a.get("ZONE_SUBTY") or "").upper()
-                if a["FLD_ZONE"] == "X" and "0.2" in sub:
-                    z = "X (500-year)"
-                elif "FLOODWAY" in sub:
-                    z = f"{a['FLD_ZONE']} floodway"
-                elif a["FLD_ZONE"] != "X":
-                    z = a["FLD_ZONE"]
-                    if z != "X" and not z.endswith("floodway"):
-                        pass
-                if "FLOODWAY" in sub:
-                    break
-        tally[z] += 1
+    tally = Counter(flood_zone_at(x, y, feats) for x, y in pts)
     n = len(pts)
     shares = [{"zone": k, "pct": round(v * 100 / n, 1)} for k, v in tally.most_common()]
     sfha = round(sum(s["pct"] for s in shares if not s["zone"].startswith("X")), 1)
@@ -490,7 +495,7 @@ def soils(ctx):
     rows = j.get("Table") or []
     if len(rows) < 2:
         return R("unavailable", note="No soil survey data here.")
-    cols, data = rows[0], [dict(zip(rows[0], r)) for r in rows[1:]]
+    data = [dict(zip(rows[0], r)) for r in rows[1:]]
     # area share per map unit from a grid
     units = {}
     for d in data:
@@ -574,6 +579,7 @@ def environment(ctx):
         key = a.get("PRIMARY_NAME")
         d = hav_mi(c["lat"], c["lon"], a.get("LATITUDE83") or c["lat"], a.get("LONGITUDE83") or c["lon"])
         s = sites.setdefault(key, {"name": key, "miles": round(d, 2), "programs": set(), "url": a.get("FAC_URL")})
+        s["miles"] = min(s["miles"], round(d, 2))  # one facility, many program records: keep its closest location
         prog = a.get("PGM_SYS_ACRNM") or ""
         if prog in flag:
             s["programs"].add(flag[prog])
@@ -650,8 +656,7 @@ def zoning(ctx):
             for x in f:
                 a = x["attributes"]
                 if o.get("label"):
-                    import re as _re
-                    label = _re.sub(r"\{(\w+)\}", lambda m: str(a.get(m.group(1)) or "").strip(), o["label"]).strip(" ,:")
+                    label = re.sub(r"\{(\w+)\}", lambda m: str(a.get(m.group(1)) or "").strip(), o["label"]).strip(" ,:")
                 else:
                     label = next((str(v) for k, v in a.items() if isinstance(v, str) and v.strip() and not str(v).replace("_", "").isdigit()
                                   and k.upper() not in ("GLOBALID", "SHAPE", "EDIT_BY", "CREATED_BY", "LAST_EDITED_USER")), o["name"])
@@ -856,7 +861,7 @@ def sales(ctx):
         else:
             continue
         d = a.get(sr["date"])
-        date = time.strftime("%Y-%m-%d", time.gmtime(d / 1000)) if isinstance(d, (int, float)) else str(d)[:10]
+        date = time.strftime("%Y-%m-%d", time.gmtime(d / 1000)) if isinstance(d, (int, float)) else (str(d)[:10] if d else "")
         def _n(v):
             try:
                 return float(str(v).replace(",", "")) if v not in (None, "", " ") else None
@@ -889,9 +894,9 @@ def sales(ctx):
     ms = ctx["maps"]
     ms.new("sales", "Recorded sales", frame(c["lon"], c["lat"], 5.5), "light")
     for r in homes[:120]:
-        ms.add("sales", "point", [r["lon"], r["lat"]], style="sale-home", label=f'{r["date"][:7]} · ${r["price"]:,.0f} · {r.get("sqft") or 0:,.0f} sq ft')
+        ms.add("sales", "point", [r["lon"], r["lat"]], style="sale-home", label=" · ".join(x for x in (r["date"][:7], f'${r["price"]:,.0f}', f'{r["sqft"]:,.0f} sq ft') if x))
     for r in land[:60]:
-        ms.add("sales", "point", [r["lon"], r["lat"]], style="sale-land", label=f'{r["date"][:7]} · {r["acres"]} ac · ${r.get("per_acre") or 0:,.0f}/ac')
+        ms.add("sales", "point", [r["lon"], r["lat"]], style="sale-land", label=" · ".join(x for x in (r["date"][:7], f'{r["acres"]} ac', f'${r["per_acre"]:,.0f}/ac') if x))
     ms.raster("sales", "Labels", BASES["light_ref"])
     add_parcel(ms, "sales", ctx)
     ms.add("sales", "point", [c["lon"], c["lat"]], style="site-pin", label="Site")

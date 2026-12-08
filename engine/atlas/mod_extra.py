@@ -7,12 +7,11 @@ from __future__ import annotations
 
 import base64
 import io
-import json
 import math
 import re
 import time
 
-from .core import (arc_paths, arc_query, dist_to_paths_mi, envelope, get_json, grid_in, hav_mi, merc, point_in_rings, qs,
+from .core import (arc_paths, arc_query, dist_to_paths_mi, envelope, get_json, hav_mi, merc, qs,
                    simplify, unmerc)
 from .maps import BASES, export, frame, frame_for_rings
 from .mod_site import R, S, add_parcel, site_rings
@@ -176,7 +175,6 @@ def sewer_plants(ctx):
     else:
         summ = tile("None", "Public sewer plant in 30 mi", "bad")
     # map
-    pts = plants + wider[:2] + (nondis or [])
     reach = max(1.5, min(30, max([p["miles"] for p in (public[:2] or plants[:3] or wider[:1])] or [3]) * 1.2))
     ms.new("sewer_plants", "Sewer treatment plants", frame(lon, lat, reach), "light")
     ms.raster("sewer_plants", "Labels", BASES["light_ref"])

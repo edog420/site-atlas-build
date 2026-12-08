@@ -9,7 +9,7 @@ import io
 import math
 import os
 
-from .core import compress_image, fetch, merc, unmerc
+from .core import compress_image, fetch, merc
 from .maps import BASES, export
 from .mod_site import R, S, site_rings
 

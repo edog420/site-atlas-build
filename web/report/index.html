@@ -19,7 +19,7 @@ TYPE    San Francisco (the system font on Apple devices). Display sizes tight, f
  --ink:light-dark(#1d1d1f,#f5f5f7);--ink-2:light-dark(#6e6e73,#a1a1a6);--ink-3:light-dark(#86868b,#7c7c80);
  --hair:light-dark(#d2d2d7,#3a3a3c);--hair-2:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));
  --fill:light-dark(rgba(0,0,0,.035),rgba(255,255,255,.06));--fill-2:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.12));
- --blue:light-dark(#007aff,#0a84ff);--green:light-dark(#34c759,#30d158);--orange:light-dark(#ff9500,#ff9f0a);--amber:light-dark(#ff9500,#ff9f0a);--red:light-dark(#ff3b30,#ff453a);
+ --blue:light-dark(#007aff,#0a84ff);--action:light-dark(#007aff,#0a84ff);--brand-navy:#2e3860;--brand-peri:#7c8eb8;--brand-slate:#647883;--green:light-dark(#34c759,#30d158);--orange:light-dark(#ff9500,#ff9f0a);--amber:light-dark(#ff9500,#ff9f0a);--red:light-dark(#ff3b30,#ff453a);
  --indigo:light-dark(#5856d6,#5e5ce6);--teal:light-dark(#30b0c7,#40c8e0);--yellow:light-dark(#ffcc00,#ffd60a);
  --r-xl:28px;--r-lg:22px;--r-md:16px;--r-sm:12px;--r-xs:8px;--ease:cubic-bezier(.28,.11,.32,1);
  --shadow:light-dark(0 2px 12px rgba(0,0,0,.06),0 0 0 1px rgba(255,255,255,.06));
@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .chapters a:hover{color:var(--ink);text-decoration:none}.chapters a.on{color:var(--ink);background:var(--fill-2)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 15px;border-radius:999px;border:0;background:var(--fill-2);font-size:12px;font-weight:400;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;transition:background .2s,transform .2s var(--ease),opacity .2s}
 .btn:hover{background:light-dark(rgba(0,0,0,.11),rgba(255,255,255,.18));text-decoration:none}.btn:active{transform:scale(.97)}
-.btn.blue{background:var(--blue);color:#fff}.btn.blue:hover{filter:brightness(1.1)}
+.btn.blue{background:var(--action);color:#fff}.btn.blue:hover{filter:brightness(1.1)}
 .btn.lg{height:44px;padding:0 22px;font-size:17px}
 .btn[hidden]{display:none}
 :focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
@@ -64,7 +64,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .spec:first-child{border-left:0}
 .spec b{display:block;font:600 clamp(28px,3.4vw,40px)/1.1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .spec span{display:block;font-size:14px;color:var(--ink-2);margin-top:6px;letter-spacing:-.01em}
-@media(max-width:700px){.specs{grid-template-columns:repeat(2,1fr);gap:22px 0}.spec{border-left:0}.spec:nth-child(even){border-left:1px solid var(--hair)}}
+@media(max-width:700px){.specs{grid-template-columns:repeat(2,1fr);gap:22px 0}.spec{border-left:0}.spec:nth-child(even){border-left:1px solid var(--hair)}.spec:last-child:nth-child(odd){grid-column:1/-1}}
 /* bands */
 .band{padding:clamp(64px,9vw,120px) 0}
 .band.alt{background:var(--bg-alt)}
@@ -93,7 +93,9 @@ a.tile:hover{text-decoration:none;transform:translateY(-3px) scale(1.005);box-sh
 a.tile:hover .go{opacity:1;transform:none}
 .tile.map{padding:0;min-height:300px;color:#fff}
 .tile.map .stage{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
-.tile.map .cap{position:relative;z-index:2;margin-top:auto;padding:60px 24px 20px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.62))}
+.tile.map .cap{position:relative;z-index:2;margin-top:auto;padding:72px 24px 20px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.38) 38%,rgba(0,0,0,.72))}
+.tile.map .cap .tv,.tile.map .cap .tr{text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.tile.map:not(.w2) .cap .tv{font-size:clamp(26px,2.4vw,30px);line-height:1.08}
 .tile.map .tl,.tile.map .tr,.tile.map .tv small{color:rgba(255,255,255,.82)}
 .tile.map .tl{position:relative;z-index:2;padding:20px 24px 40px;text-shadow:0 1px 8px rgba(0,0,0,.4);background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0))}
 .tone{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:0;white-space:nowrap}
@@ -195,7 +197,7 @@ a.chk:hover{text-decoration:none;transform:translateY(-2px)}
 .t3d canvas{position:absolute;inset:0;width:100%;height:100%}
 .t3d .ui{position:absolute;left:14px;bottom:14px;display:flex;gap:6px;flex-wrap:wrap}
 .t3d .ui button{font:500 13px/1 var(--sans);padding:8px 12px;border-radius:99px;border:0;cursor:pointer;color:var(--ink);background:light-dark(rgba(255,255,255,.78),rgba(0,0,0,.55));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 3px rgba(0,0,0,.1)}
-.t3d .ui button.on{background:var(--blue);color:#fff}
+.t3d .ui button.on{background:var(--action);color:#fff}
 .t3d .hint{position:absolute;right:14px;top:14px;font:500 12px/1 var(--sans);color:var(--ink-2);padding:7px 11px;border-radius:99px;background:light-dark(rgba(255,255,255,.7),rgba(0,0,0,.5));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .4s}
 .t3d .north{position:absolute;right:16px;bottom:16px;width:38px;height:38px;border-radius:50%;background:light-dark(rgba(255,255,255,.78),rgba(0,0,0,.55));backdrop-filter:blur(14px);display:grid;place-items:center;font:700 11px/1 var(--sans);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .t3d .north i{position:absolute;top:4px;left:50%;width:0;height:0;border:4px solid transparent;border-bottom:7px solid #ff3b30;transform:translateX(-50%)}
@@ -209,7 +211,7 @@ body.pdf .t3d .ui,body.pdf .t3d .hint{display:none}
 .stat{padding:2px 20px 2px 18px;border-left:1px solid var(--hair)}
 .stat:first-child{border-left:0;padding-left:0}
 .stat b{display:block;font:600 clamp(26px,2.6vw,34px)/1.1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.stat b.sm{font-size:clamp(20px,2vw,25px);line-height:1.25}
+.stat b.sm{font-size:clamp(20px,2vw,25px);line-height:1.25;white-space:normal}
 .stats.col{grid-template-columns:1fr 1fr;gap:22px 0}.stats.col .stat:nth-child(odd){border-left:0;padding-left:0}
 .stat b.wrapv{white-space:normal;font-size:22px;line-height:1.2}
 .stat span{display:block;font-size:13px;color:var(--ink-2);margin-top:6px;line-height:1.35}
@@ -293,6 +295,7 @@ tbody tr{transition:background .2s}
 .chip{display:inline-flex;align-items:center;gap:7px;min-height:28px;padding:3px 11px;border-radius:999px;background:var(--fill);border:0;font-size:12px;cursor:pointer;color:var(--ink);transition:opacity .2s,background .2s;letter-spacing:-.005em}
 .chip:hover{background:var(--fill-2)}.chip.dim{opacity:.4}
 .chip i{width:10px;height:10px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.chip i[style*="#ffffff"],.chip i[style*="#fff;"]{box-shadow:inset 0 0 0 1.5px var(--ink-3)}
 .chip.layer{background:transparent;box-shadow:inset 0 0 0 1px var(--hair)}
 .maptools .sp{flex:1}
 .expand{position:absolute;right:12px;top:12px;z-index:3;width:36px;height:36px;border-radius:10px;border:0;padding:0;background:light-dark(rgba(255,255,255,.82),rgba(44,44,46,.82));backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.16);color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .25s var(--ease)}
@@ -319,7 +322,14 @@ tbody tr{transition:background .2s}
 .mpop .x{position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:50%;border:0;background:var(--fill);color:var(--ink-2);font-size:11px;cursor:pointer;display:grid;place-items:center}
 @media print{.zctl,.mpop{display:none!important}}
 body.pdf .zctl,body.pdf .mpop{display:none!important}
-.mapmissing{position:absolute;inset:0;display:grid;place-items:center;color:#888;font-size:13px}
+.nw{white-space:nowrap}
+.lgo{display:block;height:100%;width:auto}.lgo.d{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lgo.l{display:none}:root:not([data-theme=light]) .lgo.d{display:block}}
+:root[data-theme=dark] .lgo.l{display:none}:root[data-theme=dark] .lgo.d{display:block}
+.gnav a.brand{display:flex;align-items:center;height:22px;flex:none}
+.brandl .lgw{height:36px;display:block}
+footer .flogo{height:22px;margin-bottom:14px;display:block}
+.mapmissing{position:absolute;left:10px;top:10px;padding:3px 9px;border-radius:999px;background:var(--fill-2);color:var(--ink-2);font-size:11px;font-weight:500;pointer-events:none}
 .fx{vector-effect:non-scaling-stroke}
 .k-label{font:600 12px var(--sans);fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:3px;stroke-linejoin:round;pointer-events:none;letter-spacing:0}
 .k-label.big{font-size:14px}
@@ -367,7 +377,7 @@ footer{padding:48px 0 72px;color:var(--ink-3);font-size:12px;line-height:1.5;bor
 .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
 /* customization */
-.brandl{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 18px;font-size:14px;color:var(--ink-2)}.brandl img{height:34px;max-width:160px;object-fit:contain}.brandl b{color:var(--ink);font-weight:600}
+.brandl{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 26px;font-size:14px;color:var(--ink-2)}.brandl img{height:34px;max-width:160px;object-fit:contain}.brandl b{color:var(--ink);font-weight:600}
 .cnote{max-width:640px;margin:22px auto 0;text-align:center;padding:16px 20px;border-radius:18px;background:var(--fill-2);font-size:15px;line-height:1.5}.cnote p{margin:0;white-space:pre-wrap}.cnote span{display:block;margin-top:8px;font-size:12px;color:var(--ink-2)}
 .onote{margin:0 0 22px;padding:14px 18px;border-radius:16px;border-left:3px solid var(--blue);background:var(--fill-2);max-width:760px}.onote span{font-size:13px;font-weight:600;color:var(--blue)}.onote p{margin:4px 0 0;font-size:15px;line-height:1.5;white-space:pre-wrap}
 .onote-s{border-left:2px solid var(--blue);padding-left:10px;font-style:italic}
@@ -381,7 +391,7 @@ footer{padding:48px 0 72px;color:var(--ink-3);font-size:12px;line-height:1.5;bor
 .cus label.f{display:block;font-size:12px;color:var(--ink-2);margin:0 0 10px}
 .cus input[type=text],.cus textarea{display:block;width:100%;margin-top:4px;padding:9px 12px;border-radius:10px;border:1px solid var(--hair-2);background:light-dark(#fff,rgba(255,255,255,.06));color:var(--ink);font:inherit;font-size:14px}
 .cus textarea{min-height:70px;resize:vertical}
-.cus .pre{display:flex;flex-wrap:wrap;gap:6px}.cus .pre .btn.on{background:var(--blue);color:#fff}
+.cus .pre{display:flex;flex-wrap:wrap;gap:6px}.cus .pre .btn.on{background:var(--action);color:#fff}
 .cus .sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cus .sw button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer}.cus .sw button.on{border-color:var(--ink)}
 .cus .logo{display:flex;align-items:center;gap:10px}.cus .logo img{height:34px;max-width:140px;object-fit:contain;border-radius:6px;background:var(--fill-2);padding:4px}
 .cus .chr{border:1px solid var(--hair-2);border-radius:14px;margin:0 0 8px;overflow:hidden;transition:opacity .2s}
@@ -396,7 +406,7 @@ footer{padding:48px 0 72px;color:var(--ink-3);font-size:12px;line-height:1.5;bor
 .tg::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s var(--ease)}
 .tg:checked{background:var(--green)}.tg:checked::after{transform:translateX(14px)}
 /* PDF cover and contents (rendered off screen for capture) */
-.pdfpage{position:fixed;left:-3000px;top:0;width:1040px;height:1346px;background:#fff;color:#1d1d1f;font-family:var(--text);overflow:hidden;color-scheme:light}
+.pdfpage{position:fixed;left:-3000px;top:0;width:1040px;height:1346px;background:#fff;color:#1d1d1f;font-family:var(--sans);overflow:hidden;color-scheme:light}
 .pdfpage .cv-img{position:absolute;inset:0 0 auto 0;height:760px;background:#f5f5f7}.pdfpage .cv-img img{width:100%;height:100%;object-fit:cover}
 .pdfpage .cv-fade{position:absolute;left:0;right:0;top:560px;height:200px;background:linear-gradient(transparent,#fff)}
 .pdfpage .cv-b{position:absolute;left:80px;right:80px;top:700px}
@@ -407,6 +417,13 @@ footer{padding:48px 0 72px;color:var(--ink-3);font-size:12px;line-height:1.5;bor
 .pdfpage .cv-f{position:absolute;left:80px;right:80px;bottom:70px;display:flex;justify-content:space-between;gap:30px;font-size:17px;color:#6e6e73;border-top:1px solid #d2d2d7;padding-top:22px}.pdfpage .cv-f b{display:block;color:#1d1d1f;font-size:20px;margin-top:4px}
 .pdfpage .tc{position:absolute;left:80px;right:80px;top:110px}.pdfpage .tc h2{font:700 56px var(--display);letter-spacing:-.04em;margin:0 0 50px}
 .pdfpage .tc div{display:flex;align-items:baseline;gap:18px;font-size:26px;padding:20px 0;border-bottom:1px solid #e5e5ea}.pdfpage .tc small{width:48px;color:var(--blue);font-weight:600;font-size:20px}.pdfpage .tc span{flex:1}.pdfpage .tc em{font-style:normal;color:#6e6e73}
+/* PDF progress sheet: opaque, so nothing the capture does underneath is ever seen */
+.pdfsheet{position:fixed;inset:0;z-index:90;display:grid;place-items:center;opacity:0;transition:opacity .3s var(--ease)}
+.pdfsheet.on{opacity:1}
+.pdfsheet .pc{display:grid;justify-items:center;gap:10px;text-align:center;width:min(320px,80vw)}
+.pdfsheet .pc svg{color:var(--blue)}.pdfsheet b{font:600 21px var(--display);letter-spacing:-.02em}
+.pdfsheet .pm{font-size:14px;opacity:.6;min-height:1.4em}
+.pdfsheet .pb{width:100%;height:4px;border-radius:2px;background:rgba(128,128,128,.22);overflow:hidden;margin-top:6px}.pdfsheet .pb i{display:block;height:100%;width:4%;background:var(--blue);border-radius:2px;transition:width .3s var(--ease)}
 /* PDF capture and print */
 body.pdf{width:1040px}
 body.pdf .gnav,body.pdf .expand,body.pdf .maptools .chip.layer,body.pdf .hero .acts,body.pdf .go,body.pdf .ins,body.pdf details.more>summary{display:none!important}
@@ -420,9 +437,15 @@ body.pdf .band,body.pdf .chap{padding-top:48px;padding-bottom:48px}
  .specs{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr}.specs .spec b{font-size:22px!important}
  h2,h3,h4,.sub-h,.band-head{break-after:avoid}
  .bento>*,.stats>*,.hstats,.hstats>*,.cmp,.scorecard,.pros>div,table tr,figure{break-inside:avoid}
- .band,.chap{padding:24px 0!important}.sec{break-inside:avoid;padding:20px 0}.tile,.mini,.chapcard,.panel{break-inside:avoid}
+ .band,.chap{padding:24px 0!important}.sec{padding:20px 0}.tile,.mini,.chapcard,.panel,.vis,.mapwrap,.stats,.tbl,.sec-head,.minis>*{break-inside:avoid}.sec-head,.sub-h{break-after:avoid}
  .hero{padding-top:0;break-after:page}.band.alt{background:#f5f5f7!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .chap{break-before:page}}
+ .chap{break-before:page}
+ /* A letter page is phone-narrow in CSS pixels: keep the desktop columns so the PDF stays dense. */
+ .vis.two{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important}.vis.half{grid-template-columns:repeat(2,minmax(0,1fr))!important}.vis.three{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .minis{grid-template-columns:repeat(3,minmax(0,1fr))!important}.pros{grid-template-columns:repeat(2,minmax(0,1fr))!important}.verdict{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important}
+ .stats{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important;gap:0!important}.stats .stat{border-left:1px solid var(--hair)!important;padding-left:14px!important}.stats .stat:first-child{border-left:0!important;padding-left:0!important}
+ .stat b{font-size:22px!important}.stat b.sm,.stat b.wrapv{font-size:17px!important}
+ .bento{grid-template-columns:repeat(3,minmax(0,1fr))!important}.atlas{grid-template-columns:repeat(3,minmax(0,1fr))!important}.chap{grid-template-columns:2fr 1fr!important}}
 
 </style>
 <script>
@@ -452,7 +475,7 @@ function sfDetect() {
     SF_WHY.domOk = w[0] === w[1] && w.slice(2).filter(v => Math.abs(v - miss) > 0.5).length >= 2 && new Set(w.slice(2).map(v => Math.round(v))).size >= 2;
   } catch (e) { SF_WHY.domErr = String(e); }
   try {
-    const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d");
+    const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d", { willReadFrequently: true });
     const ink = cp => { x.clearRect(0, 0, 40, 40); x.font = "28px " + SF_FONT; x.fillText(String.fromCodePoint(cp), 4, 30); return Array.from(x.getImageData(0, 0, 40, 40).data.filter((v, i) => i % 4 === 3 && v > 128)).length + ":" + Math.round(x.measureText(String.fromCodePoint(cp)).width); };
     const none = ink(0x10fffd);
     SF_WHY.canvasOk = [0x10017c, 0x1002ab, 0x10064a].every(cp => ink(cp) !== none);
@@ -497,7 +520,7 @@ setTimeout(() => { if (!SF_OK) sfStart(); }, 1200);
 </head>
 <body>
 <header class="gnav"><div class="wrap">
- <a class="brand" href="#top">Site Atlas</a>
+ <a class="brand" href="#top" aria-label="Impact Real Estate Group, back to top"><img class="lgo l" src="brand/logo.png" alt="Impact Real Estate Group"><img class="lgo d" src="brand/logo-dark.png" alt=""></a>
  <nav class="chapters" id="chapters" aria-label="Chapters"></nav>
  <button class="btn ib" id="cusBtn" hidden aria-label="Customize"><svg data-sf="slider.horizontal.3" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6h8.8M17.7 6h2.8M3.5 12h2.8M11.7 12h8.8M3.5 18h6.8M15.7 18h4.8"/><circle cx="15" cy="6" r="2.4"/><circle cx="9" cy="12" r="2.4"/><circle cx="13" cy="18" r="2.4"/></svg><span>Customize</span></button>
  <button class="btn ib" id="insBtn" hidden aria-label="Readers"><svg data-sf="eye" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.8c-4.9 0-8.1 4-8.9 5.6-.2.4-.2.8 0 1.2.8 1.6 4 5.6 8.9 5.6s8.1-4 8.9-5.6c.2-.4.2-.8 0-1.2-.8-1.6-4-5.6-8.9-5.6z"/><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span>Readers</span></button>
@@ -511,6 +534,8 @@ setTimeout(() => { if (!SF_OK) sfStart(); }, 1200);
 <script>
 {
 const $ = (s, el = document) => el.querySelector(s);
+// Road and zoning codes (I-185, S-52, R-12, MR-MU) never break at their hyphen. Text nodes only, never inside a tag.
+const keep = h => String(h ?? "").replace(/(^|>)([^<]+)/g, (m, a, t) => a + t.replace(/\b(?:[A-Z]{1,3}-[A-Z0-9]{1,5}|\d+-(?:year|acre|unit|mile|foot|minute|bedroom)|(?:I|US|NC|SC|TN|GA|VA|SR|CR|S|Exit) \d{1,4}[A-Z]?)\b/g, '<span class="nw">$&</span>'));
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num = v => (v === null || v === undefined || v === "" || isNaN(+v)) ? null : +v;
 const fi = v => num(v) === null ? "–" : Math.round(+v).toLocaleString("en-US");
@@ -525,7 +550,7 @@ const mi = v => num(v) === null ? "–" : +v < 0.19 ? fi(+v * 5280) + " ft" : (+
 const ft = v => { v = num(v); if (v === null) return "–"; return v >= 2640 ? f1(v / 5280) + " mi" : fi(v) + " ft"; };
 const roadName = r => { r = String(r || ""); const m = r.match(/^([1-4])0*(\d{1,4})\d{3}$/); if (m && r.length >= 9) return ({1: "I-", 2: "US ", 3: "NC ", 4: "SR "})[m[1]] + m[2]; return title(r).replace(/\b(Sr|Nc|Us)\b/g, x => x.toUpperCase()); };
 const safeUrl = u => /^https:\/\//i.test(String(u || "")) ? String(u) : null;
-const title = s => String(s || "").toLowerCase().replace(/\b([a-z])/g, m => m.toUpperCase()).replace(/\b(Nc|Tn|Us|Sr|Nw|Ne|Sw|Se|Llc|Ii|Iii|Wwtp|Wtp|Emc|Msd|Mhp|Ncsu|Unc|Utk|Etsu|Ymca|Usda|Tva|Ncdot|Tdot|Hoa|Rv)\b/g, m => m.toUpperCase()).replace(/\bMtn\b/g, "Mountain").replace(/\bRes & Ext Ctr\b/g, "Research & Extension Center").replace(/\bCtr\b/g, "Center");
+const title = s => String(s || "").toLowerCase().replace(/\b([a-z])/g, m => m.toUpperCase()).replace(/\b(Nc|Tn|Us|Sr|Nw|Ne|Sw|Se|Llc|Ii|Iii|Wwtp|Wtp|Emc|Msd|Mhp|Ncsu|Unc|Utk|Etsu|Ymca|Usda|Tva|Ncdot|Tdot|Hoa|Rv|Sc|Ga|Va|Scdot|Gdot|Vdot|Hud|Gsp)\b/g, m => m.toUpperCase()).replace(/\bMc([a-z])/g, (m, c) => "Mc" + c.toUpperCase()).replace(/\bMtn\b/g, "Mountain").replace(/\bRes & Ext Ctr\b/g, "Research & Extension Center").replace(/\bCtr\b/g, "Center");
 const fmtDate = s => { if (!s) return "–"; const m = String(s).match(/^(\d{4})-(\d{2})(?:-(\d{2}))?/); if (!m) return esc(s);
   const d = new Date(+m[1], +m[2] - 1, +(m[3] || 1)); return d.toLocaleDateString("en-US", m[3] ? {month: "short", day: "numeric", year: "numeric"} : {month: "short", year: "numeric"}); };
 
@@ -628,7 +653,7 @@ function mapHTML(id, opts = {}) {
   const nice = [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50].find(v => v >= widthMi / 6) || 50;
   const scale = opts.hero || opts.bare ? "" : `<div class="scale">${scaleBar(widthMi)}</div>`;
   const zoomable = !(opts.hero || opts.bare || opts.mini);
-  const stage = `<div class="stage${zoomable ? " zoomable" : ""}" id="${k}" role="img" aria-label="${esc(m.title)} map" data-map-id="${esc(id)}" data-w="${W}" data-h="${H}" data-mi="${widthMi.toFixed(4)}"><div class="zl">${imgs}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${halos}${shapes}${hits}${labels}${pts}</svg></div>${zoomable ? `<div class="zctl"><button data-zoom="1" aria-label="Zoom in"><svg data-sf="plus" data-sf-size="17" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-zoom="-1" aria-label="Zoom out" disabled><svg data-sf="minus" data-sf-size="17" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>` : ""}${opts.hero || opts.bare ? "" : `<button class="expand" data-expand="${esc(id)}" aria-label="Expand map"><svg data-sf="arrow.up.left.and.arrow.down.right" data-sf-size="15" data-sf-weight="500" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8.5 1.5h4v4M5.5 12.5h-4v-4M12.5 1.5 8 6M1.5 12.5 6 8"/></svg></button>`}${scale}${m.missing ? `<div class="mapmissing">${esc(m.missing)}</div>` : ""}</div>`;
+  const stage = `<div class="stage${zoomable ? " zoomable" : ""}" id="${k}" role="img" aria-label="${esc(m.title)} map" data-map-id="${esc(id)}" data-w="${W}" data-h="${H}" data-mi="${widthMi.toFixed(4)}"><div class="zl">${imgs}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${halos}${shapes}${hits}${labels}${pts}</svg></div>${zoomable ? `<div class="zctl"><button data-zoom="1" aria-label="Zoom in"><svg data-sf="plus" data-sf-size="17" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-zoom="-1" aria-label="Zoom out" disabled><svg data-sf="minus" data-sf-size="17" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>` : ""}${opts.hero || opts.bare ? "" : `<button class="expand" data-expand="${esc(id)}" aria-label="Expand map"><svg data-sf="arrow.up.left.and.arrow.down.right" data-sf-size="15" data-sf-weight="500" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8.5 1.5h4v4M5.5 12.5h-4v-4M12.5 1.5 8 6M1.5 12.5 6 8"/></svg></button>`}${scale}${m.missing && !m.layers.some(l => l.base && l.file) ? `<div class="mapmissing">Base map unavailable</div>` : ""}</div>`;
   if (opts.hero || opts.bare) return stage;
   if (opts.mini) return `<div class="mapwrap">${stage}</div>`;
   // A picture layer that shows the same thing as a legend item is switched by that item, so nothing is listed twice
@@ -641,10 +666,23 @@ function mapHTML(id, opts = {}) {
   const leg = legend.map(x => `<button class="chip" data-map="${k}" data-g="${esc(x.s)}"${linked[x.s] ? ` data-layers="${linked[x.s].join(",")}"` : ""} aria-pressed="true"><i style="background:${swatch(x.s)}"></i>${esc(x.l)}</button>`).join("");
   return `<div class="mapwrap">${stage}<div class="maptools">${leg}<span class="sp"></span>${layerChips}</div></div>`;
 }
+// Labels never sit on top of each other or under the map buttons: the first one drawn wins, a later one that
+// would collide hides its text (the marker stays) until zooming in makes room.
+function declutter(st) {
+  const box = st.getBoundingClientRect(); if (!box.width) return;
+  const taken = [...st.querySelectorAll(".expand,.zctl")].map(b => b.getBoundingClientRect()).filter(r => r.width);
+  const hit = (a, b) => a.left < b.right + 2 && a.right + 2 > b.left && a.top < b.bottom + 1 && a.bottom + 1 > b.top;
+  st.querySelectorAll("text.k-label").forEach(t => {
+    t.style.visibility = ""; const r = t.getBoundingClientRect(); if (!r.width) return;
+    const out = r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top || r.bottom > box.bottom;
+    if (out || taken.some(o => hit(r, o))) t.style.visibility = "hidden"; else taken.push(r);
+  });
+}
 const stageRO = new ResizeObserver(es => { for (const e of es) scaleStage(e.target); });
 function scaleStage(st) { const W = +st.dataset.w, H = +st.dataset.h, cw = st.clientWidth, ch = st.clientHeight; if (!cw) return;
   const k = 1 / Math.max(cw / W, ch / H) * Math.min(1, Math.max(.62, cw / 640)) / (st._z?.z || 1);
   st.querySelectorAll(".pt").forEach(g => g.setAttribute("transform", `translate(${g.dataset.x} ${g.dataset.y}) scale(${k.toFixed(3)})`));
+  declutter(st);
   // a stage stretched taller than its 3:2 map crops the sides, so the scale bar follows what is actually visible
   const sc = st.querySelector(".scale"); if (sc && st.dataset.mi) sc.innerHTML = scaleBar(+st.dataset.mi * Math.min(1, (cw / ch) / (W / H)) / (st._z?.z || 1)); }
 function mountMaps(root = document) { root.querySelectorAll(".stage[data-w]").forEach(st => { scaleStage(st); stageRO.observe(st); }); }
@@ -810,9 +848,12 @@ const minibars = vals => { const hi = Math.max(...vals.map(v => +v || 0)) || 1; 
 const toneTag = t => t && t !== "neutral" ? `<span class="tone ${t}"><i></i>${{good: "Good", watch: "Watch", bad: "Concern"}[t]}</span>` : "";
 const chev = `<svg data-sf="chevron.right" data-sf-size="11" width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 6.5 6.5 1.5 11.5"/></svg>`;
 const metricTone = (v, good, watch, lowGood = true) => v == null ? "" : lowGood ? (v <= good ? "good" : v <= watch ? "watch" : "bad") : (v >= good ? "good" : v >= watch ? "watch" : "bad");
-const stat = (v, l, t = "") => { const plain = String(v).replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, "x");
-  return `<div class="stat ${t}"><b class="${plain.length > 12 && /[a-z]{4}/i.test(plain) ? "wrapv" : plain.length > 11 ? "sm" : ""}">${v}</b><span>${esc(l)}</span></div>`; };
-const stats = list => { list = list.filter(Boolean); return list.length ? `<div class="stats">${list.map(s => stat(...s)).join("")}</div>` : ""; };
+const statSize = v => { const plain = String(v).replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, "x"); return plain.length > 12 && /[a-z]{4}/i.test(plain) ? "wrapv" : plain.length > 11 ? "sm" : ""; };
+const stat = (v, l, t = "", size = statSize(v)) => `<div class="stat ${t}"><b class="${size}">${v}</b><span>${esc(l)}</span></div>`;
+// One type size per row: a long value shrinks its neighbours too, so the figures line up like a spec sheet.
+const stats = list => { list = list.filter(x => x && !/^\s*(–|—|-|n\/a)?\s*$/i.test(String(x[0] ?? "").replace(/<[^>]+>/g, ""))); if (!list.length) return "";
+  const sz = list.map(s => statSize(s[0])), size = sz.includes("wrapv") ? "wrapv" : sz.includes("sm") ? "sm" : "";
+  return `<div class="stats">${list.map(s => stat(s[0], s[1], s[2] || "", size)).join("")}</div>`; };
 const table = (cols, rows, {stack = true, title: tt = "", head = true} = {}) => rows.length ? `<div class="tbl">${tt ? `<h5>${esc(tt)}</h5>` : ""}<table class="${stack ? "stack" : ""}${head ? "" : " kv"}">${head ? `<thead><tr>${cols.map(c => `<th class="${c.n ? "n" : ""}">${esc(c.l)}</th>`).join("")}</tr></thead>` : ""}<tbody>${rows.map(r => `<tr>${r.map((v, i) => `<td class="${cols[i]?.n ? "n" : ""}" data-l="${esc(cols[i]?.l)}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : "";
 const relMeter = r => r && r.score ? `<span class="rel r${r.score >= 4 ? "hi" : r.score === 3 ? "mid" : "lo"}" data-tip="${esc(`Reliability ${r.score} of 5. ${r.why || ""}`)}" aria-label="Reliability ${r.score} of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= r.score ? "on" : ""}"></i>`).join("")}</span>` : "";
 const ALLSRC = new Map();
@@ -828,7 +869,11 @@ const compsPerAcre = () => { if (!rok("land_comps")) return null; const m = (RS(
 const INDEX = [];   // {chapter, id, q, a}
 let CUR = "";
 /* Owner customization: what shows, in what order, branding and words. Saved in the db doc custom/report, read by every viewer. */
-const CFG0 = {hidden: [], order: [], notes: {}, client: "", firm: "", logo: "", accent: "", title: "", headline: "", cover_note: "", preset: ""};
+// The house brand. Every report is Impact Real Estate Group's unless Customize names another firm.
+const HOUSE = {firm: "Impact Real Estate Group", logo: "brand/logo.png", logoDark: "brand/logo-dark.png"};
+const houseLogo = () => !safeLogo(CFG.logo) && (!CFG.firm || CFG.firm === HOUSE.firm);
+const logoPair = cls => `<span class="${cls}"><img class="lgo l" src="${HOUSE.logo}" alt="${HOUSE.firm}"><img class="lgo d" src="${HOUSE.logoDark}" alt=""></span>`;
+const CFG0 = {hidden: [], order: [], notes: {}, client: "", firm: HOUSE.firm, logo: "", accent: "", title: "", headline: "", cover_note: "", preset: ""};
 let CFG = {...CFG0};
 let CHAPS = [];     // chapters as built: {id, name}
 const ALL = [];     // every section that could show: {chapter, id, lab}
@@ -837,14 +882,20 @@ const OPT_IN = new Set(["atlas"]);
 const hid = id => OPT_IN.has(id) ? !CFG.hidden.includes("show:" + id) : CFG.hidden.includes(id);
 const gone = id => hid(id) || ALL.some(x => x.id === id && hid("ch:" + x.chapter));
 const safeLogo = u => typeof u === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : "";
-const brandLine = () => (CFG.client || CFG.firm || safeLogo(CFG.logo)) ? `<div class="brandl">${safeLogo(CFG.logo) ? `<img src="${safeLogo(CFG.logo)}" alt="${esc(CFG.firm || "Logo")}">` : ""}<span>${CFG.client ? `Prepared for <b>${esc(CFG.client)}</b>` : ""}${CFG.client && CFG.firm ? " by " : ""}${CFG.firm ? (CFG.client ? esc(CFG.firm) : `Prepared by <b>${esc(CFG.firm)}</b>`) : ""}</span></div>` : "";
-function applyAccent() { const a = /^#[0-9a-f]{6}$/i.test(CFG.accent || "") ? CFG.accent : ""; document.documentElement.style.setProperty("--blue", a || ""); if (!a) document.documentElement.style.removeProperty("--blue"); }
+const brandLine = () => { const logo = safeLogo(CFG.logo) ? `<img src="${safeLogo(CFG.logo)}" alt="${esc(CFG.firm || "Logo")}">` : houseLogo() ? logoPair("lgw") : "";
+  if (!CFG.client && !CFG.firm && !logo) return "";
+  // With the firm's logo showing, the words only name the client; the logo already says who prepared it.
+  const by = CFG.firm && !logo ? (CFG.client ? " by " + esc(CFG.firm) : `Prepared by <b>${esc(CFG.firm)}</b>`) : "";
+  return `<div class="brandl">${logo}${CFG.client || by ? `<span>${CFG.client ? `Prepared for <b>${esc(CFG.client)}</b>` : ""}${by}</span>` : ""}</div>`; };
+function applyAccent() { const a = /^#[0-9a-f]{6}$/i.test(CFG.accent || "") && !["#2e3860", "#007aff"].includes(CFG.accent.toLowerCase()) ? CFG.accent : "", st = document.documentElement.style;
+  // A custom accent keeps its colour by day and is lifted toward white at night so links stay readable on black.
+  if (a) { st.setProperty("--blue", `light-dark(${a}, color-mix(in srgb, ${a} 55%, white))`); st.setProperty("--action", a); } else { st.removeProperty("--blue"); st.removeProperty("--action"); } }
 const noteHTML = id => CFG.notes?.[id] ? `<div class="onote"><span>${esc(CFG.firm ? "Note from " + CFG.firm : "Note")}</span><p>${esc(CFG.notes[id])}</p></div>` : "";
 // A primary section: the visual leads, three or four numbers under it, the rest behind "Show details".
 function sec(id, lab, h, {vis = "", stats: st = [], lede = "", details = "", sources = [], tone = ""} = {}) {
   ALL.push({chapter: CUR, id, lab}); if (hid(id)) return "";
   INDEX.push({chapter: CUR, id, q: lab, a: plain(h), tone});
-  return `<section class="sec reveal" id="${id}" data-sec="${id}"><div class="sec-head"><p class="lab">${esc(lab)}</p><h3>${h}</h3>${lede ? `<p class="lede">${lede}</p>` : ""}</div>
+  return `<section class="sec reveal" id="${id}" data-sec="${id}"><div class="sec-head"><p class="lab">${esc(lab)}</p><h3>${keep(h)}</h3>${lede ? `<p class="lede">${lede}</p>` : ""}</div>
     ${noteHTML(id)}${vis}${stats(st)}${more(details)}${srcs(sources, lab)}</section>`;
 }
 // A supporting item: small map or simple visual, one number, one line.
@@ -982,7 +1033,7 @@ function build() {
   const acres = ov.acres ?? site.acres_gis;
   const density = zr.data?.density_units_per_acre ?? zr.density_units_per_acre ?? (IN.unit_yield ? IN.unit_yield.value / acres : null);
   const TITLE = CFG.title || R.meta.title;
-  document.title = TITLE + (CFG.firm ? " · " + CFG.firm : " · Site Atlas");
+  document.title = TITLE + " · " + (CFG.firm || HOUSE.firm);
   // Nearest towns plus the key cities and airports (always shown, as the owner asked).
   const accCities = () => { const cs = (ac.cities || []).filter(c => c.drive_min); return cs.filter((c, i) => i < 3 || c.key || ["Charlotte", "Knoxville", "Asheville"].includes(c.name)); };
   const accAirports = () => { const as = (ac.airports || []).filter(a => a.drive_min); return as.filter((a, i) => i < 1 || a.key || ["AVL", "GSP", "CLT", "TYS"].includes(a.code)); };
@@ -998,8 +1049,8 @@ function build() {
     d5.population ? [fi(d5.population), "People within 5 mi"] : null,
     front ? [fi(front.aadt), "Cars a day out front"] : null,
   ].filter(Boolean);
-  let h = `<section class="hero" data-sec="top" id="top"><div class="wrap"><p class="eyebrow">${R.meta.project_type ? esc(title(R.meta.project_type)) + " site · " : ""}${esc(R.meta.subtitle || "")}</p>
-    ${brandLine()}<h1>${esc(TITLE)}</h1><p class="sub">${esc(CFG.headline || (rok("story") ? story.headline : `${f1(acres)} acres${zone ? (/^split$/i.test(zone) ? " with split zoning" : " zoned " + zone) : ""}.`))}</p>
+  let h = `<section class="hero" data-sec="top" id="top"><div class="wrap">${brandLine()}<p class="eyebrow">${R.meta.project_type ? esc(title(R.meta.project_type)) + " site · " : ""}${esc(R.meta.subtitle || "")}</p>
+    <h1>${esc(TITLE)}</h1><p class="sub">${keep(esc(CFG.headline || (rok("story") ? story.headline : `${f1(acres)} acres${zone ? (/^split$/i.test(zone) ? " with split zoning" : " zoned " + zone) : ""}.`)))}</p>
     ${CFG.cover_note ? `<div class="cnote"><p>${esc(CFG.cover_note)}</p>${CFG.firm ? `<span>${esc(CFG.firm)}</span>` : ""}</div>` : ""}
     <div class="acts"><a class="btn blue lg" href="#glance">See the answers</a><button class="btn lg" data-pdf hidden>Download PDF</button></div></div>
     <div class="hero-map">${mapHTML(heroMap, {hero: true})}</div>
@@ -1010,8 +1061,11 @@ function build() {
   const chap = (id, k, name, intro, parts, minis = []) => { const body = parts.filter(Boolean).join(""), mm = minis.filter(Boolean).join("");
     if (!body && !mm) return;
     if (hid("ch:" + id)) return;
-    const withMap = minis.filter(m => m && m.includes('class="mapwrap"')).join(""), plain = minis.filter(m => m && !m.includes('class="mapwrap"')).join("");
-    chapters.push({id, k, name, intro, html: body + (mm ? `<h3 class="sub-h">Also checked</h3>${withMap ? `<div class="minis" style="margin-top:20px">${withMap}</div>` : ""}${plain ? `<div class="minis plain" style="margin-top:16px">${plain}</div>` : ""}` : "")}); };
+    const mapM = minis.filter(m => m && m.includes('class="mapwrap"')), plainM = minis.filter(m => m && !m.includes('class="mapwrap"'));
+    // Three or fewer fit one row: keep them together so a lone card never sits on a row of its own.
+    const grids = mapM.length && plainM.length && mapM.length + plainM.length <= 3 ? `<div class="minis" style="margin-top:20px">${mapM.join("") + plainM.join("")}</div>`
+      : `${mapM.length ? `<div class="minis" style="margin-top:20px">${mapM.join("")}</div>` : ""}${plainM.length ? `<div class="minis plain" style="margin-top:${mapM.length ? 16 : 20}px">${plainM.join("")}</div>` : ""}`;
+    chapters.push({id, k, name, intro, html: body + (mm ? `<h3 class="sub-h">Also checked</h3>${grids}` : "")}); };
 
   // 01 The land
   CUR = "land";
@@ -1154,7 +1208,7 @@ function build() {
   ];
   const marketMinis = [
     ok("economy") && er.mortgage_30 ? mini("rates", "Cost of money", pct(er.mortgage_30.latest.v), `30-year mortgage${er.treasury_10 ? `, 10-year Treasury at ${pct(er.treasury_10.latest.v)}` : ""}${er.sofr ? `, SOFR ${pct(er.sofr.latest.v)}` : ""}. ${er.mortgage_30.year_ago ? `A year ago the mortgage rate was ${pct(er.mortgage_30.year_ago.v)}.` : ""}`,
-      {viz: fig("f-rates", lineChart(er.mortgage_30.points.map(p => ({x: p.d.slice(0, 7), v: p.v})), {fmt: pct}), 120), sources: (S("economy").sources || []).filter(x => /rates/i.test(x.name))}) : "",
+      {viz: fig("f-rates", lineChart(er.mortgage_30.points.map(p => ({x: new Date(p.d.slice(0, 7) + "-15").toLocaleDateString("en-US", {month: "short"}) + " ’" + p.d.slice(2, 4), v: p.v})), {fmt: pct}), 120), sources: (S("economy").sources || []).filter(x => /rates/i.test(x.name))}) : "",
   ];
   chap("market", "04", "Market.", "What renters and buyers pay, and what's coming.", marketParts, marketMinis);
 
@@ -1194,7 +1248,7 @@ function build() {
   const rated = rok("school_ratings") ? RS("school_ratings") : null;
   const rateOf = n => (rated?.ratings || []).find(r => r.name && n && r.name.toLowerCase() === n.toLowerCase());
   const isAssigned = s => !!(rated?.ratings || []).find(r => /assigned/i.test(r.rating || "") && r.name && s.name && r.name.toLowerCase() === s.name.toLowerCase());
-  const gradeTone = g => /^(A|B|Excellent|Good)/.test(g) ? "good" : /^(C|Average)/.test(g) ? null : /^(D|Below)/.test(g) ? "watch" : /^(F|Unsat)/.test(g) ? "bad" : null;
+  const gradeTone = g => /^([AB][+-]?$|Excellent|Good)/.test(g) ? "good" : /^([C][+-]?$|Average)/.test(g) ? null : /^(D[+-]?$|Below)/.test(g) ? "watch" : /^(F$|Unsat)/.test(g) ? "bad" : null;
   const topBand = sc => sc.grades && sc.grades.scale === "rating" ? ["rated Excellent or Good", /^(Excellent|Good)/] : ["graded A or B", /^[AB]/];
   const pctOrText = v => v == null ? "–" : typeof v === "number" ? fi(v) + "%" : /^[<>≤≥]?\d/.test(v) ? esc(v) + "%" : esc(v);
   const gradePill = g => `<span class="pill ${gradeTone(g) || ""}">${esc(g)}</span>`;
@@ -1241,11 +1295,12 @@ function build() {
   const incIn = ["oz", "qct", "dda"].filter(k => inc[k]?.inside);
   const moreParts = [
     ok("incentives") ? sec("incentives", "Incentive zones", incIn.length ? "Inside a " + incIn.map(k => esc(inc[k].label.replace(/\s*\(.*\)/, "").replace(/, HUD DDA/, ""))).join(" and a ") : "Not in an incentive zone", {
-      vis: `<div class="vis two">${mapHTML("incentives")}<div class="panel">${["oz", "qct", "dda"].filter(k => inc[k]).map(k => `<div style="padding:12px 0;border-top:1px solid var(--hair-2)"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b style="font-size:15px">${esc(inc[k].label)}</b><span class="pill ${inc[k].inside ? "good" : ""}">${inc[k].inside ? "Inside" : inc[k].inside === false ? "Outside" : "Not checked"}</span></div>${inc[k].inside ? `<p class="note" style="margin:6px 0 0">${k === "oz" ? "Capital gains invested here can be deferred and reduced." : "Tax credit deals here can get a 30% basis boost."}</p>` : ""}</div>`).join("")}</div></div>`,
+      vis: `<div class="vis two">${mapHTML("incentives")}<div class="panel">${["oz", "qct", "dda"].filter(k => inc[k]).map((k, i) => `<div style="padding:12px 0;${i ? "border-top:1px solid var(--hair-2)" : "padding-top:0"}"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b style="font-size:15px">${esc(inc[k].label)}</b><span class="pill ${inc[k].inside ? "good" : ""}">${inc[k].inside ? "Inside" : inc[k].inside === false ? "Outside" : "Not checked"}</span></div>${inc[k].inside ? `<p class="note" style="margin:6px 0 0">${k === "oz" ? "Capital gains invested here can be deferred and reduced." : "Tax credit deals here can get a 30% basis boost."}</p>` : ""}</div>`).join("")}</div></div>`,
       tone: incIn.length ? "good" : "", sources: S("incentives").sources}) : "",
     research("news", "In the news"),
   ];
-  chap("more", "07", "Incentives and news.", "Programs that help the numbers, and what's being said.", moreParts);
+  const hasNews = !!moreParts[1];
+  chap("more", "07", hasNews ? "Incentives and news." : "Incentives.", hasNews ? "Programs that help the numbers, and what's being said." : "Programs that help the numbers.", moreParts);
 
   /* ---------- by the numbers (cross-source insights) ---------- */
   const fmtV = i => i.unit === "$/mo" ? usd(i.value) : i.unit === "×" ? f1(i.value) + "×" : typeof i.value === "number" ? (Math.abs(i.value) < 100 && i.value % 1 ? f1(i.value) : fi(i.value)) : esc(title(i.value));
@@ -1339,8 +1394,10 @@ function build() {
   }
 
   h += (hid("glance") ? "" : glance) + (hid("story") ? "" : verdict) + (hid("numbers") ? "" : insights) + (hid("atlas") ? "" : atlas) + chHTML + (hid("sources") ? "" : sources);
-  h += `<footer><div class="wrap">Prepared ${esc(fmtDate(R.meta.created))}${R.meta.updated ? `, updated ${esc(fmtDate(R.meta.updated))}` : ""}, from public records and the live sources listed in each section. Figures are estimates. Confirm before relying on them.<br><span id="trackNote"></span></div></footer>`;
+  h += `<footer><div class="wrap">${houseLogo() ? logoPair("flogo") : ""}Prepared by ${esc(CFG.firm || HOUSE.firm)} on ${esc(fmtDate(R.meta.created))}${R.meta.updated ? `, updated ${esc(fmtDate(R.meta.updated))}` : ""}, from public records and the live sources listed in each section. Figures are estimates. Confirm before relying on them.<br><span id="trackNote"></span></div></footer>`;
   $("#app").innerHTML = h;
+  // A two- or three-up row with one thing left in it shows that thing full width, not beside a hole.
+  document.querySelectorAll("#app .vis.half, #app .vis.two, #app .vis.three").forEach(v => { if (v.children.length === 1) v.classList.remove("half", "two", "three"); });
   if (ok("terrain") && $("#t3d")) try { window.__t3d = terrain3D($("#t3d"), D("terrain"), D("terrain").image); } catch (e) { console.error(e); }
   const navItems = [["glance", "Answers"], ["verdict", "Verdict"], ...chapters.map(c => ["c-" + c.id, names[c.id].replace(/ and news$/, "")]), ["sources", "Sources"]].filter(([id]) => document.getElementById(id));
   $("#chapters").innerHTML = navItems.map(([id, n]) => `<a href="#${id}" data-nav="${id}">${esc(n)}</a>`).join("");
@@ -1366,6 +1423,8 @@ function build() {
 }
 /* ---------- tracking ---------- */
 let db = null, me = null, view = null, dirty = false, so = null, OWNER = false;
+// A client copy (made by `atlas edition`) carries its layout and branding inside report.json and never changes after it is sent.
+const LOCKED = () => !!R?.meta?.locked;
 const docData = x => x?.data ? (typeof x.data === "function" ? x.data() : x.data) : (x && typeof x === "object" && !("exists" in x) ? x : null);
 function observeSecs() { if (!so) return; so.disconnect(); document.querySelectorAll("[data-sec]").forEach(s => so.observe(s)); }
 const seen = {}; let active = null, activeAt = 0, lastInput = Date.now();
@@ -1375,7 +1434,7 @@ async function setupTracking() {
   let user = null; try { user = await claude.use("user"); } catch {}
   try { db = await claude.use("db"); } catch {}
   const owner = user ? ((await user.isOwner().catch(() => false)) ?? false) : false;
-  if (owner) { OWNER = true; $("#insBtn").hidden = false; $("#cusBtn").hidden = false; return; }
+  if (owner) { OWNER = true; $("#insBtn").hidden = false; if ($("#cusBtn") && !LOCKED()) $("#cusBtn").hidden = false; return; }
   if (!db || !user) return;
   try { me = await user.id(); } catch { return; }
   if (!me) return;
@@ -1389,7 +1448,9 @@ async function setupTracking() {
   const fresh = !p?.last || Date.now() - new Date(p.last).getTime() > 30 * 60000;
   if (fresh || !visits.length) visits.push({at: now, s: 0, depth: 0, dev: ua});
   view = {first: p?.first || now, last: now, opens: (p?.opens || 0) + (fresh ? 1 : 0) || 1, seconds: p?.seconds || 0, sections: p?.sections || {}, chapters: p?.chapters || {}, visits,
-    clicks: p?.clicks || {}, pdf: p?.pdf || 0, depth: p?.depth || 0, ua};
+    clicks: p?.clicks || {}, pdf: p?.pdf || 0, depth: p?.depth || 0, ua,
+    // which report and which client copy this reader opened, so the hub can file the read under the right client
+    report: R.meta.edition?.from || R.meta.id || "", copy: R.meta.edition?.client || ""};
   dirty = true;
   so = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { tick(); active = e.target.dataset.sec; } }, {rootMargin: "-45% 0px -45% 0px"});
   observeSecs();
@@ -1399,11 +1460,15 @@ async function setupTracking() {
   const chapOf = k => document.querySelector(`[data-sec="${CSS.escape(k)}"]`)?.closest("[data-group]")?.dataset.group || ({top: "cover", glance: "answers", story: "verdict", atlas: "index", numbers: "numbers"}[k] || "other");
   let saving = false;
   const flush = async () => { tick(); let add = 0; for (const k in seen) { if (seen[k] <= 0) continue; view.sections[k] = Math.round((view.sections[k] || 0) + seen[k]);
-      const c = chapOf(k); view.chapters[c] = Math.round((view.chapters[c] || 0) + seen[k]); add += seen[k]; seen[k] = 0; }
+      const c = chapOf(k); view.chapters[c] = Math.round((view.chapters[c] || 0) + seen[k]); add += seen[k];
+      const cv = view.visits[view.visits.length - 1]; cv.ch = cv.ch || {}; cv.ch[c] = Math.round((cv.ch[c] || 0) + seen[k]); seen[k] = 0; }
     if (add > 0.5) { view.seconds = Math.round(view.seconds + add); const v = view.visits[view.visits.length - 1]; v.s = Math.round(v.s + add); dirty = true; }
     if (!dirty || saving) return; saving = true; view.last = new Date().toISOString();
     try { await ref.set(view); dirty = false; } catch {} saving = false; };
   setInterval(flush, 15000); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+  addEventListener("pagehide", flush);
+  // links out (sources, listings) count by site, so the owner sees what a reader checked
+  document.addEventListener("click", e => { const a = e.target.closest("a[href^='http']"); if (!a) return; try { track("link:" + new URL(a.href).hostname.replace(/^www\./, "")); } catch {} }, true);
   flush();
 }
 $("#insBtn").addEventListener("click", async () => {
@@ -1442,9 +1507,10 @@ const PRESETS = {
   "Quick look": ["ch:market", "ch:people", "ch:location", "ch:more", "atlas", "numbers"],
 };
 const SPECIAL = [["glance", "Answers"], ["story", "Verdict"], ["numbers", "By the numbers"], ["atlas", "Index"], ["sources", "Sources"]];
-const SWATCH = ["#007aff", "#af52de", "#ff2d55", "#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#8e8e93"];
+const SWATCH = ["#007aff", "#2e3860", "#af52de", "#ff2d55", "#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#8e8e93"];
 let cusRef = null, saveT = 0, previewT = 0;
 async function loadCustom() {
+  if (LOCKED()) return null;
   try { db = db || await claude.use("db"); if (!db) return null; return docData(await db.doc("custom/report").get()); } catch { return null; }
 }
 function setCFG(x) { CFG = {...CFG0, ...(R.meta.custom || {}), ...(x || {})}; CFG.hidden = [...(CFG.hidden || [])]; CFG.order = [...(CFG.order || [])]; CFG.notes = {...(CFG.notes || {})}; }
@@ -1456,7 +1522,9 @@ function rebuild() {
   document.querySelectorAll("[data-pdf]").forEach(b => { if (PDFREADY) b.hidden = false; });
 }
 function changed(redraw = true) {
+  if (LOCKED()) return;
   if (redraw) { clearTimeout(previewT); previewT = setTimeout(() => { rebuild(); drawCus(); }, 180); }
+  CFG.brand_updated = new Date().toISOString();  // the newest change wins over older firm branding
   clearTimeout(saveT); $("#cusSt") && ($("#cusSt").textContent = "Saving");
   saveT = setTimeout(async () => { try { if (!db) throw 0; await db.doc("custom/report").set(JSON.parse(JSON.stringify(CFG))); $("#cusSt").textContent = "Saved for everyone who opens this report"; }
     catch { $("#cusSt").textContent = "Could not save. Changes show only here."; } }, 700);
@@ -1464,7 +1532,7 @@ function changed(redraw = true) {
 function chapterList() {
   const ids = [...new Set(ALL.map(x => x.chapter).filter(Boolean))];
   const nm = Object.fromEntries(CHAPS.map(c => [c.id, c.name]));
-  const fallback = {land: "The land", risk: "Risk", utilities: "Utilities", market: "Market", people: "People", location: "Location", more: "Incentives and news"};
+  const fallback = {land: "The land", risk: "Risk", utilities: "Utilities", market: "Market", people: "People", location: "Location", more: "Incentives"};
   const ord = CFG.order.length ? [...CFG.order.filter(i => ids.includes(i)), ...ids.filter(i => !CFG.order.includes(i))] : ids;
   return ord.map(id => ({id, name: nm[id] || fallback[id] || id, secs: ALL.filter(x => x.chapter === id)}));
 }
@@ -1493,6 +1561,7 @@ function drawCus() {
   p.querySelector(".cb").scrollTop = st;
 }
 function setupCustomize() {
+  if (LOCKED()) { $("#cusBtn").remove(); $("#cus").remove(); return; }
   const p = $("#cus");
   $("#cusBtn").addEventListener("click", () => { $("#ins").classList.remove("on"); p.classList.add("on"); drawCus(); });
   p.addEventListener("click", e => {
@@ -1528,41 +1597,87 @@ function readLogo(file) {
     img.onerror = () => { URL.revokeObjectURL(url); ok(""); }; img.src = url; });
 }
 /* ---------- PDF ---------- */
-const loadJS = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+// Three ways to a PDF, fastest first:
+//  1. Layout and branding unchanged: the engine's vector report.pdf (selectable text), saved as is.
+//  2. Only branding changed (logo, client, firm, note): that same vector PDF with a branded cover and running header added (pdf-lib).
+//  3. Sections, order, notes, title or color changed: pictured page by page in the browser, behind a progress sheet so the page never jumps.
+const loadJS = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+const BRAND_KEYS = ["client", "firm", "logo", "cover_note", "brand_updated"];
+const pick = (o, ks) => Object.fromEntries(Object.entries(o).filter(([k]) => !ks.includes(k)));
+const norm = o => JSON.stringify({...o, hidden: [...(o.hidden || [])].sort()});
+const BASE = () => ({...CFG0, ...(R.meta.custom || {})});
+const pdfMode = () => norm(CFG) === norm(BASE()) ? "shipped" : norm(pick(CFG, BRAND_KEYS)) === norm(pick(BASE(), BRAND_KEYS)) ? "brand" : "build";
+const pdfName = () => (CFG.title || R.meta.title || "site-report").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + ".pdf";
+let pdfSheet = null;
+function pdfProgress(on, pct, msg) {
+  if (!on) { if (pdfSheet) { const s = pdfSheet; pdfSheet = null; s.classList.remove("on"); setTimeout(() => s.remove(), 350); } return; }
+  if (!pdfSheet) {
+    pdfSheet = document.createElement("div"); pdfSheet.className = "pdfsheet";
+    pdfSheet.style.background = getComputedStyle(document.body).backgroundColor;  // fixed, so the theme swap underneath never shows
+    pdfSheet.style.color = getComputedStyle(document.body).color;
+    pdfSheet.innerHTML = `<div class="pc"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.8 3.5H7.4a1.9 1.9 0 0 0-1.9 1.9v13.2c0 1 .9 1.9 1.9 1.9h9.2c1 0 1.9-.9 1.9-1.9V8.2z"/><path d="M13.8 3.5v4.7h4.7"/><path d="M12 10.6v6.6M9.3 14.5 12 17.2l2.7-2.7"/></svg><b>Preparing your PDF</b><span class="pm"></span><div class="pb"><i></i></div></div>`;
+    document.body.appendChild(pdfSheet); requestAnimationFrame(() => pdfSheet?.classList.add("on"));
+  }
+  pdfSheet.querySelector(".pm").textContent = msg || "";
+  pdfSheet.querySelector(".pb i").style.width = Math.max(4, Math.min(100, pct || 0)) + "%";
+}
+const canvasJPG = (c, q = .9) => new Promise(ok => c.toBlob(b => b.arrayBuffer().then(ok), "image/jpeg", q));
+async function coverCanvas() {
+  await loadJS("lib/html2canvas.min.js");
+  const heroImg = document.querySelector(".hero-map img")?.src || "";
+  const cover = document.createElement("div"); cover.className = "pdfpage";
+  cover.innerHTML = `${heroImg ? `<div class="cv-img"><img src="${esc(heroImg)}" alt=""></div><div class="cv-fade"></div>` : ""}<div class="cv-b">${safeLogo(CFG.logo) ? `<img class="cv-logo" src="${safeLogo(CFG.logo)}" alt="">` : houseLogo() ? `<img class="cv-logo" src="${HOUSE.logo}" alt="">` : ""}
+    <p class="cv-k">${R.meta.project_type ? esc(title(R.meta.project_type)) + " site report" : "Site report"}</p><h1>${esc(CFG.title || R.meta.title)}</h1><p class="cv-s">${esc(CFG.cover_note || CFG.headline || RS("story").headline || R.meta.subtitle || "")}</p></div>
+    <div class="cv-f"><div>${CFG.client ? `Prepared for<b>${esc(CFG.client)}</b>` : `Location<b>${esc(R.meta.subtitle || "")}</b>`}</div><div>${CFG.firm ? `Prepared by<b>${esc(CFG.firm)}</b>` : ""}</div><div style="text-align:right">Date<b>${esc(fmtDate(R.meta.updated || R.meta.created))}</b></div></div>`;
+  document.body.appendChild(cover);
+  await Promise.all([...cover.querySelectorAll("img")].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  try { return await html2canvas(cover, {scale: 1.5, backgroundColor: "#ffffff", useCORS: true, logging: false}); } finally { cover.remove(); }
+}
+const runHead = () => [CFG.firm || HOUSE.firm, CFG.title || R.meta.title, CFG.client ? "For " + CFG.client : ""].filter(Boolean).join("  ·  ");
+async function brandedPDF(bytes) {
+  pdfProgress(true, 20, "Adding your cover");
+  await loadJS("lib/pdf-lib.min.js");
+  const {PDFDocument, StandardFonts, rgb} = window.PDFLib;
+  const doc = await PDFDocument.load(bytes);
+  const [pw, ph] = (() => { const p = doc.getPage(0); return [p.getWidth(), p.getHeight()]; })();
+  pdfProgress(true, 45, "Adding your cover");
+  const img = await doc.embedJpg(await canvasJPG(await coverCanvas()));
+  const cv = doc.insertPage(0, [pw, ph]); cv.drawImage(img, {x: 0, y: 0, width: pw, height: ph});
+  pdfProgress(true, 75, "Adding your name to every page");
+  const font = await doc.embedFont(StandardFonts.Helvetica), head = runHead().replace(/[^\x20-\x7E·]/g, "");
+  doc.getPages().slice(1).forEach(p => p.drawText(head, {x: 32, y: p.getHeight() - 20, size: 7.5, font, color: rgb(.525, .525, .545)}));
+  doc.setTitle(CFG.title || R.meta.title); doc.setAuthor(CFG.firm || HOUSE.firm); doc.setCreator(HOUSE.firm);
+  pdfProgress(true, 92, "Finishing");
+  return new Blob([await doc.save()], {type: "application/pdf"});
+}
 async function makePDF(btn) {
+  pdfProgress(true, 2, "Getting every map and chart ready");
   await loadJS("lib/html2canvas.min.js");
   await loadJS("lib/jspdf.umd.min.js");
-  const root = document.documentElement, prevTheme = root.dataset.theme, opened = [];
+  const root = document.documentElement, prevTheme = root.dataset.theme, opened = [], sy0 = scrollY;
   root.dataset.theme = "light"; document.body.classList.add("pdf");
   document.querySelectorAll("details:not([open])").forEach(d => { d.open = true; opened.push(d); });
   document.querySelectorAll(".reveal").forEach(e => e.classList.add("in"));
   document.querySelectorAll("img[loading=lazy]").forEach(i => i.loading = "eager");
   mountFigs(); document.querySelectorAll(".stage[data-w]").forEach(scaleStage);
   await new Promise(r => setTimeout(r, 400));
-  await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 8000); })));
   try {
     const {jsPDF} = window.jspdf; const pdf = new jsPDF({unit: "pt", format: "letter", orientation: "portrait", compress: true});
-    pdf.setProperties({title: CFG.title || R.meta.title, subject: "Site report", author: CFG.firm || "Site Atlas", creator: "Site Atlas"});
+    pdf.setProperties({title: CFG.title || R.meta.title, subject: "Site report", author: CFG.firm || HOUSE.firm, creator: HOUSE.firm});
     const PW = pdf.internal.pageSize.getWidth(), PH = pdf.internal.pageSize.getHeight(), M = 34, TOP = 46, BOT = 40;
     const sel = ".hero, #glance .band-head, #glance .bento, #glance .sub-h, #glance .also, #verdict .wrap, .chap, .sec, .sub-h, .minis, #numbers .wrap, #sources .wrap";
     const all = [...document.querySelectorAll(sel)];
     const parts = all.filter(el => !all.some(o => o !== el && o.contains(el)));
-    // Cover: full-bleed site picture, logo, title, who it is for and from.
-    const heroImg = document.querySelector(".hero-map img")?.src || "";
-    const cover = document.createElement("div"); cover.className = "pdfpage";
-    cover.innerHTML = `${heroImg ? `<div class="cv-img"><img src="${esc(heroImg)}" alt=""></div><div class="cv-fade"></div>` : ""}<div class="cv-b">${safeLogo(CFG.logo) ? `<img class="cv-logo" src="${safeLogo(CFG.logo)}" alt="">` : ""}
-      <p class="cv-k">${R.meta.project_type ? esc(title(R.meta.project_type)) + " site report" : "Site report"}</p><h1>${esc(CFG.title || R.meta.title)}</h1><p class="cv-s">${esc(CFG.headline || RS("story").headline || R.meta.subtitle || "")}</p></div>
-      <div class="cv-f"><div>${CFG.client ? `Prepared for<b>${esc(CFG.client)}</b>` : `Location<b>${esc(R.meta.subtitle || "")}</b>`}</div><div>${CFG.firm ? `Prepared by<b>${esc(CFG.firm)}</b>` : ""}</div><div style="text-align:right">Date<b>${esc(fmtDate(R.meta.updated || R.meta.created))}</b></div></div>`;
-    document.body.appendChild(cover);
-    await Promise.all([...cover.querySelectorAll("img")].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
-    try { const cc = await html2canvas(cover, {scale: 1.5, backgroundColor: "#ffffff", useCORS: true, logging: false}); pdf.addImage(cc.toDataURL("image/jpeg", .9), "JPEG", 0, 0, PW, PH); } catch (e) { console.warn(e); }
-    cover.remove();
+    pdfProgress(true, 5, "Designing the cover");
+    try { const cc = await coverCanvas(); pdf.addImage(cc.toDataURL("image/jpeg", .9), "JPEG", 0, 0, PW, PH); } catch (e) { console.warn(e); }
     pdf.addPage();
     let y = TOP, page = 2; const w = PW - M * 2, maxH = PH - TOP - BOT, toc = [];
     const newPage = () => { pdf.addPage(); page++; y = TOP; };
     for (let i = 0; i < parts.length; i++) {
       const el = parts[i]; if (!el.offsetHeight) continue;
-      if (btn) btn.textContent = `Preparing ${Math.round((i + 1) / parts.length * 100)}%`;
+      pdfProgress(true, 6 + (i + 1) / parts.length * 88, `Page ${page}`);
+      await new Promise(r => setTimeout(r, 0));  // let the progress bar paint
       if (el.classList.contains("chap") && y > TOP) newPage();
       if (el.classList.contains("chap")) toc.push({k: el.querySelector(".k")?.textContent || "", name: el.querySelector("h2")?.textContent || "", page});
       if (el.closest("#verdict") && !toc.some(t => t.name === "The verdict")) toc.push({k: "", name: "The verdict", page});
@@ -1572,15 +1687,15 @@ async function makePDF(btn) {
       let bgEl = el, bg = "rgba(0, 0, 0, 0)";
       while (bgEl && /rgba\(0, 0, 0, 0\)|transparent/.test(bg)) { bg = getComputedStyle(bgEl).backgroundColor; bgEl = bgEl.parentElement; }
       if (/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) bg = "#ffffff";
-      const c = await html2canvas(el, {scale: 1.7, backgroundColor: bg, useCORS: true, logging: false});
+      let c; try { c = await html2canvas(el, {scale: 1.6, backgroundColor: bg, useCORS: true, logging: false, windowWidth: 1040}); } catch (e) { console.warn(e); continue; }
       const h = c.height * w / c.width;
-      if (h <= maxH) { if (y + h > PH - BOT) newPage(); pdf.addImage(c.toDataURL("image/jpeg", .84), "JPEG", M, y, w, h); y += h + 14; }
+      if (h <= maxH) { if (y + h > PH - BOT) newPage(); pdf.addImage(c.toDataURL("image/jpeg", .88), "JPEG", M, y, w, h); y += h + 14; }
       else { if (PH - BOT - y < maxH * .35) newPage();
         let sy = 0;
         while (sy < c.height - 4) { const room = PH - BOT - y; const sliceH = Math.floor(room * c.width / w);
           const cc = document.createElement("canvas"); cc.width = c.width; cc.height = Math.min(sliceH, c.height - sy);
           cc.getContext("2d").drawImage(c, 0, sy, c.width, cc.height, 0, 0, c.width, cc.height); const hh = cc.height * w / c.width;
-          pdf.addImage(cc.toDataURL("image/jpeg", .84), "JPEG", M, y, w, hh); y += hh + 14; sy += cc.height; if (sy < c.height - 4) newPage(); } }
+          pdf.addImage(cc.toDataURL("image/jpeg", .88), "JPEG", M, y, w, hh); y += hh + 14; sy += cc.height; if (sy < c.height - 4) newPage(); } }
     }
     // Contents, inserted as page 2 once every page number is known.
     if (toc.length > 2) {
@@ -1590,46 +1705,123 @@ async function makePDF(btn) {
       try { const tc = await html2canvas(tp, {scale: 1.5, backgroundColor: "#ffffff", logging: false}); pdf.insertPage(2); pdf.addImage(tc.toDataURL("image/jpeg", .9), "JPEG", 0, 0, PW, PH); } catch (e) { console.warn(e); }
       tp.remove();
     }
-    const n = pdf.internal.getNumberOfPages(), head = [CFG.firm || "Site Atlas", CFG.title || R.meta.title, CFG.client ? "For " + CFG.client : ""].filter(Boolean).join("  ·  ");
+    pdfProgress(true, 97, "Finishing");
+    const n = pdf.internal.getNumberOfPages(), head = runHead();
     for (let p = 2; p <= n; p++) { pdf.setPage(p); pdf.setFont("helvetica", "normal"); pdf.setFontSize(8); pdf.setTextColor(134, 134, 139);
       pdf.text(head, M, 26); pdf.text(`${p} of ${n}`, PW - M, PH - 20, {align: "right"}); pdf.text("Figures are estimates from public sources. Confirm before relying on them.", M, PH - 20); }
     return pdf.output("blob");
   } finally {
     document.body.classList.remove("pdf"); if (prevTheme) root.dataset.theme = prevTheme; else delete root.dataset.theme;
     opened.forEach(d => d.open = false); document.querySelectorAll(".stage[data-w]").forEach(scaleStage);
+    scrollTo({top: sy0, behavior: "instant"});
   }
+}
+let shippedPDF = null;  // bytes of the engine's report.pdf, fetched once
+async function getShipped() {
+  if (shippedPDF) return shippedPDF;
+  try { const r = await fetch("report.pdf"); if (r.ok && /pdf/i.test(r.headers.get("content-type") || "")) shippedPDF = await r.arrayBuffer(); } catch {}
+  return shippedPDF;
+}
+async function buildPDF() {
+  const mode = pdfMode();
+  if (mode !== "build") {
+    pdfProgress(true, 8, "Getting the report");
+    const bytes = await getShipped();
+    if (bytes) {
+      if (mode === "shipped") return new Blob([bytes], {type: "application/pdf"});
+      try { return await brandedPDF(bytes); } catch (e) { console.warn("branded PDF failed, building in the page", e); }
+    }
+  }
+  return makePDF();
 }
 async function setupPDF() {
   let dl = null; try { dl = await claude.use("downloads"); } catch {}
   PDFREADY = true;
-  // The engine ships a vector PDF (report.pdf) with each report: selectable text, small, instant. Built in the page only when it is missing.
-  let shipped = null; try { const r = await fetch("report.pdf", {method: "HEAD"}); if (r.ok && /pdf/i.test(r.headers.get("content-type") || "")) shipped = "report.pdf"; } catch {}
-  if (!dl) {  // outside Claude (a shared link opened elsewhere): open the shipped PDF, or the browser's own Save as PDF
-    document.addEventListener("click", e => { if (!e.target.closest("[data-pdf]")) return;
-      if (shipped) { open(shipped, "_blank", "noopener"); return; }
-      document.querySelectorAll(".reveal").forEach(x => x.classList.add("in")); print(); });
-    document.querySelectorAll("[data-pdf]").forEach(b => { b.hidden = false; });
-    return;
-  }
-  document.addEventListener("click", async e => { const b = e.target.closest("[data-pdf]"); if (!b) return; {
-    if (b.disabled) return; b.disabled = true; const lab = b.querySelector("span") || b, t0 = lab.textContent; lab.textContent = "Preparing";
-    try { const blob = (shipped && !CFG_CHANGED() && await fetch(shipped).then(r => r.ok ? r.blob() : null).catch(() => null)) || await makePDF(b);
-      await dl.save({filename: (R.meta.title || "site-report").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + ".pdf", data: blob});
-      if (view) { view.pdf = (view.pdf || 0) + 1; dirty = true; } } catch (e) { console.warn(e); }
-    lab.textContent = t0; b.disabled = false; } });
+  let busy = false;
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-pdf]"); if (!b) return;
+    e.preventDefault();
+    if (!dl) {  // a shared link opened outside Claude: hand over the engine's PDF as a plain link, which every browser opens
+      const a = document.createElement("a"); a.href = "report.pdf"; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); return; }
+    if (busy) return; busy = true;
+    document.querySelectorAll("[data-pdf]").forEach(x => x.disabled = true);
+    try {
+      const blob = await buildPDF();
+      pdfProgress(true, 100, "Saving");
+      pdfProgress(false);
+      await dl.save({filename: pdfName(), data: blob});
+      if (view) { view.pdf = (view.pdf || 0) + 1; dirty = true; }
+    } catch (err) {
+      console.warn(err);
+      if (err?.code !== "declined" && !/declin|cancel|abort/i.test(String(err?.message || err))) {
+        pdfProgress(true, 100, "Something went wrong. Please try again."); await new Promise(r => setTimeout(r, 2200)); }
+    } finally { pdfProgress(false); busy = false; document.querySelectorAll("[data-pdf]").forEach(x => x.disabled = false); }
+  });
   document.querySelectorAll("[data-pdf]").forEach(b => { b.hidden = false; });
+  // Warm the engine's PDF in the background so the first click is instant.
+  setTimeout(() => { if (document.visibilityState === "visible") getShipped(); }, 4000);
 }
-window.atlasPDF = makePDF;
-// The shipped PDF shows the default layout; once the owner has customized sections or branding, build it in the page instead.
-const CFG_CHANGED = () => JSON.stringify({...CFG, hidden: [...CFG.hidden].sort()}) !== JSON.stringify({...CFG0, hidden: [...CFG0.hidden].sort()});
+window.atlasPDF = () => buildPDF();
 
+/* ---------- live updates ----------
+   Every open copy of this report follows custom/report as it changes: a logo, client name or section
+   toggle saved anywhere shows up in every open view within a second or two, with no reload.
+   The owner's copy also follows the firm branding in the project (site-atlas/hub/brand.json): when it
+   changes, the owner's view writes it into this report, so every client's open view picks it up too. */
+let liveSig = "", brandSeen = "";
+function applyRemote(c) {
+  if (!c || typeof c !== "object") return;
+  const sig = JSON.stringify(c); if (sig === liveSig) return; liveSig = sig;
+  if (saveT && $("#cusSt")?.textContent === "Saving") return;  // our own edit is on its way out; don't fight it
+  const next = {...CFG0, ...(R.meta.custom || {}), ...c};
+  if (JSON.stringify({...next, hidden: [...(next.hidden || [])]}) === JSON.stringify(CFG)) return;
+  setCFG(c); rebuild(); if (typeof drawCus === "function" && $("#cus")?.classList.contains("on")) drawCus();
+}
+async function goLive() {
+  if (LOCKED()) return;  // a client copy never changes after it is sent
+  try { db = db || await claude.use("db"); } catch {}
+  if (db) {
+    const ref = db.doc("custom/report");
+    let subscribed = false;
+    if (typeof ref.onSnapshot === "function") {
+      try { ref.onSnapshot(snap => applyRemote(docData(snap)), () => {}); subscribed = true; } catch {}
+    }
+    if (!subscribed) {  // older runtimes: look again whenever the page comes back into view, and every 20 s while it is in view
+      const poll = async () => { if (document.visibilityState !== "visible") return; try { applyRemote(docData(await ref.get())); } catch {} };
+      setInterval(poll, 20000); document.addEventListener("visibilitychange", poll);
+    }
+  }
+  // Firm branding from the project, for the owner (and other project members) only.
+  let files = null; try { files = await claude.use("files"); } catch {}
+  if (!files) return;
+  const PATHS = ["site-atlas/hub/brand.json", "/site-atlas/hub/brand.json", "hub/brand.json"];
+  let path = null, owner = false;
+  try { const u = await claude.use("user"); owner = !!(u && await u.isOwner().catch(() => false)); } catch {}
+  const pull = async () => {
+    if (document.visibilityState !== "visible") return;
+    for (const p of path ? [path] : PATHS) {
+      try { const r = await files.read(p); path = p; const b = JSON.parse(new TextDecoder().decode(r.bytes));
+        const stamp = String(b.updated || ""); if (!stamp || stamp === brandSeen) return; brandSeen = stamp;
+        const have = String(CFG.brand_updated || "");
+        if (have && have >= stamp) return;  // this report already has this branding, or a newer change of its own
+        const patch = {brand_updated: stamp};
+        for (const k of ["firm", "logo", "accent"]) if (typeof b[k] === "string") patch[k] = k === "logo" ? (safeLogo(b[k]) || "") : b[k].slice(0, 120);
+        setCFG({...CFG, ...patch}); rebuild();
+        if (owner && db) { try { await db.doc("custom/report").set(JSON.parse(JSON.stringify(CFG))); } catch {} }
+        return;
+      } catch (e) { if (e?.code === "not_granted") return; }
+    }
+  };
+  pull(); setInterval(pull, 20000); document.addEventListener("visibilitychange", pull);
+}
 let PDFREADY = false;
 fetch("report.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async j => { R = j; setCFG({});
     // Use the owner's saved layout when it arrives quickly; otherwise draw now and redraw once it lands.
-    const cp = loadCustom(); const first = await Promise.race([cp, new Promise(r => setTimeout(() => r(undefined), 1800))]);
+    const cp = loadCustom(); const first = LOCKED() ? null : await Promise.race([cp, new Promise(r => setTimeout(() => r(undefined), 1800))]);
     if (first) setCFG(first);
     build(); setupTracking(); setupPDF(); setupCustomize();
-    if (first === undefined) cp.then(c => { if (c && JSON.stringify(c) !== JSON.stringify(CFG)) { setCFG(c); rebuild(); } }); })
+    if (first === undefined) cp.then(c => { if (c && JSON.stringify(c) !== JSON.stringify(CFG)) { setCFG(c); rebuild(); } });
+    goLive(); })
   .catch(e => { console.error(e); $("#app").innerHTML = `<div class="loading">This report could not be loaded.</div>`; });
 }
 
