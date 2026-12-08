@@ -922,9 +922,12 @@ def sales(ctx):
             continue
         if price < 20000:
             continue
-        ring = arc_paths(x.get("geometry"))
+        g = x.get("geometry") or {}
+        ring = arc_paths(g) if "x" not in g else None
         if ring:
             lon, lat = cen(ring)
+        elif isinstance(g.get("x"), (int, float)) and isinstance(g.get("y"), (int, float)):
+            lon, lat = g["x"], g["y"]  # sale points (Rutherford): no parcel shape, acreage from the deed
         else:
             continue
         d = a.get(sr["date"])
@@ -984,6 +987,7 @@ def _sales_summary(ctx, rows, url):
     for r in homes:
         r["per_sqft"] = round(r["price"] / r["sqft"]) if r.get("sqft") else None
     new_homes = [r for r in homes if (r.get("year_built") or 0) >= int(time.strftime("%Y")) - 5]
+    built = [] if homes else [r for r in rows if r.get("improved")]  # improved sales without published size (Rutherford)
     def med(v):
         v = sorted(x for x in v if x)
         return v[len(v) // 2] if v else None
@@ -1004,7 +1008,8 @@ def _sales_summary(ctx, rows, url):
                    "land_median_per_acre": med(r.get("per_acre") for r in land),
                    "land_large_median_per_acre": med(r.get("per_acre") for r in large) if len(large) >= 3 else None,
                    "home_median": med(r["price"] for r in homes[:60]), "home_median_per_sqft": med(r.get("per_sqft") for r in homes[:60]),
-                   "new_home_median": med(r["price"] for r in new_homes), "count": len(rows)},
+                   "new_home_median": med(r["price"] for r in new_homes), "count": len(rows),
+                   "improved_recent": built[:15], "improved_median": med(r["price"] for r in built[:60])},
              sources=[S(f"{ctx['site']['county']} County recorded sales", url)])
 
 

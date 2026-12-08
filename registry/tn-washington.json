@@ -3,8 +3,16 @@
  "state": "TN",
  "fips": "47179",
  "gis_home": "https://gis.johnsoncitytn.org/arcgis/rest/services",
- "reachable_from_cloud": false,
  "zoning": [
+  {
+   "name": "City of Johnson City",
+   "url": "https://gis.johnsoncitytn.org/arcgis/rest/services/LandUsePlanning/Zoning_and_Overlays/MapServer/1",
+   "field": "ZONECLASS",
+   "link_field": "HYPERLINK",
+   "code": "https://library.municode.com/tn/johnson_city/codes/zoning",
+   "as_of": "2026-08",
+   "note": "ZONEDESC names the district; HYPERLINK opens the Municode section."
+  },
   {
    "name": "Town of Jonesborough",
    "url": "https://services3.arcgis.com/nLnrKGwI08veJ5uu/arcgis/rest/services/Jonesborough_Zoning/FeatureServer/9",
@@ -18,10 +26,15 @@
    "field": "ZONECLASS",
    "link_field": "URL",
    "as_of": "2026-11",
-   "note": "Unincorporated county; ZONEDESC names the district, URL links the ordinance section. Johnson City's own GIS host does not answer from the cloud."
+   "note": "Unincorporated county; ZONEDESC names the district, URL links the ordinance section."
   }
  ],
  "overlays": [
+  {
+   "name": "Johnson City overlay districts",
+   "url": "https://gis.johnsoncitytn.org/arcgis/rest/services/LandUsePlanning/Zoning_and_Overlays/MapServer/0",
+   "label": "{ZONEDESC} ({ZONECLASS})"
+  },
   {
    "name": "Major thoroughfare plan (within 500 ft)",
    "url": "https://services3.arcgis.com/nLnrKGwI08veJ5uu/arcgis/rest/services/Major_Thoroughfare_Plan___Washington_County__TN/FeatureServer/0",
@@ -34,5 +47,9 @@
  "sewer_lines": [],
  "water_lines": [],
  "manholes": [],
- "hydrants": []
+ "hydrants": [],
+ "municipal": {
+  "url": "https://gis.johnsoncitytn.org/arcgis/rest/services/AdministrativeArea/CityLimits/MapServer/0",
+  "field": "NAME"
+ }
 }
