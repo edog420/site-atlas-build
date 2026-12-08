@@ -354,11 +354,8 @@ body.desk .side button,body.desk .side input,body.desk .side label,body.desk .ba
 .quick .go:disabled{opacity:.6}.quick .go.busy svg{animation:qspin 1s linear infinite}@keyframes qspin{to{transform:rotate(360deg)}}
 .quick.over .qa{box-shadow:0 0 0 3px var(--accent-soft);background:var(--accent-soft)}
 .quick.reading .qa{opacity:.55;pointer-events:none}
-.quick .qr{display:flex;align-items:center;gap:8px;margin-top:10px;overflow:hidden;max-height:40px;transition:max-height .3s var(--ease),opacity .25s,margin .3s var(--ease)}
-.quick:not(:focus-within):has(input[name=a]:placeholder-shown):has(.qc:placeholder-shown) .qr{max-height:0;opacity:0;margin-top:0}
-.quick .qc{height:32px;flex:0 1 240px;min-width:0;padding:0 13px;border:0;border-radius:99px;font:inherit;font-size:13px;font-weight:500;color:var(--ink);background:var(--fill);outline:none}
-.quick .qc:focus{box-shadow:inset 0 0 0 1.5px var(--accent);background:var(--card)}
-.quick .qhint{font-size:13px;color:var(--ink-3)}
+.quick .qa input[name=a]{flex:2 1 0}
+.quick .qa .qc{flex:1 1 0;min-width:0;max-width:220px;height:28px;padding:0 0 0 14px;border:0;border-left:1px solid var(--hair);border-radius:0;font:inherit;font-size:16px;color:var(--ink);background:none;outline:none}
 .brandg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:900px){.brandg{grid-template-columns:1fr}}
 .fl{display:block;font-size:12px;color:var(--ink-2);margin:0 0 12px}.fl{font-size:13px;font-weight:500}.fl input{display:block;width:100%;height:var(--ctl);margin-top:6px;padding:0 12px;border-radius:10px;border:0;background:var(--fill-2);color:var(--ink);font:inherit;font-size:14px;font-weight:400;outline:none}.fl input:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .logo-row{display:flex;align-items:center;gap:10px}.logo-row img{height:40px;max-width:160px;object-fit:contain;border-radius:8px;background:#fff;padding:4px}
@@ -374,7 +371,7 @@ body.desk .side button,body.desk .side input,body.desk .side label,body.desk .ba
 .job.sent .dot,.job.running .dot{animation:pulse 1.4s ease-in-out infinite}.job.done .dot{background:var(--green,#30d158)}.job.failed .dot{background:var(--orange,#ff9f0a)}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
 .qnote{font-size:13px;line-height:1.45;color:var(--ink-2);margin:0 0 24px 18px;min-height:0}.qnote:empty{margin-bottom:24px}
-@media(max-width:760px){.quick{margin-top:14px}.quick .qa{padding-left:14px;gap:6px}.quick .qa svg.i{display:none}.quick .qa input{font-size:16px}.quick select{max-width:118px}.quick .qc{flex:1 1 auto}.quick .qhint{display:none}}
+@media(max-width:760px){.quick{margin-top:14px}.quick .qa{padding-left:14px;gap:6px}.quick .qa svg.i{display:none}.quick .qa input{font-size:16px}.quick select{max-width:118px}.quick .qa .qc{max-width:92px;font-size:15px;padding-left:8px}}
 .share{display:flex;flex-direction:column;gap:12px}.sopt{display:flex;gap:12px;align-items:flex-start}.sopt b{font-size:14px;font-weight:600}.sopt p{font-size:13px;color:var(--ink-2);line-height:1.4;margin-top:2px}.sic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--fill-2);color:var(--ink-2);flex:none}.sic.ok{background:var(--accent-soft);color:var(--accent)}.sic svg{width:16px;height:16px}
 /* upload */
 .drop{display:block;text-align:center;border:2px dashed var(--fill-2);border-radius:var(--r);padding:36px 24px;cursor:pointer;transition:border-color .2s,background .2s;background:var(--card-2)}
@@ -631,10 +628,9 @@ function card(r) {
 }
 const TYPES = ["multifamily", "townhomes", "single-family lots", "build-to-rent", "retail", "industrial", "office", "hospitality", "self-storage", "mixed use"];
 function quickBar() {
-  return `<form class="quick" data-quick autocomplete="off"><div class="qa"><svg class="i" viewBox="0 0 24 24" data-sf="magnifyingglass" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/></svg><input name="a" placeholder="${CAP.sample ? "Address or parcel, or drop a listing" : "Address or parcel for a new report"}" aria-label="Address or parcel, county and state, for a new report">
+  return `<form class="quick" data-quick autocomplete="off"><div class="qa"><svg class="i" viewBox="0 0 24 24" data-sf="magnifyingglass" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/></svg><input name="a" placeholder="${CAP.sample ? "Address or parcel, or drop a listing" : "Address or parcel for a new report"}" aria-label="Address or parcel, county and state, for a new report"><input name="c" class="qc" placeholder="Client" aria-label="Client name, optional">
     <span class="qsel"><select name="t" aria-label="Project type">${TYPES.map(t => `<option value="${esc(t)}">${esc(title(t))}</option>`).join("")}</select></span>${CAP.sample ? `<label class="qatt" title="Fill in from a listing, screenshot, PDF or spreadsheet" aria-label="Fill in from a file">${ic("clip")}<input type="file" id="qfile" accept="image/*,.pdf,.csv,.tsv,.txt,.xlsx,.xls,.json,.md,.html"></label>` : ""}
-    <button class="go" type="submit" aria-label="Build report" title="Build report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-sf="arrow.up"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
-    <div class="qr"><input name="c" class="qc" placeholder="Client, optional" aria-label="Client name, optional"><span class="qhint">Press Return to build</span></div></form><p class="qnote" id="qnote">${esc(QNOTE)}</p>${jobsStrip()}`;
+    <button class="go" type="submit" aria-label="Build report" title="Build report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-sf="arrow.up"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></form><p class="qnote" id="qnote">${esc(QNOTE)}</p>${jobsStrip()}`;
 }
 /* ---------- one-click reports: the request goes to Claude through a comment on this page; progress lives in db jobs/ ---------- */
 let JOBS = [], QNOTE = "", jobT = 0, QFACTS = null;
