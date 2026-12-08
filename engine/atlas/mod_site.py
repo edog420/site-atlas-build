@@ -1036,11 +1036,47 @@ WS_RULE = {  # NC 15A NCAC 02B .0624 model ordinance, low-density option (the co
 }
 
 
+ATTAINS = "https://gispub.epa.gov/arcgis/rest/services/OW/ATTAINS_Assessment/MapServer"
+
+
+def _impaired(lon: float, lat: float, miles: float = 1.0) -> list[dict]:
+    """State-assessed waters within reach that fail a use (EPA ATTAINS, the 303(d) record). Downstream of
+    an impaired water, stormwater and sediment permits get stricter, and a TMDL can cap new discharges."""
+    out = {}
+    for lyr in (1, 2, 0):  # lines, areas, then monitoring points (SC reports mostly points)
+        try:
+            feats = arc_query(f"{ATTAINS}/{lyr}", point=(lon, lat), miles=miles, where="isimpaired = 'Y'", fields="*", geometry=True, count=40, ttl=30 * 86400, timeout=45)
+        except Exception:
+            continue
+        for f in feats:
+            a = f["attributes"]
+            g = f.get("geometry") or {}
+            pts = [[g["x"], g["y"]]] if "x" in g else g.get("points")
+            if pts:  # monitoring stations come back as multipoints
+                d = min(hav_mi(lat, lon, y, x) for x, y in pts)
+            else:
+                paths = arc_paths(g)
+                d = dist_to_paths_mi(lon, lat, paths) if lyr == 1 else (0 if any(point_in_rings(lon, lat, [r]) for r in paths) else dist_to_rings_mi(lon, lat, paths)) if paths else None
+            causes = sorted(k.replace("_", " ") for k, v in a.items() if v == "Cause")
+            key = a.get("assessmentunitidentifier")
+            if key and (key not in out or (d or 9) < (out[key]["miles"] or 9)):
+                out[key] = {"name": (a.get("assessmentunitname") or key).title() if not re.fullmatch(r"[A-Z]{0,3}-?\d+[A-Z]?", a.get("assessmentunitname") or "") else f"Station {a.get('assessmentunitname')}",
+                            "causes": causes, "tmdl": a.get("hastmdl") == "Y", "on_303d": a.get("on303dlist") == "Y", "category": a.get("ircategory"),
+                            "cycle": a.get("reportingcycle"), "miles": round(d, 2) if d is not None else None, "link": a.get("waterbodyreportlink")}
+    best = {}
+    for w in sorted(out.values(), key=lambda x: x["miles"] if x["miles"] is not None else 9):
+        best.setdefault(w["name"], w)  # one row per water body: segments of the same creek repeat
+    return list(best.values())[:6]
+
+
 def watershed(ctx):
-    """Is the site in a water supply watershed (which caps density), and how are nearby streams classified."""
+    """Is the site in a water supply watershed (which caps density), how are nearby streams classified, and which nearby waters are impaired."""
     c, ms, rings = ctx["site"]["center"], ctx["maps"], site_rings(ctx)
     if ctx["site"].get("state") != "NC":
-        return R(status="skipped", note="North Carolina only for now")
+        imp = _impaired(c["lon"], c["lat"])
+        return R(data={"inside": None, "streams": [], "impaired": imp},
+                 sources=[S("EPA ATTAINS assessed waters (state 303(d) and integrated report)", ATTAINS)],
+                 note=None if imp else "No impaired waters within a mile in the state's latest assessment.")
     out, src = {}, [S("NC DWR Water Supply Watersheds", WSWS, "2014"), S("NC DWR Surface Water Classifications", SWC)]
     pt = (c["lon"], c["lat"])
     feats = arc_query(WSWS, env=envelope(pt[0], pt[1], 4), fields="class,STREAM_NAM,PCA_TYPE,WSWS_PCA", geometry=True, count=50, timeout=90)
@@ -1073,6 +1109,8 @@ def watershed(ctx):
         out["trout_or_hqw"] = any(any(t in (s["class"] or "") for t in ("Tr", "HQW", "ORW")) for s in out["streams"])
     except Exception as e:
         out["streams_error"] = str(e)
+    out["impaired"] = _impaired(pt[0], pt[1])
+    src.append(S("EPA ATTAINS assessed waters", ATTAINS))
     bb = frame(pt[0], pt[1], 2.5)
     ms.new("watershed", "Water supply watershed", bb, "light")
     for a in areas:
