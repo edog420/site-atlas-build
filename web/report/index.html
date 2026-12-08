@@ -187,6 +187,7 @@ a.chk:hover{text-decoration:none;transform:translateY(-2px)}
 .sec-head .lede{grid-column:1/-1;font-size:17px;color:var(--ink-2);max-width:62ch;margin:6px 0 0;text-wrap:pretty}
 .vis{display:grid;gap:16px}
 .vis.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.panel.prof{display:flex;flex-direction:column}.panel.prof .pfacts{margin:auto 0 0;padding-top:14px;display:grid;gap:0}.pfacts div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:.5px solid var(--hair);font-size:14px}.pfacts dt{color:var(--ink-2)}.pfacts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
 /* a side panel taller than its map: the map grows to match instead of leaving a hole under it */
 @media(min-width:761px){.vis.two>.mapwrap{display:flex;flex-direction:column}.vis.two>.mapwrap>.stage{flex:1 1 auto;aspect-ratio:auto;min-height:0}.vis.two>.mapwrap>.stage::before{content:"";display:block;padding-top:66.667%}}
 .vis.half{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -197,12 +198,17 @@ a.chk:hover{text-decoration:none;transform:translateY(-2px)}
 .t3d canvas{position:absolute;inset:0;width:100%;height:100%}
 .t3d .ui{position:absolute;left:14px;bottom:14px;display:flex;gap:6px;flex-wrap:wrap}
 .t3d .ui button{font:500 13px/1 var(--sans);padding:8px 12px;border-radius:99px;border:0;cursor:pointer;color:var(--ink);background:light-dark(rgba(255,255,255,.78),rgba(0,0,0,.55));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 3px rgba(0,0,0,.1)}
-.t3d .ui button.on{background:var(--action);color:#fff}
+.t3d .ui button:active,.t3d .ctl button:active{transform:scale(.96)}.t3d .ui button{transition:background .2s,color .2s,transform .15s}
+.t3d .seg{display:inline-flex;padding:2px;border-radius:99px;background:light-dark(rgba(255,255,255,.6),rgba(0,0,0,.45));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.t3d .seg button{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;padding:7px 12px}
+.t3d .seg button.on{background:light-dark(#fff,rgba(255,255,255,.22))!important;color:var(--ink)!important;box-shadow:0 1px 4px rgba(0,0,0,.12)!important}
+.t3d .ctl{position:absolute;right:16px;bottom:64px;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:light-dark(rgba(255,255,255,.78),rgba(0,0,0,.55));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.t3d .ctl button{width:38px;height:36px;border:0;background:transparent;color:var(--ink);font:400 20px/1 var(--sans);cursor:pointer}.t3d .ctl button+button{border-top:.5px solid var(--hair)}
 .t3d .hint{position:absolute;right:14px;top:14px;font:500 12px/1 var(--sans);color:var(--ink-2);padding:7px 11px;border-radius:99px;background:light-dark(rgba(255,255,255,.7),rgba(0,0,0,.5));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .4s}
-.t3d .north{position:absolute;right:16px;bottom:16px;width:38px;height:38px;border-radius:50%;background:light-dark(rgba(255,255,255,.78),rgba(0,0,0,.55));backdrop-filter:blur(14px);display:grid;place-items:center;font:700 11px/1 var(--sans);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.t3d .north{position:absolute;right:16px;bottom:16px;border:0;padding:0;cursor:pointer;width:38px;height:38px;border-radius:50%;background:light-dark(rgba(255,255,255,.78),rgba(0,0,0,.55));backdrop-filter:blur(14px);display:grid;place-items:center;font:700 11px/1 var(--sans);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .t3d .north i{position:absolute;top:4px;left:50%;width:0;height:0;border:4px solid transparent;border-bottom:7px solid #ff3b30;transform:translateX(-50%)}
 @media(max-width:600px){.t3d{aspect-ratio:4/5}}
-body.pdf .t3d .ui,body.pdf .t3d .hint{display:none}
+body.pdf .t3d .ui,body.pdf .t3d .hint,body.pdf .t3d .ctl{display:none}
 .panel{background:var(--tile-alt);border-radius:var(--r-lg);padding:22px 24px}
 .band.alt .panel{background:var(--tile)}
 .panel h4,.ph{font:600 15px var(--sans);letter-spacing:-.01em;margin:0 0 14px;color:var(--ink)}
@@ -849,6 +855,16 @@ function closeSheet() { sheet.classList.remove("on"); }
 addEventListener("keydown", e => { if (e.key === "Escape") { closePop(); closeSheet(); $("#ins").classList.remove("on"); } });
 
 /* ---------- charts ---------- */
+// Facts under the cross section, so the panel beside the topo map carries its weight instead of empty space
+function topoFacts(tp) {
+  const rows = [];
+  if (tp.high?.ft != null) rows.push(["High point", fi(tp.high.ft) + "′"]);
+  if (tp.low?.ft != null) rows.push(["Low point", fi(tp.low.ft) + "′"]);
+  if (tp.relief_ft != null) rows.push(["Fall across the site", fi(tp.relief_ft) + " ft"]);
+  if (tp.slope_p90_pct != null) rows.push(["Steepest tenth of the land", "over " + (+tp.slope_p90_pct).toFixed(1) + "%"]);
+  if (tp.gentle_share_pct != null) rows.push(["Under 15% slope", fi(tp.gentle_share_pct) + "%"]);
+  return rows.length ? `<dl class="pfacts">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : "";
+}
 const figs = [];
 function fig(id, draw, h = 220) { figs.push([id, draw]); return `<div class="fig" id="${id}" style="height:${h}px"><svg></svg></div>`; }
 function mountFigs() { for (const [id, draw] of figs.splice(0)) { const el = document.getElementById(id); if (!el) continue; const s = el.firstChild;
@@ -1001,6 +1017,8 @@ function terrain3D(host, T, imgSrc) {
   const cv = host.querySelector("canvas"), ctx = cv.getContext("2d"), N = T.n, Z = T.z, relief = Math.max(1, T.relief_ft);
   const exBase = Math.min(4, Math.max(1, 0.16 * T.size_ft / relief));
   let ex = exBase, yaw = -0.6, pitch = 0.95, zoom = 1, spin = true, img = null, raf = 0, hi = true, dirty = true;
+  // Targets the camera eases toward every frame, plus a little momentum after a flick: smooth like Maps, never jumpy
+  let tex = ex, tyaw = yaw, tpitch = pitch, tzoom = zoom, vyaw = 0, vpitch = 0, held = false, fastDraw = false;
   const ui = host.querySelector(".ui"), hint = host.querySelector(".hint"), north = host.querySelector(".north");
   const im = new Image(); im.onload = () => { img = im; dirty = true; }; im.src = imgSrc;
   const h = (i, j) => Z[j * (N + 1) + i] / 10;       // feet above min
@@ -1031,8 +1049,9 @@ function terrain3D(host, T, imgSrc) {
     if (shade) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.closePath(); ctx.fillStyle = shade; ctx.fill(); }
   }
   function draw() {
+    const t0 = performance.now();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, Ht);
-    const st = hi ? 2 : 4, M = N / st, base = -relief * .18 - 6;
+    const st = hi || fastDraw ? 2 : 4, M = N / st, base = -relief * .18 - 6;
     // shadow
     const sh = [proj(0, 0, base), proj(1, 0, base), proj(1, 1, base), proj(0, 1, base)];
     ctx.save(); ctx.filter = "blur(18px)"; ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.beginPath(); sh.forEach((p, k) => ctx[k ? "lineTo" : "moveTo"](p[0], p[1] + 14)); ctx.closePath(); ctx.fill(); ctx.restore();
@@ -1061,28 +1080,44 @@ function terrain3D(host, T, imgSrc) {
         for (let t = 0; t < n; t++) { const u = ua + (ub - ua) * t / n, v = va + (vb - va) * t / n; pts.push(proj(u, v, H(u, v) + relief * .01 + 2)); } }
       for (const [w, col] of [[5, "rgba(0,0,0,.35)"], [2.5, "#ffd60a"]]) { ctx.beginPath(); pts.forEach((p, k) => ctx[k ? "lineTo" : "moveTo"](p[0], p[1])); ctx.closePath(); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke(); } }
     if (north) north.style.transform = `rotate(${-yaw}rad)`;
+    if (st === 2) fastDraw = performance.now() - t0 < 14;  // full detail while moving when the device can keep up
   }
-  function loop() { raf = 0; if (spin) { yaw += .0025; dirty = true; } if (dirty) { dirty = false; draw(); } if (spin || dirty) raf = requestAnimationFrame(loop); }
+  function loop() {
+    raf = 0;
+    if (spin) tyaw += .0025;
+    if (!held && (Math.abs(vyaw) > 1e-4 || Math.abs(vpitch) > 1e-4)) { tyaw += vyaw; tpitch = Math.min(1.4, Math.max(.02, tpitch + vpitch)); vyaw *= .93; vpitch *= .9; }
+    const k = held ? .45 : .16, ease = (a, b) => Math.abs(b - a) < 1e-4 ? b : a + (b - a) * k;
+    const moving = Math.abs(tyaw - yaw) > 1e-4 || Math.abs(tpitch - pitch) > 1e-4 || Math.abs(tzoom - zoom) > 1e-4 || Math.abs(tex - ex) > 1e-4 || Math.abs(vyaw) > 1e-4;
+    yaw = ease(yaw, tyaw); pitch = ease(pitch, tpitch); zoom = ease(zoom, tzoom); ex = ease(ex, tex);
+    if (moving || held) { hi = false; dirty = true; } else if (!hi) { hi = true; dirty = true; }
+    if (dirty) { dirty = false; draw(); }
+    if (spin || moving || held || dirty) raf = requestAnimationFrame(loop);
+  }
   const kick = () => { dirty = true; if (!raf) raf = requestAnimationFrame(loop); };
-  const stop = () => { spin = false; if (hint) hint.style.opacity = 0; };
+  const stop = () => { spin = false; vyaw = vpitch = 0; if (hint) hint.style.opacity = 0; };
+  const turnTo = (y, p, z) => { stop(); if (y != null) { const d = ((y - tyaw) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI; tyaw += d; } if (p != null) tpitch = p; if (z != null) tzoom = z; kick(); };
   const pts = new Map(); let last = null, settle = 0;
-  host.addEventListener("pointerdown", e => { if (e.target.closest(".ui")) return; stop(); pts.set(e.pointerId, [e.clientX, e.clientY]); host.setPointerCapture?.(e.pointerId); host.classList.add("drag"); hi = false; });
+  host.addEventListener("pointerdown", e => { if (e.target.closest(".ui,.ctl,.north")) return; stop(); pts.set(e.pointerId, [e.clientX, e.clientY]); host.setPointerCapture?.(e.pointerId); host.classList.add("drag"); held = true; kick(); });
   host.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pts.size === 1) { yaw += (e.clientX - p[0]) * .008; pitch = Math.min(1.4, Math.max(.02, pitch - (e.clientY - p[1]) * .006)); }
-    else { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (last) zoom = Math.min(3, Math.max(.6, zoom * d / last)); last = d; }
+    if (pts.size === 1) { const dy = (e.clientX - p[0]) * .008, dp = -(e.clientY - p[1]) * .006; tyaw += dy; tpitch = Math.min(1.4, Math.max(.02, tpitch + dp)); vyaw = vyaw * .5 + dy * .5; vpitch = vpitch * .5 + dp * .5; }
+    else { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (last) tzoom = Math.min(3, Math.max(.6, tzoom * d / last)); last = d; vyaw = vpitch = 0; }
     kick(); });
-  const up = e => { pts.delete(e.pointerId); last = null; if (!pts.size) { host.classList.remove("drag"); clearTimeout(settle); settle = setTimeout(() => { hi = true; kick(); }, 120); } };
+  const up = e => { pts.delete(e.pointerId); last = null; if (!pts.size) { host.classList.remove("drag"); held = false; if (performance.now() - (host._lm || 0) > 80) vyaw = vpitch = 0; kick(); } };
+  host.addEventListener("pointermove", () => { host._lm = performance.now(); });
+  host.addEventListener("dblclick", e => { if (e.target.closest(".ui,.ctl,.north")) return; turnTo(null, null, Math.min(3, tzoom * 1.6)); });
+  north?.addEventListener("click", () => turnTo(0, null, null));
+  host.querySelector(".ctl")?.addEventListener("click", e => { const b = e.target.closest("button"); if (b) turnTo(null, null, Math.min(3, Math.max(.6, tzoom * (b.dataset.z === "in" ? 1.4 : 1 / 1.4)))); });
   host.addEventListener("pointerup", up); host.addEventListener("pointercancel", up);
-  host.addEventListener("wheel", e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); stop(); zoom = Math.min(3, Math.max(.6, zoom * Math.exp(-e.deltaY * .002))); hi = false; kick(); clearTimeout(settle); settle = setTimeout(() => { hi = true; kick(); }, 160); }, {passive: false});
+  host.addEventListener("wheel", e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); stop(); tzoom = Math.min(3, Math.max(.6, tzoom * Math.exp(-e.deltaY * .004))); kick(); }, {passive: false});
   ui?.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; stop();
-    if (b.dataset.ex) { ex = exBase * +b.dataset.ex; ui.querySelectorAll("[data-ex]").forEach(x => x.classList.toggle("on", x === b)); }
-    if (b.dataset.view === "top") { pitch = .02; yaw = 0; } if (b.dataset.view === "reset") { pitch = .95; yaw = -.6; zoom = 1; }
+    if (b.dataset.ex) { tex = exBase * +b.dataset.ex; ui.querySelectorAll("[data-ex]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); }
+    if (b.dataset.view === "top") turnTo(0, .02, null); if (b.dataset.view === "reset") turnTo(-.6, .95, 1);
     kick(); });
   new ResizeObserver(() => { size(); kick(); }).observe(host);
   const vis = new IntersectionObserver(es => { for (const e of es) { if (e.isIntersecting) kick(); else { cancelAnimationFrame(raf); raf = 0; } } }); vis.observe(host);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.body.classList.contains("pdf")) spin = false;
   size(); kick();
-  return {pdf() { spin = false; hi = true; dirty = true; draw(); }};
+  return {pdf() { spin = false; yaw = tyaw; pitch = tpitch; zoom = tzoom; ex = tex; hi = true; dirty = true; draw(); }};
 }
 
 function build() {
@@ -1159,15 +1194,15 @@ function build() {
       details: (zr.tables || []).map(t => table(t.columns.map((c, i) => ({l: c, n: (t.numeric || []).includes(i)})), t.rows.map(r => r.map(v => typeof v === "object" && v ? (safeUrl(v.url) ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.text)}</a>` : esc(v.text)) : esc(v))), {title: t.title})).join("") + ((zr.points || []).length ? `<ul class="note" style="margin:0;padding-left:18px;font-size:14px">${zr.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""),
       sources: [...(S("zoning").sources || []), ...(zr.sources || [])], tone: density && density < 6 ? "watch" : ""}) : "",
     ok("topography") ? sec("topography", "Topography", `${fi(tp.relief_ft)} feet of fall, ${gentle >= 80 ? "mostly gentle ground" : gentle >= 50 ? "some steeper ground" : "steep ground"}`, {
-      vis: `<div class="vis two">${mapHTML("topo")}<div class="grid" style="display:grid;gap:16px">${(tp.profile || []).length ? `<div class="panel"><h4>Cross section${tp.profile_axis ? ` <small>${esc(tp.profile_axis)}</small>` : ""}</h4>${fig("f-prof", lineChart((tp.profile || []).map(p => ({x: fi(p.d) + " ft", v: p.z})), {fmt: v => fi(v) + "′"}), 170)}</div>` : ""}
+      vis: `<div class="vis two">${mapHTML("topo")}<div class="grid" style="display:grid;gap:16px">${(tp.profile || []).length ? `<div class="panel prof"><h4>Cross section${tp.profile_axis ? ` <small>${esc(tp.profile_axis)}</small>` : ""}</h4>${fig("f-prof", lineChart((tp.profile || []).map(p => ({x: fi(p.d) + " ft", v: p.z})), {fmt: v => fi(v) + "′"}), 210)}${topoFacts(tp)}</div>` : ""}
         </div></div>`,
       details: R.maps.slope ? `<div class="panel"><h4>Slope map</h4>${mapHTML("slope")}</div>` : "",
       stats: [[fi(tp.min_ft) + "–" + fi(tp.max_ft) + "′", "Elevation, feet"], [pct(tp.slope_median_pct), "Typical slope"], [pct(gentle), "Under 15% slope", metricTone(gentle, 70, 40, false)], [f1(tp.buildable_acres_est), "Buildable acres, est."]],
       sources: S("topography").sources, tone: metricTone(gentle, 70, 40, false)}) : "",
     ok("terrain") ? (() => { const t3 = D("terrain"); return sec("terrain", "3D terrain", `The ground around the site, in 3D`, {
       lede: `Drag to turn it, pinch to zoom. The site is outlined in yellow. Height is stretched ${f1(Math.min(4, Math.max(1, .16 * t3.size_ft / Math.max(1, t3.relief_ft))))}× so the shape reads clearly.`,
-      vis: `<div class="t3d" id="t3d"><canvas aria-label="3D model of the terrain around the site"></canvas><span class="hint">Drag to turn</span><span class="north"><i></i>N</span>
-        <div class="ui"><button data-ex="1" class="on">Stretched</button><button data-ex="${f1(1 / Math.min(4, Math.max(1, .16 * t3.size_ft / Math.max(1, t3.relief_ft))))}">True scale</button><button data-view="top">Top</button><button data-view="reset">Reset</button></div></div>`,
+      vis: `<div class="t3d" id="t3d"><canvas aria-label="3D model of the terrain around the site"></canvas><span class="hint">Drag to turn. Pinch or double-click to zoom.</span><div class="ctl"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button></div><button class="north" type="button" aria-label="Face north"><i></i>N</button>
+        <div class="ui"><span class="seg"><button data-ex="1" class="on" aria-pressed="true">Stretched</button><button data-ex="${f1(1 / Math.min(4, Math.max(1, .16 * t3.size_ft / Math.max(1, t3.relief_ft))))}">True scale</button></span><button data-view="top">Top</button><button data-view="reset">Reset</button></div></div>`,
       stats: [[fi(t3.relief_ft) + "′", "Rise across the view"], [fi(t3.min_ft) + "–" + fi(t3.max_ft) + "′", "Elevation, feet"], [f1(t3.size_ft / 5280) + " mi", "Width of the view"]],
       sources: S("terrain").sources}); })() : "",
   ];
