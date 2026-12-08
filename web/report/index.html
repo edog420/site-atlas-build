@@ -589,6 +589,7 @@ const STY = {
   "z-com": {s: "#ff453a", w: 1.5, f: "rgba(255,69,58,.16)"}, "z-ind": {s: "#bf5af2", w: 1.5, f: "rgba(191,90,242,.16)"}, "z-inst": {s: "#0a84ff", w: 1.5, f: "rgba(10,132,255,.16)"},
   "z-ag": {s: "#30d158", w: 1.5, f: "rgba(48,209,88,.14)"}, "z-other": {s: "#98989d", w: 1.5, f: "rgba(152,152,157,.14)"},
   "ring-2": {s: "#0a84ff", w: 2, d: "6 5"}, "ring-5": {s: "#5e5ce6", w: 2, d: "6 5"}, "ring-10": {s: "#bf5af2", w: 2, d: "6 5"}, "ring-thin": {s: "rgba(255,255,255,.7)", w: 1, d: "3 4"},
+  "neighbor": {s: "#ffffff", w: 1.6, f: "rgba(255,255,255,.14)"},
   "oz": {s: "#30d158", w: 1.5, f: "rgba(48,209,88,.25)"}, "qct": {s: "#ff9f0a", w: 1.5, f: "rgba(255,159,10,.25)"}, "dda": {s: "#bf5af2", w: 1.5, f: "rgba(191,90,242,.2)"},
   "sewer": {s: "#ffb340", w: 3.5}, "sewer-force": {s: "#ff6b3d", w: 3, d: "7 5"}, "water-line": {s: "#40a9ff", w: 3.5},
   "manhole": {p: "#ffb340", r: 2.6}, "hydrant": {p: "#ff453a", r: 4.5},
@@ -1176,7 +1177,7 @@ function build() {
   const gentle = tp.gentle_share_pct;
   const land = [
     ok("overview") ? sec("parcel", "Parcel", `${f1(acres)} acres${(() => { const m = D("jurisdiction").municipality, c = D("jurisdiction").county || ""; return !m ? "" : /^unincorporated$/i.test(m) ? (c ? " in unincorporated " + esc(c) : "") : " in " + esc(title(m).replace(/^(Town|City|Village) Of /, "")); })()}`, {
-      lede: p0.use ? "Used today as " + esc(title(p0.use).replace(/^Res-/, "Residential, ").toLowerCase()) + "." : "",
+      lede: (/^nearest parcel/.test(p0.matched_by || "") ? "Mapped to the " + esc(p0.matched_by) + ". " : "") + (p0.use ? "Used today as " + esc(title(p0.use).replace(/^Res-/, "Residential, ").toLowerCase()) + "." : ""),
       vis: mapHTML("site"),
       stats: [[f1(acres), "Acres"], [usd(ov.value_per_acre), "Assessed land, per acre"], [money(ov.total_value), "Total assessed value"], [fmtDate(p0.sale_date), "Last sale"]],
       details: table([{l: "Item"}, {l: "Detail"}], [
@@ -1185,6 +1186,15 @@ function build() {
         ["Assessed", `${usd(ov.total_value)} total, ${usd(ov.land_value)} land`], ["Jurisdiction", esc(title(D("jurisdiction").municipality || "Unincorporated")) + ", " + esc(D("jurisdiction").county || "")],
         ["Census tract", esc(ov.census?.tract?.name || "")]].filter(r => r[1] && r[1] !== "–"), {stack: false, head: false}),
       sources: S("overview").sources}) : "",
+    ok("neighbors") && D("neighbors").count ? (() => { const nb = D("neighbors"), ho = ok("holdings") ? D("holdings") : {}, nm = o => esc(title(o || "Owner not listed").split(";")[0]);
+      return sec("neighbors", "Neighbors", `${fi(nb.count)} adjoining parcels, ${f1(nb.acres)} acres`, {
+        lede: nb.assemblage_acres ? `With every neighbor, the site could grow to ${f1(nb.assemblage_acres)} acres.` : "",
+        vis: `<div class="vis two">${mapHTML("neighbors")}<div class="panel"><h4>Who owns the land around it</h4>${table([{l: "Owner"}, {l: "Acres", n: 1}, {l: "Assessed", n: 1}], (nb.owners || []).slice(0, 6).map(o => [nm(o.owner) + (o.parcels > 1 ? ` <small style="color:var(--ink-2)">${fi(o.parcels)} parcels</small>` : ""), f1(o.acres), money(o.total_value)]), {stack: false})}</div></div>`,
+        stats: [[fi(nb.count), "Adjoining parcels"], [fi(nb.owners_count), "Owners"], [f1(nb.assemblage_acres), "Acres with all neighbors"], ho.count ? [fi(ho.count), "Other parcels the owner holds"] : null].filter(Boolean),
+        details: table([{l: "Parcel"}, {l: "Owner"}, {l: "Use"}, {l: "Acres", n: 1}, {l: "Assessed", n: 1}, {l: "Mailing address"}], (nb.parcels || []).map(r => [esc(r.pin || ""), nm(r.owner), esc(title(r.use || "")), f1(r.acres), money(r.total_value), esc(title(r.mail || ""))]), {title: "Adjoining parcels"})
+          + ((ho.parcels || []).length ? table([{l: "Parcel"}, {l: "Owner"}, {l: "Address"}, {l: "Acres", n: 1}, {l: "Assessed", n: 1}, {l: "Found by"}], ho.parcels.map(r => [esc(r.pin || ""), nm(r.owner), esc(title(r.address || "")), f1(r.acres), money(r.total_value), esc(r.matched_by || "")]), {title: `Other land held by ${title(ho.owner || "")}`}) : "")
+          + `<p class="note" style="margin:12px 0 0">${esc(nb.note || "")}${ho.note ? " " + esc(ho.note) : ""}</p>`,
+        sources: [...(S("neighbors").sources || [])]}); })() : "",
     ok("zoning") ? sec("zoning", "Zoning", `${esc(zone || "Zoning")}${z.district?.jurisdiction ? `, ${esc(z.district.jurisdiction)}` : ""}`, {
       vis: `<div class="vis two">${mapHTML("zoning")}<div class="panel"><h4>What it allows</h4>${density ? `<div class="tv" style="font:600 44px/1 var(--display);letter-spacing:-.035em">${f1(density)}<small style="font-size:17px;color:var(--ink-2);font-weight:500"> units an acre</small></div>` : ""}
         ${z.district?.caveat ? `<p class="note" style="margin:0 0 12px;color:var(--orange)">${esc(z.district.caveat)}</p>` : ""}${zr.summary ? `<p class="note" style="font-size:15px;margin:14px 0 0">${esc(zr.summary)}</p>` : ""}

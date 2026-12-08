@@ -220,7 +220,7 @@ def _addr_key(a: str) -> tuple[str, str] | None:
     return (m[2].lstrip("0") or "0", m[1]) if m else None
 
 
-def parcel_near(lon: float, lat: float, st: str, county: str, address: str, feet: int = 250) -> dict | None:
+def parcel_near(lon: float, lat: float, st: str, county: str, address: str, feet: int = 250, approx: bool = False) -> dict | None:
     """When the geocoded point lands in the street (common for interpolated addresses), take the nearby parcel whose
     own site address has the same house number and street. Only an exact address match is accepted."""
     want = _addr_key(address)
@@ -241,6 +241,22 @@ def parcel_near(lon: float, lat: float, st: str, county: str, address: str, feet
             hits[0]["county"] = str(cn).title()
             hits[0]["matched_by"] = "site address near the geocoded point"
             return hits[0]
+        if approx and not hits:
+            # No parcel carries the exact number (a storefront inside a larger building's parcel): take the nearest
+            # number on the same street and side, within 10, and say so.
+            n0 = int(want[0])
+            near = []
+            for f in feats:
+                p = _parcel_from(f["attributes"], f.get("geometry"), pm, county, st.upper(), label)
+                k = _addr_key(p.get("address") or "")
+                if k and k[1] == want[1] and k[0].isdigit() and int(k[0]) % 2 == n0 % 2 and abs(int(k[0]) - n0) <= 10 and p.get("rings"):
+                    near.append((abs(int(k[0]) - n0), p))
+            if near:
+                near.sort(key=lambda t: t[0])
+                p = near[0][1]
+                p["county"] = str(p["county"] or county).title()
+                p["matched_by"] = f"nearest parcel on the same block ({p['address'].title()}); no parcel carries {address.split(',')[0]} itself"
+                return p
     return None
 
 
@@ -315,7 +331,7 @@ def resolve(*, pins: list[str] | None, address: str | None, county: str, state: 
         if p and p.get("address") and _addr_key(address) and _addr_key(p["address"]) and _addr_key(p["address"]) != _addr_key(address):
             p = parcel_near(g["lon"], g["lat"], st, county, address) or p  # the point fell on a neighbor; prefer the exact address
         elif not p:
-            p = parcel_near(g["lon"], g["lat"], st, county, address)
+            p = parcel_near(g["lon"], g["lat"], st, county, address) or parcel_near(g["lon"], g["lat"], st, county, address, approx=True)
         parcels = [p] if p else [{"pin": None, "county": county, "state": st, "point": [g["lon"], g["lat"]]}]
     good = [p for p in parcels if p.get("rings")]
     _fill_from_state(good, st)

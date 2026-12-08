@@ -87,6 +87,10 @@ Run `python3 -m atlas comps reports/<id>` right after the engine. It needs no re
 4. **Read the output.** Each comp has a match score (distance, vintage, size, class, product) and a confidence score (sources, agreement, freshness, reliability, basis, completeness). Sources are compared like with like; conflicts are listed, not averaged. New properties still leasing up are kept out of the availability average. Published occupancy beats listed availability; say which one you show. Fix anything wrong in the observations and re-run; do not hand-edit research-comps.json.
 5. If an MLS export is merged first (`research-mls.json`), comps uses it for months of supply.
 
+## Neighbors and owner's other land
+
+The engine fills two sections on its own: `neighbors` (every parcel touching the site or across a road within 60 ft, grouped by owner and mailing address, with the acres the site could reach by buying them all) and `holdings` (other parcels in the county recorded to the site owner's name or mailed to the same tax-bill address). Use them in the story when they change the picture: a large neighbor that would double the site, a single owner around three sides, or an owner who holds more land nearby. Re-run on an older report with `atlas refresh <dir> --modules neighbors,holdings`.
+
 ## Reading everything together
 
 Before the story, read the whole report as one picture. The engine already computes simple cross-source figures (`insights` in the report: rent the area can afford, renter pool, new residents per new home, usable acres, sales against tax value, road exposure, jobs against people, unit yield). Then apply the cross-checks from the catalog, for example:

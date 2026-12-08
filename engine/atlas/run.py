@@ -11,7 +11,7 @@ import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout, as_completed
 
-from . import mod_area, mod_econ, mod_extra, mod_more, mod_site, mod_terrain
+from . import mod_area, mod_econ, mod_extra, mod_more, mod_owners, mod_site, mod_terrain
 from .check import main as check_main, run_checks
 from .core import FetchError, now_iso, save_json
 from .insights import build as build_insights
@@ -39,6 +39,8 @@ CATALOG = {
     "power":        ("Site", "Electric service and power lines", mod_site.power, ALL),
     "habitat":      ("Site", "Critical habitat", mod_site.habitat, ALL),
     "incentives":   ("Site", "Opportunity Zone, QCT and DDA", mod_site.incentives, ALL),
+    "neighbors":    ("Site", "Adjoining owners", mod_owners.neighbors, ALL),
+    "holdings":     ("Site", "Owner's other land", mod_owners.holdings, ALL),
     "sales":        ("Market", "Recorded sales nearby", mod_site.sales, ALL),
     "demographics": ("People", "Demographics (2, 5, 10 miles)", mod_area.demographics, ALL),
     "growth":       ("People", "Growth and migration", mod_area.growth, ALL),
@@ -230,7 +232,7 @@ def refresh(args):
     p = os.path.join(args.dir, "report.json")
     with open(p) as f:
         rep = json.load(f)
-    site = dict(rep["site"]); site.setdefault("parcels", [])
+    site = dict(rep["site"]); site.setdefault("parcels", (rep.get("sections", {}).get("overview", {}).get("data") or {}).get("parcels") or [])
     mods = [m for m in args.modules.split(",") if m in CATALOG and m != "overview"]
     ms = MapSet(args.dir); ms.maps = rep.get("maps", {})
     ctx = {"site": site, "reg": load_county(site["state"], site["county"]), "st": load_state(site["state"]), "maps": ms, "type": rep["meta"].get("project_type", "multifamily")}
