@@ -11,8 +11,10 @@
   {
    "name": "Anderson PSALayers Zoning",
    "url": "https://services8.arcgis.com/vL7QLF4BNi1wukPE/arcgis/rest/services/AndersonTN_PSALayers/FeatureServer/3",
-   "field": "DISTRICT",
+   "field": "ZONING_1",
    "as_of": "2023-05",
+   "where": "ZONING_1 IS NOT NULL AND ZONING_1 NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
    "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }

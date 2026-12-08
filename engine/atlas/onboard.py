@@ -129,8 +129,9 @@ def _classify(lyr: dict) -> tuple[str, dict] | None:
     if not fields:
         return None
     if geom == "esriGeometryPolygon" and re.search(r"zoning|zone ?dist|^zones?$|_zoning|zoning_", name, re.I) and not SKIP_NAME.search(name):
-        fld = _pick(fields, r"base_?distr(ict)?", r"zone_?code", r"zoning", r"zone_?class", r"zon_?code", r"zone", r"zone_?id", r"zone1", r"zoning_?code", r"district", r"dist", r"(?!.*(objectid|_fid|globalid)).*zon(e|ing)(?!.*(objectid|_fid|globalid)).*")
-        return ("zoning", {"field": fld}) if fld else None
+        fld = _pick(fields, r"base_?distr(ict)?", r"zone_?code", r"zoning", r"zone_?class", r"zon_?code", r"zone", r"zoning_?\d", r"zone_?id", r"zone1", r"zoning_?code", r"district", r"dist", r"(?!.*(objectid|_fid|globalid)).*zon(e|ing)(?!.*(objectid|_fid|globalid)).*")
+        pb = bool(_pick(fields, r"owner_?name1?", r"own_?name1?", r"owner1?", r"gislink", r"parcel_?id", r"pin"))  # one row per parcel
+        return ("zoning", {"field": fld, **({"parcel_based": True} if pb else {})}) if fld else None
     price = _pick(fields, r"sale_?price", r"saleprice", r"price", r"sapric", r"sale_?amt", r"sale_?amount", r"consideration")
     date = _pick(fields, r"sale_?date", r"saledt", r"saledate", r"deed_?date", r"sale_?dt", r"transfer_?date")
     if price and date and geom in ("esriGeometryPolygon", "esriGeometryPoint"):
@@ -215,6 +216,8 @@ def _check(kind: str, lyr: dict, env: list, rings: list) -> dict | None:
         vals = [v for v in vals if v and v.lower() not in ("none", "null")]
         if len(vals) < max(3, len(f) // 2) or sum(len(v) for v in vals) / len(vals) > 18:
             return None
+        if sum(bool(re.search(r"[A-Za-z]", v)) for v in vals) < len(vals) / 2:  # district numbers, not zoning codes
+            return None
     return {"count": n, "as_of": time.strftime("%Y-%m", time.gmtime(edit)) if edit else None, "title": meta.get("name")}
 
 
@@ -293,7 +296,8 @@ def discover(st: str, county: str, *, budget: float = 150, log=lambda *_: None) 
         place = re.sub(r"(?i)zoning|districts?|official|current|existing|map|\s+", "", own)
         nm = own if len(place) > 2 else (title if re.search(r"zon", title, re.I) else (title + " " + lyr.get("name", "")).strip() or ok["title"])
         reg["zoning"].append({"name": _label(nm, reg["county"]), "url": lyr["_url"], "field": lyr["_meta"]["field"], "as_of": ok["as_of"],
-                              "where": f"{lyr['_meta']['field']} IS NOT NULL AND {lyr['_meta']['field']} NOT IN ('', ' ', 'None')",
+                              "where": f"{lyr['_meta']['field']} IS NOT NULL AND {lyr['_meta']['field']} NOT IN ('', ' ', 'None', 'CITY', 'City')",
+                              **({"parcel_based": True} if lyr["_meta"].get("parcel_based") else {}),
                               "caveat": cav.format(src=host(lyr["_url"])), "auto": True})
     if found.get("sales"):
         lyr, ok = max(found["sales"], key=lambda x: (x[1]["as_of"] or "", x[1]["count"]))
