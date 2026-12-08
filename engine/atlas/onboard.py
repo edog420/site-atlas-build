@@ -24,7 +24,7 @@ STATES = {"NC": ("37", "North Carolina"), "SC": ("45", "South Carolina"), "TN": 
           "VA": ("51", "Virginia"), "KY": ("21", "Kentucky"), "AL": ("01", "Alabama"), "WV": ("54", "West Virginia")}
 STALE_YEARS = 6  # zoning or sales layers not edited in this long are skipped
 SKIP_NAME = re.compile(r"storm|drain|overlay|parking|rezon|ems|police|sheriff|asset|priority|water|sewer|snow|trash|garbage|hunt|school|flood|fire|request|case|change|histor|propos|future|draft|old|archive|"
-                       r"vote|elect|census|test|buffer|notif|permit|complaint|survey|_form|fieldworker", re.I)
+                       r"vote|elect|census|test|buffer|notif|permit|complaint|survey|_form|fieldworker|equival|conflict|working|assignment|scratch|backup|temp\b|copy", re.I)
 
 
 def _county_info(st: str, county: str) -> dict | None:
