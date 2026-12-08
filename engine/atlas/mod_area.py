@@ -978,6 +978,10 @@ def access(ctx):
     return R(data=out, sources=src)
 
 
+SCHOOL_DISTRICTS = "https://services1.arcgis.com/Ua5sjt3LWTPigjyD/arcgis/rest/services/School_Districts_Current/FeatureServer/0"
+SABS = "https://nces.ed.gov/opengis/rest/services/K12_School_Locations/SABS_1516/MapServer/0"
+
+
 def schools(ctx):
     c = ctx["site"]["center"]
     out = []
@@ -1013,6 +1017,36 @@ def schools(ctx):
         grades = _nc_grades(out[:25], src)
     elif ctx["site"].get("state", "").upper() in ("SC", "SOUTH CAROLINA"):
         grades = _sc_grades(out[:25], src)
+    # The district the site sits in (current) and its attendance-zone schools (latest national survey, 2015-16)
+    district, assigned = None, []
+    try:
+        f = arc_query(SCHOOL_DISTRICTS, point=(c["lon"], c["lat"]), fields="NAME,LOGRADE,HIGRADE,SCHOOLYEAR", ttl=90 * 86400)
+        if f:
+            a = f[0]["attributes"]
+            district = {"name": a["NAME"], "grades": f"{a.get('LOGRADE') or ''}–{a.get('HIGRADE') or ''}".strip("–"), "year": a.get("SCHOOLYEAR")}
+            src.append(S("NCES school district boundaries", SCHOOL_DISTRICTS, a.get("SCHOOLYEAR")))
+    except Exception:
+        pass
+    try:
+        lv = {"1": "Elementary", "2": "Middle", "3": "High"}
+        ids = {s.get("id"): s for s in out}
+        for x in arc_query(SABS, point=(c["lon"], c["lat"]), fields="schnam,level,gslo,gshi,ncessch", ttl=90 * 86400):
+            a = x["attributes"]
+            nm = (a.get("schnam") or "").strip()
+            if not nm or any(r["name"] == nm for r in assigned):
+                continue
+            near = ids.get(a.get("ncessch"))
+            if not near:  # closed since 2015-16, or a district-wide choice school far from the site
+                continue
+            if near:
+                near["assigned"] = True
+            assigned.append({"name": near["name"] if near else nm, "level": lv.get(str(a.get("level")), "Other"), "grades": f"{(a.get('gslo') or '').lstrip('0').replace('KG', 'K').replace('PK', 'Pre-K') or 'K'}–{(a.get('gshi') or '').lstrip('0')}",
+                             "id": a.get("ncessch"), "open": bool(near), "miles": near["miles"] if near else None, "grade": ((near or {}).get("dpi") or {}).get("grade")})
+        assigned.sort(key=lambda r: ("Elementary", "Middle", "High", "Other").index(r["level"]))
+        if assigned:
+            src.append(S("NCES School Attendance Boundary Survey (2015-16)", SABS, "2015-16"))
+    except Exception:
+        pass
     ms = ctx["maps"]
     ms.new("schools", "Schools", frame(c["lon"], c["lat"], 4.2), "light")
     ms.raster("schools", "Roads", BASES["transport"], opacity=0.55)
@@ -1024,6 +1058,11 @@ def schools(ctx):
     ms.legend("schools", "Public school", "school-pub"); ms.legend("schools", "Private school", "school-pvt")
     ms.add("schools", "point", [c["lon"], c["lat"]], style="site-pin", label="Site")
     data = {"schools": out[:25], "needs_ratings": not grades}
+    if district:
+        data["district"] = district
+    if assigned:
+        data["assigned"] = assigned
+        data["assigned_note"] = "Attendance zones from the 2015-16 national survey, the latest available; zones change, so confirm with the district."
     if grades:
         data["grades"] = grades
     return R(data=data, sources=src)

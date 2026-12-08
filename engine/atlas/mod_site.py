@@ -599,6 +599,19 @@ def environment(ctx):
 
 # ---------------------------------------------------------------- zoning
 
+ZFAM = {"z-mixed": "Mixed use", "z-res": "Residential", "z-mf": "Multifamily residential", "z-com": "Commercial", "z-ind": "Industrial",
+        "z-inst": "Office or institutional", "z-ag": "Agricultural or rural", "z-pud": "Planned development"}
+
+
+def _zfam(code: str) -> str | None:
+    c = (code or "").upper().strip()
+    if c in ("UNZONED", "NONE", "NZ", "UNZ"):
+        return "Unzoned"
+    if re.match(r"^(PD|PUD|FRD|PRD|PDD|PMUD|TND)\b", c):
+        return "Planned development"
+    return ZFAM.get(_palette(code))
+
+
 def _palette(code: str) -> str:
     c = (code or "").upper()
     if any(k in c for k in ("MU", "MIX")):
@@ -710,7 +723,10 @@ def zoning(ctx):
             if not code:
                 continue
             rr = [simplify(r, 0.000012) for r in arc_paths(g.get("geometry"))]
-            ms.add("zoning", "polygon", rr, style=_palette(code), label=code, props={"j": z["name"]})
+            desc = next((str(v).strip() for k, v in a.items() if isinstance(v, str) and v.strip() and k != fld and str(v).strip().upper() != code.upper()
+                         and re.search(r"DESC|ZONE_?NAME|ZONING_?NAME|LONG|DIST_?NAME|ZONEDESC|ZN_DESC|LABEL", k.upper()) and len(str(v)) < 90), None)
+            ms.add("zoning", "polygon", rr, style=_palette(code), label=code,
+                   props={k: v for k, v in {"District": desc.title() if desc and desc.isupper() else desc, "Family": _zfam(code), "j": z["name"]}.items() if v})
             ms.legend("zoning", code, _palette(code))
             drawn += 1
     ms.raster("zoning", "Road names", BASES["light_ref"], opacity=1)
