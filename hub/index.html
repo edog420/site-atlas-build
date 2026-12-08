@@ -335,7 +335,7 @@ body.desk .side button,body.desk .side input,body.desk .side label,body.desk .ba
 /* quick start */
 .quick{margin:0 0 12px}
 .quick .qa{display:flex;align-items:center;gap:8px;height:44px;padding:0 6px 0 14px;border-radius:12px;background:var(--fill);transition:background .2s var(--ease),box-shadow .2s var(--ease)}
-.quick:focus-within .qa{background:var(--card);box-shadow:var(--lift),0 0 0 3px var(--accent-soft)}
+.quick:focus-within .qa{background:var(--fill-2)}
 .quick .qa svg.i{color:var(--ink-3);flex:none;width:17px;height:17px}
 .quick .qa input{flex:1;min-width:0;font:inherit;font-size:15px;letter-spacing:-.01em;color:var(--ink);background:none;border:0;outline:none;padding:0}
 .quick .qa input::placeholder,.quick .qc::placeholder{color:var(--ink-3)}
@@ -628,8 +628,8 @@ function card(r) {
 }
 const TYPES = ["multifamily", "townhomes", "single-family lots", "build-to-rent", "retail", "industrial", "office", "hospitality", "self-storage", "mixed use"];
 function quickBar() {
-  return `<form class="quick" data-quick autocomplete="off"><div class="qa"><svg class="i" viewBox="0 0 24 24" data-sf="magnifyingglass" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/></svg><input name="a" placeholder="${CAP.sample ? "Address or parcel, or drop a listing" : "Address or parcel for a new report"}" aria-label="Address or parcel, county and state, for a new report"><input name="c" class="qc" placeholder="Client" aria-label="Client name, optional">
-    <span class="qsel"><select name="t" aria-label="Project type">${TYPES.map(t => `<option value="${esc(t)}">${esc(title(t))}</option>`).join("")}</select></span>${CAP.sample ? `<label class="qatt" title="Fill in from a listing, screenshot, PDF or spreadsheet" aria-label="Fill in from a file">${ic("clip")}<input type="file" id="qfile" accept="image/*,.pdf,.csv,.tsv,.txt,.xlsx,.xls,.json,.md,.html"></label>` : ""}
+  return `<form class="quick" data-quick autocomplete="off"><div class="qa"><svg class="i" viewBox="0 0 24 24" data-sf="magnifyingglass" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/></svg><input name="a" placeholder="${CAP.sample ? "Address or parcel, or drop a listing" : "Address or parcel for a new report"}" aria-label="Address or parcel, county and state, for a new report"><input name="c" type="hidden">
+    <span class="qsel"><select name="t" aria-label="Project type">${TYPES.map(t => `<option value="${esc(t)}">${esc(title(t))}</option>`).join("")}</select></span>${CAP.sample ? `<input type="file" id="qfile" hidden accept="image/*,.pdf,.csv,.tsv,.txt,.xlsx,.xls,.json,.md,.html">` : ""}
     <button class="go" type="submit" aria-label="Build report" title="Build report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-sf="arrow.up"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></form><p class="qnote" id="qnote">${esc(QNOTE)}</p>${jobsStrip()}`;
 }
 /* ---------- one-click reports: the request goes to Claude through a comment on this page; progress lives in db jobs/ ---------- */
@@ -766,7 +766,7 @@ function sites() {
 }
 function mapView() {
   const R = reports().filter(r => r.center), M = H.map;
-  const head = `<div class="head"><div><h1>Map</h1><p class="lede">Every site across ${regionName()}. Select a pin to open it.</p></div></div>`;
+  const head = `<div class="head"><div><h1>Map</h1></div></div>`;
   if (!M) return head + empty("map", "Map not ready", "Ask Claude to refresh the hub and it will draw the region map.", "Refresh the hub.");
   const [x0, y0, x1, y1] = M.bbox, mx = lon => lon * 20037508.34 / 180, my = lat => Math.log(Math.tan((90 + lat) * Math.PI / 360)) / (Math.PI / 180) * 20037508.34 / 180;
   const pins = R.map(r => { const px = (mx(r.center.lon) - x0) / (x1 - x0) * 100, py = (y1 - my(r.center.lat)) / (y1 - y0) * 100;
