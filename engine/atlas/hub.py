@@ -181,6 +181,18 @@ def views(rid: str, path: str, copy: str | None = None):
             x.update({k: y for k, y in x.pop("data").items() if k not in x})
         x["copy"] = copy or ""
         x.pop("ua_raw", None)
+    # Say who is new or came back since the last sync, so the scheduled sync can notify the owner.
+    before = {x.get("id"): x for x in card.get("views") or [] if (x.get("copy") or "") == (copy or "")}
+    where = f"{card.get('title') or rid}" + (f" ({copy} copy)" if copy else "")
+    for x in v:
+        old = before.get(x.get("id"))
+        who = x.get("name") or "Someone"
+        if not old:
+            print(f"NEW READER: {who} opened {where}")
+        elif (x.get("opens") or 0) > (old.get("opens") or 0):
+            print(f"CAME BACK: {who} opened {where} again ({x.get('opens')} visits)")
+        elif (x.get("seconds") or 0) > (old.get("seconds") or 0) + 60:
+            print(f"READING: {who} read more of {where}")
     keep = [x for x in card.get("views") or [] if (x.get("copy") or "") != (copy or "")]
     card["views"] = sorted(keep + v, key=lambda x: str(x.get("last", "")), reverse=True)
     for e in card.get("editions") or []:
@@ -199,6 +211,10 @@ def sync_list():
         out.append({"report": r["id"], "copy": "", "slug": r.get("slug"), "url": r.get("url")})
         for e in r.get("editions") or []:
             out.append({"report": r["id"], "copy": e["client"], "slug": e.get("slug"), "url": e.get("url")})
+    for o in out:
+        if not o["slug"]:
+            print(f"hub: no slug for {o['report']} {o['copy']}: run get_artifact on {o['url']} and store it with --slug, or its reads are skipped",
+                  file=sys.stderr)
     print(json.dumps(out, indent=1))
 
 

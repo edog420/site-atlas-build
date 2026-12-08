@@ -317,7 +317,7 @@ tbody tr{transition:background .2s}
 .mpop b{display:block;font:600 14px var(--display);letter-spacing:-.01em;padding-right:22px}
 .mpop .k{display:flex;align-items:center;gap:6px;color:var(--ink-2);margin-top:3px}.mpop .k i{width:8px;height:8px;border-radius:2px}
 .mpop dl{margin:10px 0 0;display:grid;gap:5px}.mpop dl div{display:flex;justify-content:space-between;gap:14px}
-.mpop .lk{margin:10px 0 0;font-size:12.5px}.mpop .lk a{color:var(--blue);text-decoration:none;font-weight:500}
+.mpop .lk{margin:10px 0 0;font-size:12.5px}.mpop .lk a+a{margin-left:16px}.mpop .lk a{color:var(--blue);text-decoration:none;font-weight:500}
 .mpop dt{color:var(--ink-2)}.mpop dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
 .mpop.dock{position:relative;max-width:none;margin-top:10px;box-shadow:none;background:var(--fill);backdrop-filter:none}
 .mpop dl div.long{display:block}.mpop dl div.long dd{text-align:left;font-weight:400;margin-top:2px}
@@ -329,7 +329,7 @@ body.pdf .zctl,body.pdf .mpop{display:none!important}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lgo.l{display:none}:root:not([data-theme=light]) .lgo.d{display:block}}
 :root[data-theme=dark] .lgo.l{display:none}:root[data-theme=dark] .lgo.d{display:block}
 .gnav a.brand{display:flex;align-items:center;height:22px;flex:none}
-.brandl .lgw{height:36px;display:block}
+.brandl .lgw{height:46px;display:block}
 footer .flogo{height:22px;margin-bottom:14px;display:block}
 .mapmissing{position:absolute;left:10px;top:10px;padding:3px 9px;border-radius:999px;background:var(--fill-2);color:var(--ink-2);font-size:11px;font-weight:500;pointer-events:none}
 .fx{vector-effect:non-scaling-stroke}
@@ -379,7 +379,7 @@ footer{padding:48px 0 72px;color:var(--ink-3);font-size:12px;line-height:1.5;bor
 .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
 /* customization */
-.brandl{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 26px;font-size:14px;color:var(--ink-2)}.brandl img{height:34px;max-width:160px;object-fit:contain}.brandl b{color:var(--ink);font-weight:600}
+.brandl{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 26px;font-size:14px;color:var(--ink-2)}.brandl img{height:44px;max-width:200px;object-fit:contain}.brandl b{color:var(--ink);font-weight:600}
 .cnote{max-width:640px;margin:22px auto 0;text-align:center;padding:16px 20px;border-radius:18px;background:var(--fill-2);font-size:15px;line-height:1.5}.cnote p{margin:0;white-space:pre-wrap}.cnote span{display:block;margin-top:8px;font-size:12px;color:var(--ink-2)}
 .onote{margin:0 0 22px;padding:14px 18px;border-radius:16px;border-left:3px solid var(--blue);background:var(--fill-2);max-width:760px}.onote span{font-size:13px;font-weight:600;color:var(--blue)}.onote p{margin:4px 0 0;font-size:15px;line-height:1.5;white-space:pre-wrap}
 .onote-s{border-left:2px solid var(--blue);padding-left:10px;font-style:italic}
@@ -609,10 +609,10 @@ function shapeFacts(f) {
     add("acres", o.acres); if (ps.length > 1) add("Parcels", ps.length);
     const tc = x => String(x).replace(/\w\S*/g, w => /^(LLC|LP|LLP|INC|II|III|IV)$/i.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1).toLowerCase());
     if (p.owner) { const os = String(p.owner).split(/\s*;\s*/).filter(Boolean); add("owner", tc(os[0]) + (os.length > 1 ? ` and ${os.length - 1} more` : "")); }
-    if (z?.code) add("Zoning", z.code + (z.jurisdiction ? " · " + z.jurisdiction : ""));
+    if (z?.code) add("Zoning", z.code + (z.jurisdiction ? ", " + z.jurisdiction : ""));
     if (j?.municipality) add("Jurisdiction", tc(j.municipality));
     if (o.total_value) add("Assessed value", money(o.total_value)); if (o.value_per_acre) add("Value per acre", money(o.value_per_acre));
-    if (p.sale_date) add("Last sale", p.sale_date.slice(0, 10) + (p.sale_price ? " · " + money(p.sale_price) : ""));
+    if (p.sale_date) add("Last sale", p.sale_date.slice(0, 10) + (p.sale_price ? " for " + money(p.sale_price) : ""));
     if (fl && fl.in_sfha != null) add("Flood", fl.in_sfha ? `${fl.sfha_pct}% in 100-year zone` : "Outside 100-year zone");
     if (t?.min_ft != null) add("Elevation", `${t.min_ft}–${t.max_ft} ft`); add("Parcel ID", p.pin);
   } else if (/^ring-\d/.test(f.s)) {
@@ -816,7 +816,7 @@ document.addEventListener("click", e => {
   if (at && ctr && !/^(site|parcel|ring-|contour)/.test(f.s) && !props.some(([k]) => /miles|crow_mi/.test(k))) props.push(["miles", miles(ctr, at)]);
   const rows = props.map(([k, v]) => k ? `<div${fmtProp(k, v).length > 36 ? ' class="long"' : ""}><dt>${esc(PROP_NAMES[k] || k.replace(/_/g, " ").replace(/^./, c => c.toUpperCase()))}</dt><dd>${esc(fmtProp(k, v))}</dd></div>` : `<div><dd style="text-align:left">${esc(String(v))}</dd></div>`).join("");
   const web = [rec.url, rec.website].find(u => typeof u === "string" && /^https:\/\//.test(u));
-  const links = at && (f.k === "point" || /^parcel/.test(f.s)) ? `<p class="lk"><a href="https://maps.apple.com/?ll=${at[1].toFixed(6)},${at[0].toFixed(6)}&amp;q=${encodeURIComponent(title)}" target="_blank" rel="noopener">Open in Maps</a>${f.s === "site-pin" || /^parcel/.test(f.s) ? ` · <a href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=${at[1].toFixed(6)},${at[0].toFixed(6)}" target="_blank" rel="noopener">Street View</a> · <a href="https://maps.apple.com/?daddr=${at[1].toFixed(6)},${at[0].toFixed(6)}" target="_blank" rel="noopener">Directions</a>` : ""}${web ? ` · <a href="${esc(web)}" target="_blank" rel="noopener">${/wikipedia/.test(web) ? "Wikipedia" : "Website"}</a>` : ""}</p>` : "";
+  const links = at && (f.k === "point" || /^parcel/.test(f.s)) ? `<p class="lk"><a href="https://maps.apple.com/?ll=${at[1].toFixed(6)},${at[0].toFixed(6)}&amp;q=${encodeURIComponent(title)}" target="_blank" rel="noopener">Open in Maps</a>${f.s === "site-pin" || /^parcel/.test(f.s) ? `<a href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=${at[1].toFixed(6)},${at[0].toFixed(6)}" target="_blank" rel="noopener">Street View</a><a href="https://maps.apple.com/?daddr=${at[1].toFixed(6)},${at[0].toFixed(6)}" target="_blank" rel="noopener">Directions</a>` : ""}${web ? `<a href="${esc(web)}" target="_blank" rel="noopener">${/wikipedia/.test(web) ? "Wikipedia" : "Website"}</a>` : ""}</p>` : "";
   const pop = document.createElement("div"); pop.className = "mpop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", title);
   pop.innerHTML = `<button class="x" aria-label="Close"><svg data-sf="xmark" data-sf-size="20" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>${esc(title)}</b>${kind && kind !== title ? `<span class="k"><i style="background:${swatch(f.s)}"></i>${esc(kind)}</span>` : ""}${rows ? `<dl>${rows}</dl>` : ""}${links}`;
   if (st.clientWidth < 520) { pop.classList.add("dock"); st.after(pop); track("feature"); return; } // phones: a card under the map
@@ -919,7 +919,7 @@ const relMeter = r => r && r.score ? `<span class="rel r${r.score >= 4 ? "hi" : 
 const ALLSRC = new Map();
 const srcs = (list, where = "") => { list = (list || []).filter(Boolean); if (!list.length) return "";
   for (const s of list) { const e = ALLSRC.get(s.name) || {...s, used: new Set()}; if (where) e.used.add(where); ALLSRC.set(s.name, e); }
-  const seen = new Set(); return `<div class="src">${list.filter(s => !seen.has(s.name) && seen.add(s.name)).map(s => { const u = safeUrl(s.url); return "<span>" + relMeter(s.reliability) + "<span>" + (u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name)) + (s.asOf ? `<span style="white-space:nowrap"> · ${esc(fmtDate(s.asOf))}</span>` : "") + "</span></span>"; }).join("")}</div>`; };
+  const seen = new Set(); return `<div class="src">${list.filter(s => !seen.has(s.name) && seen.add(s.name)).map(s => { const u = safeUrl(s.url); return "<span>" + relMeter(s.reliability) + "<span>" + (u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name)) + (s.asOf ? `<span style="white-space:nowrap">, ${esc(fmtDate(s.asOf))}</span>` : "") + "</span></span>"; }).join("")}</div>`; };
 const more = (inner, label = "Details") => inner && inner.replace(/<[^>]+>/g, "").trim() ? `<details class="more"><summary><span class="o">Show ${esc(label.toLowerCase())}</span><span class="c">Hide ${esc(label.toLowerCase())}</span>${chev}</summary><div class="in">${inner}</div></details>` : "";
 
 /* ---------- report model ---------- */
@@ -1093,7 +1093,7 @@ function build() {
   const acres = ov.acres ?? site.acres_gis;
   const density = zr.data?.density_units_per_acre ?? zr.density_units_per_acre ?? (IN.unit_yield ? IN.unit_yield.value / acres : null);
   const TITLE = CFG.title || R.meta.title;
-  document.title = TITLE + " · " + (CFG.firm || HOUSE.firm);
+  document.title = TITLE + " | " + (CFG.firm || HOUSE.firm);
   // Nearest towns plus the key cities and airports (always shown, as the owner asked).
   const accCities = () => { const cs = (ac.cities || []).filter(c => c.drive_min); return cs.filter((c, i) => i < 3 || c.key || ["Charlotte", "Knoxville", "Asheville"].includes(c.name)); };
   const accAirports = () => { const as = (ac.airports || []).filter(a => a.drive_min); return as.filter((a, i) => i < 1 || a.key || ["AVL", "GSP", "CLT", "TYS"].includes(a.code)); };
@@ -1109,7 +1109,7 @@ function build() {
     d5.population ? [fi(d5.population), "People within 5 mi"] : null,
     front ? [fi(front.aadt), "Cars a day out front"] : null,
   ].filter(Boolean);
-  let h = `<section class="hero" data-sec="top" id="top"><div class="wrap">${brandLine()}<p class="eyebrow">${R.meta.project_type ? esc(title(R.meta.project_type)) + " site · " : ""}${esc(R.meta.subtitle || "")}</p>
+  let h = `<section class="hero" data-sec="top" id="top"><div class="wrap">${brandLine()}<p class="eyebrow">${R.meta.project_type ? esc(title(R.meta.project_type)) + " site" + (R.meta.subtitle ? " in " : "") : ""}${esc(R.meta.subtitle || "")}</p>
     <h1>${esc(TITLE)}</h1><p class="sub">${keep(esc(CFG.headline || (rok("story") ? story.headline : `${f1(acres)} acres${zone ? (/^split$/i.test(zone) ? " with split zoning" : " zoned " + zone) : ""}.`)))}</p>
     ${CFG.cover_note ? `<div class="cnote"><p>${esc(CFG.cover_note)}</p>${CFG.firm ? `<span>${esc(CFG.firm)}</span>` : ""}</div>` : ""}
     <div class="acts"><a class="btn blue lg" href="#glance">See the answers</a><button class="btn lg" data-pdf hidden>Download PDF</button></div></div>
@@ -1136,7 +1136,7 @@ function build() {
       vis: mapHTML("site"),
       stats: [[f1(acres), "Acres"], [usd(ov.value_per_acre), "Assessed land, per acre"], [money(ov.total_value), "Total assessed value"], [fmtDate(p0.sale_date), "Last sale"]],
       details: table([{l: "Item"}, {l: "Detail"}], [
-        ["Parcel", esc(p0.pin || "") + (p0.alt_pin ? ` · ${esc(p0.alt_pin)}` : "")], ["Owner", esc(title(p0.owner || "").split(";")[0])],
+        ["Parcel", esc(p0.pin || "") + (p0.alt_pin ? `, also ${esc(p0.alt_pin)}` : "")], ["Owner", esc(title(p0.owner || "").split(";")[0])],
         ["Address", esc(title(p0.address || "")) + (p0.city ? ", " + esc(title(p0.city)) : "")], ["Acres", `${f1(ov.acres)} recorded, ${f1(ov.acres_gis)} mapped`],
         ["Assessed", `${usd(ov.total_value)} total, ${usd(ov.land_value)} land`], ["Jurisdiction", esc(title(D("jurisdiction").municipality || "Unincorporated")) + ", " + esc(D("jurisdiction").county || "")],
         ["Census tract", esc(ov.census?.tract?.name || "")]].filter(r => r[1] && r[1] !== "–"), {stack: false, head: false}),
@@ -1314,18 +1314,18 @@ function build() {
   const pctOrText = v => v == null ? "–" : typeof v === "number" ? fi(v) + "%" : /^[<>≤≥]?\d/.test(v) ? esc(v) + "%" : esc(v);
   const gradePill = g => `<span class="pill ${gradeTone(g) || ""}">${esc(g)}</span>`;
   const gradeList = (list, sc0 = {}) => { const all = [...list].filter(s => s.dpi && s.type === "Public").sort((a, b) => a.miles - b.miles), xs = all.filter((s, i) => i < 7 || isAssigned(s));
-    return `<div class="glist">${xs.map(s => `<div class="g${isAssigned(s) ? " as" : ""}"><span class="n">${esc(s.name)}<small>${esc(s.level || "")} · ${mi(s.miles)}${isAssigned(s) ? " · assigned" : ""}</small></span><span class="b"><i style="width:${Math.max(4, Math.min(100, +s.dpi.score || 0))}%"></i></span>${gradePill(s.dpi.grade)}</div>`).join("")}</div><p class="note">${esc((sc0.grades || {}).note || "Bar is the school's 0 to 100 performance score.")}</p>`; };
+    return `<div class="glist">${xs.map(s => `<div class="g${isAssigned(s) ? " as" : ""}"><span class="n">${esc(s.name)}<small>${esc(s.level || "")}, ${mi(s.miles)}${isAssigned(s) ? ", assigned" : ""}</small></span><span class="b"><i style="width:${Math.max(4, Math.min(100, +s.dpi.score || 0))}%"></i></span>${gradePill(s.dpi.grade)}</div>`).join("")}</div><p class="note">${esc((sc0.grades || {}).note || "Bar is the school's 0 to 100 performance score.")}</p>`; };
   const schoolHead = sc => { const a = sc.schools.filter(isAssigned).filter(s => s.dpi); if (sc.grades && a.length) { const g = a.map(s => s.dpi.grade); return new Set(g).size === 1 ? `${a.length > 1 ? ["", "", "Both", "All three", "All four"][a.length] || "All" : "The"} assigned school${a.length > 1 ? "s" : ""} ${a.length > 1 ? "rate" : "rates"} ${g[0]} with the state` : `Assigned schools ${sc.grades.scale === "rating" ? "are rated" : "grade"} ${g.slice(0, -1).join(", ")} and ${g.at(-1)} with the state`; } return `${(sc.schools || []).filter(s => s.drive_min && s.drive_min <= 10).length} schools within a 10-minute drive`; };
   const locParts = [
     ok("access") ? sec("access", "Access", interstate?.drive_min ? `${esc(interstate.road)} is ${fi(interstate.drive_min)} minutes away${airport ? `, the airport ${fi(airport.drive_min)}` : ""}` : `${airport ? esc(airport.code || airport.name) + " is " + fi(airport.drive_min) + " minutes away" : "Access"}`, {
       vis: `<div class="vis two">${mapHTML("access")}<div class="panel"><h4>Drive times</h4>${bars([...(ac.interstate || []).slice(0, 1).map(i => ({l: `${i.road} ${i.name}`, v: i.drive_min, mi: i.drive_mi})), ...(ac.hospitals || []).filter(h => h.emergency === "yes").slice(0, 1).map(h => ({l: "Emergency room", v: h.drive_min, tip: h.name, mi: h.drive_mi})),
-        ...accCities().map(c => ({l: c.name, v: c.drive_min, mi: c.drive_mi})), ...accAirports().map(a => ({l: a.code || a.name, v: a.drive_min, tip: a.name, mi: a.drive_mi}))].filter(x => x.v).sort((a, b) => a.v - b.v).map(x => ({...x, l: x.mi ? `${x.l} · ${fi(x.mi)} mi` : x.l})), v => fmtMin(v))}</div></div>`,
+        ...accCities().map(c => ({l: c.name, v: c.drive_min, mi: c.drive_mi})), ...accAirports().map(a => ({l: a.code || a.name, v: a.drive_min, tip: a.name, mi: a.drive_mi}))].filter(x => x.v).sort((a, b) => a.v - b.v).map(x => ({...x, l: x.mi ? `${x.l}, ${fi(x.mi)} mi` : x.l})), v => fmtMin(v))}</div></div>`,
       stats: [interstate ? [fi(interstate.drive_min) + " min", "To " + interstate.road] : null, airport ? [fi(airport.drive_min) + " min", "To " + (airport.code || "the airport")] : null, city ? [fi(city.drive_min) + " min", "To " + city.name] : null, (ac.hospitals || []).find(h => h.emergency === "yes") ? [fi(ac.hospitals.find(h => h.emergency === "yes").drive_min) + " min", "To an emergency room"] : null],
       details: table([{l: "Place"}, {l: "Drive", n: 1}, {l: "Miles", n: 1}], [...(ac.interstate || []).map(i => [esc(i.label || i.road), fi(i.drive_min) + " min", f1(i.drive_mi)]), ...accCities().map(c => [esc(c.name), fmtMin(c.drive_min), fi(c.drive_mi ?? c.crow_mi)]), ...accAirports().map(a => [esc(a.name) + (a.code ? ` (${esc(a.code)})` : ""), fmtMin(a.drive_min), fi(a.drive_mi ?? a.crow_mi)]), ...(ac.hospitals || []).slice(0, 4).map(a => [esc(a.name) + (a.trauma ? ` <span style="color:var(--ink-2)">(trauma ${esc(a.trauma.replace(/^Level /i, "level "))})</span>` : a.beds ? ` <span style="color:var(--ink-2)">(${fi(a.beds)} beds)</span>` : ""), fi(a.drive_min) + " min", fi(a.drive_mi ?? a.crow_mi)])], {stack: false}),
       sources: S("access").sources}) : "",
     ok("traffic") && (tr.stations || []).length ? sec("traffic", "Traffic", front ? `${fi(front.aadt)} cars a day on ${esc(roadName(front.route))}${front.feet != null ? `, ${ft(front.feet)} from the site` : ""}` : "Traffic counts", {
       vis: mapHTML("traffic"),
-      stats: [front ? [fi(front.aadt), `${roadName(front.route)} in front, ${esc(front.year || "")}`] : null, ...(tr.stations || []).slice(0, front ? 3 : 4).map(s => [fi(s.aadt), `${roadName(s.route)}, ${mi(s.miles)} · ${esc(s.year || "")}`])],
+      stats: [front ? [fi(front.aadt), `${roadName(front.route)} in front, ${esc(front.year || "")}`] : null, ...(tr.stations || []).slice(0, front ? 3 : 4).map(s => [fi(s.aadt), `${roadName(s.route)}, ${mi(s.miles)} away, ${esc(s.year || "")}`])],
       details: table([{l: "Road"}, {l: "Cars a day", n: 1}, {l: "Change", n: 1}, {l: "Away", n: 1}], tr.stations.slice(0, 8).map(s => [`${esc(roadName(s.route))}<br><span class="note">${esc(title(s.where || ""))}</span>`, fi(s.aadt) + `<br><span class="note">${esc(s.year)}</span>`, s.change_pct != null ? `<span class="pill ${s.change_pct >= 0 ? "good" : "watch"}">${s.change_pct > 0 ? "+" : ""}${f1(s.change_pct)}%</span>` : "–", mi(s.miles)])),
       sources: S("traffic").sources}) : "",
     ok("nearby") ? sec("retail", "Shops and services", `${fi(nb.total_5mi)} shops, restaurants and services within 5 miles`, {
@@ -1335,10 +1335,10 @@ function build() {
         (ok("grocery") ? table([{l: "Supermarket"}, {l: "Drive", n: 1}, {l: "Miles", n: 1}], (gro.nearest || []).map(g => [esc(title(g.name)) + `<br><span class="note">${esc(title(g.address || ""))}</span>`, fi(g.drive_min) + " min", f1(g.drive_miles)]), {title: "Nearest supermarkets (USDA)"}) : ""),
       sources: [...(S("nearby").sources || []), ...(S("grocery").sources || [])]}) : "",
     ok("schools") && (sc.schools || []).length ? sec("schools", "Schools", schoolHead(sc), {
-      vis: `<div class="vis two">${mapHTML("schools")}<div class="panel"><h4>${sc.grades ? `State ${sc.grades.scale === "rating" ? "rating" : "grade"} by distance, ${esc(sc.grades.grade_year)}` : "Assigned and nearest"}</h4>${sc.grades ? gradeList(sc.schools, sc) : table([{l: "School"}, {l: "Rating", n: 1}, {l: "Drive", n: 1}], [...sc.schools].sort((a, b) => (a.drive_min ?? 99) - (b.drive_min ?? 99)).slice(0, 6).map(s => { const r = rateOf(s.name); return [esc(s.name) + `<br><span class="note">${esc(s.level || "")} · ${esc(s.type)}</span>`, r ? `<span class="pill info">${esc(r.rating)}</span>` : "–", s.drive_min ? fi(s.drive_min) + " min" : mi(s.miles)]; }), {stack: false})}</div></div>`,
+      vis: `<div class="vis two">${mapHTML("schools")}<div class="panel"><h4>${sc.grades ? `State ${sc.grades.scale === "rating" ? "rating" : "grade"} by distance, ${esc(sc.grades.grade_year)}` : "Assigned and nearest"}</h4>${sc.grades ? gradeList(sc.schools, sc) : table([{l: "School"}, {l: "Rating", n: 1}, {l: "Drive", n: 1}], [...sc.schools].sort((a, b) => (a.drive_min ?? 99) - (b.drive_min ?? 99)).slice(0, 6).map(s => { const r = rateOf(s.name); return [esc(s.name) + `<br><span class="note">${esc(s.level || "")}, ${esc(s.type)}</span>`, r ? `<span class="pill info">${esc(r.rating)}</span>` : "–", s.drive_min ? fi(s.drive_min) + " min" : mi(s.miles)]; }), {stack: false})}</div></div>`,
       stats: sc.grades && !sc.schools.some(isAssigned) ? (() => { const pub = sc.schools.filter(s => s.dpi && s.miles <= 5), good = pub.filter(s => topBand(sc)[1].test(s.dpi.grade)), n0 = [...sc.schools].filter(s => s.dpi).sort((a, b) => a.miles - b.miles)[0];
         return [n0 ? [n0.dpi.grade, `${esc(n0.name)}, the closest graded school`, gradeTone(n0.dpi.grade)] : null, pub.length ? [`${good.length} of ${pub.length}`, `Public schools within 5 miles ${topBand(sc)[0]}`] : null]; })() : sc.grades ? sc.schools.filter(isAssigned).sort((a, b) => ["Elementary", "Middle", "High"].indexOf(a.level) - ["Elementary", "Middle", "High"].indexOf(b.level)).slice(0, 3).map(s => [s.dpi ? s.dpi.grade : "–", `${esc(s.name)}, assigned`, s.dpi ? gradeTone(s.dpi.grade) : null]) : [],
-      details: sc.grades ? table([{l: "School"}, {l: sc.grades.scale === "rating" ? "Rating" : "Grade", n: 1}, {l: sc.grades.glp_label || "On grade level", n: 1}, {l: sc.grades.growth_label || "Growth"}, {l: "Drive", n: 1}], [...sc.schools].filter(s => s.dpi).sort((a, b) => a.miles - b.miles).map(s => [esc(s.name) + `<br><span class="note">${esc(s.level || "")}${isAssigned(s) ? " · assigned" : ""}</span>`, `${gradePill(s.dpi.grade)} <span class="note">${fi(s.dpi.score)}</span>`, pctOrText(s.dpi.glp), esc(s.dpi.growth || "–"), s.drive_min ? fi(s.drive_min) + " min" : mi(s.miles)]), {title: `${esc(sc.grades.label || "NC grades")} are ${esc(sc.grades.grade_year)}; ${esc((sc.grades.glp_label || "grade level").toLowerCase())} and ${esc((sc.grades.growth_label || "growth").toLowerCase())} are ${esc((sc.schools.find(s => s.dpi?.glp_year) || {}).dpi?.glp_year || "latest")}`}) : "",
+      details: sc.grades ? table([{l: "School"}, {l: sc.grades.scale === "rating" ? "Rating" : "Grade", n: 1}, {l: sc.grades.glp_label || "On grade level", n: 1}, {l: sc.grades.growth_label || "Growth"}, {l: "Drive", n: 1}], [...sc.schools].filter(s => s.dpi).sort((a, b) => a.miles - b.miles).map(s => [esc(s.name) + `<br><span class="note">${esc(s.level || "")}${isAssigned(s) ? ", assigned" : ""}</span>`, `${gradePill(s.dpi.grade)} <span class="note">${fi(s.dpi.score)}</span>`, pctOrText(s.dpi.glp), esc(s.dpi.growth || "–"), s.drive_min ? fi(s.drive_min) + " min" : mi(s.miles)]), {title: `${esc(sc.grades.label || "NC grades")} are ${esc(sc.grades.grade_year)}; ${esc((sc.grades.glp_label || "grade level").toLowerCase())} and ${esc((sc.grades.growth_label || "growth").toLowerCase())} are ${esc((sc.schools.find(s => s.dpi?.glp_year) || {}).dpi?.glp_year || "latest")}`}) : "",
       sources: [...(S("schools").sources || []), ...(rated?.sources || [])]}) : "",
   ];
   const locMinis = [
@@ -1386,7 +1386,7 @@ function build() {
   if (interstate || airport) tile("access", "Access", fi((interstate || airport).drive_min) + "<small>min</small>", `to ${esc(interstate ? interstate.road : airport.code)}${airport && interstate ? `. Airport ${fi(airport.drive_min)} min` : ""}${city ? `, ${esc(city.name)} ${fi(city.drive_min)}` : ""}.`, {viz: bars([interstate && {l: interstate.road, v: interstate.drive_min}, airport && {l: airport.code || "Airport", v: airport.drive_min}, city && {l: city.name, v: city.drive_min}].filter(Boolean), v => fi(v) + " min")});
   if (sa.land_large_median_per_acre || sa.land_median_per_acre || compsPerAcre()) tile(compsPerAcre() ? "r-land_comps" : "sales", "Land value", money(compsPerAcre() || sa.land_large_median_per_acre || sa.land_median_per_acre) + "<small>/ac</small>", compsPerAcre() ? `from the closest-matching land comps. All larger tracts nearby: ${money(sa.land_large_median_per_acre || sa.land_median_per_acre)}/ac.` : `recorded sales nearby${IN.value_gap ? `, ${f1(IN.value_gap.value)}× the assessed value` : ""}.`, {viz: (() => { const v = compsPerAcre() || sa.land_large_median_per_acre || sa.land_median_per_acre, a = ov.value_per_acre; return a ? `<div class="cmp"><div><span>${compsPerAcre() ? "Comps" : "Sales"}</span><b>${money(v)}</b>${meter(100, "var(--blue)")}</div><div><span>Assessed</span><b>${money(a)}</b>${meter(a / v * 100, "var(--ink-3)")}</div></div>` : ""; })()});
   if (ok("water") || ok("watershed")) tile("water", "Streams and watershed", wt.stream_on_site ? "Stream on site" : "Clear", ws.inside ? `Inside a ${esc(ws.in[0].class)} water supply watershed.` : ws.inside === null ? ((ws.impaired || []).length ? `Impaired water ${mi(ws.impaired[0].miles)} away.` : "No impaired waters nearby.") : (ws.nearest || []).length ? `Outside any water supply watershed (nearest ${mi(ws.nearest[0].miles)}).` : "No water supply watershed nearby.", {map: "water", tone: wt.stream_on_site || ws.inside ? "watch" : "good"});
-  if (ok("schools") && (sc.schools || []).length) { const s0 = [...sc.schools].sort((a, b) => (a.drive_min ?? 99) - (b.drive_min ?? 99))[0]; const as = sc.grades ? sc.schools.filter(s => isAssigned(s) && s.dpi) : []; if (as.length) tile("schools", "Schools", esc(as.map(s => s.dpi.grade).join(" · ")), `State ${sc.grades.scale === "rating" ? "ratings" : "grades"} for the assigned ${as.map(s => esc(s.level || "").toLowerCase()).join(", ")} schools (${esc(sc.grades.grade_year)}).`); else tile("schools", "Schools", fi(s0.drive_min) + "<small>min</small>", `to ${esc(s0.name)}. ${(sc.schools || []).filter(s => s.drive_min && s.drive_min <= 10).length} schools within 10 minutes.`); }
+  if (ok("schools") && (sc.schools || []).length) { const s0 = [...sc.schools].sort((a, b) => (a.drive_min ?? 99) - (b.drive_min ?? 99))[0]; const as = sc.grades ? sc.schools.filter(s => isAssigned(s) && s.dpi) : []; if (as.length) tile("schools", "Schools", esc(as.map(s => s.dpi.grade).join(", ")), `State ${sc.grades.scale === "rating" ? "ratings" : "grades"} for the assigned ${as.map(s => esc(s.level || "").toLowerCase()).join(", ")} schools (${esc(sc.grades.grade_year)}).`); else tile("schools", "Schools", fi(s0.drive_min) + "<small>min</small>", `to ${esc(s0.name)}. ${(sc.schools || []).filter(s => s.drive_min && s.drive_min <= 10).length} schools within 10 minutes.`); }
   if (ok("incentives")) tile("incentives", "Incentives", incIn.length ? esc(incIn.map(k => k.toUpperCase()).join(" + ")) : "None", incIn.length ? incIn.map(k => esc(inc[k].label.replace(/\s*\(.*\)/, ""))).join(", ") + "." : "Not in an Opportunity Zone, QCT or DDA.", {tone: incIn.length ? "good" : ""});
   { let cells = 0; const isW = t => t.includes(" w2"); T.forEach(t => cells += isW(t) ? 2 : 1);
     for (let i = T.length - 1; cells % 4 && i >= 0; i--) if (!isW(T[i])) { T[i] = T[i].replace(/class="tile( map)?/, m => m + " w2"); cells++; } }
@@ -1694,7 +1694,7 @@ async function coverCanvas() {
   await Promise.all([...cover.querySelectorAll("img")].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
   try { return await html2canvas(cover, {scale: 1.5, backgroundColor: "#ffffff", useCORS: true, logging: false}); } finally { cover.remove(); }
 }
-const runHead = () => [CFG.firm || HOUSE.firm, CFG.title || R.meta.title, CFG.client ? "For " + CFG.client : ""].filter(Boolean).join("  ·  ");
+const runHead = () => [CFG.firm || HOUSE.firm, CFG.title || R.meta.title, CFG.client ? "For " + CFG.client : ""].filter(Boolean).join("      ");
 async function brandedPDF(bytes) {
   pdfProgress(true, 20, "Adding your cover");
   await loadJS("lib/pdf-lib.min.js");
@@ -1705,7 +1705,7 @@ async function brandedPDF(bytes) {
   const img = await doc.embedJpg(await canvasJPG(await coverCanvas()));
   const cv = doc.insertPage(0, [pw, ph]); cv.drawImage(img, {x: 0, y: 0, width: pw, height: ph});
   pdfProgress(true, 75, "Adding your name to every page");
-  const font = await doc.embedFont(StandardFonts.Helvetica), head = runHead().replace(/[^\x20-\x7E·]/g, "");
+  const font = await doc.embedFont(StandardFonts.Helvetica), head = runHead().replace(/[^\x20-\x7E]/g, "");
   doc.getPages().slice(1).forEach(p => p.drawText(head, {x: 32, y: p.getHeight() - 20, size: 7.5, font, color: rgb(.525, .525, .545)}));
   doc.setTitle(CFG.title || R.meta.title); doc.setAuthor(CFG.firm || HOUSE.firm); doc.setCreator(HOUSE.firm);
   pdfProgress(true, 92, "Finishing");

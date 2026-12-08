@@ -1025,10 +1025,10 @@ def _sales_summary(ctx, rows, url):
     ms = ctx["maps"]
     ms.new("sales", "Recorded sales", frame(c["lon"], c["lat"], 5.5), "light")
     for r in homes[:120]:
-        ms.add("sales", "point", [r["lon"], r["lat"]], style="sale-home", label=" · ".join(x for x in (r["date"][:7], f'${r["price"]:,.0f}', f'{r["sqft"]:,.0f} sq ft') if x),
+        ms.add("sales", "point", [r["lon"], r["lat"]], style="sale-home", label=f'${r["price"]:,.0f}, {r["sqft"]:,.0f} sq ft, sold {r["date"][:7]}',
                props={k: r[k] for k in ("address", "date", "price", "sqft", "year_built", "miles") if r.get(k) not in (None, "")})
     for r in land[:60]:
-        ms.add("sales", "point", [r["lon"], r["lat"]], style="sale-land", label=" · ".join(x for x in (r["date"][:7], f'{r["acres"]} ac', f'${r["per_acre"]:,.0f}/ac') if x),
+        ms.add("sales", "point", [r["lon"], r["lat"]], style="sale-land", label=f'{r["acres"]} acres at ${r["per_acre"]:,.0f} an acre, sold {r["date"][:7]}',
                props={k: r[k] for k in ("address", "date", "price", "acres", "per_acre", "miles") if r.get(k) not in (None, "")})
     ms.raster("sales", "Labels", BASES["light_ref"])
     add_parcel(ms, "sales", ctx)

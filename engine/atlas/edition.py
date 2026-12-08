@@ -62,6 +62,10 @@ def make(dirp: str, client: str, custom_path: str | None, pdf: bool, name: str |
     json.dump(rep, open(os.path.join(out, "report.json"), "w"), separators=(",", ":"), default=str)
     shutil.copy(os.path.join(TEMPLATE, "index.html"), os.path.join(out, "index.html"))
     shutil.copytree(os.path.join(TEMPLATE, "lib"), os.path.join(out, "lib"))
+    # the house logos (nav, hero, footer, PDF cover): without them a client copy shows broken images
+    brand = os.path.join(dirp, "brand") if os.path.isdir(os.path.join(dirp, "brand")) else os.path.join(TEMPLATE, "brand")
+    if os.path.isdir(brand):
+        shutil.copytree(brand, os.path.join(out, "brand"))
     if os.path.isdir(os.path.join(dirp, "maps")):
         shutil.copytree(os.path.join(dirp, "maps"), os.path.join(out, "maps"))
     if os.path.exists(os.path.join(dirp, "thumb.jpg")):
@@ -71,7 +75,7 @@ def make(dirp: str, client: str, custom_path: str | None, pdf: bool, name: str |
         if subprocess.call(["node", js, out]) != 0:
             print("edition: PDF not rendered; the page builds one when a reader asks", file=sys.stderr)
     files = sorted(os.path.relpath(os.path.join(r, f), out) for r, _, fs in os.walk(out) for f in fs)
-    print(json.dumps({"dir": out, "client": client, "title": (custom.get("title") or rep["meta"]["title"]) + " · for " + client, "files": files}, indent=1))
+    print(json.dumps({"dir": out, "client": client, "title": (custom.get("title") or rep["meta"]["title"]) + " for " + client, "files": files}, indent=1))
     return out
 
 

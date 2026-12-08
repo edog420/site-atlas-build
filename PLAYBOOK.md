@@ -132,7 +132,7 @@ The working report is the owner's: its Customize button saves to the db doc `cus
 3. Publish that folder as a **new** artifact with `publish_files` (every file it listed), titled as printed. Then `declare_capabilities` with
    `{"db": {"rules": [{"path": "views", "read": "admin", "write": "admin"}, {"path": "views/{self}", "read": "interact", "write": "interact"}]}, "user": {"scopes": ["profile"]}, "downloads": true}`
    (no `custom` rule: a locked copy never reads or writes its layout). It shows no Customize button to anyone, the owner included, and nothing the owner changes later reaches it.
-4. `python3 -m atlas hub edition <id> --client "<client name>" --url <client copy url> --slug <client copy slug>` (hub.json is read live by the hub, so no republish is needed), and reply with the client link. Tell the person to share that link at **Can interact** to see their reads.
+4. `python3 -m atlas hub edition <id> --client "<client name>" --url <client copy url> --slug <client copy slug>` (hub.json is read live by the hub, so no republish is needed), and reply with the client link. Tell the person how to share it so reads are counted: by email, at **Can interact** for someone in their Claude organization, at **Editor** for someone outside it (outside guests below Editor are view-only and cannot record reads).
 5. To change what a client sees, the owner edits the working copy and asks again: rebuild the edition and republish **the same** client artifact (look up its url in `hub.json` `editions`), so the link they already have shows the new version.
 
 ## Clients who fit
@@ -161,18 +161,22 @@ The hub is the owner's private page: every report, who opened what, and client f
 
 ## Sync reads
 
-Every report page and client copy records each signed-in reader at Can interact in its own db (`views/<user id>`: opens, visits with per-chapter seconds, depth, device, PDF, maps opened, source links clicked, and which client copy). The hub's Audience section shows them once they are copied into hub.json:
+Every report page and client copy records each signed-in reader who can write (Can interact inside the owner's organization, Editor for outside guests) in its own db (`views/<user id>`: opens, visits with per-chapter seconds, depth, device, PDF, maps opened, source links clicked, and which client copy). The hub's Audience section shows them once they are copied into hub.json:
 
 1. `python3 -m atlas hub sync-list` lists every artifact to read (report id, client copy name, slug, url). If a slug is missing, get it with `get_artifact` on the url and pass `--slug` to `hub add` or `hub edition` so it is stored.
 2. For each one: `db_query` collection `views` (limit 1000), then `db_profiles` with the doc ids. Write a JSON list of the docs' data, each with `"id"` (the doc id) and `"name"` (the profile name, or "Someone"), to a scratch file.
 3. `python3 -m atlas hub views <report id> <file>` for a working copy, or with `--copy "<client>"` for a client copy. It replaces only that copy's reads.
 4. hub.json is read live by the hub, so no republish is needed. A scheduled task runs this every few hours; the hub's "Refresh reads" button asks for it on demand.
 
-Reads are only recorded for people signed in to Claude who were added at **Can interact**. Opens at view-only or through a public link cannot write to the db, so they are not counted: say so when someone asks why a reader is missing.
+Reads are only recorded for people signed in to Claude who can write to the db: **Can interact** for members of the owner's organization, **Editor** for anyone outside it (the platform gives outside guests at Can interact, Commenter or Viewer only `view`, which cannot write). The owner's own opens are never recorded (the page skips the owner). Opens at view-only or through a public link are not counted: say so when someone asks why a reader is missing.
+
+When `hub views` prints `NEW READER`, `CAME BACK` or `READING` lines, quote them in the sync's summary: those are what the owner wants a push notification for.
 
 ## Design
 
 Reports and the hub follow one design language: calm, dark glass, the Impact Real Estate Group navy as the one accent (periwinkle in dark mode), the Impact logo in the nav, hero, footer and PDF cover, SF Pro, Title Case for names only, short plain words. Data first, then words. Do not restyle the pages per report; consistency signals quality. If something looks wrong, fix `web/report/index.html` once, for every report.
+
+Never join two phrases with a middle dot (·) or a bullet: it reads as lazy AI design. Write it as a sentence or a comma list instead ("Multifamily site in Greenville County, SC", "Elementary, 2.6 mi"). No outlines around cards or fields either: cards sit on a soft shadow, fields use a light gray fill.
 
 ## Updating an existing report
 
