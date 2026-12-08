@@ -44,5 +44,17 @@
  "sewer_lines": [],
  "water_lines": [],
  "manholes": [],
- "hydrants": []
+ "hydrants": [],
+ "sales": {
+  "url": "https://services8.arcgis.com/wJODWgtP5NZSwn3k/arcgis/rest/services/Greene_County_Official_Zoning_Map_WFL1/FeatureServer/19",
+  "price": "PRICE",
+  "date": "SALEDATE",
+  "acres": "CALC_ACRE",
+  "address": "ADDRESS",
+  "year_built": "YRBLT",
+  "size": "SFLA",
+  "months": 36,
+  "min_price": 20000,
+  "note": "Greene County's parcel layer (the county's zoning map) carries each parcel's last recorded sale."
+ }
 }

@@ -200,8 +200,11 @@ def _check(kind: str, lyr: dict, env: list, rings: list) -> dict | None:
         m = lyr["_meta"]
         since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 3 * 365 * 86400))
         try:
-            arc_query(url, env=env, where=f"{m['date']} >= DATE '{since}' AND {m['price']} >= 20000", fields=m["price"], count=1, timeout=30)
+            recent = get_json(url + "/query?" + qs({"f": "json", "returnCountOnly": "true",
+                                                    "where": f"{m['date']} >= DATE '{since}' AND {m['price']} >= 20000"}), ttl=86400, timeout=30).get("count", 0)
         except FetchError:
+            return None
+        if recent < 25:  # a town's clip, a frozen snapshot or a layer without prices: not a sales source
             return None
     if kind == "zoning":  # the code field must hold short codes, not long text or blanks
         try:
