@@ -93,9 +93,9 @@ h1{font-size:34px;line-height:1.12;font-weight:700;letter-spacing:-.025em}
 .card{display:flex;flex-direction:column;padding:0;margin:0;text-align:left;font:inherit;color:inherit;background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:none;border:1px solid var(--hair);
  transition:box-shadow .35s var(--ease),border-color .2s;width:100%}
 .card:hover{box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.09)}
-.card .ph{transition:transform .6s var(--ease)}.card{isolation:isolate}.card:hover .ph{transform:scale(1.025)}
+.card{isolation:isolate}.card .ph .im{position:absolute;inset:0;background:var(--card-2) center/cover;transition:transform .6s var(--ease)}.card:hover .ph .im{transform:scale(1.04)}
 .card.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.card .ph{aspect-ratio:3/2;background:var(--card-2) center/cover;position:relative}
+.card .ph{aspect-ratio:3/2;background:var(--card-2);position:relative;overflow:hidden}
 .card .ph .tag{position:absolute;left:12px;top:12px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .card .tx{padding:14px 16px 16px;display:flex;flex-direction:column;gap:2px;flex:1}
 .card .tx b{font-size:17px;font-weight:600;letter-spacing:-.015em;line-height:1.25}
@@ -619,7 +619,7 @@ const scoreDots = r => (r.scores || []).length ? `<div class="sdots" aria-label=
 function card(r) {
   const vw = r.views || [], fit = (r.picks || r.matches || []).length;
   return `<button class="card ${sel === r._i ? "sel" : ""}" data-i="${r._i}" style="--k:${Math.min(12, r._n || 0)}">
-   <div class="ph" style="${r.thumb ? `background-image:url('${esc(img(r.thumb))}')` : ""}">${r.type ? `<span class="tag">${esc(title(r.type))}</span>` : ""}</div>
+   <div class="ph"><div class="im" style="${r.thumb ? `background-image:url('${esc(img(r.thumb))}')` : ""}"></div>${r.type ? `<span class="tag">${esc(title(r.type))}</span>` : ""}</div>
    <div class="tx"><b>${esc(r.title)}</b><span class="loc">${esc(r.subtitle)}</span>
     ${r.headline ? `<span class="hl">${esc(r.headline)}</span>` : ""}
     <div class="facts">${(r.facts || []).slice(0, 3).map(f => `<div><b>${esc(f.v)}</b><span>${esc(f.l)}</span></div>`).join("")}</div>
