@@ -963,7 +963,8 @@ def access(ctx):
     for x in out["cities"]:
         ms.add("access", "point", [x["lon"], x["lat"]], style="city", label=x["name"])
     for h in hosp[:4]:
-        ms.add("access", "point", [h["lon"], h["lat"]], style="hospital")
+        ms.add("access", "point", [h["lon"], h["lat"]], style="hospital",
+               props={k: v for k, v in {"n": h.get("name"), "c": h.get("type"), "trauma": h.get("trauma"), "beds": h.get("beds")}.items() if v})
     for i in ix:
         ms.add("access", "point", [i["lon"], i["lat"]], style="interchange", label=i["label"])
     ms.add("access", "point", [c["lon"], c["lat"]], style="site-pin", label="Site")
@@ -1016,7 +1017,8 @@ def schools(ctx):
     ms.raster("schools", "Roads", BASES["transport"], opacity=0.55)
     # Label only the closest few: in a town, every school within 4 miles piles labels on top of each other.
     for i, s in enumerate(out[:30]):
-        ms.add("schools", "point", [s["lon"], s["lat"]], style="school-pub" if s["type"] == "Public" else "school-pvt", label=s["name"] if i < 6 and s["miles"] < 4 else None)
+        ms.add("schools", "point", [s["lon"], s["lat"]], style="school-pub" if s["type"] == "Public" else "school-pvt", label=s["name"] if i < 6 and s["miles"] < 4 else None,
+               props={k: v for k, v in {"n": s.get("name"), "c": s.get("type"), "city": s.get("city")}.items() if v})
     ms.legend("schools", "Public school", "school-pub"); ms.legend("schools", "Private school", "school-pvt")
     ms.add("schools", "point", [c["lon"], c["lat"]], style="site-pin", label="Site")
     data = {"schools": out[:25], "needs_ratings": not grades}

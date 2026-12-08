@@ -325,7 +325,8 @@ def historic(ctx):
     bb = frame_for_rings(rings, pad=1.2, min_miles=span) if rings else frame(lon, lat, span)
     ms.new("historic", "Historic places", bb, "light")
     for sh in shapes.values():
-        ms.add("historic", "polygon", [simplify(r, 0.00003) for r in sh["_r"]], style="historic", label=None)
+        ms.add("historic", "polygon", [simplify(r, 0.00003) for r in sh["_r"]], style="historic", label=None,
+               props={"n": sh["name"], "c": "National Register historic district or property", **({"distance": "On the site"} if sh["inside"] else {})})
     ms.raster("historic", "Labels", BASES["light_ref"])
     for p in allp:
         if "lon" in p:

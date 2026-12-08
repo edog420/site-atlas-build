@@ -886,7 +886,7 @@ def incentives(ctx):
                                                                      if k.upper() in ("GEOID", "TRACT", "NAME", "DDA_NAME", "ZCTA5", "STATE", "COUNTY", "CBSA")}}
             ff = arc_query(url, env=[*e0, *e1], fields="OBJECTID", geometry=True, count=400, timeout=90)
             for g in ff:
-                ms.add("incentives", "polygon", [simplify(r, 0.0001) for r in arc_paths(g.get("geometry"))], style=style)
+                ms.add("incentives", "polygon", [simplify(r, 0.0001) for r in arc_paths(g.get("geometry"))], style=style, props={"n": name})
             ms.legend("incentives", name, style)
             src.append(S(name if "HUD" in name else f"HUD {name}", url))
         except Exception as e:
@@ -1114,7 +1114,9 @@ def watershed(ctx):
     bb = frame(pt[0], pt[1], 2.5)
     ms.new("watershed", "Water supply watershed", bb, "light")
     for a in areas:
-        ms.add("watershed", "polygon", [simplify(r, 0.0001) for r in a["_rings"]], style="wsws-c" if a["area"] == "Critical area" else "wsws-p")
+        ms.add("watershed", "polygon", [simplify(r, 0.0001) for r in a["_rings"]], style="wsws-c" if a["area"] == "Critical area" else "wsws-p",
+               props={k: v for k, v in {"n": f'{a["stream"]} water supply watershed' if a.get("stream") else "Water supply watershed", "c": f'{a["class"]}, {a["area"].lower()}',
+                                        "rule": a.get("rule")}.items() if v})
     ms.raster("watershed", "Labels", BASES["light_ref"])
     add_parcel(ms, "watershed", ctx)
     ms.add("watershed", "point", [pt[0], pt[1]], style="site-pin", label="Site")
@@ -1189,7 +1191,9 @@ def power(ctx):
     bb = frame_for_rings(rings, pad=1.4, min_miles=max(0.5, min(3, near * 2.4))) if rings else frame(pt[0], pt[1], max(0.5, near * 2.4))
     ms.new("power", "Power lines", bb, "light")
     for l in lines:
-        ms.add("power", "line", [simplify(p, 0.00003) for p in l["_p"]], style="tline", label=f'{l["kv"]} kV' if l["kv"] else None)
+        ms.add("power", "line", [simplify(p, 0.00003) for p in l["_p"]], style="tline", label=f'{l["kv"]} kV' if l["kv"] else None,
+               props={k: v for k, v in {"n": "Transmission line", "c": l.get("class"), "owner": l.get("owner"),
+                                        "distance": "Crosses the site" if l.get("crosses") else f'{l["ft"]:,} ft from the site' if l.get("ft") is not None else None}.items() if v})
     ms.raster("power", "Labels", BASES["light_ref"])
     add_parcel(ms, "power", ctx)
     ms.legend("power", "Transmission line", "tline")
@@ -1225,6 +1229,7 @@ def habitat(ctx):
         if k not in best or rec["miles"] < best[k]["miles"]:
             best[k] = rec
         f["_p"], f["_poly"] = paths, bool(g.get("rings"))
+        f["_props"] = {k2: v for k2, v in {"n": f"Critical habitat: {k}" if k else "Critical habitat", "c": a.get("listing_status"), "scientific": a.get("sciname")}.items() if v}
     out["species"] = sorted(best.values(), key=lambda s: s["miles"])
     out["on_site"] = any(s["inside"] for s in out["species"])
     out["within_half_mile"] = [s["species"] for s in out["species"] if s["miles"] <= 0.5]
@@ -1232,9 +1237,9 @@ def habitat(ctx):
     ms.new("habitat", "Critical habitat", bb, "light")
     for f in feats:
         if f["_poly"]:
-            ms.add("habitat", "polygon", [simplify(r, 0.0001) for r in f["_p"]], style="habitat")
+            ms.add("habitat", "polygon", [simplify(r, 0.0001) for r in f["_p"]], style="habitat", props=f.get("_props"))
         else:
-            ms.add("habitat", "line", [simplify(p, 0.00005) for p in f["_p"]], style="habitat-line")
+            ms.add("habitat", "line", [simplify(p, 0.00005) for p in f["_p"]], style="habitat-line", props=f.get("_props"))
     ms.raster("habitat", "Labels", BASES["light_ref"])
     add_parcel(ms, "habitat", ctx)
     ms.add("habitat", "point", [pt[0], pt[1]], style="site-pin", label="Site")
