@@ -56,12 +56,60 @@ def export(service: str, bbox: list[float], *, layers: str | None = None, transp
         "format": "png32" if transparent else "jpg", "transparent": "true" if transparent else None,
         "layers": layers, "dpi": 120,
     }
+    if "tiles.arcgis.com/tiles/" in service:  # a tile-only cache: stitch its tiles
+        return export_tiles(service, bbox, size=size, timeout=timeout)
     if image_server:
         p = {"bbox": p["bbox"], "bboxSR": 3857, "imageSR": 3857, "size": p["size"], "f": "image", "format": "jpgpng"}
     url = f"{service}/{'exportImage' if image_server else 'export'}?{qs(p)}"
     try:
         b = fetch(url, binary=True, timeout=timeout, retries=2, ttl=7 * 86400)
         return b if png_bytes_ok(b) else None
+    except Exception:
+        return None
+
+
+def export_tiles(service: str, bbox: list[float], *, size=(W, H), timeout: int = 90) -> bytes | None:
+    """Render bbox (Web Mercator) from a tiled map service's cache, at the deepest level it holds, as PNG bytes."""
+    import io
+    from PIL import Image
+    try:
+        info = fetch(f"{service}?f=json", ttl=30 * 86400, timeout=timeout, retries=1)
+        import json as _j
+        ti = _j.loads(info)["tileInfo"]
+        ts, ox, oy = ti["rows"], ti["origin"]["x"], ti["origin"]["y"]
+        x0, y0, x1, y1 = bbox
+        want = (x1 - x0) / size[0]
+        lods = sorted(ti["lods"], key=lambda l: l["level"])
+        for lod in reversed(lods):  # deepest level whose tile at the centre exists
+            if lod["resolution"] < want / 4:
+                continue
+            res, z = lod["resolution"], lod["level"]
+            span = ts * res
+            cx, cy = int(((x0 + x1) / 2 - ox) // span), int((oy - (y0 + y1) / 2) // span)
+            try:
+                fetch(f"{service}/tile/{z}/{cy}/{cx}", binary=True, timeout=timeout, retries=0, ttl=30 * 86400)
+                break
+            except Exception:
+                continue
+        else:
+            return None
+        c0, c1 = int((x0 - ox) // span), int((x1 - ox) // span)
+        r0, r1 = int((oy - y1) // span), int((oy - y0) // span)
+        if (c1 - c0 + 1) * (r1 - r0 + 1) > 64:
+            return None
+        canvas = Image.new("RGBA", ((c1 - c0 + 1) * ts, (r1 - r0 + 1) * ts), (0, 0, 0, 0))
+        for r in range(r0, r1 + 1):
+            for c in range(c0, c1 + 1):
+                try:
+                    b = fetch(f"{service}/tile/{z}/{r}/{c}", binary=True, timeout=timeout, retries=1, ttl=30 * 86400)
+                    canvas.paste(Image.open(io.BytesIO(b)).convert("RGBA"), ((c - c0) * ts, (r - r0) * ts))
+                except Exception:
+                    continue
+        left, top = (x0 - (ox + c0 * span)) / res, ((oy - r0 * span) - y1) / res
+        im = canvas.crop((round(left), round(top), round(left + (x1 - x0) / res), round(top + (y1 - y0) / res)))
+        im = im.resize(size, Image.NEAREST)
+        out = io.BytesIO(); im.save(out, "PNG")
+        return out.getvalue()
     except Exception:
         return None
 

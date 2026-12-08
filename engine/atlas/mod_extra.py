@@ -419,10 +419,77 @@ def _raster_classes(service, bbox, colors, rings, size=900):
     return share, near_ft, inside_n, round(m_per_px, 2)
 
 
+USGS_SLIDE = "https://tiles.arcgis.com/tiles/v01gqwM5QqNysAAi/arcgis/rest/services/US_Landslide_Susceptibility/MapServer"
+USGS_LS_PTS = "https://services.arcgis.com/v01gqwM5QqNysAAi/arcgis/rest/services/US_Landslide_point_v2/FeatureServer/11"
+USGS_CLASS = {"1": "Lowest", "2": "Low", "3": "Moderate", "4": "High", "5": "Highest"}
+
+
+def _usgs_slide(ctx):
+    """Outside NC: the USGS national landslide susceptibility map (Mirus et al. 2024, ~90 m) and the USGS landslide inventory."""
+    rings, ms = site_rings(ctx), ctx["maps"]
+    lon, lat = _pt(ctx)
+    if not rings:
+        return R("skipped", note="No parcel outline to measure")
+    bbox = frame_for_rings(rings, pad=0.6, min_miles=0.3)
+    out, src, errs = {}, [], []
+    try:
+        cs = {USGS_CLASS.get(k, k): v for k, v in _legend_colors(USGS_SLIDE).items() if k in USGS_CLASS}
+        if not cs:
+            raise RuntimeError("no legend")
+        share, near, n, mpp = _raster_classes(USGS_SLIDE, bbox, cs, rings)
+        share = {k: v for k, v in share.items() if v}
+        out["classes"] = share
+        out["high_pct"] = round(sum(v for k, v in share.items() if k in ("High", "Highest")), 1)
+        out["moderate_pct"] = round(share.get("Moderate", 0), 1)
+        out["susceptible"] = bool(out["high_pct"] or out["moderate_pct"])
+        out["top_class"] = next((k for k in reversed(list(USGS_CLASS.values())) if share.get(k)), None)
+        src.append(S("USGS U.S. Landslide Susceptibility map (2024, ~90 m)", "https://www.usgs.gov/tools/us-landslide-inventory-and-susceptibility-map"))
+    except Exception as e:
+        errs.append(f"susceptibility map: {e}")
+    try:
+        pts = arc_query(USGS_LS_PTS, point=(lon, lat), miles=5, fields="LS_Type,Date_Min,Confidence,Fatalities", geometry=True, count=500, timeout=60)
+        rows = []
+        for f in pts:
+            g, a = f.get("geometry") or {}, f["attributes"]
+            if "x" not in g:
+                continue
+            rows.append({"lon": round(g["x"], 5), "lat": round(g["y"], 5), "miles": round(hav_mi(lon, lat, g["x"], g["y"]), 2),
+                         "type": (a.get("LS_Type") or "").strip() or None, "confidence": a.get("Confidence"),
+                         "date": time.strftime("%Y-%m-%d", time.gmtime(a["Date_Min"] / 1000)) if isinstance(a.get("Date_Min"), (int, float)) else None})
+        rows.sort(key=lambda r: r["miles"])
+        out["inventory"] = {"within_1mi": sum(r["miles"] <= 1 for r in rows), "within_5mi": len(rows), "nearest": rows[:12]}
+        src.append(S("USGS U.S. Landslide Inventory", USGS_LS_PTS))
+    except Exception as e:
+        errs.append(f"landslide inventory: {e}")
+    if not src:
+        return R("error", note="; ".join(errs))
+    hi, mod = out.get("high_pct") or 0, out.get("moderate_pct") or 0
+    inv1 = (out.get("inventory") or {}).get("within_1mi") or 0
+    tone = "bad" if hi >= 10 or inv1 >= 3 else "watch" if hi or mod >= 10 or inv1 else "good"
+    summ = tile(f"{hi:g}% high" if hi else f"{mod:g}% moderate" if mod else "Low", "Landslide-prone share of site", tone) if "classes" in out else \
+        tile(str(inv1), "Mapped landslides within 1 mile", tone)
+    ms.new("slide_risk", "Landslide susceptibility", bbox, "imagery")
+    ms.raster("slide_risk", "USGS landslide susceptibility", USGS_SLIDE, opacity=0.55)
+    ms.raster("slide_risk", "Roads and labels", BASES["transport"], opacity=0.9)
+    add_parcel(ms, "slide_risk", ctx)
+    for r in (out.get("inventory") or {}).get("nearest", []):
+        ms.add("slide_risk", "point", [r["lon"], r["lat"]], style="slide-pt", props={"n": "Mapped landslide", **{k: r[k] for k in ("type", "date", "confidence", "miles") if r.get(k)}})
+    for lab, sty in (("Highest or high susceptibility", "slide-high"), ("Moderate susceptibility", "slide-mod")):
+        ms.legend("slide_risk", lab, sty)
+    if out.get("inventory", {}).get("nearest"):
+        ms.legend("slide_risk", "Mapped landslide", "slide-pt")
+    note = ("Share of the parcel in each class of the USGS national susceptibility map, a ~90 m screening model that ranks "
+            "places by relative likelihood; it flags steep ground broadly. A geotechnical study governs.")
+    if errs:
+        note += " Not available: " + "; ".join(errs) + "."
+    return _done(R(data=out, sources=src, note=note), summ)
+
+
 def slide_risk(ctx):
-    """Is the parcel in a mapped landslide or debris-flow susceptible zone (NC Geological Survey statewide models)."""
+    """Is the parcel in a mapped landslide or debris-flow susceptible zone (NC Geological Survey statewide models;
+    elsewhere the USGS national susceptibility map and landslide inventory)."""
     if _nc_only(ctx):
-        return R("skipped", note="North Carolina models only")
+        return _usgs_slide(ctx)
     rings, ms = site_rings(ctx), ctx["maps"]
     lon, lat = _pt(ctx)
     if not rings:
