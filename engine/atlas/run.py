@@ -260,6 +260,20 @@ def refresh(args):
     save_json(p, rep, separators=(",", ":"))
     c = rep["checks"]
     print(f"checks: {len(c['errors'])} errors, {len(c['warnings'])} warnings", file=sys.stderr)
+    # the published PDF must match the page: re-print it (and bring the page up to the current template)
+    if not getattr(args, "no_pdf", False) and os.path.exists(os.path.join(args.dir, "report.pdf")):
+        code = render_pdf(args.dir)
+        print("pdf: " + ("updated report.pdf" if code == 0 else f"render failed (exit {code}); run `atlas pdf` again"), file=sys.stderr)
+
+
+def render_pdf(d):
+    """Copy the current report template into d and print report.pdf from it. Returns the renderer's exit code."""
+    import subprocess
+    tpl = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "web", "report", "index.html")
+    if os.path.exists(tpl):
+        shutil.copy(tpl, os.path.join(d, "index.html"))  # print from the current template
+    js = os.path.join(os.path.dirname(tpl), "..", "..", "scripts", "render_pdf.js")
+    return subprocess.call(["node", os.path.normpath(js), d])
 
 
 def catalog(_args):
@@ -288,6 +302,7 @@ def main(argv=None):
     sub.add_parser("catalog", help="list modules")
     rf = sub.add_parser("refresh", help="re-run engine modules on an existing report")
     rf.add_argument("dir"); rf.add_argument("--modules", required=True, help="comma list")
+    rf.add_argument("--no-pdf", action="store_true", help="skip re-printing report.pdf")
     c = sub.add_parser("check", help="verify sources and figures in a report")
     c.add_argument("dir")
     mm = sub.add_parser("mls", help="read an MLS export (CSV or Excel) into comps for a report")
@@ -379,12 +394,7 @@ def main(argv=None):
         print(f"slim: saved {saved // 1024} KB")
         sys.exit(0)
     if a.cmd == "pdf":
-        import subprocess
-        tpl = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "web", "report", "index.html")
-        if os.path.exists(tpl):
-            shutil.copy(tpl, os.path.join(a.dir, "index.html"))  # print from the current template
-        js = os.path.join(os.path.dirname(tpl), "..", "..", "scripts", "render_pdf.js")
-        sys.exit(subprocess.call(["node", os.path.normpath(js), a.dir]))
+        sys.exit(render_pdf(a.dir))
     if a.cmd == "check":
         sys.exit(check_main(a.dir))
     if a.cmd == "rpr":

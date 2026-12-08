@@ -816,7 +816,7 @@ document.addEventListener("click", e => {
   if (at && ctr && !/^(site|parcel|ring-|contour)/.test(f.s) && !props.some(([k]) => /miles|crow_mi/.test(k))) props.push(["miles", miles(ctr, at)]);
   const rows = props.map(([k, v]) => k ? `<div${fmtProp(k, v).length > 36 ? ' class="long"' : ""}><dt>${esc(PROP_NAMES[k] || k.replace(/_/g, " ").replace(/^./, c => c.toUpperCase()))}</dt><dd>${esc(fmtProp(k, v))}</dd></div>` : `<div><dd style="text-align:left">${esc(String(v))}</dd></div>`).join("");
   const web = [rec.url, rec.website].find(u => typeof u === "string" && /^https:\/\//.test(u));
-  const links = at && (f.k === "point" || /^parcel/.test(f.s)) ? `<p class="lk"><a href="https://maps.apple.com/?ll=${at[1].toFixed(6)},${at[0].toFixed(6)}&amp;q=${encodeURIComponent(title)}" target="_blank" rel="noopener">Open in Maps</a>${web ? ` · <a href="${esc(web)}" target="_blank" rel="noopener">${/wikipedia/.test(web) ? "Wikipedia" : "Website"}</a>` : ""}</p>` : "";
+  const links = at && (f.k === "point" || /^parcel/.test(f.s)) ? `<p class="lk"><a href="https://maps.apple.com/?ll=${at[1].toFixed(6)},${at[0].toFixed(6)}&amp;q=${encodeURIComponent(title)}" target="_blank" rel="noopener">Open in Maps</a>${f.s === "site-pin" || /^parcel/.test(f.s) ? ` · <a href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=${at[1].toFixed(6)},${at[0].toFixed(6)}" target="_blank" rel="noopener">Street View</a> · <a href="https://maps.apple.com/?daddr=${at[1].toFixed(6)},${at[0].toFixed(6)}" target="_blank" rel="noopener">Directions</a>` : ""}${web ? ` · <a href="${esc(web)}" target="_blank" rel="noopener">${/wikipedia/.test(web) ? "Wikipedia" : "Website"}</a>` : ""}</p>` : "";
   const pop = document.createElement("div"); pop.className = "mpop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", title);
   pop.innerHTML = `<button class="x" aria-label="Close"><svg data-sf="xmark" data-sf-size="20" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>${esc(title)}</b>${kind && kind !== title ? `<span class="k"><i style="background:${swatch(f.s)}"></i>${esc(kind)}</span>` : ""}${rows ? `<dl>${rows}</dl>` : ""}${links}`;
   if (st.clientWidth < 520) { pop.classList.add("dock"); st.after(pop); track("feature"); return; } // phones: a card under the map
@@ -837,7 +837,7 @@ function openSheet(id, from) {
   $("#sheetIn [data-close]").focus({focusVisible: false});
 }
 function closeSheet() { sheet.classList.remove("on"); }
-addEventListener("keydown", e => { if (e.key === "Escape") { closeSheet(); $("#ins").classList.remove("on"); } });
+addEventListener("keydown", e => { if (e.key === "Escape") { closePop(); closeSheet(); $("#ins").classList.remove("on"); } });
 
 /* ---------- charts ---------- */
 const figs = [];
