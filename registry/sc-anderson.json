@@ -1,0 +1,116 @@
+{
+ "county": "Anderson",
+ "state": "SC",
+ "fips": "45007",
+ "gis_home": "https://propertyviewer.andersoncountysc.org/",
+ "parcels": {
+  "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer_2026/MapServer/36",
+  "source": "Anderson County GIS tax parcels",
+  "pin": [
+   "TMS",
+   "JOINFLD"
+  ],
+  "map": {
+   "owner": "TAXOWNSTR",
+   "address": "PHYS_ADDR",
+   "total_value": "MRKT_VALUE",
+   "sale_price": "SALE_PRICE",
+   "deed_book": "DBOOK",
+   "deed_page": "DPAGE"
+  },
+  "note": "TMS is the 10-digit tax map number. Owner names are not always published on this layer."
+ },
+ "zoning": [
+  {
+   "name": "Anderson County",
+   "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/Overlays/MapServer/6",
+   "field": "ZONE1",
+   "as_of": "2026",
+   "note": "County zoning by parcel (zoned precincts only; DISTNAME holds the district name). Cities (Anderson, Belton, Easley, Pendleton, Williamston and others) zone their own land and are not in this layer."
+  }
+ ],
+ "zoning_note": "Cities (Anderson, Belton, Pendleton, Williamston and others) zone their own land and are not in the county layer; the county zones only the precincts that voted for it.",
+ "overlays": [
+  {
+   "name": "East-West Parkway overlay",
+   "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer_2026/MapServer/28",
+   "label": "{NAME}"
+  },
+  {
+   "name": "Royal American overlay",
+   "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer_2026/MapServer/27"
+  },
+  {
+   "name": "Gateway to Anderson",
+   "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer_2026/MapServer/15"
+  },
+  {
+   "name": "Airport height safety area",
+   "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/Overlays/MapServer/5"
+  }
+ ],
+ "municipal": {
+  "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/Overlays/MapServer/0",
+  "field": "CITY_"
+ },
+ "contours": {
+  "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer_2026/MapServer/42",
+  "field": "CONTOUR_FT",
+  "interval_ft": 2
+ },
+ "sales": {
+  "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/Parcel_Sales/MapServer/0",
+  "price": "SAPRIC",
+  "date": "SALEDATE",
+  "acres": "gis_acres",
+  "address": "SALOCA",
+  "type": "SATYPE",
+  "months": 36,
+  "min_price": 20000,
+  "improved_type": "Improved"
+ },
+ "comps_sales": {
+  "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/Parcel_Sales/MapServer/0",
+  "price": "SAPRIC",
+  "date": "SALEDATE",
+  "acres": "gis_acres",
+  "address": "SALOCA",
+  "pin": "TMS",
+  "type": "SATYPE",
+  "vacant_value": "VACANT",
+  "where": "SAPRIC >= 20000",
+  "note": "Anderson County parcels colored by last sale year; one sale per parcel (the latest)."
+ },
+ "sewer_lines": [
+  {
+   "name": "Gravity sewer (Anderson County)",
+   "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/CartegraphOMS/WW_AGOL/MapServer/4",
+   "size_field": "DIAMETER",
+   "where": "RETIRED IS NULL",
+   "outside_cities_only": true
+  },
+  {
+   "name": "Sewer force main (Anderson County)",
+   "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/CartegraphOMS/WW_AGOL/MapServer/5",
+   "size_field": "DIAMETER",
+   "where": "RETIRED IS NULL",
+   "outside_cities_only": true
+  }
+ ],
+ "water_lines": [],
+ "manholes": [
+  {
+   "name": "Sewer manhole (Anderson County)",
+   "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/CartegraphOMS/WW_AGOL/MapServer/3",
+   "where": "RETIRED IS NULL",
+   "outside_cities_only": true
+  }
+ ],
+ "hydrants": [
+  {
+   "name": "Fire hydrant",
+   "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer_2026/MapServer/29"
+  }
+ ],
+ "utility_notes": "Anderson County Wastewater owns the county sewer shown here; cities (Anderson, Belton, Williamston and others) run their own. Water comes from the district on the Water Service Areas layer."
+}

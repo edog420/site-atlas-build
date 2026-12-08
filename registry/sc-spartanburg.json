@@ -1,0 +1,73 @@
+{
+ "county": "Spartanburg",
+ "state": "SC",
+ "fips": "45083",
+ "gis_home": "https://maps.spartanburgcounty.org/",
+ "parcels": {
+  "url": "https://maps.spartanburgcounty.org/server/rest/services/GIS/CAMA_Parcels/MapServer/0",
+  "source": "Spartanburg County CAMA parcels",
+  "pin": [
+   "MAPNUMBER",
+   "GISParcelNumber"
+  ],
+  "map": {
+   "owner": "OwnerName",
+   "address": "PropertyLocation",
+   "acres": "Acreage",
+   "deed_acres": "DEEDACREAGE",
+   "land_value": "CurrentAppraisedLandValue",
+   "sale_price": "SaleAmount",
+   "sale_date": "SaleDate",
+   "subdivision": "SUBDIVISION",
+   "year_built": "YearBuilt",
+   "use": "PropertyType",
+   "deed_book": "DeedBook",
+   "deed_page": "DeedPage",
+   "mail": [
+    "StreetAddress",
+    "City",
+    "State",
+    "Zip"
+   ]
+  },
+  "note": "Map number format 7-12-17-019.00."
+ },
+ "zoning": [
+  {
+   "name": "City of Spartanburg",
+   "url": "https://services9.arcgis.com/HoRra3ATPLGmyjn6/arcgis/rest/services/City_of_Spartanburg_Zoning_Layer/FeatureServer/0",
+   "field": "ZONE_1",
+   "as_of": "2019-01",
+   "caveat": "The city's only public zoning layer was last edited in January 2019. Rezonings since then will not show; confirm with Spartanburg Planning."
+  },
+  {
+   "name": "Spartanburg County ULMO district",
+   "url": "https://maps.spartanburgcounty.org/server/rest/services/IZM_Districts/MapServer/4",
+   "field": "District",
+   "as_of": "2026-11",
+   "note": "Spartanburg County has no conventional zoning; its Unified Land Management Ordinance sets development restriction levels."
+  },
+  {
+   "name": "Spartanburg County performance zoning (PZO)",
+   "url": "https://maps.spartanburgcounty.org/server/rest/services/IZM_Districts/MapServer/3",
+   "field": "District",
+   "as_of": "2026-11"
+  }
+ ],
+ "zoning_note": "Spartanburg County regulates unincorporated land through its Unified Land Management Ordinance rather than zoning districts.",
+ "overlays": [],
+ "municipal": {
+  "url": "https://maps.spartanburgcounty.org/server/rest/services/OneMap/Municipalities/MapServer/1",
+  "field": "MUNICIPALITY"
+ },
+ "contours": {
+  "url": "https://maps.spartanburgcounty.org/server/rest/services/Contours/MapServer/1",
+  "field": "Contour",
+  "interval_ft": 2
+ },
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "sales_note": "Spartanburg County's parcel layer publishes sale dates but not sale prices, so land comps come from research and MLS."
+}

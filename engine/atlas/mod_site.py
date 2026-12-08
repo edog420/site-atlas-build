@@ -734,13 +734,23 @@ def utilities(ctx):
     def d_pt(x, y):
         return (dist_to_rings_mi(x, y, rings) if rings else hav_mi(c["lat"], c["lon"], y, x)) * 5280
 
+    city = None
+    if reg.get("municipal") and any(L.get("outside_cities_only") for k in ("sewer_lines", "water_lines", "manholes") for L in reg.get(k, [])):
+        try:
+            mf = arc_query(reg["municipal"]["url"], point=(c["lon"], c["lat"]), fields=reg["municipal"].get("field", "*"))
+            city = str(mf[0]["attributes"].get(reg["municipal"].get("field")) or "").strip() or None if mf else None
+        except Exception:
+            city = None
     found = []  # (kind, layer, features)
     for kind in ("sewer_lines", "water_lines", "manholes", "hydrants"):
         for L in reg.get(kind, []):
+            if city and L.get("outside_cities_only"):
+                out["skipped_in_city"] = city  # a county system's lines say nothing about the city's own mains
+                continue
             feats = []
             for miles in (0.6, 1.6):
                 try:
-                    feats = arc_query(L["url"], point=(c["lon"], c["lat"]), miles=miles, fields="*",
+                    feats = arc_query(L["url"], point=(c["lon"], c["lat"]), miles=miles, fields="*", where=L.get("where", "1=1"),
                                       geometry=True, count=4000, timeout=120)
                 except Exception:
                     feats = []
@@ -833,12 +843,14 @@ def utilities(ctx):
     except Exception as e:
         out["water_systems_error"] = str(e)
     have_lines = any(l["count"] for l in out["lines"])
+    if out.get("skipped_in_city"):
+        out["notes"] = " ".join(x for x in (f"The site is inside {out['skipped_in_city'].title()}, which runs its own sewer; the county's lines are not shown.", out.get("notes")) if x)
     inside_ws = [w for w in out.get("water_systems") or [] if w["inside"]]
     note = None
     if not have_lines:
         note = "Line data is not public here. Claude confirms the provider and nearest mains in research."
         if inside_ws:
-            note = (f"The site is inside {inside_ws[0]['name']}'s water service area ({inside_ws[0]['boundary'].lower()}). "
+            note = (f"The site is inside {inside_ws[0]['name']}'s water service area ({inside_ws[0]['boundary'][0].lower() + inside_ws[0]['boundary'][1:]}). "
                     "Line locations are not public here; Claude confirms the nearest mains and sewer in research.")
     return R("done" if have_lines else "partial", data=out, sources=src, note=note)
 
@@ -891,7 +903,7 @@ def sales(ctx):
     if not sr and reg.get("comps_sales"):
         return _sales_from_comps(ctx)
     if not sr:
-        return R("partial", data={"needs_research": True}, note="No open sales layer is registered for this county. Claude finds land comps in research.")
+        return R("partial", data={"needs_research": True}, note=reg.get("sales_note") or "No open sales layer is registered for this county. Claude finds land comps in research.")
     try:
         where = "1=1"
         if sr.get("months"):  # parcel layers that carry the last deed (SC): only recent, priced sales
@@ -929,6 +941,8 @@ def sales(ctx):
             ac = sum(ring_area_acres(r) for r in ring[:1])
         if yb is None and sr.get("improved_if") and (_n(a.get(sr["improved_if"])) or 0) > 0:
             yb = 1  # improved, year not published: kept out of the land set
+        if yb is None and sr.get("improved_type") and str(a.get(sr.get("type", "")) or "").strip().lower() == sr["improved_type"].lower():
+            yb = 1
         rows.append({"price": price, "date": date, "acres": round(ac, 2) if ac else None, "address": addr.title() if addr.isupper() else addr,
                      "type": a.get(sr.get("type", "")), "year_built": int(yb) if yb and yb > 1700 else None, "improved": bool(yb), "sqft": _n(a.get(sr.get("size", ""))) or None,
                      "miles": round(hav_mi(c["lat"], c["lon"], lat, lon), 2), "lon": round(lon, 6), "lat": round(lat, 6)})
