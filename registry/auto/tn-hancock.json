@@ -1,0 +1,17 @@
+{
+ "county": "Hancock",
+ "state": "TN",
+ "fips": "47067",
+ "auto": {
+  "generated": "2026-12-08",
+  "services_checked": 8,
+  "layers_checked": 7
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}

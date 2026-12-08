@@ -1,0 +1,31 @@
+{
+ "county": "Cherokee",
+ "state": "NC",
+ "fips": "37039",
+ "auto": {
+  "generated": "2026-12-08",
+  "services_checked": 40,
+  "layers_checked": 35
+ },
+ "zoning": [
+  {
+   "name": "Murphy Zoning",
+   "url": "https://services5.arcgis.com/UmQCfTNQbyTzAV5N/arcgis/rest/services/MurphyNCZoning/FeatureServer/0",
+   "field": "ZoneType",
+   "as_of": "2026-01",
+   "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [
+  {
+   "name": "Hydrants (Hydrants)",
+   "url": "https://services5.arcgis.com/UmQCfTNQbyTzAV5N/arcgis/rest/services/Hydrants/FeatureServer/0",
+   "auto": true
+  }
+ ]
+}

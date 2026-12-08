@@ -1,0 +1,29 @@
+{
+ "county": "Hamilton",
+ "state": "TN",
+ "fips": "47065",
+ "auto": {
+  "generated": "2026-12-08",
+  "services_checked": 300,
+  "layers_checked": 233
+ },
+ "zoning": [
+  {
+   "name": "existing zoning (Hamilton County area)",
+   "url": "https://services9.arcgis.com/b7VbpZSIoQ7S1Sl6/arcgis/rest/services/existing_zoning/FeatureServer/9",
+   "field": "ZONE",
+   "as_of": "2026-09",
+   "caveat": "Found automatically from services9.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "municipal": {
+  "url": "https://services9.arcgis.com/p32OFU0tOg1QpCBl/arcgis/rest/services/City_of_Chattanooga_Public_Assets_11_WFL1/FeatureServer/1",
+  "field": "name"
+ }
+}

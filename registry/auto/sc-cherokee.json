@@ -1,0 +1,76 @@
+{
+ "county": "Cherokee",
+ "state": "SC",
+ "fips": "45021",
+ "auto": {
+  "generated": "2026-12-08",
+  "services_checked": 56,
+  "layers_checked": 147
+ },
+ "zoning": [
+  {
+   "name": "Gaffney City Zoning Districts",
+   "url": "https://services3.arcgis.com/5WiV1cFjOcoTFxQs/arcgis/rest/services/SC_GaffneyCity_01/FeatureServer/3",
+   "field": "ZONECLASS",
+   "as_of": "2026-11",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [
+  {
+   "name": "Sanitary Sewer (Blacksburg Water WFL1)",
+   "url": "https://services3.arcgis.com/1ttwkTr24vz3npzH/arcgis/rest/services/Blacksburg_Water_WFL1/FeatureServer/4",
+   "auto": true,
+   "size_field": "Pipe_Dia"
+  },
+  {
+   "name": "ForceMain (Blacksburg Water WFL1)",
+   "url": "https://services3.arcgis.com/1ttwkTr24vz3npzH/arcgis/rest/services/Blacksburg_Water_WFL1/FeatureServer/5",
+   "auto": true,
+   "size_field": "Diameter"
+  }
+ ],
+ "water_lines": [
+  {
+   "name": "Waterline Clip (Gaffney Hydro Features)",
+   "url": "https://services3.arcgis.com/5WiV1cFjOcoTFxQs/arcgis/rest/services/Gaffney_Hydro_Features/FeatureServer/19",
+   "auto": true
+  },
+  {
+   "name": "Waterlines (Blacksburg Water WFL1)",
+   "url": "https://services3.arcgis.com/1ttwkTr24vz3npzH/arcgis/rest/services/Blacksburg_Water_WFL1/FeatureServer/25",
+   "auto": true,
+   "size_field": "Diameter"
+  }
+ ],
+ "manholes": [
+  {
+   "name": "SS Manholes (Blacksburg Water WFL1)",
+   "url": "https://services3.arcgis.com/1ttwkTr24vz3npzH/arcgis/rest/services/Blacksburg_Water_WFL1/FeatureServer/3",
+   "auto": true
+  },
+  {
+   "name": "Water Manhole (Blacksburg Water WFL1)",
+   "url": "https://services3.arcgis.com/1ttwkTr24vz3npzH/arcgis/rest/services/Blacksburg_Water_WFL1/FeatureServer/17",
+   "auto": true
+  }
+ ],
+ "hydrants": [
+  {
+   "name": "FireHydrants (Blacksburg Water WFL1)",
+   "url": "https://services3.arcgis.com/1ttwkTr24vz3npzH/arcgis/rest/services/Blacksburg_Water_WFL1/FeatureServer/9",
+   "auto": true
+  },
+  {
+   "name": "PostHydrant (Blacksburg Water WFL1)",
+   "url": "https://services3.arcgis.com/1ttwkTr24vz3npzH/arcgis/rest/services/Blacksburg_Water_WFL1/FeatureServer/10",
+   "auto": true
+  }
+ ],
+ "municipal": {
+  "url": "https://services3.arcgis.com/5WiV1cFjOcoTFxQs/arcgis/rest/services/SC_GaffneyCity_01/FeatureServer/17",
+  "field": "NAME"
+ }
+}

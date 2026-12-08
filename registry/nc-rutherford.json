@@ -1,0 +1,97 @@
+{
+ "county": "Rutherford",
+ "state": "NC",
+ "fips": "37161",
+ "gis_home": "https://gis.rutherfordcountync.gov/server/rest/services",
+ "zoning_note": "Rutherford County has no general county zoning; outside the towns only county ordinances apply (watershed, airport hazard, solar, towers, school zones).",
+ "zoning": [
+  {
+   "name": "Town of Forest City",
+   "url": "https://gis.rutherfordcountync.gov/server/rest/services/MapMetricsServiceRutherford/MapServer/10",
+   "field": "ZONE_CODE",
+   "where": "CITY IN ('FOREST CITY','FORESTCITY','ETJ-FORESTCITY')",
+   "as_of": "2026-12",
+   "note": "Rutherford County GIS copy of town zoning; the county says to confirm with the town.",
+   "code": "https://library.municode.com/nc/forest_city/codes/code_of_ordinances"
+  },
+  {
+   "name": "Town of Rutherfordton",
+   "url": "https://gis.rutherfordcountync.gov/server/rest/services/MapMetricsServiceRutherford/MapServer/10",
+   "field": "ZONE_CODE",
+   "where": "CITY = 'RUTHERFORDTON'",
+   "as_of": "2026-12",
+   "note": "Rutherford County GIS copy of town zoning; the county says to confirm with the town."
+  },
+  {
+   "name": "Town of Spindale",
+   "url": "https://gis.rutherfordcountync.gov/server/rest/services/MapMetricsServiceRutherford/MapServer/10",
+   "field": "ZONE_CODE",
+   "where": "CITY = 'SPINDALE'",
+   "as_of": "2026-12",
+   "note": "Rutherford County GIS copy of town zoning; the county says to confirm with the town."
+  },
+  {
+   "name": "Town of Lake Lure",
+   "url": "https://gis.rutherfordcountync.gov/server/rest/services/MapMetricsServiceRutherford/MapServer/10",
+   "field": "ZONE_CODE",
+   "where": "CITY = 'LAKE LURE'",
+   "as_of": "2026-12",
+   "note": "Rutherford County GIS copy of town zoning; the county says to confirm with the town.",
+   "code": "https://library.municode.com/nc/lake_lure/codes/code_of_ordinances"
+  }
+ ],
+ "overlays": [
+  {
+   "name": "Watershed protection",
+   "url": "https://gis.rutherfordcountync.gov/server/rest/services/NewLayers/MapServer/44",
+   "label": "{CLASS} watershed, {STREAM_NAM} ({PCA_TYPE})"
+  },
+  {
+   "name": "Airport hazard ordinance area",
+   "url": "https://gis.rutherfordcountync.gov/server/rest/services/NewLayers/MapServer/46",
+   "label": "{DESCRIPTIO}"
+  }
+ ],
+ "municipal": {
+  "url": "https://gis.rutherfordcountync.gov/server/rest/services/MapMetricsServiceRutherford/MapServer/9",
+  "field": "MUNICIPALITY"
+ },
+ "contours": {
+  "url": "https://gis.rutherfordcountync.gov/server/rest/services/MapMetricsServiceRutherford/MapServer/2",
+  "field": "Elevation",
+  "interval_ft": 20
+ },
+ "sales": {
+  "url": "https://gis.rutherfordcountync.gov/server/rest/services/MapMetricsServiceRutherford/MapServer/3",
+  "price": "PRICE",
+  "date": "SALE_DATE",
+  "acres": "Deeded_Acreage",
+  "address": "PHYSICAL_ADDR",
+  "type": "SALE_TYPE",
+  "year_built": "YEAR_BUILT",
+  "size": "BLDG_SIZE",
+  "months": 36,
+  "min_price": 20000,
+  "improved_type": "LAND & BLDG(S)"
+ },
+ "sewer_lines": [
+  {
+   "name": "Lake Lure sewer mains (2013)",
+   "url": "https://services3.arcgis.com/iBmv3cMmOwxDbU3q/arcgis/rest/services/Sewer_Lines_WFL1/FeatureServer/4",
+   "size_field": "Diameter"
+  },
+  {
+   "name": "Lake Lure sewer trunk lines (2011)",
+   "url": "https://services3.arcgis.com/iBmv3cMmOwxDbU3q/arcgis/rest/services/Sewer_Lines_WFL1/FeatureServer/3",
+   "size_field": "Diameter"
+  }
+ ],
+ "water_lines": [],
+ "manholes": [
+  {
+   "name": "Lake Lure sewer manholes",
+   "url": "https://services3.arcgis.com/iBmv3cMmOwxDbU3q/arcgis/rest/services/Sewer_Lines_WFL1/FeatureServer/0"
+  }
+ ],
+ "hydrants": []
+}

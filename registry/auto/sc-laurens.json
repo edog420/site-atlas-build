@@ -1,0 +1,61 @@
+{
+ "county": "Laurens",
+ "state": "SC",
+ "fips": "45059",
+ "auto": {
+  "generated": "2026-12-08",
+  "services_checked": 119,
+  "layers_checked": 287
+ },
+ "zoning": [
+  {
+   "name": "Fountain Inn New Zoning City Limits",
+   "url": "https://services7.arcgis.com/zHNS16tz3znqN3gM/arcgis/rest/services/New_FI_Zoning_Swipe_Map_gdb/FeatureServer/0",
+   "field": "ZONING",
+   "as_of": "2025-11",
+   "caveat": "Found automatically from services7.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [
+  {
+   "name": "LCPW Sewer ROW 2024 (Laurens Utility Right of Way Map)",
+   "url": "https://services.arcgis.com/Ie0K5n4UyLAfvdiX/arcgis/rest/services/Laurens_Utility_Right_of_Way_Map/FeatureServer/1",
+   "auto": true
+  },
+  {
+   "name": "Clinton Gravity Main (Clinton26CommercePark)",
+   "url": "https://services5.arcgis.com/wrWCyykqs30GbvTI/arcgis/rest/services/Clinton26CommercePark/FeatureServer/1",
+   "auto": true,
+   "size_field": "DIAMETER"
+  },
+  {
+   "name": "LCWSC Gravity Main (Clinton26CommercePark)",
+   "url": "https://services5.arcgis.com/wrWCyykqs30GbvTI/arcgis/rest/services/Clinton26CommercePark/FeatureServer/9",
+   "auto": true,
+   "size_field": "DIAMETER"
+  }
+ ],
+ "water_lines": [
+  {
+   "name": "LCWSC Water Mains (FIFD)",
+   "url": "https://services3.arcgis.com/YQLyddqtM8cTAr6Y/arcgis/rest/services/FIFD/FeatureServer/4",
+   "auto": true,
+   "size_field": "DIAMETER"
+  }
+ ],
+ "manholes": [
+  {
+   "name": "Clinton Manholes (Clinton26CommercePark)",
+   "url": "https://services5.arcgis.com/wrWCyykqs30GbvTI/arcgis/rest/services/Clinton26CommercePark/FeatureServer/0",
+   "auto": true
+  },
+  {
+   "name": "LCWSC Manholes (Clinton26CommercePark)",
+   "url": "https://services5.arcgis.com/wrWCyykqs30GbvTI/arcgis/rest/services/Clinton26CommercePark/FeatureServer/8",
+   "auto": true
+  }
+ ],
+ "hydrants": []
+}

@@ -3,15 +3,26 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import re
 import time
 
-from .core import FetchError, arc_query, centroid, get_json, qs, ring_area_acres
+from .core import FetchError, arc_query, centroid, get_json, qs, rings_area_acres
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REG_DIR = os.path.join(HERE, "registry")
 
 STATES = {"NC": "North Carolina", "TN": "Tennessee", "SC": "South Carolina", "GA": "Georgia", "VA": "Virginia"}
+
+
+US_STATES = dict(x.split(" ", 1) for x in (
+    "AL Alabama;AK Alaska;AZ Arizona;AR Arkansas;CA California;CO Colorado;CT Connecticut;DE Delaware;DC District of Columbia;FL Florida;GA Georgia;HI Hawaii;ID Idaho;IL Illinois;IN Indiana;IA Iowa;KS Kansas;KY Kentucky;LA Louisiana;ME Maine;MD Maryland;MA Massachusetts;MI Michigan;MN Minnesota;MS Mississippi;MO Missouri;MT Montana;NE Nebraska;NV Nevada;NH New Hampshire;NJ New Jersey;NM New Mexico;NY New York;NC North Carolina;ND North Dakota;OH Ohio;OK Oklahoma;OR Oregon;PA Pennsylvania;RI Rhode Island;SC South Carolina;SD South Dakota;TN Tennessee;TX Texas;UT Utah;VT Vermont;VA Virginia;WA Washington;WV West Virginia;WI Wisconsin;WY Wyoming").split(";"))
+
+
+def supported_states() -> set[str]:
+    """States with a parcel layer in registry/_state.json."""
+    with open(os.path.join(REG_DIR, "_state.json")) as f:
+        return set(json.load(f))
 
 
 def load_state(st: str) -> dict:
@@ -25,7 +36,20 @@ def load_county(st: str, county: str) -> dict:
     if os.path.exists(p):
         with open(p) as f:
             return json.load(f)
-    return {}
+    # No hand-made registry: use (or build) an automatic one. Rebuilt after 60 days; ATLAS_NO_ONBOARD=1 turns this off.
+    auto = os.path.join(REG_DIR, "auto", name)
+    if os.path.exists(auto) and os.path.getmtime(auto) > time.time() - 60 * 86400:
+        with open(auto) as f:
+            return json.load(f)
+    if os.environ.get("ATLAS_NO_ONBOARD") or st.upper() not in supported_states():
+        return {}
+    from .onboard import onboard
+    try:
+        reg, _ = onboard(st, county, REG_DIR, log=lambda m: print(m, file=sys.stderr))
+    except Exception as e:  # discovery must never stop a report
+        print(f"Automatic county setup failed ({e}); continuing with statewide data.", file=sys.stderr)
+        return {}
+    return reg
 
 
 def tidy(s):
@@ -46,7 +70,7 @@ def _clean_pin(p: str) -> str:
 def _pin_forms(raw: str) -> list[str]:
     """The PIN as typed (dashes kept: NC OneMap stores 8615-25-6364, P121-27), then with separators stripped."""
     typed = re.sub(r"[^0-9A-Za-z.\-]", "", raw.strip()).upper().replace("'", "")
-    out = [typed, _clean_pin(raw).upper()]
+    out = [typed, _clean_pin(raw).upper(), raw.strip().upper().replace("'", "")]  # last: TN GISLINK keeps its spaces ("045023E E 01500")
     return list(dict.fromkeys(f for f in out if f))
 
 
@@ -67,6 +91,8 @@ def _tn_where(raw: str) -> str | None:
         return None
     rest = t[:-1]
     gp = rest.pop() if rest and re.fullmatch(r"[A-Z]", rest[-1]) else None
+    if rest and re.fullmatch(r"\d{6}[A-Z]?", rest[-1]):  # GISLINK leads with the county number: 045 + 023E
+        rest[-1] = rest[-1][3:]
     cmap = rest[-1] if rest and re.fullmatch(r"\d{3}[A-Z]?", rest[-1]) else None
     if not cmap:
         return None
@@ -106,7 +132,7 @@ def _parcel_from(attrs: dict, geom: dict | None, pmap: dict, county: str, st: st
         except FetchError:
             pass
     if rings:
-        out["gis_acres"] = round(sum(ring_area_acres(r) for r in rings[:1]) + sum(0 for _ in rings[1:]), 2)
+        out["gis_acres"] = round(rings_area_acres(rings), 2)
     return out
 
 
@@ -136,16 +162,22 @@ def parcels_by_pin(pins: list[str], county: str, st: str) -> list[dict]:
                 ors += f" OR ({_tn_where(raw)})"
             where = f"({ors})"
             cf = pm.get("county_field")
+            exact = " OR ".join(f"{f} = '{p}'" for f in pm["pin"] for p in forms)
             try:
                 feats = []
                 if county and cf:
                     feats = arc_query(pm["url"], where=where + f" AND UPPER({cf}) LIKE '{county.upper().replace(' COUNTY', '')}%'", geometry=True, count=5)
-                if not feats:  # no county field, or its spelling differs
-                    feats = arc_query(pm["url"], where=where, geometry=True, count=5)
+                if not feats:  # no county field, or its spelling differs: only an exact PIN match counts, never a prefix
+                    feats = arc_query(pm["url"], where=f"({exact})", geometry=True, count=5)
             except FetchError:
                 continue  # host down or blocked: fall back to the next layer
             if feats:
-                hit = (feats[0], pm, label)
+                pinv = lambda ft: {str(ft["attributes"].get(f) or "").upper() for f in pm["pin"]}
+                same = [ft for ft in feats if pinv(ft) & set(forms)]
+                if not same and len(feats) > 1:  # only prefix matches, and more than one: never pick one silently
+                    cands = sorted({v for ft in feats for v in pinv(ft) if v})[:5]
+                    raise FetchError(f"Parcel {raw} matches more than one parcel ({', '.join(cands)}). Give the full parcel number.")
+                hit = ((same or feats)[0], pm, label)
                 break
         if hit:
             f, pm, label = hit
@@ -176,6 +208,40 @@ def geocode(address: str) -> dict | None:
         return {"lon": m["coordinates"]["x"], "lat": m["coordinates"]["y"], "label": m["matchedAddress"], "county": "", "state": "", "source": "US Census Geocoder"}
     except Exception:
         return None
+
+
+def _addr_key(a: str) -> tuple[str, str] | None:
+    """(house number, first word of the street name) for matching a geocoded address to a parcel's site address."""
+    a = (a or "").upper()
+    m = re.match(r"\s*(\d+)\s+(?:(?:N|S|E|W|NE|NW|SE|SW|NORTH|SOUTH|EAST|WEST)\.?\s+)?([A-Z0-9]+)", a)
+    if m:
+        return (m[1].lstrip("0") or "0", m[2])  # McDowell pads house numbers: "000136 LOGAN  ST"
+    m = re.match(r"\s*(?:(?:N|S|E|W|NE|NW|SE|SW)\.?\s+)?([A-Z][A-Z0-9]*)\b.*?\s(\d+)\s*$", a)  # TN style: "MAIN ST W 104"
+    return (m[2].lstrip("0") or "0", m[1]) if m else None
+
+
+def parcel_near(lon: float, lat: float, st: str, county: str, address: str, feet: int = 250) -> dict | None:
+    """When the geocoded point lands in the street (common for interpolated addresses), take the nearby parcel whose
+    own site address has the same house number and street. Only an exact address match is accepted."""
+    want = _addr_key(address)
+    if not want:
+        return None
+    for pm, label in _parcel_layers(st, county):
+        try:
+            feats = arc_query(pm["url"], point=(lon, lat), miles=feet / 5280, geometry=True, count=60)
+        except FetchError:
+            continue
+        hits = []
+        for f in feats:
+            p = _parcel_from(f["attributes"], f.get("geometry"), pm, county, st.upper(), label)
+            if p.get("address") and _addr_key(p["address"]) == want:
+                hits.append(p)
+        if len(hits) == 1:
+            cn = hits[0]["county"] or county
+            hits[0]["county"] = str(cn).title()
+            hits[0]["matched_by"] = "site address near the geocoded point"
+            return hits[0]
+    return None
 
 
 def parcel_at(lon: float, lat: float, st: str, county: str) -> dict | None:
@@ -246,6 +312,10 @@ def resolve(*, pins: list[str] | None, address: str | None, county: str, state: 
         label = g["label"]
         county = county or g.get("county") or ""
         p = parcel_at(g["lon"], g["lat"], st, county)
+        if p and p.get("address") and _addr_key(address) and _addr_key(p["address"]) and _addr_key(p["address"]) != _addr_key(address):
+            p = parcel_near(g["lon"], g["lat"], st, county, address) or p  # the point fell on a neighbor; prefer the exact address
+        elif not p:
+            p = parcel_near(g["lon"], g["lat"], st, county, address)
         parcels = [p] if p else [{"pin": None, "county": county, "state": st, "point": [g["lon"], g["lat"]]}]
     good = [p for p in parcels if p.get("rings")]
     _fill_from_state(good, st)
@@ -257,13 +327,18 @@ def resolve(*, pins: list[str] | None, address: str | None, county: str, state: 
     else:
         cx, cy = parcels[0]["point"]
     county = county or (good[0]["county"] if good else "")
-    acres = round(sum(ring_area_acres(r) for r in rings), 2) if rings else None
+    acres = round(sum(rings_area_acres(p["rings"]) for p in good), 2) if rings else None  # per parcel: holes subtract
     recorded = sum(float(p.get("acres") or 0) for p in good) or None
     if not label and good:
         g0 = good[0]
         label = ", ".join(x for x in [tidy(g0.get("address")), tidy(g0.get("city"))] if x) or f"Parcel {g0.get('pin')}"
     areas = census_areas(cx, cy)
     cfips = (areas.get("county") or {}).get("geoid")
+    found_county = re.sub(r"\s+(County|Parish)$", "", str((areas.get("county") or {}).get("name") or ""), flags=re.I)
+    asked = re.sub(r"\s+county$", "", county.strip(), flags=re.I)
+    if asked and found_county and asked.lower() != found_county.lower():
+        raise FetchError(f"That site is in {found_county} County, {st}, not {asked} County. Check the county (and the parcel number), then run again.")
+    county = found_county or county
     return {
         "label": label.title() if label.isupper() else label,
         "center": {"lon": round(cx, 6), "lat": round(cy, 6)},

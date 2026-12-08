@@ -31,5 +31,15 @@
  "sewer_lines": [],
  "water_lines": [],
  "manholes": [],
- "hydrants": []
+ "hydrants": [],
+ "sales": {
+  "url": "https://services.mh-gis.com/server/rest/services/ParcelPublishing/Parcels/FeatureServer/0",
+  "price": "V_PRICE",
+  "date": "V_SALEDATE",
+  "acres": "CALC_ACRE",
+  "address": "ADDRESS",
+  "months": 36,
+  "where": "V_PRICE >= 20000 AND V_SALEDATE LIKE '%/20__'",
+  "note": "Hamblen County publishes only the last vacant-land sale per parcel; home sales are found in research."
+ }
 }

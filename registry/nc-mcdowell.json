@@ -1,0 +1,64 @@
+{
+ "county": "McDowell",
+ "state": "NC",
+ "fips": "37111",
+ "gis_home": "https://services3.arcgis.com/q5DjgI77eZ9vJ4mD/arcgis/rest/services",
+ "zoning_note": "McDowell County has no general county zoning; Marion is covered here. Old Fort and the Lake James area rules are checked in research.",
+ "zoning": [
+  {
+   "name": "City of Marion",
+   "url": "https://services3.arcgis.com/q5DjgI77eZ9vJ4mD/arcgis/rest/services/Current_Zoning_WFL1/FeatureServer/0",
+   "field": "City_Parcels_2025_AddSpatialJoin_ZONE_ID",
+   "as_of": "2026-10",
+   "note": "City of Marion zoning joined to 2025 parcels; District_N names the district.",
+   "code": "https://library.municode.com/nc/marion/codes/code_of_ordinances",
+   "parcel_based": true
+  },
+  {
+   "name": "City of Marion",
+   "url": "https://services3.arcgis.com/q5DjgI77eZ9vJ4mD/arcgis/rest/services/New_Zoning_Map_WFL1/FeatureServer/0",
+   "field": "ZONE_ID",
+   "as_of": "2025-12",
+   "code": "https://library.municode.com/nc/marion/codes/code_of_ordinances"
+  }
+ ],
+ "overlays": [
+  {
+   "name": "Marion downtown overlay",
+   "url": "https://services3.arcgis.com/q5DjgI77eZ9vJ4mD/arcgis/rest/services/Current_Zoning_WFL1/FeatureServer/4",
+   "label": "{District_N}"
+  },
+  {
+   "name": "Marion historic district",
+   "url": "https://services3.arcgis.com/q5DjgI77eZ9vJ4mD/arcgis/rest/services/HistoricDistricts/FeatureServer/0",
+   "label": "{name}"
+  }
+ ],
+ "sewer_lines": [
+  {
+   "name": "Gravity sewer (City of Marion)",
+   "url": "https://services3.arcgis.com/q5DjgI77eZ9vJ4mD/arcgis/rest/services/AIA_Sewer_Map_WFL1/FeatureServer/5",
+   "size_field": "DIAMETER",
+   "as_of": "2020-05"
+  },
+  {
+   "name": "Sewer force main (City of Marion)",
+   "url": "https://services3.arcgis.com/q5DjgI77eZ9vJ4mD/arcgis/rest/services/AIA_Sewer_Map_WFL1/FeatureServer/4",
+   "size_field": "DIAMETER",
+   "as_of": "2020-05"
+  }
+ ],
+ "water_lines": [],
+ "manholes": [
+  {
+   "name": "Sewer manhole (City of Marion)",
+   "url": "https://services3.arcgis.com/q5DjgI77eZ9vJ4mD/arcgis/rest/services/AIA_Sewer_Map_WFL1/FeatureServer/2"
+  }
+ ],
+ "hydrants": [
+  {
+   "name": "Fire hydrant (City of Marion)",
+   "url": "https://services3.arcgis.com/q5DjgI77eZ9vJ4mD/arcgis/rest/services/MarionWaterDistributionNetwork/FeatureServer/1"
+  }
+ ]
+}

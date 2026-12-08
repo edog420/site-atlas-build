@@ -3,21 +3,21 @@ from __future__ import annotations
 
 import argparse
 import json
-from .reliability import annotate
-from .insights import build as build_insights
-from .check import run_checks, main as check_main
 import os
-import shutil
 import re
+import shutil
 import sys
 import time
 import traceback
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout, as_completed
 
-from . import mod_area, mod_extra, mod_more, mod_site, mod_terrain, mod_econ
-from .core import now_iso
-from .locate import load_county, load_state, resolve
-from .maps import MapSet
+from . import mod_area, mod_econ, mod_extra, mod_more, mod_site, mod_terrain
+from .check import main as check_main, run_checks
+from .core import FetchError, now_iso, save_json
+from .insights import build as build_insights
+from .locate import US_STATES, load_county, load_state, resolve, supported_states
+from .maps import MapSet, make_thumb
+from .reliability import annotate
 
 VERSION = "1.0"
 
@@ -60,7 +60,7 @@ CATALOG = {
     "slide_risk":   ("Site", "Landslide and debris-flow models", mod_extra.slide_risk, ALL),
     "grid_capacity": ("Site", "Grid capacity for new generation", mod_extra.grid_capacity, ALL),
     "rail":         ("Location", "Rail lines", mod_extra.rail, ALL),
-    "road_projects": ("Location", "Planned road projects (STIP)", mod_extra.road_projects, ALL),
+    "road_projects": ("Location", "Planned road projects (state DOT)", mod_extra.road_projects, ALL),
 }
 
 # Research sections Claude completes with the web (see PLAYBOOK.md). Listed here so the page knows the order.
@@ -80,6 +80,28 @@ RESEARCH = {
 }
 
 
+TYPE_ALIASES = {
+    "multifamily": "multifamily", "apartments": "multifamily", "apartment": "multifamily", "mf": "multifamily",
+    "build-to-rent": "multifamily", "btr": "multifamily", "senior-housing": "multifamily",
+    "single-family": "single-family", "single-family-lots": "single-family", "sfr": "single-family", "sf": "single-family",
+    "lots": "single-family", "subdivision": "single-family", "townhomes": "single-family", "townhouses": "single-family",
+    "mixed-use": "mixed-use", "mixed": "mixed-use",
+    "commercial": "commercial", "retail": "commercial", "office": "commercial", "hospitality": "commercial", "hotel": "commercial",
+    "self-storage": "commercial", "storage": "commercial", "medical-office": "commercial",
+    "industrial": "industrial", "flex": "industrial", "warehouse": "industrial", "logistics": "industrial",
+    "land": "land",
+}
+
+
+def norm_type(t: str) -> str:
+    """Any project type a person or the hub sends (single_family, "mixed use", retail, townhomes...) -> one the engine runs."""
+    k = re.sub(r"[\s_]+", "-", (t or "multifamily").strip().lower())
+    if k not in TYPE_ALIASES:
+        raise SystemExit(f"atlas run: unknown --type '{t}'. Use one of: {', '.join(ALL)} "
+                         f"(also accepted: {', '.join(sorted(k for k in TYPE_ALIASES if k not in ALL))}).")
+    return TYPE_ALIASES[k]
+
+
 def default_modules(ptype: str) -> list[str]:
     return [k for k, v in CATALOG.items() if ptype in v[3]]
 
@@ -90,7 +112,28 @@ def slug(s: str) -> str:
 
 def run(args) -> str:
     t0 = time.time()
-    site = resolve(pins=args.pin, address=args.address, county=args.county or "", state=args.state)
+    args.type_asked = (args.type or "multifamily").strip().lower().replace("_", "-")
+    args.type = norm_type(args.type)
+    st = (args.state or "").strip().upper()
+    if st in US_STATES.values():
+        st = next(k for k, v in US_STATES.items() if v == st)
+    if len(st) > 2:
+        st = next((k for k, v in US_STATES.items() if v.upper() == st), st)
+    if st not in US_STATES:
+        raise SystemExit(f"atlas run: '{args.state}' is not a US state. Use the two-letter code, like NC, SC or TN.")
+    if st not in supported_states():
+        print(f"Note: {US_STATES[st]} has no state registry yet ({', '.join(sorted(supported_states()))} do). Parcel lookup may fail; "
+              "add the state's parcel layer to registry/_state.json (see PLAYBOOK.md, step 3).", file=sys.stderr)
+    args.state = st
+    if args.pin and not args.county:
+        raise SystemExit("atlas run: a parcel number needs its county too, like --county Henderson.")
+    if not args.pin and not args.address:
+        raise SystemExit("atlas run: give --pin (with --county) or --address.")
+    print(f"Finding the site in {US_STATES[st]}…", file=sys.stderr)
+    try:
+        site = resolve(pins=args.pin, address=args.address, county=args.county or "", state=args.state)
+    except FetchError as e:
+        raise SystemExit(f"atlas run: {e}")
     rid = args.id or f"{slug(site['label'])}-{time.strftime('%Y%m%d')}"
     out = os.path.join(args.out, rid)
     os.makedirs(out, exist_ok=True)
@@ -123,8 +166,8 @@ def run(args) -> str:
             m, r = f.result()
             results[m] = r
             print(f"  {r['status']:<11} {m:<13} {r['ms'] / 1000:5.1f}s  {r.get('note') or ''}", file=sys.stderr)
-    except TimeoutError:
-        for f, m in futs.items():
+    except FuturesTimeout:
+        for m in futs.values():
             if m not in results:
                 results[m] = {"status": "error", "data": {}, "sources": [], "ms": budget * 1000,
                               "note": f"The source did not answer within {budget // 60} minutes. Run `atlas refresh` with this module later."}
@@ -132,22 +175,20 @@ def run(args) -> str:
     ex.shutdown(wait=False, cancel_futures=True)
     research = {k: {"group": g, "title": t, "status": "todo"} for k, (g, t, types) in RESEARCH.items() if args.type in types}
     report = {
-        "meta": {"id": rid, "engine": VERSION, "created": now_iso(), "project_type": args.type, "title": args.title or site["label"],
+        "meta": {"id": rid, "engine": VERSION, "created": now_iso(), "project_type": args.type, "project_type_asked": args.type_asked, "title": args.title or site["label"],
                  "subtitle": f"{site['county']} County, {site['state']}", "seconds": round(time.time() - t0)},
         "site": {k: v for k, v in site.items() if k != "parcels"},
         "catalog": {k: {"group": v[0], "title": v[1]} for k, v in CATALOG.items() if k in mods},
         "sections": {m: results[m] for m in mods if m in results},
         "research": research,
         "maps": ctx["maps"].maps,
-        "registry": {"county_known": bool(ctx["reg"]), "county": site["county"], "state": site["state"]},
+        "registry": {"county_known": bool(ctx["reg"]) and not ctx["reg"].get("auto"), "auto": ctx["reg"].get("auto"), "county": site["county"], "state": site["state"]},
     }
-    from .maps import make_thumb
     if "site" in ctx["maps"].maps:
         make_thumb(out, ctx["maps"].maps["site"], site.get("rings"))
     report["insights"] = build_insights(report)
     annotate(report)
-    with open(os.path.join(out, "report.json"), "w") as f:
-        json.dump(report, f, separators=(",", ":"), default=str)
+    save_json(os.path.join(out, "report.json"), report, separators=(",", ":"))
     print(f"Done in {time.time() - t0:.0f}s → {out}/report.json", file=sys.stderr)
     return out
 
@@ -155,11 +196,13 @@ def run(args) -> str:
 def merge(args):
     """Merge research JSON (from Claude) into report.json. Keys match RESEARCH; each value {status, data, sources, note}."""
     p = os.path.join(args.dir, "report.json")
-    rep = json.load(open(p))
-    add = json.load(open(args.file))
+    with open(p) as f:
+        rep = json.load(f)
+    with open(args.file) as f:
+        add = json.load(f)
     for k, v in add.items():
         if k in ("story",) or k in rep.get("research", {}) or k in RESEARCH:
-            base = rep["research"].get(k, {"group": RESEARCH.get(k, ("Story", k))[0], "title": RESEARCH.get(k, ("", k))[1]})
+            base = rep.setdefault("research", {}).get(k, {"group": RESEARCH.get(k, ("Story", k))[0], "title": RESEARCH.get(k, ("", k))[1]})
             base.update(v)
             base.setdefault("status", "done")
             rep["research"][k] = base
@@ -172,7 +215,7 @@ def merge(args):
     rep["insights"] = build_insights(rep)
     annotate(rep)
     rep["checks"] = run_checks(rep)
-    json.dump(rep, open(p, "w"), separators=(",", ":"), default=str)
+    save_json(p, rep, separators=(",", ":"))
     print("merged", list(add), file=sys.stderr)
     c = rep["checks"]
     print(f"checks: {len(c['errors'])} errors, {len(c['warnings'])} warnings", file=sys.stderr)
@@ -185,7 +228,8 @@ def merge(args):
 def refresh(args):
     """Re-run some engine modules on an existing report (keeps research and the story)."""
     p = os.path.join(args.dir, "report.json")
-    rep = json.load(open(p))
+    with open(p) as f:
+        rep = json.load(f)
     site = dict(rep["site"]); site.setdefault("parcels", [])
     mods = [m for m in args.modules.split(",") if m in CATALOG and m != "overview"]
     ms = MapSet(args.dir); ms.maps = rep.get("maps", {})
@@ -213,7 +257,7 @@ def refresh(args):
     rep["insights"] = build_insights(rep)
     annotate(rep)
     rep["checks"] = run_checks(rep)
-    json.dump(rep, open(p, "w"), separators=(",", ":"), default=str)
+    save_json(p, rep, separators=(",", ":"))
     c = rep["checks"]
     print(f"checks: {len(c['errors'])} errors, {len(c['warnings'])} warnings", file=sys.stderr)
 
@@ -231,7 +275,7 @@ def main(argv=None):
     r.add_argument("--address")
     r.add_argument("--county", default="")
     r.add_argument("--state", required=True)
-    r.add_argument("--type", default="multifamily", choices=ALL)
+    r.add_argument("--type", default="multifamily", help=f"{', '.join(ALL)}; also single_family, retail, office, townhomes, self-storage and more")
     r.add_argument("--modules", default="default", help="default, all, or comma list")
     r.add_argument("--title")
     r.add_argument("--id")
@@ -266,26 +310,72 @@ def main(argv=None):
     sl.add_argument("dir")
     pd = sub.add_parser("pdf", help="render the report to a vector PDF (report.pdf) from its print styles")
     pd.add_argument("dir")
+    ed = sub.add_parser("edition", help="make a locked client copy of a report, with the owner's customization baked in")
+    ed.add_argument("dir"); ed.add_argument("--client", required=True)
+    ed.add_argument("--custom", help="the working report's custom/report db doc, saved as JSON")
+    ed.add_argument("--name", help="folder name under editions/ (default: from the client name)")
+    ed.add_argument("--pdf", action="store_true", help="also render report.pdf from the locked layout")
+    ob = sub.add_parser("onboard", help="find a new county's open GIS layers (zoning, sales, utilities) and write registry/auto/<st>-<county>.json")
+    ob.add_argument("--county", required=True); ob.add_argument("--state", required=True); ob.add_argument("--budget", type=float, default=150)
+    dr = sub.add_parser("doctor", help="check this project's setup: Python, packages, keys, network access")
+    dr.add_argument("--quick", action="store_true", help="skip the network test")
+    br = sub.add_parser("brand", help="set the firm branding every open report and the hub follow live (hub/brand.json)")
+    br.add_argument("--logo", help="logo image (PNG, JPEG or WebP)"); br.add_argument("--firm"); br.add_argument("--accent", help="#rrggbb")
+    br.add_argument("--clear-logo", action="store_true")
     hb = sub.add_parser("hub", help="update the owner's hub")
     hs = hb.add_subparsers(dest="hub_cmd", required=True)
-    x = hs.add_parser("add"); x.add_argument("dir"); x.add_argument("--url")
-    x = hs.add_parser("views"); x.add_argument("id"); x.add_argument("file")
+    x = hs.add_parser("add"); x.add_argument("dir"); x.add_argument("--url"); x.add_argument("--slug")
+    x = hs.add_parser("edition"); x.add_argument("id"); x.add_argument("--client", required=True); x.add_argument("--url", required=True); x.add_argument("--slug")
+    x = hs.add_parser("views"); x.add_argument("id"); x.add_argument("file"); x.add_argument("--copy", help="client name of the locked copy these reads came from")
+    hs.add_parser("sync-list", help="list every report and client copy artifact to read views from")
     x = hs.add_parser("matches"); x.add_argument("id"); x.add_argument("file"); x.add_argument("--picks")
     a = ap.parse_args(argv)
+    d = getattr(a, "dir", None)
+    if d and a.cmd != "run" and not os.path.exists(os.path.join(d, "report.json")):
+        near = sorted(x for x in os.listdir(os.path.dirname(os.path.abspath(d)) or ".") if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(d)), x, "report.json"))) \
+            if os.path.isdir(os.path.dirname(os.path.abspath(d))) else []
+        hint = f" Reports here: {', '.join(near[:8])}." if near else " Build one first with `python3 -m atlas run ...`."
+        raise SystemExit(f"atlas {a.cmd}: no report at {d} (looked for {os.path.join(d, 'report.json')}).{hint}")
+    for f in (getattr(a, "file", None), getattr(a, "obs", None)):
+        if f and f != "live" and not os.path.exists(f):
+            raise SystemExit(f"atlas {a.cmd}: file not found: {f}")
+    if a.cmd == "onboard":
+        from .locate import REG_DIR
+        from .onboard import onboard
+        reg, path = onboard(a.state.upper(), a.county, REG_DIR, budget=a.budget)
+        print(f"Wrote {path}" if reg else "County not found.")
+        return 0 if reg else 1
+    if a.cmd == "doctor":
+        from .doctor import main as doctor_main
+        sys.exit(doctor_main(["--quick"] if a.quick else []))
     if a.cmd == "hub":
         from .hub import cli as hub_cli
         return hub_cli(a)
+    if a.cmd == "edition":
+        from .edition import cli as edition_cli
+        return edition_cli(a)
+    if a.cmd == "brand":
+        from .hub import brand_cli
+        return brand_cli(a)
     if a.cmd == "slim":
         from .core import compress_image
-        rp = os.path.join(a.dir, "report.json"); rep = json.load(open(rp)); saved = 0
+        rp = os.path.join(a.dir, "report.json")
+        with open(rp) as f:
+            rep = json.load(f)
+        saved = 0
         for m in (rep.get("maps") or {}).values():
-            for l in m.get("layers", []):
-                f = os.path.join(a.dir, l.get("file", ""))
+            for layer in m.get("layers", []):
+                f = os.path.join(a.dir, layer.get("file", ""))
                 if f.endswith(".png") and os.path.exists(f):
-                    b = open(f, "rb").read(); nb, ext = compress_image(b)
+                    with open(f, "rb") as fh:
+                        b = fh.read()
+                    nb, ext = compress_image(b)
                     if ext == "webp":
-                        nf = f[:-4] + ".webp"; open(nf, "wb").write(nb); l["file"] = l["file"][:-4] + ".webp"; saved += len(b) - len(nb)
-        json.dump(rep, open(rp, "w"), separators=(",", ":"), default=str)
+                        with open(f[:-4] + ".webp", "wb") as fh:
+                            fh.write(nb)
+                        layer["file"] = layer["file"][:-4] + ".webp"
+                        saved += len(b) - len(nb)
+        save_json(rp, rep, separators=(",", ":"))
         print(f"slim: saved {saved // 1024} KB")
         sys.exit(0)
     if a.cmd == "pdf":

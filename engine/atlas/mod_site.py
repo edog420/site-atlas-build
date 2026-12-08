@@ -5,11 +5,10 @@ import json
 import math
 import re
 import time
-import urllib.parse
 from collections import Counter
 
-from .core import (ring_area_acres, FetchError, arc_paths, arc_query, bbox_of, dist_to_paths_mi, dist_to_rings_mi, envelope, fetch,
-                   get_json, grid_in, hav_mi, now_iso, osm_point, overpass, pmap, point_in_rings, qs, simplify, unmerc, centroid as cen)
+from .core import (arc_paths, arc_query, bbox_of, centroid as cen, dist_to_paths_mi, dist_to_rings_mi, envelope, get_json, grid_in, hav_mi,
+                   overpass, pmap, point_in_rings, ring_area_acres, simplify, unmerc)
 from .maps import BASES, frame, frame_for_rings
 
 NFHL = "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer"
@@ -150,7 +149,7 @@ def topography(ctx):
             feats = arc_query(cr["url"], env=env, geometry=True, fields=cr.get("field", "*"), count=4000, timeout=90)
             for f in feats:
                 z = f["attributes"].get(cr.get("field", "")) if cr.get("field") else None
-                major = z is not None and float(z) % 25 == 0
+                major = z is not None and float(z) % (cr.get("interval_ft", 5) * 5) == 0  # every fifth line is an index contour
                 for p in arc_paths(f.get("geometry")):
                     ms.add("topo", "line", [simplify(p, 0.000008)], style="contour-major" if major else "contour", label=f"{int(z)}′" if major and z is not None else None)
             drew = bool(feats)
@@ -194,10 +193,32 @@ ZONE_NAMES = {
 }
 
 
+def flood_zone_at(x: float, y: float, feats: list) -> str:
+    """The flood zone at a point. Where zones overlap (panel edges, map revisions) the stricter one governs:
+    floodway, then the 100-year zone, then the 500-year zone, else minimal risk."""
+    best = (0, "X (minimal)")
+    for f in feats:
+        if not point_in_rings(x, y, arc_paths(f.get("geometry"))):
+            continue
+        a = f["attributes"]
+        fz, sub = a.get("FLD_ZONE") or "X", (a.get("ZONE_SUBTY") or "").upper()
+        if "FLOODWAY" in sub:
+            z = (3, f"{fz} floodway")
+        elif fz != "X":
+            z = (2, fz)
+        elif "0.2" in sub:
+            z = (1, "X (500-year)")
+        else:
+            continue
+        if z[0] > best[0]:
+            best = z
+    return best[1]
+
+
 def flood(ctx):
     rings, ms = site_rings(ctx), ctx["maps"]
     c = ctx["site"]["center"]
-    feats, src_name, layer = None, "FEMA National Flood Hazard Layer", f"{NFHL}/28"
+    feats, src_name, layer, err = None, "FEMA National Flood Hazard Layer", f"{NFHL}/28", None
     for attempt in range(3):
         try:
             feats = arc_query(layer, rings=rings, fields="FLD_ZONE,ZONE_SUBTY,SFHA_TF,STATIC_BFE", geometry=True, timeout=120) if rings \
@@ -209,31 +230,15 @@ def flood(ctx):
     if feats is None and ctx["reg"].get("flood_layer"):
         try:
             layer = ctx["reg"]["flood_layer"]
-            feats = arc_query(layer, rings=rings, fields="*", geometry=True, timeout=120)
+            feats = arc_query(layer, rings=rings, fields="*", geometry=True, timeout=120) if rings \
+                else arc_query(layer, point=(c["lon"], c["lat"]), fields="*", geometry=True, timeout=120)
             src_name = f"{ctx['site']['county']} County copy of FEMA flood zones"
         except Exception as e:
             err = e
     if feats is None:
         return R("error", note=f"FEMA flood service did not answer ({err}). Run again, or check msc.fema.gov.")
     pts = grid_in(rings, 14) if rings else [(c["lon"], c["lat"])]
-    tally: Counter = Counter()
-    for x, y in pts:
-        z = "X (minimal)"
-        for f in feats:
-            if point_in_rings(x, y, arc_paths(f.get("geometry"))):
-                a = f["attributes"]
-                sub = (a.get("ZONE_SUBTY") or "").upper()
-                if a["FLD_ZONE"] == "X" and "0.2" in sub:
-                    z = "X (500-year)"
-                elif "FLOODWAY" in sub:
-                    z = f"{a['FLD_ZONE']} floodway"
-                elif a["FLD_ZONE"] != "X":
-                    z = a["FLD_ZONE"]
-                    if z != "X" and not z.endswith("floodway"):
-                        pass
-                if "FLOODWAY" in sub:
-                    break
-        tally[z] += 1
+    tally = Counter(flood_zone_at(x, y, feats) for x, y in pts)
     n = len(pts)
     shares = [{"zone": k, "pct": round(v * 100 / n, 1)} for k, v in tally.most_common()]
     sfha = round(sum(s["pct"] for s in shares if not s["zone"].startswith("X")), 1)
@@ -490,7 +495,7 @@ def soils(ctx):
     rows = j.get("Table") or []
     if len(rows) < 2:
         return R("unavailable", note="No soil survey data here.")
-    cols, data = rows[0], [dict(zip(rows[0], r)) for r in rows[1:]]
+    data = [dict(zip(rows[0], r)) for r in rows[1:]]
     # area share per map unit from a grid
     units = {}
     for d in data:
@@ -574,6 +579,7 @@ def environment(ctx):
         key = a.get("PRIMARY_NAME")
         d = hav_mi(c["lat"], c["lon"], a.get("LATITUDE83") or c["lat"], a.get("LONGITUDE83") or c["lon"])
         s = sites.setdefault(key, {"name": key, "miles": round(d, 2), "programs": set(), "url": a.get("FAC_URL")})
+        s["miles"] = min(s["miles"], round(d, 2))  # one facility, many program records: keep its closest location
         prog = a.get("PGM_SYS_ACRNM") or ""
         if prog in flag:
             s["programs"].add(flag[prog])
@@ -643,6 +649,30 @@ def zoning(ctx):
                      "caveat": z.get("caveat"), "as_of": z.get("as_of")})
         src.append(S(f"{z['name']} zoning", z["url"], z.get("as_of")))
         break  # first jurisdiction that covers the point governs
+    if not hits and not rings:  # no parcel outline and the address point fell between districts (usually in the street)
+        best = None
+        for z in reg.get("zoning", []):
+            if z.get("parcel_based"):  # one polygon per parcel: the nearest one is a neighbour's record, not this site's district
+                continue
+            try:
+                ff = arc_query(z["url"], where=z.get("where", "1=1"), point=(c["lon"], c["lat"]), miles=120 / 5280, fields="*", geometry=True, count=20)
+            except Exception:
+                continue
+            for g in ff:
+                a = g["attributes"]
+                fld = z.get("field") or next((k for k in a if k.upper() in ("ZONING", "ZONE", "ZONE_CODE", "CLASSIFICA", "DISTRICT", "DISTRICTS", "ZONINGCODE")), None)
+                code = str(a.get(fld) or "").strip() if fld else ""
+                if not code:
+                    continue
+                d = dist_to_rings_mi(c["lon"], c["lat"], arc_paths(g.get("geometry"))) * 5280
+                if best is None or d < best[0]:
+                    best = (d, z, code)
+        if best:
+            d, z, code = best
+            hits.append({"jurisdiction": z["name"], "code": code, "split": None, "ordinance": z.get("code"), "layer": z["url"], "as_of": z.get("as_of"),
+                         "near_ft": round(d), "caveat": f"No parcel outline was found, and the address point sits {round(d)} ft outside the nearest district "
+                         "(usually in the street). This is the closest district; confirm it against the parcel."})
+            src.append(S(f"{z['name']} zoning", z["url"], z.get("as_of")))
     overlays = []
     for o in reg.get("overlays", []):
         try:
@@ -650,8 +680,7 @@ def zoning(ctx):
             for x in f:
                 a = x["attributes"]
                 if o.get("label"):
-                    import re as _re
-                    label = _re.sub(r"\{(\w+)\}", lambda m: str(a.get(m.group(1)) or "").strip(), o["label"]).strip(" ,:")
+                    label = re.sub(r"\{(\w+)\}", lambda m: str(a.get(m.group(1)) or "").strip(), o["label"]).strip(" ,:")
                 else:
                     label = next((str(v) for k, v in a.items() if isinstance(v, str) and v.strip() and not str(v).replace("_", "").isdigit()
                                   and k.upper() not in ("GLOBALID", "SHAPE", "EDIT_BY", "CREATED_BY", "LAST_EDITED_USER")), o["name"])
@@ -686,7 +715,8 @@ def zoning(ctx):
     add_parcel(ms, "zoning", ctx)
     if not hits:
         return R("partial", data={"overlays": overlays, "needs_research": True},
-                 note="No open zoning layer is registered for this spot. Claude looks it up in the research step.", sources=src)
+                 note=" ".join(x for x in ("No open zoning layer covers this spot." if reg.get("zoning") else "No open zoning layer is registered for this spot.",
+                                           reg.get("zoning_note"), "Claude looks it up in the research step.") if x), sources=src)
     return R(data={"district": hits[0], "overlays": overlays}, sources=src)
 
 
@@ -706,13 +736,23 @@ def utilities(ctx):
     def d_pt(x, y):
         return (dist_to_rings_mi(x, y, rings) if rings else hav_mi(c["lat"], c["lon"], y, x)) * 5280
 
+    city = None
+    if reg.get("municipal") and any(L.get("outside_cities_only") for k in ("sewer_lines", "water_lines", "manholes") for L in reg.get(k, [])):
+        try:
+            mf = arc_query(reg["municipal"]["url"], point=(c["lon"], c["lat"]), fields=reg["municipal"].get("field", "*"))
+            city = str(mf[0]["attributes"].get(reg["municipal"].get("field")) or "").strip() or None if mf else None
+        except Exception:
+            city = None
     found = []  # (kind, layer, features)
     for kind in ("sewer_lines", "water_lines", "manholes", "hydrants"):
         for L in reg.get(kind, []):
+            if city and L.get("outside_cities_only"):
+                out["skipped_in_city"] = city  # a county system's lines say nothing about the city's own mains
+                continue
             feats = []
             for miles in (0.6, 1.6):
                 try:
-                    feats = arc_query(L["url"], point=(c["lon"], c["lat"]), miles=miles, fields="*",
+                    feats = arc_query(L["url"], point=(c["lon"], c["lat"]), miles=miles, fields="*", where=L.get("where", "1=1"),
                                       geometry=True, count=4000, timeout=120)
                 except Exception:
                     feats = []
@@ -730,7 +770,7 @@ def utilities(ctx):
                 if best is None or d < best[0]:
                     best = (d, g["attributes"].get(L.get("size_field", ""), None))
             out["lines"].append({"name": L["name"], "kind": "sewer" if kind == "sewer_lines" else "water", "count": len(feats),
-                                 "nearest_ft": round(best[0]) if best else None, "size_in": best[1] if best else None})
+                                 "nearest_ft": round(best[0]) if best else None, "size_in": (str(best[1]).strip().rstrip("\"' ").strip() or None) if best and best[1] is not None else None})
             if best:
                 nearest_ft.append(best[0])
         else:
@@ -783,9 +823,41 @@ def utilities(ctx):
         except Exception:
             pass
     add_parcel(ms, "utilities", ctx, "parcel-light")
+    try:  # which public water system covers this spot (EPA national service area boundaries), any state
+        ws = arc_query(CWS_AREAS, point=(c["lon"], c["lat"]), miles=None, count=10, ttl=30 * 86400, timeout=60,
+                       fields="PWSID,PWS_Name,Population_Served_Count,Service_Connections_Count,Data_Provider_Type,Model_Method,Detailed_Facility_Report")
+        near = [] if ws else arc_query(CWS_AREAS, point=(c["lon"], c["lat"]), miles=2, count=5, ttl=30 * 86400, timeout=60,
+                                       fields="PWSID,PWS_Name,Population_Served_Count,Service_Connections_Count,Data_Provider_Type,Model_Method,Detailed_Facility_Report")
+        def _ws(a, inside):
+            nm = re.sub(r"\s*\([A-Za-z]{0,2}\d+\)$", "", a.get("PWS_Name") or "").strip()
+            m = re.match(r"^(.*?),?\s+(TOWN|CITY|VILLAGE|COUNTY) OF$", nm, re.I)  # "Seneca, City Of" and "Seneca City Of"
+            nm = f"{m.group(2)} of {m.group(1)}" if m else nm
+            nm = re.sub(r"\b(Of|And|The)\b", lambda x: x.group(0).lower(), nm.title())
+            nm = re.sub(r"\b(Kub|Bgwc|Llc|Usa|Ud|Wsa|Psd)\b", lambda x: x.group(0).upper(), nm)
+            return {"name": nm[0].upper() + nm[1:], "pwsid": a.get("PWSID"),
+                    "inside": inside, "people_served": a.get("Population_Served_Count"), "connections": a.get("Service_Connections_Count"),
+                    "boundary": "Modeled by EPA" if a.get("Model_Method") else "From the state or utility",
+                    "record": (a.get("Detailed_Facility_Report") or "").replace("http://", "https://") or None}
+        out["water_systems"] = sorted([_ws(f["attributes"], True) for f in ws], key=lambda w: (w["boundary"] != "From the state or utility", -(w["people_served"] or 0))) \
+            + sorted([_ws(f["attributes"], False) for f in near], key=lambda w: -(w["people_served"] or 0))
+        if out["water_systems"]:
+            src.append(S("EPA Community Water System Service Area Boundaries", CWS_AREAS))
+    except Exception as e:
+        out["water_systems_error"] = str(e)
     have_lines = any(l["count"] for l in out["lines"])
-    return R("done" if have_lines else "partial", data=out, sources=src,
-             note=None if have_lines else "Line data is not public here. Claude confirms the provider and nearest mains in research.")
+    if out.get("skipped_in_city"):
+        out["notes"] = " ".join(x for x in (f"The site is inside {out['skipped_in_city'].title()}, which runs its own sewer; the county's lines are not shown.", out.get("notes")) if x)
+    inside_ws = [w for w in out.get("water_systems") or [] if w["inside"]]
+    note = None
+    if not have_lines:
+        note = "Line data is not public here. Claude confirms the provider and nearest mains in research."
+        if inside_ws:
+            note = (f"The site is inside {inside_ws[0]['name']}'s water service area ({inside_ws[0]['boundary'][0].lower() + inside_ws[0]['boundary'][1:]}). "
+                    "Line locations are not public here; Claude confirms the nearest mains and sewer in research.")
+    return R("done" if have_lines else "partial", data=out, sources=src, note=note)
+
+
+CWS_AREAS = "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/Water_System_Boundaries/FeatureServer/0"
 
 
 # ---------------------------------------------------------------- incentive zones
@@ -830,11 +902,13 @@ def sales(ctx):
     reg = ctx["reg"]
     sr = reg.get("sales")
     c = ctx["site"]["center"]
+    if not sr and reg.get("comps_sales"):
+        return _sales_from_comps(ctx)
     if not sr:
-        return R("partial", data={"needs_research": True}, note="No open sales layer is registered for this county. Claude finds land comps in research.")
+        return R("partial", data={"needs_research": True}, note=reg.get("sales_note") or "No open sales layer is registered for this county. Claude finds land comps in research.")
     try:
-        where = "1=1"
-        if sr.get("months"):  # parcel layers that carry the last deed (SC): only recent, priced sales
+        where = (sr.get("where") or "1=1").replace("{since_year}", str(int(time.strftime("%Y")) - round(sr.get("months", 36) / 12)))
+        if sr.get("months") and not sr.get("where"):  # parcel layers that carry the last deed (SC): only recent, priced sales
             since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - sr["months"] * 30.4 * 86400))
             where = f"{sr['date']} >= DATE '{since}' AND {sr['price']} >= {sr.get('min_price', 20000)}"
         f = arc_query(sr["url"], point=(c["lon"], c["lat"]), miles=5.0, fields="*", geometry=True, count=2000, timeout=120, where=where)
@@ -850,13 +924,21 @@ def sales(ctx):
             continue
         if price < 20000:
             continue
-        ring = arc_paths(x.get("geometry"))
+        g = x.get("geometry") or {}
+        ring = arc_paths(g) if "x" not in g else None
         if ring:
             lon, lat = cen(ring)
+        elif isinstance(g.get("x"), (int, float)) and isinstance(g.get("y"), (int, float)):
+            lon, lat = g["x"], g["y"]  # sale points (Rutherford): no parcel shape, acreage from the deed
         else:
             continue
         d = a.get(sr["date"])
-        date = time.strftime("%Y-%m-%d", time.gmtime(d / 1000)) if isinstance(d, (int, float)) else str(d)[:10]
+        date = time.strftime("%Y-%m-%d", time.gmtime(d / 1000)) if isinstance(d, (int, float)) else (str(d)[:10] if d else "")
+        mdy = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})$", date)
+        if mdy:  # text dates (Jefferson TN CAMA): 12/31/2024
+            date = f"{mdy[3]}-{int(mdy[1]):02d}-{int(mdy[2]):02d}"
+        if sr.get("months") and date and date < time.strftime("%Y-%m-%d", time.gmtime(time.time() - sr["months"] * 30.4 * 86400)):
+            continue  # text-dated layers can't filter by date on the server
         def _n(v):
             try:
                 return float(str(v).replace(",", "")) if v not in (None, "", " ") else None
@@ -865,13 +947,48 @@ def sales(ctx):
         yb = _n(a.get(sr.get("year_built", "")))
         ad = sr.get("address", "")
         addr = " ".join(str(a.get(k) or "").strip() for k in ad if str(a.get(k) or "").strip()) if isinstance(ad, list) else str(a.get(ad) or "").strip()
+        tn = re.match(r"([A-Za-z].*?)\s+(\d+[A-Z]?)$", addr)
+        if tn and not re.search(r"\b(HWY|HIGHWAY|US|SR|ROUTE|RT|I|STATE|COUNTY|CO)$", tn[1].upper()):  # TN assessor order: "WATERS RD 325" -> "325 WATERS RD"
+            addr = f"{tn[2]} {tn[1]}"
         if not ac and ring:
             ac = sum(ring_area_acres(r) for r in ring[:1])
         if yb is None and sr.get("improved_if") and (_n(a.get(sr["improved_if"])) or 0) > 0:
             yb = 1  # improved, year not published: kept out of the land set
+        if yb is None and sr.get("improved_type") and str(a.get(sr.get("type", "")) or "").strip().lower() == sr["improved_type"].lower():
+            yb = 1
         rows.append({"price": price, "date": date, "acres": round(ac, 2) if ac else None, "address": addr.title() if addr.isupper() else addr,
                      "type": a.get(sr.get("type", "")), "year_built": int(yb) if yb and yb > 1700 else None, "improved": bool(yb), "sqft": _n(a.get(sr.get("size", ""))) or None,
                      "miles": round(hav_mi(c["lat"], c["lon"], lat, lon), 2), "lon": round(lon, 6), "lat": round(lat, 6)})
+    return _sales_summary(ctx, rows, sr["url"])
+
+
+def _sales_from_comps(ctx):
+    """Counties whose deed layer is set up for comps only (e.g. NC excise stamps): the same recorded sales, 3 years, 5 miles."""
+    from . import comps
+    c = ctx["site"]["center"]
+    reg = ctx["reg"]
+    try:
+        raw, _src = comps.sales_for_county(ctx["site"]["state"], ctx["site"]["county"], {"lon": c["lon"], "lat": c["lat"]}, 5.0, 36)
+    except Exception as e:
+        return R("error", note=str(e))
+    rows = []
+    for r in raw:
+        if not r.get("price") or r["price"] < 20000 or r.get("qual_flag") or r.get("instrument", "").upper() in comps.BAD_INSTRUMENTS:
+            continue  # flagged (non-arm's-length) and quitclaim deeds left out
+        improved = r.get("vacant") is False or bool(r.get("year_built"))
+        rows.append({"price": r["price"], "date": r["date"].isoformat(), "acres": round(r["acres"], 2) if r.get("acres") else None, "address": r.get("address"),
+                     "type": None, "year_built": r.get("year_built"), "improved": improved, "sqft": r.get("sqft"),
+                     "miles": r["miles"], "lon": r["lon"], "lat": r["lat"], "price_source": r.get("price_source") or None})
+    if not rows:
+        return R("partial", data={"needs_research": True}, note="No recorded sales found within 5 miles in the county deed layer. Claude finds land comps in research.")
+    out = _sales_summary(ctx, rows, reg["comps_sales"]["url"])
+    if reg["comps_sales"].get("note"):
+        out["note"] = ((out.get("note") or "") + " " + reg["comps_sales"]["note"]).strip()
+    return out
+
+
+def _sales_summary(ctx, rows, url):
+    c, ms = ctx["site"]["center"], ctx["maps"]
     rows.sort(key=lambda r: r["date"], reverse=True)
     land = [r for r in rows if not r.get("improved") and (r.get("acres") or 0) >= 1]
     for r in land:
@@ -880,6 +997,7 @@ def sales(ctx):
     for r in homes:
         r["per_sqft"] = round(r["price"] / r["sqft"]) if r.get("sqft") else None
     new_homes = [r for r in homes if (r.get("year_built") or 0) >= int(time.strftime("%Y")) - 5]
+    built = [] if homes else [r for r in rows if r.get("improved")]  # improved sales without published size (Rutherford)
     def med(v):
         v = sorted(x for x in v if x)
         return v[len(v) // 2] if v else None
@@ -889,9 +1007,9 @@ def sales(ctx):
     ms = ctx["maps"]
     ms.new("sales", "Recorded sales", frame(c["lon"], c["lat"], 5.5), "light")
     for r in homes[:120]:
-        ms.add("sales", "point", [r["lon"], r["lat"]], style="sale-home", label=f'{r["date"][:7]} · ${r["price"]:,.0f} · {r.get("sqft") or 0:,.0f} sq ft')
+        ms.add("sales", "point", [r["lon"], r["lat"]], style="sale-home", label=" · ".join(x for x in (r["date"][:7], f'${r["price"]:,.0f}', f'{r["sqft"]:,.0f} sq ft') if x))
     for r in land[:60]:
-        ms.add("sales", "point", [r["lon"], r["lat"]], style="sale-land", label=f'{r["date"][:7]} · {r["acres"]} ac · ${r.get("per_acre") or 0:,.0f}/ac')
+        ms.add("sales", "point", [r["lon"], r["lat"]], style="sale-land", label=" · ".join(x for x in (r["date"][:7], f'{r["acres"]} ac', f'${r["per_acre"]:,.0f}/ac') if x))
     ms.raster("sales", "Labels", BASES["light_ref"])
     add_parcel(ms, "sales", ctx)
     ms.add("sales", "point", [c["lon"], c["lat"]], style="site-pin", label="Site")
@@ -900,8 +1018,9 @@ def sales(ctx):
                    "land_median_per_acre": med(r.get("per_acre") for r in land),
                    "land_large_median_per_acre": med(r.get("per_acre") for r in large) if len(large) >= 3 else None,
                    "home_median": med(r["price"] for r in homes[:60]), "home_median_per_sqft": med(r.get("per_sqft") for r in homes[:60]),
-                   "new_home_median": med(r["price"] for r in new_homes), "count": len(rows)},
-             sources=[S(f"{ctx['site']['county']} County recorded sales", sr["url"])])
+                   "new_home_median": med(r["price"] for r in new_homes), "count": len(rows),
+                   "improved_recent": built[:15], "improved_median": med(r["price"] for r in built[:60])},
+             sources=[S(f"{ctx['site']['county']} County recorded sales", url)])
 
 
 # ---------------------------------------------------------------- water supply watershed (NC DWR)
@@ -917,11 +1036,47 @@ WS_RULE = {  # NC 15A NCAC 02B .0624 model ordinance, low-density option (the co
 }
 
 
+ATTAINS = "https://gispub.epa.gov/arcgis/rest/services/OW/ATTAINS_Assessment/MapServer"
+
+
+def _impaired(lon: float, lat: float, miles: float = 1.0) -> list[dict]:
+    """State-assessed waters within reach that fail a use (EPA ATTAINS, the 303(d) record). Downstream of
+    an impaired water, stormwater and sediment permits get stricter, and a TMDL can cap new discharges."""
+    out = {}
+    for lyr in (1, 2, 0):  # lines, areas, then monitoring points (SC reports mostly points)
+        try:
+            feats = arc_query(f"{ATTAINS}/{lyr}", point=(lon, lat), miles=miles, where="isimpaired = 'Y'", fields="*", geometry=True, count=40, ttl=30 * 86400, timeout=45)
+        except Exception:
+            continue
+        for f in feats:
+            a = f["attributes"]
+            g = f.get("geometry") or {}
+            pts = [[g["x"], g["y"]]] if "x" in g else g.get("points")
+            if pts:  # monitoring stations come back as multipoints
+                d = min(hav_mi(lat, lon, y, x) for x, y in pts)
+            else:
+                paths = arc_paths(g)
+                d = dist_to_paths_mi(lon, lat, paths) if lyr == 1 else (0 if any(point_in_rings(lon, lat, [r]) for r in paths) else dist_to_rings_mi(lon, lat, paths)) if paths else None
+            causes = sorted(k.replace("_", " ") for k, v in a.items() if v == "Cause")
+            key = a.get("assessmentunitidentifier")
+            if key and (key not in out or (d or 9) < (out[key]["miles"] or 9)):
+                out[key] = {"name": (a.get("assessmentunitname") or key).title() if not re.fullmatch(r"[A-Z]{0,3}-?\d+[A-Z]?", a.get("assessmentunitname") or "") else f"Station {a.get('assessmentunitname')}",
+                            "causes": causes, "tmdl": a.get("hastmdl") == "Y", "on_303d": a.get("on303dlist") == "Y", "category": a.get("ircategory"),
+                            "cycle": a.get("reportingcycle"), "miles": round(d, 2) if d is not None else None, "link": a.get("waterbodyreportlink")}
+    best = {}
+    for w in sorted(out.values(), key=lambda x: x["miles"] if x["miles"] is not None else 9):
+        best.setdefault(w["name"], w)  # one row per water body: segments of the same creek repeat
+    return list(best.values())[:6]
+
+
 def watershed(ctx):
-    """Is the site in a water supply watershed (which caps density), and how are nearby streams classified."""
+    """Is the site in a water supply watershed (which caps density), how are nearby streams classified, and which nearby waters are impaired."""
     c, ms, rings = ctx["site"]["center"], ctx["maps"], site_rings(ctx)
     if ctx["site"].get("state") != "NC":
-        return R(status="skipped", note="North Carolina only for now")
+        imp = _impaired(c["lon"], c["lat"])
+        return R(data={"inside": None, "streams": [], "impaired": imp},
+                 sources=[S("EPA ATTAINS assessed waters (state 303(d) and integrated report)", ATTAINS)],
+                 note=None if imp else "No impaired waters within a mile in the state's latest assessment.")
     out, src = {}, [S("NC DWR Water Supply Watersheds", WSWS, "2014"), S("NC DWR Surface Water Classifications", SWC)]
     pt = (c["lon"], c["lat"])
     feats = arc_query(WSWS, env=envelope(pt[0], pt[1], 4), fields="class,STREAM_NAM,PCA_TYPE,WSWS_PCA", geometry=True, count=50, timeout=90)
@@ -954,6 +1109,8 @@ def watershed(ctx):
         out["trout_or_hqw"] = any(any(t in (s["class"] or "") for t in ("Tr", "HQW", "ORW")) for s in out["streams"])
     except Exception as e:
         out["streams_error"] = str(e)
+    out["impaired"] = _impaired(pt[0], pt[1])
+    src.append(S("EPA ATTAINS assessed waters", ATTAINS))
     bb = frame(pt[0], pt[1], 2.5)
     ms.new("watershed", "Water supply watershed", bb, "light")
     for a in areas:

@@ -1,0 +1,36 @@
+{
+ "county": "Sullivan",
+ "state": "TN",
+ "fips": "47163",
+ "zoning": [
+  {
+   "name": "City of Kingsport",
+   "url": "https://services1.arcgis.com/zH77CQArAPDz2Bv4/arcgis/rest/services/ArcGISProPublicData/FeatureServer/4",
+   "field": "DIST",
+   "as_of": "2025-03",
+   "note": "Kingsport's public GIS data; ORDIN holds the rezoning ordinance where filled."
+  }
+ ],
+ "overlays": [
+  {
+   "name": "Kingsport historic district",
+   "url": "https://services1.arcgis.com/zH77CQArAPDz2Bv4/arcgis/rest/services/PlanningPublic/FeatureServer/2"
+  },
+  {
+   "name": "Kingsport Gateway district",
+   "url": "https://services1.arcgis.com/zH77CQArAPDz2Bv4/arcgis/rest/services/PlanningPublic/FeatureServer/3"
+  },
+  {
+   "name": "Kingsport radial streets conservation overlay",
+   "url": "https://services1.arcgis.com/zH77CQArAPDz2Bv4/arcgis/rest/services/PlanningPublic/FeatureServer/6"
+  },
+  {
+   "name": "Kingsport redevelopment district",
+   "url": "https://services1.arcgis.com/zH77CQArAPDz2Bv4/arcgis/rest/services/PlanningPublic/FeatureServer/7"
+  }
+ ],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}

@@ -1,10 +1,10 @@
-"""RPR (Realtors Property Resource) neighborhood data, read from Ethan's signed-in RPR session.
+"""RPR (Realtors Property Resource) neighborhood data, read from the owner's signed-in RPR session.
 
 How it is collected (every report, see PLAYBOOK.md, "RPR"):
-  1. In the Claude app's built-in browser (the pane where Ethan signed in), open
+  1. In the Claude app's built-in browser (the pane where the owner signed in), open
      https://www.narrpr.com/neighborhoods/details/summary/700<ZIP> for the site's ZIP.
   2. Run atlas/rpr_extract.js there with the javascript tool ("await " + file). It walks Summary, Housing, People and
-     Economy and returns JSON. {"signed_out": true} means the sign-in lapsed: ask Ethan to sign in again, every time.
+     Economy and returns JSON. {"signed_out": true} means the sign-in lapsed: ask the owner to sign in again, every time.
   3. Save the JSON as reports/<id>/rpr.json, then `python3 -m atlas rpr reports/<id>` and merge research-rpr.json.
 
 Passwords are never typed or stored by Claude. RPR's API is for MLS partners only, so this reads the pages.
@@ -16,6 +16,8 @@ import os
 import re
 import sys
 from datetime import date
+
+from .core import save_json
 
 SECTION = "market_now"
 
@@ -57,7 +59,6 @@ def to_research(d: dict) -> dict:
     act_p = _card(d, "housing", "Active Listings", "Median List Price")[0]
     act_dom = _card(d, "housing", "Active Listings", "Median Days in RPR")[0]
     pend = _card(d, "housing", "Pending Listings", "# of Properties")[0]
-    newl = _card(d, "housing", "New Listings", "# of Properties")[0]
     est, est_m, _ = _card(d, "summary", "Median Estimated Property Value", "Median Estimated Value")
     est12 = _card(d, "summary", "Median Estimated Property Value", "12 Month Change")[0]
     ms = _num(mos)
@@ -120,10 +121,10 @@ def cli(a):
         sys.exit(2)
     d = json.load(open(p))
     if d.get("signed_out"):
-        print("RPR is signed out. Ask Ethan to sign in to RPR in the Claude app's browser, then collect again.", file=sys.stderr)
+        print("RPR is signed out. Ask the owner to sign in to RPR in the Claude app's browser, then collect again.", file=sys.stderr)
         sys.exit(3)
     out = to_research(d)
     op = os.path.join(a.dir, "research-rpr.json")
-    json.dump(out, open(op, "w"), indent=1)
+    save_json(op, out, indent=1)
     print(json.dumps(out[SECTION]["metrics"], indent=1))
     print(f"wrote {op}. Merge with: python3 -m atlas merge {a.dir} {op}", file=sys.stderr)

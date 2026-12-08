@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import urllib.request
 
 from .core import fetch, get_json, key, pmap, qs
 from .mod_site import R, S
@@ -75,7 +74,7 @@ def economy(ctx):
         prev = pts[-1 - back] if len(pts) > back else None
         out["series"][k] = {"id": sid, "label": label, "freq": freq, "units": meta.get("units_short") or meta.get("units"),
                             "points": pts, "latest": last, "yoy_pct": round((last["v"] / prev["v"] - 1) * 100, 1) if prev and prev["v"] else None}
-    for k, sid, label, meta, pts, err in pmap(national, NATIONAL, 4):
+    for k, sid, label, _meta, pts, err in pmap(national, NATIONAL, 4):
         if err or not pts:
             continue
         last = pts[-1]

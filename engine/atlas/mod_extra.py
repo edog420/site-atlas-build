@@ -7,12 +7,11 @@ from __future__ import annotations
 
 import base64
 import io
-import json
 import math
 import re
 import time
 
-from .core import (arc_paths, arc_query, dist_to_paths_mi, envelope, get_json, grid_in, hav_mi, merc, point_in_rings, qs,
+from .core import (arc_paths, arc_query, dist_to_paths_mi, envelope, get_json, hav_mi, merc, qs,
                    simplify, unmerc)
 from .maps import BASES, export, frame, frame_for_rings
 from .mod_site import R, S, add_parcel, site_rings
@@ -64,7 +63,8 @@ def _title(s):
     s = re.sub(r"\b(Nc|Us|Sr|Cp&L|Ii|Iii|Msd)\b", lambda m: m.group(0).upper(), s)
     s = re.sub(r"(?<=[\w).,] )(To|Of|And|The|At|In|On|Near|From|With|For)\b", lambda m: m.group(0).lower(), s)
     for a, b in (("Llc", "LLC"), ("Inc", "Inc"), ("Wwtp", "WWTP"), ("Wwtf", "WWTF"), ("Wrf", "WRF"), ("Msd", "MSD"), ("Nc ", "NC "),
-                 ("Usda", "USDA"), ("U S ", "US "), ("Mhp", "MHP"), ("Wtp", "WTP")):
+                 ("Usda", "USDA"), ("U S ", "US "), ("Mhp", "MHP"), ("Wtp", "WTP"), ("Rewa", "ReWa"), ("Kub", "KUB"),
+                 ("Stp", "STP"), ("Wrrf", "WRRF"), ("Mud", "MUD"), ("Psd", "PSD")):
         s = re.sub(rf"\b{a.strip()}\b", b.strip(), s)
     return s
 
@@ -105,10 +105,116 @@ def _plants(url, lon, lat, miles, types, fields):
     return sorted(seen.values(), key=lambda p: p["miles"])
 
 
+# EPA ECHO: every Clean Water Act permit in the country, with design and actual average flow (MGD) from the
+# discharge monitoring reports. Spatial queries on this service are unreliable, so filter on its lat/lon fields.
+ECHO_CWA = "https://echogeo.epa.gov/arcgis/rest/services/ECHO/Facilities/MapServer/2"
+ECHO_FIELDS = ("SOURCE_ID,CWP_NAME,CWP_FACILITY_TYPE_INDICATOR,CWP_PERMIT_TYPE_DESC,CWP_PERMIT_STATUS_DESC,"
+               "CWP_MAJOR_MINOR_STATUS_FLAG,CWP_TOTAL_DESIGN_FLOW_NMBR,CWP_ACTUAL_AVERAGE_FLOW_NMBR,CWP_EXPIRATION_DATE,"
+               "CWP_CURRENT_VIOL,CWP_STATE_WATER_BODY_NAME,DFR_URL,FAC_LAT,FAC_LONG")
+
+
+def _echo(lon, lat, miles, potw_only=True):
+    dy = miles / 69.0
+    dx = miles / (69.0 * max(0.2, math.cos(math.radians(lat))))
+    w = (f"FAC_LAT BETWEEN {lat - dy:.5f} AND {lat + dy:.5f} AND FAC_LONG BETWEEN {lon - dx:.5f} AND {lon + dx:.5f}")
+    if potw_only:
+        w = "CWP_FACILITY_TYPE_INDICATOR='POTW' AND " + w
+    feats = arc_query(ECHO_CWA, where=w, fields=ECHO_FIELDS, count=1000, timeout=90)
+    out = []
+    for f in feats:
+        a = f["attributes"]
+        if a.get("FAC_LAT") is None or a.get("FAC_LONG") is None:
+            continue
+        d = round(hav_mi(lat, lon, a["FAC_LAT"], a["FAC_LONG"]), 2)
+        if d <= miles:
+            out.append((d, a))
+    out.sort(key=lambda x: x[0])
+    return out
+
+
+def _mgd(v):
+    return round(v, 3) if isinstance(v, (int, float)) and v > 0 else None
+
+
+def _used_pct(design, actual):
+    return round(100 * actual / design) if design and actual is not None and actual >= 0 else None
+
+
+def _echo_plant(d, a):
+    design, actual = _mgd(a.get("CWP_TOTAL_DESIGN_FLOW_NMBR")), a.get("CWP_ACTUAL_AVERAGE_FLOW_NMBR")
+    actual = round(actual, 3) if isinstance(actual, (int, float)) and actual >= 0 else None
+    status = a.get("CWP_PERMIT_STATUS_DESC")
+    name = a.get("CWP_NAME") or ""
+    public = (a.get("CWP_FACILITY_TYPE_INDICATOR") == "POTW" and status != "Terminated"
+              and not re.search(r"sludge|biosolid|pretreat", name, re.I))
+    return {"name": _title(name), "permit": a.get("SOURCE_ID"), "owner": None, "owner_type": None,
+            "kind": "public" if public else "private", "permit_type": a.get("CWP_PERMIT_TYPE_DESC"),
+            "major": a.get("CWP_MAJOR_MINOR_STATUS_FLAG") == "M", "design_mgd": design,
+            "design_gpd": round(design * 1e6) if design else None, "actual_mgd": actual if design else actual,
+            "used_pct": _used_pct(design, actual), "violation_now": a.get("CWP_CURRENT_VIOL") == "Yes",
+            "receiving_water": _title(a.get("CWP_STATE_WATER_BODY_NAME")),
+            "permit_status": status, "permit_expires": _ms_date(a.get("CWP_EXPIRATION_DATE")),
+            "facility_status": None, "miles": d, "record": (a.get("DFR_URL") or "").replace("http://", "https://") or None,
+            "lon": round(a["FAC_LONG"], 6), "lat": round(a["FAC_LAT"], 6)}
+
+
+def _sewer_plants_echo(ctx):
+    """Outside NC: public sewer plants from EPA ECHO (design and actual flow), 10 miles, widening to 30 if few."""
+    lon, lat = _pt(ctx)
+    ms = ctx["maps"]
+    raw = _echo(lon, lat, 30)
+    allp = [_echo_plant(d, a) for d, a in raw if not re.search(r"sludge|biosolid|pretreat", a.get("CWP_NAME") or "", re.I)]
+    plants = [p for p in allp if p["miles"] <= 10 and p["permit_status"] != "Terminated"]
+    public = [p for p in plants if p["kind"] == "public"]
+    wider = [p for p in allp if p["miles"] > 10 and p["kind"] == "public"] if len(public) < 2 else []
+    big = [p for p in public if p["design_mgd"]]
+    used = [p for p in big if p["actual_mgd"] is not None]
+    headroom = round(sum(p["design_mgd"] - p["actual_mgd"] for p in used), 3) if used else None
+    out = {
+        "plants": plants[:12], "count_10mi": len(plants), "public_count_10mi": len(public),
+        "private_count_10mi": len(plants) - len(public),
+        "nearest_public": public[0] if public else None,
+        "largest_10mi": max(big, key=lambda p: p["design_mgd"]) if big else None,
+        "total_design_mgd_10mi": round(sum(p["design_mgd"] for p in big), 3) if big else None,
+        "total_actual_mgd_10mi": round(sum(p["actual_mgd"] for p in used), 3) if used else None,
+        "headroom_mgd_10mi": headroom,
+        "regional_public_10_30mi": [{k: p[k] for k in ("name", "permit", "owner", "design_mgd", "actual_mgd", "used_pct",
+                                                        "permit_status", "miles", "record", "lon", "lat")} for p in wider[:4]],
+        "non_discharge_10mi": None,
+        "flow_basis": "EPA ECHO: design flow on the permit and actual average flow from discharge monitoring reports",
+    }
+    np_ = public[0] if public else (wider[0] if wider else None)
+    if np_:
+        mi = np_["miles"]
+        tone = "good" if mi <= 3 else "watch" if mi <= 10 else "bad"
+        if np_.get("used_pct") is not None and np_["used_pct"] >= 85:
+            tone = "watch" if tone == "good" else tone
+        summ = tile(f"{mi:.1f} mi", "Nearest public sewer plant", tone)
+    else:
+        summ = tile("None", "Public sewer plant in 30 mi", "bad")
+    reach = max(1.5, min(30, max([p["miles"] for p in (public[:2] or plants[:3] or wider[:1])] or [3]) * 1.2))
+    ms.new("sewer_plants", "Sewer treatment plants", frame(lon, lat, reach), "light")
+    ms.raster("sewer_plants", "Labels", BASES["light_ref"])
+    add_parcel(ms, "sewer_plants", ctx)
+    for p in plants + wider[:2]:
+        ms.add("sewer_plants", "point", [p["lon"], p["lat"]], style="wwtp-public" if p["kind"] == "public" else "wwtp-private",
+               label=p["name"] if p["kind"] == "public" else None,
+               props={"mgd": p["design_mgd"], "used_pct": p.get("used_pct"), "miles": p["miles"]})
+    ms.add("sewer_plants", "point", [lon, lat], style="site-pin", label="Site")
+    ms.legend("sewer_plants", "Public treatment plant", "wwtp-public")
+    if len(plants) > len(public):
+        ms.legend("sewer_plants", "Other sewage permit", "wwtp-private")
+    note = ("Design flow is the permitted capacity and actual flow the recent average reported to EPA, both in million gallons per day; "
+            "the gap is a rough ceiling on spare capacity, not an allocation. Ask the utility what it can commit.")
+    if not plants:
+        note = "No sewage treatment plant permits within 10 miles. " + note
+    return _done(R(data=out, sources=[S("EPA ECHO Clean Water Act facilities (NPDES)", "https://echo.epa.gov/")], note=note), summ)
+
+
 def sewer_plants(ctx):
     """Wastewater treatment plants near the site: who owns them, how big they are built, how far away."""
     if _nc_only(ctx):
-        return R("skipped", note="North Carolina permit data only for now")
+        return _sewer_plants_echo(ctx)
     lon, lat = _pt(ctx)
     ms = ctx["maps"]
     fields = "PERMITNUMBER,PERMIT_TYPE,PERMIT_STATUS,PERMIT_EXPIRATION_DT,FACILITY,FACILITY_STATUS,OWNER,OWNER_TYPE,MAJOR,ASBUILTFLOWQTYGPD,URL"
@@ -127,6 +233,19 @@ def sewer_plants(ctx):
             "lon": p["lon"], "lat": p["lat"]})
     public = [p for p in plants if p["kind"] == "public"]
     src = [S("NC DWR NPDES wastewater discharge permits", NPDES, _layer_date(NPDES))]
+    try:  # actual average flow from EPA ECHO, matched by permit number
+        flows = {a.get("SOURCE_ID"): a for _, a in _echo(lon, lat, 30)}
+        for p in plants:
+            a = flows.get(p["permit"])
+            if a:
+                act = a.get("CWP_ACTUAL_AVERAGE_FLOW_NMBR")
+                p["actual_mgd"] = round(act, 3) if isinstance(act, (int, float)) and act >= 0 else None
+                p["used_pct"] = _used_pct(p["design_mgd"], p["actual_mgd"])
+                p["violation_now"] = a.get("CWP_CURRENT_VIOL") == "Yes"
+        if any("actual_mgd" in p for p in plants):
+            src.append(S("EPA ECHO discharge monitoring (actual average flow)", "https://echo.epa.gov/"))
+    except Exception:
+        pass
     wider = []
     if len(public) < 2:  # look farther for the regional public plants a project would most likely tie into
         try:
@@ -162,6 +281,8 @@ def sewer_plants(ctx):
         "nearest_public": public[0] if public else None,
         "largest_10mi": max(big, key=lambda p: p["design_mgd"]) if big else None,
         "total_design_mgd_10mi": round(sum(p["design_mgd"] for p in big), 3) if big else None,
+        "total_actual_mgd_10mi": round(sum(p["actual_mgd"] for p in big if p.get("actual_mgd") is not None), 3) if any(p.get("actual_mgd") is not None for p in big) else None,
+        "headroom_mgd_10mi": round(sum(p["design_mgd"] - p["actual_mgd"] for p in big if p["kind"] == "public" and p.get("actual_mgd") is not None), 3) if any(p["kind"] == "public" and p.get("actual_mgd") is not None for p in big) else None,
         "regional_public_10_30mi": wider[:4],
         "non_discharge_10mi": nondis[:8] if nondis else ([] if nondis is not None else None),
     }
@@ -176,7 +297,6 @@ def sewer_plants(ctx):
     else:
         summ = tile("None", "Public sewer plant in 30 mi", "bad")
     # map
-    pts = plants + wider[:2] + (nondis or [])
     reach = max(1.5, min(30, max([p["miles"] for p in (public[:2] or plants[:3] or wider[:1])] or [3]) * 1.2))
     ms.new("sewer_plants", "Sewer treatment plants", frame(lon, lat, reach), "light")
     ms.raster("sewer_plants", "Labels", BASES["light_ref"])
@@ -549,19 +669,85 @@ def _stip_status(a):
     return "Listed"
 
 
+SCDOT_PROJ = ("https://services1.arcgis.com/VaY7cY9pvUYUP1Lf/arcgis/rest/services/LinearProgrammedProjects1/FeatureServer/0",
+              "https://services1.arcgis.com/VaY7cY9pvUYUP1Lf/arcgis/rest/services/Point_Programmed_Projects/FeatureServer/0")
+TDOT_PROJ = "https://spatial.tdot.tn.gov/arcgis/rest/services/Roadway_Projects/Projects_Public_Viewer/FeatureServer/0"
+TDOT_STATUS = {"LET": "Under construction", "ACTIVE": "Planned", "CONSTCOMP": "Complete", "COMPLETE": "Complete",
+               "OPEN": "Under construction", "INACTIVE": "Not funded"}
+TDOT_PHASE = {"PE": "Design", "PE-N": "Environmental study", "PE-D": "Design", "ROW": "Right of way", "CONST": "Construction"}
+
+
+def _sc_status(a):
+    act = (a.get("ProjectAct") or "").strip()
+    cy = a.get("CON_Year") or 0
+    if act == "Construction":
+        return "Under construction" if not cy or cy >= YEAR - 2 else f"Let for construction {cy}"
+    if act in ("Design/Development", "Right of Way", "Preconstruction"):
+        return "Planned" if cy and cy >= YEAR else ("Design only" if not cy else f"Was scheduled {cy}")
+    if "Complete" in act:
+        return "Complete"
+    return act or "Listed"
+
+
+def _state_projects(ctx, lon, lat, box):
+    """Yields (attrs-normalized dict, geometry) for SC and TN projects."""
+    st = ctx["site"].get("state")
+    if st == "SC":
+        f = "ProjectID,ProjectNam,ProjectDes,ProjectTyp,ProjectAct,ROW_Year,CON_Year,RouteDescr,URL"
+        for url in SCDOT_PROJ:
+            for x in arc_query(url, env=box, fields=f, geometry=True, count=2000, timeout=90):
+                a = x["attributes"]
+                yield ({"tip": a.get("ProjectID"), "route": _clean(a.get("RouteDescr")) or _clean(a.get("ProjectNam")),
+                        "what": _clean(a.get("ProjectDes")) or _clean(a.get("ProjectNam")), "mode": _clean(a.get("ProjectTyp")),
+                        "category": None, "right_of_way": a.get("ROW_Year") or None, "construction": a.get("CON_Year") or None,
+                        "cost_thousands": None, "status": _sc_status(a), "comment": _clean(a.get("ProjectAct")),
+                        "link": (a.get("URL") or "").strip() or None}, x.get("geometry") or {})
+    elif st == "TN":
+        f = ("PIN,ROUTE_NUMBERS,PROJECT_TITLE,PROGRAM_TYPE,TERMINI,SCOPE_OF_WORK,PROJECT_BID_AMOUNT,CURRENT_BUDGETED_PHASE,"
+             "ESTIMATED_COMPLETION_DATE,PROJECT_STATUS,PROJECT_WEB_LINK,WORK_TYPE_INDICATOR")
+        for x in arc_query(TDOT_PROJ, env=box, fields=f, geometry=True, count=2000, timeout=90, offset=0.00005):
+            a = x["attributes"]
+            if (a.get("PROGRAM_TYPE") or "").lower().startswith("resurfac"):
+                continue  # routine paving clutters the list
+            status = TDOT_STATUS.get((a.get("PROJECT_STATUS") or "").upper(), _title(a.get("PROJECT_STATUS")) or "Listed")
+            done = _ms_date(a.get("ESTIMATED_COMPLETION_DATE"))
+            bid = a.get("PROJECT_BID_AMOUNT")
+            yield ({"tip": a.get("PIN"), "route": _clean(a.get("ROUTE_NUMBERS")),
+                    "what": _clean(a.get("PROJECT_TITLE")) or " ".join(filter(None, [_clean(a.get("WORK_TYPE_INDICATOR")), _clean(a.get("TERMINI"))])),
+                    "mode": _clean(a.get("WORK_TYPE_INDICATOR")), "category": _clean(a.get("PROGRAM_TYPE")),
+                    "right_of_way": None, "construction": done[:4] if done else None,
+                    "phase": TDOT_PHASE.get(a.get("CURRENT_BUDGETED_PHASE") or "", a.get("CURRENT_BUDGETED_PHASE")),
+                    "cost_thousands": round(bid / 1000) if isinstance(bid, (int, float)) and bid > 0 else None,
+                    "status": status, "comment": _clean(a.get("SCOPE_OF_WORK")), "est_completion": done,
+                    "link": a.get("PROJECT_WEB_LINK")}, x.get("geometry") or {})
+
+
+ROAD_SRC = {
+    "SC": ("SCDOT programmed projects (statewide map layers)", SCDOT_PROJ[0],
+           "From SCDOT's public programmed-projects layers; years can lag the current STIP, so confirm schedules with SCDOT."),
+    "TN": ("TDOT projects (public project viewer)", TDOT_PROJ,
+           "From TDOT's public project viewer; routine resurfacing left out. Cost is the bid amount where the project has been let, in thousands."),
+}
+
+
 def road_projects(ctx):
-    """State transportation projects (STIP 2024-2033) within 5 miles: what, where, when, and the listed cost."""
-    if _nc_only(ctx):
-        return R("skipped", note="NCDOT program covers North Carolina only")
+    """State transportation projects within 5 miles: what, where, when, and the listed cost (NC STIP, SCDOT, TDOT)."""
+    st = ctx["site"].get("state")
+    if st not in ("NC", "SC", "TN"):
+        return R("skipped", note="State road program data covers NC, SC and TN for now")
     lon, lat = _pt(ctx)
     rings, ms = site_rings(ctx), ctx["maps"]
     box = envelope(lon, lat, 5)
     fields = "tip,route,description,mode,category,rightofwayyear,constructionyear,projectcost,comment"
     projs = {}
-    for lid in (1, 0):
-        for f in arc_query(f"{STIP}/{lid}", env=box, fields=fields, geometry=True, count=2000, timeout=90):
-            a, g = f["attributes"], f.get("geometry") or {}
-            paths = arc_paths(g) or ([[[g["x"], g["y"]]]] if "x" in g else [])
+    if st == "NC":
+        rows = ((f["attributes"], f.get("geometry") or {}) for lid in (1, 0)
+                for f in arc_query(f"{STIP}/{lid}", env=box, fields=fields, geometry=True, count=2000, timeout=90))
+    else:
+        rows = _state_projects(ctx, lon, lat, box)
+    for a, g in rows:
+        if True:
+            paths = arc_paths(g) or ([[[g["x"], g["y"]]]] if "x" in g else [[pt] for pt in g.get("points") or []])
             if not paths:
                 continue
             d = dist_to_paths_mi(lon, lat, paths) if any(len(p) > 1 for p in paths) else hav_mi(lat, lon, paths[0][0][1], paths[0][0][0])
@@ -571,16 +757,20 @@ def road_projects(ctx):
             if d > 5:
                 continue
             tip = a.get("tip")
-            p = projs.setdefault(tip, {"tip": tip, "route": _title(a.get("route")), "what": _title(a.get("description")),
-                                       "mode": _title(a.get("mode")), "category": a.get("category"),
-                                       "right_of_way": _clean(a.get("rightofwayyear")), "construction": _clean(a.get("constructionyear")),
-                                       "cost_thousands": a.get("projectcost"), "status": _stip_status(a), "comment": _clean(a.get("comment")),
-                                       "miles": round(d, 2), "_g": [], "_pt": not any(len(x) > 1 for x in paths)})
+            if st == "NC":
+                base = {"tip": tip, "route": _title(a.get("route")), "what": _title(a.get("description")),
+                        "mode": _title(a.get("mode")), "category": a.get("category"),
+                        "right_of_way": _clean(a.get("rightofwayyear")), "construction": _clean(a.get("constructionyear")),
+                        "cost_thousands": a.get("projectcost"), "status": _stip_status(a), "comment": _clean(a.get("comment"))}
+            else:
+                base = {k: (_title(v) if k in ("what",) and isinstance(v, str) and v.isupper() else v) for k, v in a.items()}
+            p = projs.setdefault(tip, dict(base, miles=round(d, 2), _g=[], _pt=not any(len(x) > 1 for x in paths)))
             p["miles"] = min(p["miles"], round(d, 2))
             p["_g"] += paths
     lst = sorted(projs.values(), key=lambda p: p["miles"])
     active = [p for p in lst if p["status"] not in ("Complete",)]
-    funded = [p for p in active if p["status"] in ("Under construction", "Planned") or (p["status"].startswith("Scheduled"))]
+    funded = [p for p in active if p["status"] in ("Under construction", "Planned")
+              or (p["status"].startswith("Scheduled") and p["status"][-4:].isdigit() and int(p["status"][-4:]) >= YEAR - 1)]
     out = {"projects": [{k: v for k, v in p.items() if not k.startswith("_")} for p in lst[:20]],
            "count_5mi": len(lst), "open_5mi": len(active), "funded_3mi": sum(1 for p in funded if p["miles"] <= 3),
            "nearest": {k: v for k, v in active[0].items() if not k.startswith("_")} if active else None,
@@ -603,7 +793,11 @@ def road_projects(ctx):
     ms.legend("road_projects", "Funded or under construction", "stip")
     ms.legend("road_projects", "Not funded or design only", "stip-unfunded")
     ms.legend("road_projects", "Complete", "stip-done")
-    return _done(R(data=out, sources=[S("NCDOT STIP 2024-2033 project locations", STIP, _layer_date(f"{STIP}/1"))],
-                   note="From the adopted 2024-2033 STIP map; schedules shift with each update, so confirm dates with NCDOT. "
-                        "Costs are as listed in the STIP, in thousands of dollars." if lst else "No STIP project within 5 miles."),
-                 summ)
+    if st == "NC":
+        src = S("NCDOT STIP 2024-2033 project locations", STIP, _layer_date(f"{STIP}/1"))
+        note = ("From the adopted 2024-2033 STIP map; schedules shift with each update, so confirm dates with NCDOT. "
+                "Costs are as listed in the STIP, in thousands of dollars.")
+    else:
+        name, url, note = ROAD_SRC[st]
+        src = S(name, url, _layer_date(url))
+    return _done(R(data=out, sources=[src], note=note if lst else "No state road project within 5 miles."), summ)

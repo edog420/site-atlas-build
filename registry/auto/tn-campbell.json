@@ -1,0 +1,23 @@
+{
+ "county": "Campbell",
+ "state": "TN",
+ "fips": "47013",
+ "auto": {
+  "generated": "2026-12-08",
+  "services_checked": 23,
+  "layers_checked": 112
+ },
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [
+  {
+   "name": "Waterlines (JellicoWater ViewLayer)",
+   "url": "https://services3.arcgis.com/1oJxyKovfqsmpBaM/arcgis/rest/services/JellicoWater_ViewLayer/FeatureServer/0",
+   "auto": true,
+   "size_field": "DIAMETER"
+  }
+ ],
+ "manholes": [],
+ "hydrants": []
+}

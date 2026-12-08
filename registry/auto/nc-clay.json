@@ -1,0 +1,17 @@
+{
+ "county": "Clay",
+ "state": "NC",
+ "fips": "37043",
+ "auto": {
+  "generated": "2026-12-08",
+  "services_checked": 13,
+  "layers_checked": 13
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}
