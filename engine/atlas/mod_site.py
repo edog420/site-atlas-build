@@ -102,6 +102,37 @@ def jurisdiction(ctx):
 
 # ---------------------------------------------------------------- topography
 
+DEP_SAMPLES = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/getSamples"
+
+
+def _elev_many(pts):
+    """Elevation in feet for many points: one 3DEP getSamples call per 300 points (seconds), else EPQS one by one (minutes)."""
+    import json as _j
+    from .core import fetch, qs as _qs
+    out = [None] * len(pts)
+    try:
+        for i in range(0, len(pts), 300):
+            chunk = pts[i:i + 300]
+            body = _qs({"geometry": _j.dumps({"points": [[round(x, 6), round(y, 6)] for x, y in chunk], "spatialReference": {"wkid": 4326}}),
+                        "geometryType": "esriGeometryMultipoint", "returnFirstValueOnly": "true",
+                        "interpolation": "RSP_BilinearInterpolation", "f": "json"}).encode()
+            j = _j.loads(fetch(DEP_SAMPLES, data=body, headers={"Content-Type": "application/x-www-form-urlencoded"}, timeout=90, retries=1, ttl=90 * 86400))
+            for smp in j.get("samples") or []:
+                try:
+                    v = float(smp["value"])
+                    if v > -1000:
+                        out[i + int(smp["locationId"])] = round(v * 3.28084, 1)
+                except (TypeError, ValueError, KeyError):
+                    pass
+    except Exception:
+        pass
+    miss = [k for k, v in enumerate(out) if v is None]
+    if miss and len(miss) <= len(pts):
+        for k, v in zip(miss, pmap(_epqs, [pts[k] for k in miss], 10)):
+            out[k] = v
+    return out
+
+
 def _epqs(pt):
     try:
         j = get_json(f"https://epqs.nationalmap.gov/v1/json?x={pt[0]:.6f}&y={pt[1]:.6f}&units=Feet&wkid=4326&includeDate=false",
@@ -118,7 +149,7 @@ def topography(ctx):
     if not rings:
         rings = [[[c["lon"] - 0.001, c["lat"] - 0.001], [c["lon"] + 0.001, c["lat"] - 0.001], [c["lon"] + 0.001, c["lat"] + 0.001], [c["lon"] - 0.001, c["lat"] + 0.001]]]
     pts = grid_in(rings, 9)
-    elev = pmap(_epqs, pts, 10)
+    elev = _elev_many(pts)
     samples = [(p, e) for p, e in zip(pts, elev) if e is not None]
     if not samples:
         return R("unavailable", note="Elevation service did not answer.")
@@ -171,7 +202,7 @@ def topography(ctx):
     x0, y0, x1, y1 = bbox_of(rings)
     horiz = (x1 - x0) * math.cos(math.radians(c["lat"])) >= (y1 - y0)
     line = [(x0 + (x1 - x0) * i / 24, c["lat"]) if horiz else (c["lon"], y0 + (y1 - y0) * i / 24) for i in range(25)]
-    prof = pmap(_epqs, line, 10)
+    prof = _elev_many(line)
     profile = [{"d": round(hav_mi(line[0][1], line[0][0], p[1], p[0]) * 5280), "z": round(z, 1)} for p, z in zip(line, prof) if z is not None]
     data = {
         "min_ft": round(min(zs)), "max_ft": round(max(zs)), "relief_ft": round(max(zs) - min(zs)),
@@ -326,8 +357,26 @@ def water(ctx):
     rings, ms = site_rings(ctx), ctx["maps"]
     c = ctx["site"]["center"]
     out, src = {}, [S("USGS National Hydrography Dataset"), S("US Fish & Wildlife National Wetlands Inventory")]
+    # The federal services are slow (USGS can take 45 s for an empty answer): ask everything at once, wait at most ~2.5 min
+    from concurrent.futures import ThreadPoolExecutor, wait
+    bb = frame_for_rings(rings, pad=1.6, min_miles=0.6) if rings else frame(c["lon"], c["lat"], 0.6)
+    env = [*unmerc(bb[0], bb[1]), *unmerc(bb[2], bb[3])]
+    pool = ThreadPoolExecutor(6)
+    q_streams = pool.submit(arc_query, f"{NHD}/6", point=(c["lon"], c["lat"]), miles=1.0, fields="gnis_name,ftype,fcode,lengthkm", geometry=True, timeout=90)
+    q_wb = pool.submit(arc_query, f"{NHD}/12", point=(c["lon"], c["lat"]), miles=1.5, fields="gnis_name,ftype,areasqkm", count=20, timeout=90)
+    q_wl = pool.submit(arc_query, f"{NWI}/0", rings=rings, fields="WETLAND_TYPE,ATTRIBUTE,ACRES", geometry=False, timeout=90) if rings \
+        else pool.submit(arc_query, f"{NWI}/0", point=(c["lon"], c["lat"]), miles=0.1, fields="WETLAND_TYPE,ATTRIBUTE,ACRES")
+    asks = {"wetland": (f"{NWI}/0", "WETLAND_TYPE,ATTRIBUTE,ACRES", 600), "waterbody": (f"{NHD}/12", "gnis_name,ftype,areasqkm", 300),
+            "stream": (f"{NHD}/6", "gnis_name,fcode,lengthkm", 1500)}
+    futs = {k: pool.submit(arc_query, u, env=env, fields=fl, geometry=True, count=n, timeout=60) for k, (u, fl, n) in asks.items()}
+    wait([q_streams, q_wb, q_wl, *futs.values()], timeout=150)
+    pool.shutdown(wait=False, cancel_futures=True)
+    def res(f):
+        if not f.done():
+            raise TimeoutError("no answer in time")
+        return f.result()
     try:
-        fl = arc_query(f"{NHD}/6", point=(c["lon"], c["lat"]), miles=1.0, fields="gnis_name,ftype,fcode,lengthkm", geometry=True, timeout=90)
+        fl = res(q_streams)
         items = []
         for f in fl:
             paths = arc_paths(f.get("geometry"))
@@ -347,32 +396,22 @@ def water(ctx):
     except Exception as e:
         out["streams_error"] = str(e)
     try:
-        wb = arc_query(f"{NHD}/12", point=(c["lon"], c["lat"]), miles=1.5, fields="gnis_name,ftype,areasqkm", count=20, timeout=90)
-        out["waterbodies"] = [{"name": f["attributes"].get("gnis_name") or "Pond", "acres": round((f["attributes"].get("areasqkm") or 0) * 247.1, 1)} for f in wb][:8]
+        wb = res(q_wb)
+        out["waterbodies"] = [w for w in ({"name": f["attributes"].get("gnis_name") or "Pond", "acres": round((f["attributes"].get("areasqkm") or 0) * 247.1, 1)} for f in wb)
+                              if w["acres"] >= 0.1][:8]
     except Exception:
         pass
     try:
-        wl = arc_query(f"{NWI}/0", rings=rings, fields="WETLAND_TYPE,ATTRIBUTE,ACRES", geometry=False, timeout=90) if rings \
-            else arc_query(f"{NWI}/0", point=(c["lon"], c["lat"]), miles=0.1, fields="WETLAND_TYPE,ATTRIBUTE,ACRES")
+        wl = res(q_wl)
         out["wetlands_on_site"] = [{"type": f["attributes"].get("WETLAND_TYPE"), "code": f["attributes"].get("ATTRIBUTE")} for f in wl]
     except Exception:
         out["wetlands_on_site"] = None
-    bb = frame_for_rings(rings, pad=1.6, min_miles=0.6) if rings else frame(c["lon"], c["lat"], 0.6)
     ms.new("water", "Water and streams", bb, "light")
-    env = [*unmerc(bb[0], bb[1]), *unmerc(bb[2], bb[3])]
     # Draw the water as shapes, so each stream, pond and wetland can be clicked. Fall back to the agencies' pictures.
     drawn = {"wetland": 0, "waterbody": 0, "stream": 0}
     px, py = (env[2] - env[0]) * 0.05, (env[3] - env[1]) * 0.05
     box = (env[0] - px, env[1] - py, env[2] + px, env[3] + py)
     clip = lambda rr: [r for r in (clip_ring(simplify(r, 0.000015), box) for r in rr) if len(r) >= 3]
-    # The three federal services are slow (USGS can take 45 s for an empty answer): ask all at once and stop waiting after 2 minutes
-    from concurrent.futures import ThreadPoolExecutor, wait
-    asks = {"wetland": (f"{NWI}/0", "WETLAND_TYPE,ATTRIBUTE,ACRES", 600), "waterbody": (f"{NHD}/12", "gnis_name,ftype,areasqkm", 300),
-            "stream": (f"{NHD}/6", "gnis_name,fcode,lengthkm", 1500)}
-    pool = ThreadPoolExecutor(3)
-    futs = {k: pool.submit(arc_query, u, env=env, fields=fl, geometry=True, count=n, timeout=60) for k, (u, fl, n) in asks.items()}
-    wait(list(futs.values()), timeout=120)
-    pool.shutdown(wait=False, cancel_futures=True)
     got = {k: (f.result() if f.done() and not f.exception() else []) for k, f in futs.items()}
     for f in got["wetland"]:
         rr = clip((f.get("geometry") or {}).get("rings") or [])
