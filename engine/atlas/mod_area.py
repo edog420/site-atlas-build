@@ -413,6 +413,24 @@ def housing_market(ctx):
                 n = lambda i: int(float(p[i] or 0))
                 return {"year": yr, "single_family": n(7), "two_units": n(10), "three_four": n(13), "five_plus": n(16)}
         return None
+    # Rental vacancy: tract, county and state (ACS 5-year via Esri Living Atlas). Under about 5% is a tight market.
+    VAC = "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/ACS_Housing_Units_Vacancy_Status_View_Centroids/FeatureServer"
+    tract = ((ctx["site"].get("census") or {}).get("tract") or {}).get("geoid")
+    rv = {}
+    for lvl, lyr, gid in (("tract", 2, tract), ("county", 1, fips), ("state", 0, fips[:2])):
+        if not gid:
+            continue
+        try:
+            f = arc_query(f"{VAC}/{lyr}", where=f"GEOID = '{gid}'", fields="NAME,B25004_calc_pctRVE,B25004_calc_pctRVM,B25004_002E,B25003_003E", ttl=30 * 86400, timeout=40)
+            if f and f[0]["attributes"].get("B25004_calc_pctRVE") is not None:
+                a = f[0]["attributes"]
+                rv[lvl] = {"pct": round(a["B25004_calc_pctRVE"], 1), "moe": round(a.get("B25004_calc_pctRVM") or 0, 1), "for_rent": a.get("B25004_002E"),
+                           "renters": a.get("B25003_003E"), "area": a.get("NAME")}
+        except Exception:
+            pass
+    if rv:
+        out["rental_vacancy"] = rv
+        src.append(S("US Census Bureau ACS 5-year rental vacancy, via Esri Living Atlas", f"{VAC}/1"))
     permits = [p for p in pmap(bps, list(range(y - 10, y)), 5) if p]
     if permits:
         out["permits"] = permits
