@@ -134,6 +134,11 @@ def run_checks(rep: dict) -> dict:
                     errors.append({"where": k, "issue": f"The figure '{tok}' is not found anywhere in the report's data. Add it to a sourced table or remove it.",
                                    "text": t[:160]})
     errors += _consistency(rep)
+    # RPR is required on every report (Ethan's rule). Missing or signed out: stop and ask Ethan to sign in again.
+    mn = res.get("market_now") or {}
+    if mn.get("status") != "done" and not mn.get("waived_by_owner"):
+        errors.append({"where": "market_now", "issue": "RPR data is missing. Check the RPR sign-in in the Claude app's browser; if it lapsed, ask Ethan "
+                       "to sign in again (every time), then collect with atlas/rpr_extract.js and run `atlas rpr`. See PLAYBOOK.md, RPR."})
     return {"errors": errors, "warnings": warnings, "checked": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "passed": not errors}
 

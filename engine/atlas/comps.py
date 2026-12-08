@@ -61,7 +61,11 @@ OBS_FORMAT = {
         "observations": [
             {"kind": "listing", "price": 489900, "sqft": 1850, "beds": 3, "status": "active | pending", "source": "Zillow", "url": "...", "asOf": "..."},
             {"kind": "base_price", "plan": "The Aspen", "price": 449900, "sqft": 1700, "source": "Builder website", "url": "...", "asOf": "..."},
-            {"kind": "lots_total", "value": 120, "source": "Planning approval", "url": "...", "asOf": "..."}]}],
+            {"kind": "lots_total", "value": 120, "source": "Planning approval", "url": "...", "asOf": "..."}]},
+        {"name": "Shiloh Valley", "builder": "Meritage Homes", "product": "detached | townhome", "address": "123 Main St, Piedmont, SC",
+         "lat": 34.70, "lon": -82.46, "note": "No key: a community selling now with no county-record match (NewHomeSource first).",
+         "observations": [{"kind": "base_price", "plan": "From", "price": 304900, "sqft": 1542, "sqft_max": 2995,
+                           "source": "NewHomeSource", "url": "https://www.newhomesource.com/community/...", "asOf": "2026-12-08"}]}],
     "land": [{"kind": "listing", "price": 900000, "acres": 10.2, "address": "...", "lat": 35.4, "lon": -82.5,
               "zoning": "...", "source": "LoopNet", "url": "...", "asOf": "..."}],
 }
@@ -571,7 +575,9 @@ def norm_sub(s: str) -> str:
 def communities(sub: dict, miles: float, sales_rows: list[dict], obs: dict) -> dict:
     gaps = []
     if sub["state"] != "NC":
-        return {"picks": [], "gaps": ["New-home communities use NC OneMap parcels; not built for this state yet."], "sources": []}
+        listed = listed_communities(sub, miles, obs, set())
+        return {"picks": [], "all": [], "listed": listed, "sources": [],
+                "gaps": ["Recorded new-home closings by community use NC OneMap parcels (year built and subdivision), so this state shows asking prices only."]}
     since = YEAR - 6
     feats = _arc_all(ONEMAP, f"structyear >= {since}", point=(sub["lon"], sub["lat"]), miles=miles,
                      fields="parno,subdivisio,structyear,cntyname,parval,parusedesc,gisacres,recareano,siteadd", centroid_=True, max_rows=20000)
@@ -675,15 +681,9 @@ def communities(sub: dict, miles: float, sales_rows: list[dict], obs: dict) -> d
         if not o:
             continue
         c["builder"] = o.get("builder")
-        asks = [x for x in o.get("observations", []) if x.get("kind") in ("listing", "base_price") and _num(x.get("price"))]
-        if asks:
-            c["asking_median"] = round(st.median(_num(x["price"]) for x in asks))
-            ap = [_num(x["price"]) / _num(x["sqft"]) for x in asks if _num(x.get("sqft"))]
-            c["asking_ppsf"] = round(st.median(ap)) if ap else None
-            c["asking_n"] = len(asks)
-            c["asking_sources"] = sorted({x.get("source") for x in asks if x.get("source")})
-            c["asking_asof"] = max((x.get("asOf") or "") for x in asks)
-            c["asking_urls"] = [x.get("url") for x in asks if x.get("url")][:3]
+        a = _ask_stats(o.get("observations", []))
+        if a:
+            c.update(a)
             if c.get("median_price"):
                 c["ask_vs_closed_pct"] = round((c["asking_median"] / c["median_price"] - 1) * 100, 1)
         for x in o.get("observations", []):
@@ -707,8 +707,58 @@ def communities(sub: dict, miles: float, sales_rows: list[dict], obs: dict) -> d
         c["confidence"] = round(100 * conf)
     comms.sort(key=lambda c: -(c["comparability"] * (0.5 + c["confidence"] / 200)))
     ok = [c for c in comms if c["closed_24mo"] >= 3]
-    return {"picks": ok[:5], "all": comms, "counties_with_year_built": sorted(have_year), "gaps": gaps,
+    used = {k for c in comms for k in (c["key"], "name:" + c["name"].upper()) if c.get("asking_median")}
+    return {"picks": ok[:5], "all": comms, "listed": listed_communities(sub, miles, obs, used),
+            "counties_with_year_built": sorted(have_year), "gaps": gaps,
             "sources": [_src("NC OneMap statewide parcels (year built, subdivision)", ONEMAP)]}
+
+
+def _ask_stats(obs_rows: list[dict]) -> dict:
+    """Asking-price summary from listing and builder base-price observations."""
+    asks = [x for x in obs_rows if x.get("kind") in ("listing", "base_price") and _num(x.get("price"))]
+    if not asks:
+        return {}
+    pr = [_num(x["price"]) for x in asks]
+    sq = [v for x in asks for v in (_num(x.get("sqft")), _num(x.get("sqft_max"))) if v]
+    ap = [_num(x["price"]) / _num(x["sqft"]) for x in asks if _num(x.get("sqft"))]
+    return {"asking_median": round(st.median(pr)), "asking_from": round(min(pr)), "asking_to": round(max(pr)),
+            "asking_ppsf": round(st.median(ap)) if ap else None, "asking_n": len(asks),
+            "sqft_range": [round(min(sq)), round(max(sq))] if sq else None,
+            "asking_sources": sorted({x.get("source") for x in asks if x.get("source")}),
+            "asking_asof": max((x.get("asOf") or "") for x in asks),
+            "asking_urls": list(dict.fromkeys(x.get("url") for x in asks if x.get("url")))[:3]}
+
+
+def listed_communities(sub: dict, miles: float, obs: dict, used: set) -> list[dict]:
+    """New-home communities selling now, from researched builder and listing sites (NewHomeSource first).
+    These are asking prices, not closings. Used everywhere, and the only new-home view where county
+    records have no year built."""
+    out = []
+    for o in (obs.get("communities") or []):
+        if o.get("key") in used or ("name:" + (o.get("name") or "").upper()) in used:
+            continue
+        lat, lon = _num(o.get("lat")), _num(o.get("lon"))
+        if lat is None or lon is None:
+            continue
+        mi = round(hav_mi(sub["lat"], sub["lon"], lat, lon), 2)
+        if mi > miles * 1.5:
+            continue
+        a = _ask_stats(o.get("observations") or [])
+        if not a:
+            continue
+        prod = (o.get("product") or "detached").lower()
+        sub_prod = "townhome" if sub["product"] in ("townhome", "btr") else "detached"
+        recent = 1.0 if (a["asking_asof"] or "") >= (TODAY - timedelta(days=60)).isoformat() else 0.7
+        two = len({s for s in a["asking_sources"]}) >= 2
+        plans = sum(1 for x in o.get("observations") or [] if x.get("kind") == "base_price" and x.get("plan"))
+        c = {"key": o.get("key") or f"nhs-{re.sub(r'[^a-z0-9]+', '-', (o.get('name') or '').lower()).strip('-')}",
+             "name": o.get("name"), "builder": o.get("builder"), "product": prod, "address": o.get("address"), "city": o.get("city"),
+             "lat": round(lat, 6), "lon": round(lon, 6), "miles": mi, "plans": plans or None, **a}
+        c["comparability"] = round(100 * (0.55 * math.exp(-mi / 4.0) + 0.30 * (1.0 if prod == sub_prod else 0.6) + 0.15 * recent))
+        c["confidence"] = round(100 * min(1.0, (0.55 if not two else 0.7) + (0.1 if a["asking_n"] >= 3 else 0) + (0.05 if recent == 1.0 else 0)))
+        out.append(c)
+    out.sort(key=lambda c: -c["comparability"])
+    return out
 
 
 # ================================================================ APARTMENTS
@@ -1296,6 +1346,48 @@ def build_research(sub, apt, com, land, fmr, fmr_src, mv, mv_src, bp, bp_src, hp
                              "tables": [{"title": f"{["No", "One", "Two", "Three", "Four", "Five"][min(5, len(com['picks']))]} best new-home communit{'y' if len(com['picks']) == 1 else 'ies'}", "columns": ["Community", "Away", "Type", "Homes built", "Years", "Median sale",
                                          "Per sq ft", "Asking", "Sales, 12 mo", "Per month", "Match /100", "Confidence"], "numeric": [1, 3, 5, 6, 7, 8, 9, 10], "rows": rows}],
                              "points": pts, "sources": srcs, "method": "atlas comps"}
+    # ---- new homes for sale now (builder and listing sites, NewHomeSource first)
+    sale = sorted([c for c in com.get("picks") or [] if c.get("asking_from")] + list(com.get("listed") or []),
+                  key=lambda c: -c["comparability"])[:8]
+    if sale:
+        def _rng(c):
+            a, b = c.get("asking_from"), c.get("asking_to")
+            return _money(a) if a == b else f"{_short(a)}–{_short(b)}"
+        rows = [[c["name"], c.get("builder") or "–", f"{c['miles']} mi", c["product"], _rng(c),
+                 f"{c['sqft_range'][0]:,}–{c['sqft_range'][1]:,}" if c.get("sqft_range") and c["sqft_range"][0] != c["sqft_range"][1]
+                 else (f"{c['sqft_range'][0]:,}" if c.get("sqft_range") else "–"),
+                 _money(c.get("asking_ppsf")), ", ".join(c.get("asking_sources") or []), c.get("asking_asof") or "–"] for c in sale]
+        tbl = {"title": "New homes for sale now", "columns": ["Community", "Builder", "Away", "Type", "Asking", "Sq ft", "Per sq ft", "Source", "Read"],
+               "numeric": [2, 4, 5, 6], "rows": rows}
+        asof = max(c.get("asking_asof") or "" for c in sale)
+        note = (f"Asking prices are builder base prices and active listings as published on {asof}. They come before upgrades, lot premiums "
+                "and incentives, so closings usually land somewhere else. Use them for positioning, not value.")
+        ssrc = []
+        for c in sale:
+            for u in c.get("asking_urls", []):
+                if u and u.startswith("https"):
+                    ssrc.append(_src(", ".join(c.get("asking_sources") or ["Listing"]), u, c.get("asking_asof")))
+        if out.get("home_comps"):
+            out["home_comps"]["tables"].append(tbl)
+            out["home_comps"]["points"].append(note)
+            out["home_comps"]["sources"] += [x for x in ssrc if x["url"] not in {y.get("url") for y in out["home_comps"]["sources"]}]
+        else:
+            best = sale[0]
+            fr = [c["asking_from"] for c in sale]
+            pp = [c["asking_ppsf"] for c in sale if c.get("asking_ppsf")]
+            n = len(sale)
+            word = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"][min(8, n)]
+            out["home_comps"] = {"status": "done",
+                                 "headline": f"{best['name']}{' by ' + best['builder'] if best.get('builder') else ''} is the closest new-home match, from {_short(best['asking_from'])}",
+                                 "summary": f"{word} new-home communit{'y' if n == 1 else 'ies'} selling now near the site, ranked by distance, product and how fresh the prices are. "
+                                            "These are asking prices; this state's open parcel data cannot yet show recorded closings by community.",
+                                 "metrics": [{"label": "Lowest starting price nearby", "value": _money(min(fr))},
+                                             {"label": "Median starting price", "value": _money(round(st.median(fr)))},
+                                             {"label": "Median asking per sq ft", "value": _money(round(st.median(pp))) if pp else "–"},
+                                             {"label": "Communities selling now", "value": f"{n}"}],
+                                 "chart": {"label": "Starting price by community", "unit": "$",
+                                           "items": [{"label": c["name"], "value": c["asking_from"]} for c in sale]},
+                                 "tables": [tbl], "points": [note] + list(com.get("gaps") or []), "sources": ssrc, "method": "atlas comps"}
     # ---- land
     if land.get("picks"):
         rows = []
@@ -1403,6 +1495,9 @@ def todo_file(apt, com, land) -> dict:
                         "units": p.get("units"), "match_before_research": p["comparability"], "owner": p.get("owner")} for p in apt["todo"]],
         "communities": [{"key": c["key"], "name": c["name"], "county": c["county"], "miles": c["miles"], "homes_built": c["homes_built"],
                          "last_year": c["last_year"]} for c in (com.get("picks") or []) if not c.get("asking_median")],
+        "new_homes": "Communities selling now within the radius from NewHomeSource (newhomesource.com/communities/<st>/<metro>/<city>), "
+                     "read with a page reader, never scraped past its bot check. For each: name, builder, product, address, lat/lon, "
+                     "starting price and sq ft range as kind=base_price, source NewHomeSource, the community URL and the date read.",
         "land": "Optional: current land listings within the radius (LoopNet, Crexi, LandWatch) as kind=listing; shown beside sales, never mixed in.",
     }
 
@@ -1437,6 +1532,10 @@ def _pipeline_map(d, rep, apt, com):
             feats.append({"k": "point", "c": [c["lon"], c["lat"]], "s": "dev-home", "l": c["name"],
                           "p": {"Homes so far": c.get("homes_built"), "Since": c.get("first_year"), "Sales a month": c.get("closings_per_month"), "Type": "New-home community"}})
             n += 1
+    for c in com.get("listed") or []:
+        feats.append({"k": "point", "c": [c["lon"], c["lat"]], "s": "dev-home", "l": c["name"],
+                      "p": {"Builder": c.get("builder"), "From": _money(c.get("asking_from")), "Source": ", ".join(c.get("asking_sources") or []), "Type": "New homes for sale"}})
+        n += 1
     if not n:
         return
     m = {k: v for k, v in base.items() if k not in ("features", "legend")}

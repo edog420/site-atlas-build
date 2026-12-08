@@ -69,6 +69,7 @@ RESEARCH = {
     "utilities_providers": ("Site", "Utility providers and capacity", ALL),
     "apartment_comps": ("Market", "Apartment comps: rent, vacancy, class", ["multifamily", "mixed-use"]),
     "home_comps":    ("Market", "New home communities: prices", ["single-family", "mixed-use", "land"]),
+    "market_now":    ("Market", "Housing market now (RPR)", ALL),
     "absorption":    ("Market", "Absorption", ["multifamily", "single-family", "mixed-use"]),
     "pipeline":      ("Market", "New and planned developments", ALL),
     "land_comps":    ("Market", "Land sales", ALL),
@@ -248,6 +249,8 @@ def main(argv=None):
     mm = sub.add_parser("mls", help="read an MLS export (CSV or Excel) into comps for a report")
     mm.add_argument("dir"); mm.add_argument("file"); mm.add_argument("--map", help="JSON column mapping to override the guess")
     mm.add_argument("--miles", type=float, default=5.0)
+    rp = sub.add_parser("rpr", help="turn RPR neighborhood data (read from the signed-in RPR tab) into a research section")
+    rp.add_argument("dir"); rp.add_argument("file", nargs="?", help="rpr.json (default: <dir>/rpr.json)")
     cp = sub.add_parser("comps", help="find and score apartment, new-home and land comps for a report")
     cp.add_argument("dir"); cp.add_argument("--obs", help="observations JSON from web research (see atlas/comps.py)")
     cp.add_argument("--miles", type=float, default=7.0, help="search radius for apartments and communities")
@@ -294,6 +297,9 @@ def main(argv=None):
         sys.exit(subprocess.call(["node", os.path.normpath(js), a.dir]))
     if a.cmd == "check":
         sys.exit(check_main(a.dir))
+    if a.cmd == "rpr":
+        from .rpr import cli as rpr_cli
+        return rpr_cli(a)
     if a.cmd == "mls":
         from .mls import cli as mls_cli
         return mls_cli(a)
