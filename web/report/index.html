@@ -319,6 +319,7 @@ tbody tr{transition:background .2s}
 .mpop dl{margin:10px 0 0;display:grid;gap:5px}.mpop dl div{display:flex;justify-content:space-between;gap:14px}
 .mpop dt{color:var(--ink-2)}.mpop dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
 .mpop.dock{position:relative;max-width:none;margin-top:10px;box-shadow:none;background:var(--fill);backdrop-filter:none}
+.mpop a.mgo{display:inline-block;margin-top:10px;font-weight:500;color:var(--accent,#0071e3)}
 .mpop .x{position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:50%;border:0;background:var(--fill);color:var(--ink-2);font-size:11px;cursor:pointer;display:grid;place-items:center}
 @media print{.zctl,.mpop{display:none!important}}
 body.pdf .zctl,body.pdf .mpop{display:none!important}
@@ -597,7 +598,10 @@ const merc = (lon, lat) => [lon * Math.PI / 180 * MERC, Math.log(Math.tan(Math.P
 let mapSeq = 0;
 const LAYER_LINKS = [[/wetland/i, /^wetland/], [/stream|water bod/i, /^(stream|waterbody)/], [/flood/i, /^flood-/], [/sliding/i, /^slide-/], [/debris/i, /^debris/], [/nlcd|land cover/i, /^nlcd-/]];
 const NO_INFO = /^(ring-|contour|parcel|z-)/;
-const INFO_OK = f => !NO_INFO.test(f.s) && (f.l || Object.keys(f.p || {}).length);
+const INFO_OK = f => !NO_INFO.test(f.s) && !/^site/.test(f.s) && (f.k === "point" || f.l || Object.keys(f.p || {}).length);
+// Where a feature sits: a point's own coordinate, else the middle of its first ring or line
+const featAt = f => f.k === "point" ? f.c : (() => { const r = (f.c && Array.isArray(f.c[0]) ? (Array.isArray(f.c[0][0]) ? f.c[0] : f.c) : null); if (!r || !r.length) return null; let x = 0, y = 0; for (const [a, b] of r) { x += a; y += b; } return [x / r.length, y / r.length]; })();
+const miles = (a, b) => { const R0 = 3958.8, t = Math.PI / 180, dl = (b[1] - a[1]) * t, dn = (b[0] - a[0]) * t; const h = Math.sin(dl / 2) ** 2 + Math.cos(a[1] * t) * Math.cos(b[1] * t) * Math.sin(dn / 2) ** 2; return 2 * R0 * Math.asin(Math.sqrt(h)); };
 function scaleBar(mi) { const nice = [0.02, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50].find(v => v >= mi / 6) || 50;
   return `<i style="width:${(nice / mi * 100).toFixed(2)}%;min-width:30px"></i>${nice < 1 ? fi(nice * 5280) + " ft" : nice + " mi"}`; }
 function mapHTML(id, opts = {}) {
@@ -753,12 +757,15 @@ document.addEventListener("click", e => {
   const m = R.maps?.[st.dataset.mapId], f = m?.features[+hit.dataset.i]; if (!f) return;
   closePop(); hideTip();
   const kind = (m.legend || []).find(x => x.s === f.s)?.l || "";
-  const vals = new Set([f.l || ""]);
+  const vals = new Set([f.l || "", f.l ? "" : (f.p?.n || "")]);
   const props = Object.entries(f.p || {}).filter(([k, v]) => v !== "" && v != null && !vals.has(String(v)) && vals.add(String(v)));
   const title = f.l || f.p?.n || kind || "Map feature";
+  const at = featAt(f), ctr = R.site?.center ? [R.site.center.lon, R.site.center.lat] : null;
+  if (at && ctr && !props.some(([k]) => /^(away|miles|distance|dist)$/i.test(k))) { const d = miles(ctr, at); props.push(["Away", d < 0.1 ? `${Math.round(d * 5280).toLocaleString("en-US")} ft` : `${d < 10 ? d.toFixed(1) : Math.round(d)} mi`]); }
   const rows = props.map(([k, v]) => `<div><dt>${esc(PROP_NAMES[k] || k)}</dt><dd>${esc(typeof v === "number" ? v.toLocaleString("en-US") : String(v))}</dd></div>`).join("");
+  const maps = at ? `<a class="mgo" href="https://maps.apple.com/?ll=${at[1].toFixed(6)},${at[0].toFixed(6)}&q=${encodeURIComponent(title)}" target="_blank" rel="noopener">Open in Maps</a>` : "";
   const pop = document.createElement("div"); pop.className = "mpop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", title);
-  pop.innerHTML = `<button class="x" aria-label="Close"><svg data-sf="xmark" data-sf-size="20" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>${esc(title)}</b>${kind && kind !== title ? `<span class="k"><i style="background:${swatch(f.s)}"></i>${esc(kind)}</span>` : ""}${rows ? `<dl>${rows}</dl>` : ""}`;
+  pop.innerHTML = `<button class="x" aria-label="Close"><svg data-sf="xmark" data-sf-size="20" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>${esc(title)}</b>${kind && kind !== title ? `<span class="k"><i style="background:${swatch(f.s)}"></i>${esc(kind)}</span>` : ""}${rows ? `<dl>${rows}</dl>` : ""}${maps}`;
   if (st.clientWidth < 520) { pop.classList.add("dock"); st.after(pop); track("feature"); return; } // phones: a card under the map
   st.appendChild(pop);
   const r = st.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;

@@ -1116,7 +1116,8 @@ out center tags;""")
     for i in uniq:
         if i.get("lon") and i["miles"] is not None and i["miles"] < 7:
             ms.add("outdoors", "point", [i["lon"], i["lat"]], style="park" if i["kind"] in ("Park", "Nature", "Golf", "Greenway or trail") else "place",
-                   label=i["name"] if i["kind"] in ("Nature", "Attraction", "Museum") and i["miles"] < 6 else None)
+                   label=i["name"] if i["kind"] in ("Nature", "Attraction", "Museum") and i["miles"] < 6 else None,
+                   props={"n": i["name"], "Type": i["kind"]})
     ms.legend("outdoors", "Park, trail or nature", "park"); ms.legend("outdoors", "Attraction", "place")
     ms.add("outdoors", "point", [c["lon"], c["lat"]], style="site-pin", label="Site")
     kinds = Counter(i["kind"] for i in uniq)
