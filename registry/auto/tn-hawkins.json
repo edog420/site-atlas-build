@@ -25,5 +25,23 @@
  "municipal": {
   "url": "https://services1.arcgis.com/zH77CQArAPDz2Bv4/arcgis/rest/services/ArcGISProPublicData/FeatureServer/5",
   "field": "NAME"
+ },
+ "parcels": {
+  "url": "https://services3.arcgis.com/duOXQT76rrwCBokY/arcgis/rest/services/Rogersville_April_2017_Parcels/FeatureServer/0",
+  "source": "Hawkins County parcels (found automatically, services3.arcgis.com)",
+  "pin": [
+   "PARCELID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "city": "CITY",
+   "acres": "CALC_ACRE",
+   "land_value": "LANDMKTVAL",
+   "sale_price": "PRICE",
+   "sale_date": "SALEDATE",
+   "use": "LANDUSE"
+  },
+  "auto": true
  }
 }

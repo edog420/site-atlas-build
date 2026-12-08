@@ -31,5 +31,20 @@
  "municipal": {
   "url": "https://gis.maconnc.org/arcgis/rest/services/BaseMapHillshade/MapServer/2",
   "field": "LABEL"
+ },
+ "parcels": {
+  "url": "https://gis.maconnc.org/arcgis/rest/services/JustParcels/MapServer/0",
+  "source": "Macon County parcels (found automatically, gis.maconnc.org)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "OWNER_NAME",
+   "address": "PROP_ADDR",
+   "city": "CITY",
+   "acres": "ACREAGE",
+   "land_value": "LAND_VALUE"
+  },
+  "auto": true
  }
 }

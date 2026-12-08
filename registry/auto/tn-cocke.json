@@ -19,5 +19,23 @@
    "url": "https://services6.arcgis.com/QEyiCvfuRZ3ukz4g/arcgis/rest/services/Cocke_County_CWPP_Wildfire_Resource_Map_WFL1/FeatureServer/7",
    "auto": true
   }
- ]
+ ],
+ "parcels": {
+  "url": "https://services6.arcgis.com/QEyiCvfuRZ3ukz4g/arcgis/rest/services/Cocke_County_CWPP_Wildfire_Resource_Map_WFL1/FeatureServer/52",
+  "source": "Cocke County parcels (found automatically, services6.arcgis.com)",
+  "pin": [
+   "PARCELID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "city": "CITY",
+   "acres": "CALC_ACRE",
+   "land_value": "LANDMKTVAL",
+   "sale_price": "PRICE",
+   "sale_date": "SALEDATE",
+   "use": "LANDUSE"
+  },
+  "auto": true
+ }
 }

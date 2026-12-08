@@ -43,5 +43,23 @@
  "municipal": {
   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Charleston_Corporate_Limits_21816_Dissolve/FeatureServer/0",
   "field": "NAME"
+ },
+ "parcels": {
+  "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/McMinn_Parcels_Joined_3_7_25/FeatureServer/0",
+  "source": "McMinn County parcels (found automatically, services8.arcgis.com)",
+  "pin": [
+   "PARCELID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "city": "CITY",
+   "acres": "CALC_ACRE",
+   "land_value": "LANDMKTVAL",
+   "sale_price": "PRICE",
+   "sale_date": "SALEDATE",
+   "use": "LANDUSE"
+  },
+  "auto": true
  }
 }

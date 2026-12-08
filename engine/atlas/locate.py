@@ -144,7 +144,8 @@ def _parcel_layers(st: str, county: str) -> list[tuple[dict, str]]:
         out.append((cp, cp.get("source") or f"{county.replace(' County', '').title()} County parcels"))
     sp = load_state(st).get("parcels")
     if sp:
-        out.append((sp, sp.get("source") or ("NC OneMap statewide parcels" if st.upper() == "NC" else "Tennessee Comptroller parcels")))
+        out.insert(len(out) if not (cp or {}).get("auto") else 0,  # a layer found automatically only fills in where the state's has nothing
+                   (sp, sp.get("source") or ("NC OneMap statewide parcels" if st.upper() == "NC" else "Tennessee Comptroller parcels")))
     return out
 
 

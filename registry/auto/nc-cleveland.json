@@ -33,5 +33,18 @@
  "municipal": {
   "url": "https://services2.arcgis.com/ZkOsbg84o8DsPPaP/arcgis/rest/services/Boiling_Springs_5_year_Vehicle_Crash/FeatureServer/4",
   "field": "NAME"
+ },
+ "parcels": {
+  "url": "https://services1.arcgis.com/uCzmkROI93nvI5HX/arcgis/rest/services/Cleveland_FoodMap_WFL1/FeatureServer/28",
+  "source": "Cleveland County parcels (found automatically, services1.arcgis.com)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "OwnerName1",
+   "land_value": "LandValue",
+   "use": "Use_Code"
+  },
+  "auto": true
  }
 }

@@ -21,5 +21,21 @@
  "sewer_lines": [],
  "water_lines": [],
  "manholes": [],
- "hydrants": []
+ "hydrants": [],
+ "parcels": {
+  "url": "https://services9.arcgis.com/vrsPhFAvFWp0RLWw/arcgis/rest/services/BannerElk_BaseData/FeatureServer/1",
+  "source": "Avery County parcels (found automatically, services9.arcgis.com)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "OWNER_NAME",
+   "address": "ADDRESS",
+   "city": "CITY",
+   "acres": "ACREAGE",
+   "sale_price": "SALEPRICE",
+   "sale_date": "DEED_DATE"
+  },
+  "auto": true
+ }
 }

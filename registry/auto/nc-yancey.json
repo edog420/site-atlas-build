@@ -27,5 +27,19 @@
    "url": "https://gis.yanceycountync.org/server/rest/services/OperationalLayers2025/MapServer/4",
    "auto": true
   }
- ]
+ ],
+ "parcels": {
+  "url": "https://gis.yanceycountync.org/server/rest/services/OperationalLayers2025/MapServer/0",
+  "source": "Yancey County parcels (found automatically, gis.yanceycountync.org)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "OWNER_NAME",
+   "city": "CITY",
+   "sale_date": "DEED_DATE",
+   "use": "CLASS"
+  },
+  "auto": true
+ }
 }

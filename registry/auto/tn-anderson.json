@@ -88,5 +88,22 @@
  "municipal": {
   "url": "https://services8.arcgis.com/vL7QLF4BNi1wukPE/arcgis/rest/services/DynBase/FeatureServer/1",
   "field": "NAME"
+ },
+ "parcels": {
+  "url": "https://services8.arcgis.com/vL7QLF4BNi1wukPE/arcgis/rest/services/Cadastral/FeatureServer/37",
+  "source": "Anderson County parcels (found automatically, services8.arcgis.com)",
+  "pin": [
+   "PARCELID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "acres": "CALC_ACRE",
+   "land_value": "LANDVAL",
+   "sale_price": "PRICE",
+   "sale_date": "SALEDATE",
+   "use": "LANDUSE"
+  },
+  "auto": true
  }
 }

@@ -21,5 +21,23 @@
  "sewer_lines": [],
  "water_lines": [],
  "manholes": [],
- "hydrants": []
+ "hydrants": [],
+ "parcels": {
+  "url": "https://services3.arcgis.com/duOXQT76rrwCBokY/arcgis/rest/services/June_2017_Erwin_TN_Parcels/FeatureServer/0",
+  "source": "Unicoi County parcels (found automatically, services3.arcgis.com)",
+  "pin": [
+   "PARCELID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "city": "CITY",
+   "acres": "CALC_ACRE",
+   "land_value": "LANDMKTVAL",
+   "sale_price": "PRICE",
+   "sale_date": "SALEDATE",
+   "use": "LANDUSE"
+  },
+  "auto": true
+ }
 }

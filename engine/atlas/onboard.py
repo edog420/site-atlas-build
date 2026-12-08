@@ -153,6 +153,28 @@ def _classify(lyr: dict) -> tuple[str, dict] | None:
     return None
 
 
+def _parcel_meta(lyr: dict) -> dict | None:
+    """A county tax-parcel layer: polygons with an owner and a parcel number. Returns the field map for locate."""
+    name, geom = lyr.get("name", ""), lyr.get("geometryType", "")
+    fields = [f["name"] for f in lyr.get("fields") or []]
+    if geom != "esriGeometryPolygon" or not re.search(r"parcel|tax ?map|cadast|propert", name, re.I) or re.search(r"lines?$|dimension|annotation|anno|label|hook|lot ?line|sold|sales|histor", name, re.I):
+        return None
+    owner = _pick(fields, r"owner_?name1?", r"own_?name1?", r"ownnam1?", r"owner1?", r"own1", r"(?!.*(mail|addr)).*owner.*")
+    pin = _pick(fields, r"pin", r"parcel_?id", r"parcelid", r"parcel_?no", r"parcel_?num(ber)?", r"tms", r"tmsno", r"map_?no", r"parid", r"apn", r"gpin", r"pid", r"gislink", r"parcel")
+    if not owner or not pin:
+        return None
+    m = {"owner": owner,
+         "address": _pick(fields, r"(phys|site|location|loc|prop|property)_?addr(ess)?1?", r"site_?address", r"situs(_?addr(ess)?)?", r"address", r"full_?addr(ess)?", r"location"),
+         "city": _pick(fields, r"(phys|site|prop|situs)_?city", r"city"),
+         "acres": _pick(fields, r"calc_?acre?s?", r"gis_?acres", r"deed_?acres", r"acres?", r"acreage", r"tot_?acres", r"legal_?acres"),
+         "total_value": _pick(fields, r"tot(al)?_?(appr(aised)?|mkt|market|assessed)?_?val(ue)?", r"app_?value", r"appr_?val(ue)?", r"fair_?mkt_?val(ue)?", r"mkt_?val(ue)?", r"appraised_?val(ue)?", r"total_?value", r"totval"),
+         "land_value": _pick(fields, r"land_?(appr|mkt|market)?_?val(ue)?", r"landval"),
+         "sale_price": _pick(fields, r"sale_?price", r"saleprice", r"sale_?amt", r"sale1_?consd?", r"price"),
+         "sale_date": _pick(fields, r"sale_?date", r"saledate", r"saledt", r"sale1_?date", r"deed_?date"),
+         "use": _pick(fields, r"land_?use", r"use_?code", r"lu_?code", r"class(_?code)?", r"prop_?class")}
+    return {"pin": [pin], "map": {k: v for k, v in m.items() if v}}
+
+
 def _check(kind: str, lyr: dict, env: list, rings: list) -> dict | None:
     """The layer must have features inside the county; zoning and sales must not be stale."""
     url = lyr["_url"]
@@ -171,6 +193,8 @@ def _check(kind: str, lyr: dict, env: list, rings: list) -> dict | None:
     except FetchError:
         return None
     if not n or (total and n / total < 0.5):  # mostly another county's layer that only touches this one
+        return None
+    if kind == "parcels" and n < 2000:  # a subdivision's or a town's lots, not the county's parcels
         return None
     if kind == "sales":  # the engine filters by date on the server; the layer must accept that
         m = lyr["_meta"]
@@ -229,6 +253,9 @@ def discover(st: str, county: str, *, budget: float = 150, log=lambda *_: None) 
         if c:
             lyr["_meta"] = c[1]
             cands.append((c[0], lyr))
+        pm = _parcel_meta(lyr)
+        if pm:
+            cands.append(("parcels", {**lyr, "_meta": pm}))
     with ThreadPoolExecutor(10) as ex:
         futs = {ex.submit(_check, k, lyr, info["env"], info["rings"]): (k, lyr) for k, lyr in cands}
         try:
@@ -274,12 +301,15 @@ def discover(st: str, county: str, *, budget: float = 150, log=lambda *_: None) 
             if lyr["_meta"].get("size_field"):
                 e["size_field"] = lyr["_meta"]["size_field"]
             reg[k].append(e)
+    if found.get("parcels"):  # the county's own tax parcels: owners, values and outlines where the state has none
+        lyr, ok = max(found["parcels"], key=lambda x: (x[1]["count"], x[1]["as_of"] or ""))
+        reg["parcels"] = {"url": lyr["_url"], "source": f"{reg['county']} County parcels (found automatically, {host(lyr['_url'])})", **lyr["_meta"], "auto": True}
     if found.get("municipal"):
         lyr, _ = max(found["municipal"], key=lambda x: x[1]["count"])
         reg["municipal"] = {"url": lyr["_url"], "field": lyr["_meta"]["field"]}
     if reg["zoning_note"] is None:
         del reg["zoning_note"]
-    log(f"Found {len(reg['zoning'])} zoning, {1 if reg.get('sales') else 0} sales and "
+    log(f"Found {1 if reg.get('parcels') else 0} parcel, {len(reg['zoning'])} zoning, {1 if reg.get('sales') else 0} sales and "
         f"{sum(len(reg[k]) for k in ('sewer_lines', 'water_lines', 'manholes', 'hydrants'))} utility layers in {time.time() - t0:.0f}s.")
     return reg
 

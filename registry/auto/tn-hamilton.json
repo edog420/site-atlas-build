@@ -22,6 +22,24 @@
  "water_lines": [],
  "manholes": [],
  "hydrants": [],
+ "parcels": {
+  "url": "https://services9.arcgis.com/b7VbpZSIoQ7S1Sl6/arcgis/rest/services/existing_zoning/FeatureServer/0",
+  "source": "Hamilton County parcels (found automatically, services9.arcgis.com)",
+  "pin": [
+   "GISLINK"
+  ],
+  "map": {
+   "owner": "OWNERNAME1",
+   "address": "ADDRESS",
+   "acres": "CALCACRES",
+   "total_value": "APPVALUE",
+   "land_value": "LANDVALUE",
+   "sale_price": "SALE1CONSD",
+   "sale_date": "SALE1DATE",
+   "use": "LUCODE"
+  },
+  "auto": true
+ },
  "municipal": {
   "url": "https://services9.arcgis.com/p32OFU0tOg1QpCBl/arcgis/rest/services/City_of_Chattanooga_Public_Assets_11_WFL1/FeatureServer/1",
   "field": "name"
