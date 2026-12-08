@@ -598,8 +598,31 @@ const MERC = 6378137;
 const merc = (lon, lat) => [lon * Math.PI / 180 * MERC, Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * MERC];
 let mapSeq = 0;
 const LAYER_LINKS = [[/wetland/i, /^wetland/], [/stream|water bod/i, /^(stream|waterbody)/], [/flood/i, /^flood-/], [/sliding/i, /^slide-/], [/debris/i, /^debris/], [/nlcd|land cover/i, /^nlcd-/]];
-const NO_INFO = /^(ring-|contour|parcel|z-)/;
-const INFO_OK = f => !NO_INFO.test(f.s) && !/^site/.test(f.s);  // every marker and shape opens a card
+const NO_INFO = /^(ring-thin)$/;
+const INFO_OK = f => !NO_INFO.test(f.s);  // every marker and shape opens a card: the site, zoning, rings and contours too
+/* Facts that belong to a shape but live elsewhere in the report: the site and its parcels, the trade-area rings, contour lines. */
+function shapeFacts(f) {
+  const D = k => R.sections?.[k]?.data, out = [];
+  const add = (k, v) => { if (v !== "" && v != null && v !== "–") out.push([k, v]); };
+  if (f.s === "site-pin" || /^parcel/.test(f.s)) {
+    const o = D("overview") || {}, ps = o.parcels || [], p = ps[0] || {}, z = D("zoning")?.district, fl = D("flood"), t = D("topography"), j = D("jurisdiction");
+    add("acres", o.acres); if (ps.length > 1) add("Parcels", ps.length);
+    const tc = x => String(x).replace(/\w\S*/g, w => /^(LLC|LP|LLP|INC|II|III|IV)$/i.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1).toLowerCase());
+    if (p.owner) { const os = String(p.owner).split(/\s*;\s*/).filter(Boolean); add("owner", tc(os[0]) + (os.length > 1 ? ` and ${os.length - 1} more` : "")); }
+    if (z?.code) add("Zoning", z.code + (z.jurisdiction ? " · " + z.jurisdiction : ""));
+    if (j?.municipality) add("Jurisdiction", tc(j.municipality));
+    if (o.total_value) add("Assessed value", money(o.total_value)); if (o.value_per_acre) add("Value per acre", money(o.value_per_acre));
+    if (p.sale_date) add("Last sale", p.sale_date.slice(0, 10) + (p.sale_price ? " · " + money(p.sale_price) : ""));
+    if (fl && fl.in_sfha != null) add("Flood", fl.in_sfha ? `${fl.sfha_pct}% in 100-year zone` : "Outside 100-year zone");
+    if (t?.min_ft != null) add("Elevation", `${t.min_ft}–${t.max_ft} ft`); add("Parcel ID", p.pin);
+  } else if (/^ring-\d/.test(f.s)) {
+    const r = D("demographics")?.rings?.[f.s.slice(5)];
+    if (r) { add("Population", r.population); add("Households", r.households); if (r.median_income) add("Median income", money(r.median_income)); add("Median age", r.median_age); }
+  } else if (/^contour/.test(f.s)) {
+    const z = f.p?.z ?? parseFloat(String(f.l || "").replace(/,/g, "")); if (!isNaN(z)) add("Elevation", Math.round(z).toLocaleString("en-US") + " ft");
+  }
+  return out;
+}
 // Where a feature sits: a point's own coordinate, else the middle of its first ring or line
 const featAt = f => f.k === "point" ? f.c : (() => { const r = (f.c && Array.isArray(f.c[0]) ? (Array.isArray(f.c[0][0]) ? f.c[0] : f.c) : null); if (!r || !r.length) return null; let x = 0, y = 0; for (const [a, b] of r) { x += a; y += b; } return [x / r.length, y / r.length]; })();
 const miles = (a, b) => { const R0 = 3958.8, t = Math.PI / 180, dl = (b[1] - a[1]) * t, dn = (b[0] - a[0]) * t; const h = Math.sin(dl / 2) ** 2 + Math.cos(a[1] * t) * Math.cos(b[1] * t) * Math.sin(dn / 2) ** 2; return 2 * R0 * Math.asin(Math.sqrt(h)); };
@@ -748,7 +771,7 @@ addEventListener("pointermove", e => { if (!drag || !touches.has(e.pointerId)) r
 });
 const endDrag = e => { touches.delete(e.pointerId); if (!touches.size && drag) { drag.st.classList.remove("panning"); setTimeout(() => drag = touches.size ? drag : null); } };
 addEventListener("pointerup", endDrag); addEventListener("pointercancel", endDrag);
-const PROP_NAMES = {n: "Name", c: "Category", distance: "Distance", owner: "Owner", rule: "Rule", scientific: "Scientific name", listed: "Listed", route: "Road", where: "Count location", kind: "Type", type: "Type", miles: "From the site", crow_mi: "From the site", drive_mi: "Drive", drive_min: "Drive time",
+const PROP_NAMES = {n: "Name", j: "Jurisdiction", c: "Category", distance: "Distance", owner: "Owner", rule: "Rule", scientific: "Scientific name", listed: "Listed", route: "Road", where: "Count location", kind: "Type", type: "Type", miles: "From the site", crow_mi: "From the site", drive_mi: "Drive", drive_min: "Drive time",
   beds: "Beds", trauma: "Trauma center", emergency: "Emergency room", level: "Level", city: "City", address: "Address", price: "Price", per_acre: "Per acre", acres: "Acres", date: "Date",
   sqft: "Sq ft", year_built: "Built", units: "Units", year: "Year", grade: "Grade", score: "Score", rent: "Rent", builder: "Builder", status: "Status", code: "Code", mgd: "Capacity (MGD)", used_pct: "Used"};
 /* Every record in the report that has a location, keyed by its coordinates, so a click on any marker can show the
@@ -781,19 +804,19 @@ document.addEventListener("click", e => {
   const kind = (m.legend || []).find(x => x.s === f.s)?.l || "";
   const rec = recordAt(f) || {};
   const name = rec.name || rec.title || f.p?.n || f.p?.name || "";
-  const title = (f.s === "site-pin" ? (R.site?.label || f.l) : (name || f.l)) || kind || "Map feature";
+  const title = (f.s === "site-pin" || /^parcel/.test(f.s) ? (R.site?.label || f.l) : /^ring-\d/.test(f.s) ? `${f.s.slice(5)}-mile ring` : /^contour/.test(f.s) ? "Contour line" : (name || f.l)) || kind || "Map feature";
   const vals = new Set([title, f.l && f.l !== title ? "" : f.l || ""]);
-  const flat = Object.entries(rec).filter(([k, v]) => !SKIP_REC.test(k) && k !== "name" && k !== "title" && (typeof v !== "object" || v === null));
+  const flat = Object.entries(rec).filter(([k, v]) => !SKIP_REC.test(k) && !(k === "address" && /^0?\s*no address/i.test(String(v))) && k !== "name" && k !== "title" && (typeof v !== "object" || v === null));
   if (rec.dpi?.grade) flat.push(["grade", rec.dpi.grade]);
   const seenK = new Set();
-  const props = [...(f.l && f.l !== title ? [["", f.l]] : []), ...Object.entries(f.p || {}).filter(([k]) => k !== "n" && k !== "name"), ...flat]
+  const props = [...(f.l && f.l !== title && !/^(ring-|contour)/.test(f.s) ? [["", f.l]] : []), ...Object.entries(f.p || {}).filter(([k, v]) => k !== "n" && k !== "name" && k !== "z" && !(k === "address" && /^0?\s*no address/i.test(String(v)))), ...shapeFacts(f), ...flat]
     .filter(([k, v]) => v !== "" && v != null && !(k === "miles" && rec.crow_mi != null) && !seenK.has(PROP_NAMES[k] || k) && !vals.has(String(v)) && seenK.add(PROP_NAMES[k] || k) && vals.add(String(v)))
     .slice(0, 9);
   const at = featAt(f), ctr = R.site?.center ? [R.site.center.lon, R.site.center.lat] : m.features.find(x => x.s === "site-pin")?.c;
-  if (at && ctr && !props.some(([k]) => /miles|crow_mi/.test(k))) props.push(["miles", miles(ctr, at)]);
+  if (at && ctr && !/^(site|parcel|ring-|contour)/.test(f.s) && !props.some(([k]) => /miles|crow_mi/.test(k))) props.push(["miles", miles(ctr, at)]);
   const rows = props.map(([k, v]) => k ? `<div${fmtProp(k, v).length > 36 ? ' class="long"' : ""}><dt>${esc(PROP_NAMES[k] || k.replace(/_/g, " ").replace(/^./, c => c.toUpperCase()))}</dt><dd>${esc(fmtProp(k, v))}</dd></div>` : `<div><dd style="text-align:left">${esc(String(v))}</dd></div>`).join("");
   const web = [rec.url, rec.website].find(u => typeof u === "string" && /^https:\/\//.test(u));
-  const links = at ? `<p class="lk"><a href="https://maps.apple.com/?ll=${at[1].toFixed(6)},${at[0].toFixed(6)}&amp;q=${encodeURIComponent(title)}" target="_blank" rel="noopener">Open in Maps</a>${web ? ` · <a href="${esc(web)}" target="_blank" rel="noopener">${/wikipedia/.test(web) ? "Wikipedia" : "Website"}</a>` : ""}</p>` : "";
+  const links = at && (f.k === "point" || /^parcel/.test(f.s)) ? `<p class="lk"><a href="https://maps.apple.com/?ll=${at[1].toFixed(6)},${at[0].toFixed(6)}&amp;q=${encodeURIComponent(title)}" target="_blank" rel="noopener">Open in Maps</a>${web ? ` · <a href="${esc(web)}" target="_blank" rel="noopener">${/wikipedia/.test(web) ? "Wikipedia" : "Website"}</a>` : ""}</p>` : "";
   const pop = document.createElement("div"); pop.className = "mpop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", title);
   pop.innerHTML = `<button class="x" aria-label="Close"><svg data-sf="xmark" data-sf-size="20" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>${esc(title)}</b>${kind && kind !== title ? `<span class="k"><i style="background:${swatch(f.s)}"></i>${esc(kind)}</span>` : ""}${rows ? `<dl>${rows}</dl>` : ""}${links}`;
   if (st.clientWidth < 520) { pop.classList.add("dock"); st.after(pop); track("feature"); return; } // phones: a card under the map

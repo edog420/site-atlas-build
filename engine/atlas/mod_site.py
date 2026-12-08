@@ -151,7 +151,8 @@ def topography(ctx):
                 z = f["attributes"].get(cr.get("field", "")) if cr.get("field") else None
                 major = z is not None and float(z) % (cr.get("interval_ft", 5) * 5) == 0  # every fifth line is an index contour
                 for p in arc_paths(f.get("geometry")):
-                    ms.add("topo", "line", [simplify(p, 0.000008)], style="contour-major" if major else "contour", label=f"{int(z)}′" if major and z is not None else None)
+                    ms.add("topo", "line", [simplify(p, 0.000008)], style="contour-major" if major else "contour", label=f"{int(z)}′" if major and z is not None else None,
+                           props={"z": float(z)} if z is not None else None)
             drew = bool(feats)
             contours_src = f"{ctx['site']['county']} County lidar contours ({cr.get('interval_ft', 5)} ft)"
         except Exception:
@@ -284,7 +285,8 @@ def flood(ctx):
                 if a["FLD_ZONE"] == "X" and "0.2" not in (a.get("ZONE_SUBTY") or ""):
                     continue
                 st = "flood-way" if "FLOODWAY" in (a.get("ZONE_SUBTY") or "").upper() else "flood-500" if a["FLD_ZONE"] == "X" else "flood-100"
-                ms.add("flood", "polygon", [simplify(r, 0.00001) for r in arc_paths(f.get("geometry"))], style=st)
+                ms.add("flood", "polygon", [simplify(r, 0.00001) for r in arc_paths(f.get("geometry"))], style=st,
+                       props={"n": "Floodway" if st == "flood-way" else "500-year flood zone" if st == "flood-500" else f"Zone {a['FLD_ZONE']} (100-year)"})
         except Exception:
             pass
     ms.legend("flood", "100-year (Zone A, AE)", "flood-100"); ms.legend("flood", "Floodway", "flood-way"); ms.legend("flood", "500-year", "flood-500")
