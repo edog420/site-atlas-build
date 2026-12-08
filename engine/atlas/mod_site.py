@@ -862,6 +862,13 @@ CWS_AREAS = "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/W
 
 # ---------------------------------------------------------------- incentive zones
 
+INCENTIVE_MEANS = {
+    "oz": "Capital gains invested here through an Opportunity Fund can be deferred, and gains on the new investment can be tax-free after 10 years.",
+    "qct": "Low-income housing tax credit projects here can claim up to 30% more eligible basis.",
+    "dda": "High-cost area: low-income housing tax credit projects here can claim up to 30% more eligible basis.",
+}
+
+
 def incentives(ctx):
     c, ms = ctx["site"]["center"], ctx["maps"]
     layers = [
@@ -884,9 +891,18 @@ def incentives(ctx):
             f = arc_query(url, point=(c["lon"], c["lat"]), fields="*")
             out[key] = {"inside": bool(f), "label": name, "attrs": {k: v for k, v in (f[0]["attributes"] if f else {}).items()
                                                                      if k.upper() in ("GEOID", "TRACT", "NAME", "DDA_NAME", "ZCTA5", "STATE", "COUNTY", "CBSA")}}
-            ff = arc_query(url, env=[*e0, *e1], fields="OBJECTID", geometry=True, count=400, timeout=90)
+            ff = arc_query(url, env=[*e0, *e1], fields="*", geometry=True, count=400, timeout=90)
             for g in ff:
-                ms.add("incentives", "polygon", [simplify(r, 0.0001) for r in arc_paths(g.get("geometry"))], style=style, props={"n": name})
+                ga = g.get("attributes") or {}
+                pick = lambda *ks: next((ga[k] for k in ga if k.upper() in ks and ga[k] not in (None, "", " ")), None)
+                pr = {"n": name, "What it means": INCENTIVE_MEANS[key]}
+                tract = pick("GEOID", "GEOID10", "GEOID20", "TRACT", "TRACTCE")
+                if tract:
+                    pr["Census tract"] = str(tract)
+                area = pick("DDA_NAME", "NAME", "CBSA_NAME", "ZCTA5")
+                if area and str(area) != str(tract):
+                    pr["Area"] = str(area)
+                ms.add("incentives", "polygon", [simplify(r, 0.0001) for r in arc_paths(g.get("geometry"))], style=style, props=pr)
             ms.legend("incentives", name, style)
             src.append(S(name if "HUD" in name else f"HUD {name}", url))
         except Exception as e:
@@ -1007,9 +1023,11 @@ def _sales_summary(ctx, rows, url):
     ms = ctx["maps"]
     ms.new("sales", "Recorded sales", frame(c["lon"], c["lat"], 5.5), "light")
     for r in homes[:120]:
-        ms.add("sales", "point", [r["lon"], r["lat"]], style="sale-home", label=" · ".join(x for x in (r["date"][:7], f'${r["price"]:,.0f}', f'{r["sqft"]:,.0f} sq ft') if x))
+        ms.add("sales", "point", [r["lon"], r["lat"]], style="sale-home", label=" · ".join(x for x in (r["date"][:7], f'${r["price"]:,.0f}', f'{r["sqft"]:,.0f} sq ft') if x),
+               props={k: r[k] for k in ("address", "date", "price", "sqft", "year_built", "miles") if r.get(k) not in (None, "")})
     for r in land[:60]:
-        ms.add("sales", "point", [r["lon"], r["lat"]], style="sale-land", label=" · ".join(x for x in (r["date"][:7], f'{r["acres"]} ac', f'${r["per_acre"]:,.0f}/ac') if x))
+        ms.add("sales", "point", [r["lon"], r["lat"]], style="sale-land", label=" · ".join(x for x in (r["date"][:7], f'{r["acres"]} ac', f'${r["per_acre"]:,.0f}/ac') if x),
+               props={k: r[k] for k in ("address", "date", "price", "acres", "per_acre", "miles") if r.get(k) not in (None, "")})
     ms.raster("sales", "Labels", BASES["light_ref"])
     add_parcel(ms, "sales", ctx)
     ms.add("sales", "point", [c["lon"], c["lat"]], style="site-pin", label="Site")
@@ -1115,8 +1133,8 @@ def watershed(ctx):
     ms.new("watershed", "Water supply watershed", bb, "light")
     for a in areas:
         ms.add("watershed", "polygon", [simplify(r, 0.0001) for r in a["_rings"]], style="wsws-c" if a["area"] == "Critical area" else "wsws-p",
-               props={k: v for k, v in {"n": f'{a["stream"]} water supply watershed' if a.get("stream") else "Water supply watershed", "c": f'{a["class"]}, {a["area"].lower()}',
-                                        "rule": a.get("rule")}.items() if v})
+               props={k: v for k, v in {"n": f"{a.get('stream') or 'Water supply'} watershed".strip(), "Class": a.get("class"), "Area": a.get("area"),
+                                         "Rule": a.get("rule")}.items() if v})
     ms.raster("watershed", "Labels", BASES["light_ref"])
     add_parcel(ms, "watershed", ctx)
     ms.add("watershed", "point", [pt[0], pt[1]], style="site-pin", label="Site")

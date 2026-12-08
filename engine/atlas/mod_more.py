@@ -326,7 +326,7 @@ def historic(ctx):
     ms.new("historic", "Historic places", bb, "light")
     for sh in shapes.values():
         ms.add("historic", "polygon", [simplify(r, 0.00003) for r in sh["_r"]], style="historic", label=None,
-               props={"n": sh["name"], "c": "National Register historic district or property", **({"distance": "On the site"} if sh["inside"] else {})})
+               props={k: v for k, v in {"n": sh.get("name"), "National Register": sh.get("ref"), "On the site": "Yes" if sh.get("inside") else None}.items() if v})
     ms.raster("historic", "Labels", BASES["light_ref"])
     for p in allp:
         if "lon" in p:

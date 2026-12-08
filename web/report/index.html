@@ -317,9 +317,10 @@ tbody tr{transition:background .2s}
 .mpop b{display:block;font:600 14px var(--display);letter-spacing:-.01em;padding-right:22px}
 .mpop .k{display:flex;align-items:center;gap:6px;color:var(--ink-2);margin-top:3px}.mpop .k i{width:8px;height:8px;border-radius:2px}
 .mpop dl{margin:10px 0 0;display:grid;gap:5px}.mpop dl div{display:flex;justify-content:space-between;gap:14px}
+.mpop .lk{margin:10px 0 0;font-size:12.5px}.mpop .lk a{color:var(--blue);text-decoration:none;font-weight:500}
 .mpop dt{color:var(--ink-2)}.mpop dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
 .mpop.dock{position:relative;max-width:none;margin-top:10px;box-shadow:none;background:var(--fill);backdrop-filter:none}
-.mpop a.mgo{display:inline-block;margin-top:10px;font-weight:500;color:var(--accent,#0071e3)}
+.mpop dl div.long{display:block}.mpop dl div.long dd{text-align:left;font-weight:400;margin-top:2px}
 .mpop .x{position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:50%;border:0;background:var(--fill);color:var(--ink-2);font-size:11px;cursor:pointer;display:grid;place-items:center}
 @media print{.zctl,.mpop{display:none!important}}
 body.pdf .zctl,body.pdf .mpop{display:none!important}
@@ -598,7 +599,7 @@ const merc = (lon, lat) => [lon * Math.PI / 180 * MERC, Math.log(Math.tan(Math.P
 let mapSeq = 0;
 const LAYER_LINKS = [[/wetland/i, /^wetland/], [/stream|water bod/i, /^(stream|waterbody)/], [/flood/i, /^flood-/], [/sliding/i, /^slide-/], [/debris/i, /^debris/], [/nlcd|land cover/i, /^nlcd-/]];
 const NO_INFO = /^(ring-|contour|parcel|z-)/;
-const INFO_OK = f => !NO_INFO.test(f.s) && !/^site/.test(f.s) && (f.k === "point" || f.l || Object.keys(f.p || {}).length);
+const INFO_OK = f => !NO_INFO.test(f.s) && !/^site/.test(f.s);  // every marker and shape opens a card
 // Where a feature sits: a point's own coordinate, else the middle of its first ring or line
 const featAt = f => f.k === "point" ? f.c : (() => { const r = (f.c && Array.isArray(f.c[0]) ? (Array.isArray(f.c[0][0]) ? f.c[0] : f.c) : null); if (!r || !r.length) return null; let x = 0, y = 0; for (const [a, b] of r) { x += a; y += b; } return [x / r.length, y / r.length]; })();
 const miles = (a, b) => { const R0 = 3958.8, t = Math.PI / 180, dl = (b[1] - a[1]) * t, dn = (b[0] - a[0]) * t; const h = Math.sin(dl / 2) ** 2 + Math.cos(a[1] * t) * Math.cos(b[1] * t) * Math.sin(dn / 2) ** 2; return 2 * R0 * Math.asin(Math.sqrt(h)); };
@@ -747,7 +748,28 @@ addEventListener("pointermove", e => { if (!drag || !touches.has(e.pointerId)) r
 });
 const endDrag = e => { touches.delete(e.pointerId); if (!touches.size && drag) { drag.st.classList.remove("panning"); setTimeout(() => drag = touches.size ? drag : null); } };
 addEventListener("pointerup", endDrag); addEventListener("pointercancel", endDrag);
-const PROP_NAMES = {n: "Name", c: "Type", route: "Road", where: "Count location", distance: "Distance", owner: "Owner", trauma: "Trauma level", beds: "Beds", city: "City", rule: "Rule", scientific: "Scientific name", type: "Type", listed: "Listed"};
+const PROP_NAMES = {n: "Name", c: "Category", distance: "Distance", owner: "Owner", rule: "Rule", scientific: "Scientific name", listed: "Listed", route: "Road", where: "Count location", kind: "Type", type: "Type", miles: "From the site", crow_mi: "From the site", drive_mi: "Drive", drive_min: "Drive time",
+  beds: "Beds", trauma: "Trauma center", emergency: "Emergency room", level: "Level", city: "City", address: "Address", price: "Price", per_acre: "Per acre", acres: "Acres", date: "Date",
+  sqft: "Sq ft", year_built: "Built", units: "Units", year: "Year", grade: "Grade", score: "Score", rent: "Rent", builder: "Builder", status: "Status", code: "Code", mgd: "Capacity (MGD)", used_pct: "Used"};
+/* Every record in the report that has a location, keyed by its coordinates, so a click on any marker can show the
+   full facts behind it (a park's name and type, a school's grade, a sale's price), even when the map carries none. */
+let REC = null;
+function recordAt(f) {
+  if (!REC) { REC = new Map(); const walk = (o, d) => { if (!o || typeof o !== "object" || d > 5) return;
+      if (Array.isArray(o)) { o.forEach(x => walk(x, d + 1)); return; }
+      if (typeof o.lat === "number" && typeof o.lon === "number") { const k = o.lon.toFixed(4) + "," + o.lat.toFixed(4); if (!REC.has(k)) REC.set(k, o); }
+      for (const v of Object.values(o)) if (v && typeof v === "object") walk(v, d + 1); };
+    for (const sec of Object.values(R.sections || {})) walk(sec?.data, 0); }
+  if (f.k !== "point" || !Array.isArray(f.c)) return null;
+  return REC.get((+f.c[0]).toFixed(4) + "," + (+f.c[1]).toFixed(4)) || null;
+}
+const SKIP_REC = /^(lon|lat|id|year|geoid|fips|key|url|website|src|source|osm|raw|dpi|geom|c|s|k)$/i;
+function fmtProp(k, v) {
+  if (typeof v === "boolean") return v ? "Yes" : "No";
+  if (typeof v === "number") { if (/miles|_mi$/.test(k)) return v < 0.1 ? Math.round(v * 5280).toLocaleString("en-US") + " ft" : (v < 10 ? v.toFixed(1) : Math.round(v)) + " mi"; if (k === "drive_min") return Math.round(v) + " min"; if (/price|per_acre|rent/.test(k)) return "$" + Math.round(v).toLocaleString("en-US");
+    if (k === "used_pct") return Math.round(v) + "%"; if (/year/.test(k)) return String(v); return v.toLocaleString("en-US"); }
+  return String(v);
+}
 function closePop(st) { (st?.parentNode || document).querySelectorAll(".mpop").forEach(p => p.remove()); }
 document.addEventListener("click", e => {
   if (e.target.closest(".mpop .x")) { closePop(); return; }
@@ -757,15 +779,23 @@ document.addEventListener("click", e => {
   const m = R.maps?.[st.dataset.mapId], f = m?.features[+hit.dataset.i]; if (!f) return;
   closePop(); hideTip();
   const kind = (m.legend || []).find(x => x.s === f.s)?.l || "";
-  const vals = new Set([f.l || "", f.l ? "" : (f.p?.n || "")]);
-  const props = Object.entries(f.p || {}).filter(([k, v]) => v !== "" && v != null && !vals.has(String(v)) && vals.add(String(v)));
-  const title = f.l || f.p?.n || kind || "Map feature";
-  const at = featAt(f), ctr = R.site?.center ? [R.site.center.lon, R.site.center.lat] : null;
-  if (at && ctr && !props.some(([k]) => /^(away|miles|distance|dist)$/i.test(k))) { const d = miles(ctr, at); props.push(["Away", d < 0.1 ? `${Math.round(d * 5280).toLocaleString("en-US")} ft` : `${d < 10 ? d.toFixed(1) : Math.round(d)} mi`]); }
-  const rows = props.map(([k, v]) => `<div><dt>${esc(PROP_NAMES[k] || k)}</dt><dd>${esc(typeof v === "number" ? v.toLocaleString("en-US") : String(v))}</dd></div>`).join("");
-  const maps = at ? `<a class="mgo" href="https://maps.apple.com/?ll=${at[1].toFixed(6)},${at[0].toFixed(6)}&q=${encodeURIComponent(title)}" target="_blank" rel="noopener">Open in Maps</a>` : "";
+  const rec = recordAt(f) || {};
+  const name = rec.name || rec.title || f.p?.n || f.p?.name || "";
+  const title = (f.s === "site-pin" ? (R.site?.label || f.l) : (name || f.l)) || kind || "Map feature";
+  const vals = new Set([title, f.l && f.l !== title ? "" : f.l || ""]);
+  const flat = Object.entries(rec).filter(([k, v]) => !SKIP_REC.test(k) && k !== "name" && k !== "title" && (typeof v !== "object" || v === null));
+  if (rec.dpi?.grade) flat.push(["grade", rec.dpi.grade]);
+  const seenK = new Set();
+  const props = [...(f.l && f.l !== title ? [["", f.l]] : []), ...Object.entries(f.p || {}).filter(([k]) => k !== "n" && k !== "name"), ...flat]
+    .filter(([k, v]) => v !== "" && v != null && !(k === "miles" && rec.crow_mi != null) && !seenK.has(PROP_NAMES[k] || k) && !vals.has(String(v)) && seenK.add(PROP_NAMES[k] || k) && vals.add(String(v)))
+    .slice(0, 9);
+  const at = featAt(f), ctr = R.site?.center ? [R.site.center.lon, R.site.center.lat] : m.features.find(x => x.s === "site-pin")?.c;
+  if (at && ctr && !props.some(([k]) => /miles|crow_mi/.test(k))) props.push(["miles", miles(ctr, at)]);
+  const rows = props.map(([k, v]) => k ? `<div${fmtProp(k, v).length > 36 ? ' class="long"' : ""}><dt>${esc(PROP_NAMES[k] || k.replace(/_/g, " ").replace(/^./, c => c.toUpperCase()))}</dt><dd>${esc(fmtProp(k, v))}</dd></div>` : `<div><dd style="text-align:left">${esc(String(v))}</dd></div>`).join("");
+  const web = [rec.url, rec.website].find(u => typeof u === "string" && /^https:\/\//.test(u));
+  const links = at ? `<p class="lk"><a href="https://maps.apple.com/?ll=${at[1].toFixed(6)},${at[0].toFixed(6)}&amp;q=${encodeURIComponent(title)}" target="_blank" rel="noopener">Open in Maps</a>${web ? ` · <a href="${esc(web)}" target="_blank" rel="noopener">${/wikipedia/.test(web) ? "Wikipedia" : "Website"}</a>` : ""}</p>` : "";
   const pop = document.createElement("div"); pop.className = "mpop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", title);
-  pop.innerHTML = `<button class="x" aria-label="Close"><svg data-sf="xmark" data-sf-size="20" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>${esc(title)}</b>${kind && kind !== title ? `<span class="k"><i style="background:${swatch(f.s)}"></i>${esc(kind)}</span>` : ""}${rows ? `<dl>${rows}</dl>` : ""}${maps}`;
+  pop.innerHTML = `<button class="x" aria-label="Close"><svg data-sf="xmark" data-sf-size="20" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>${esc(title)}</b>${kind && kind !== title ? `<span class="k"><i style="background:${swatch(f.s)}"></i>${esc(kind)}</span>` : ""}${rows ? `<dl>${rows}</dl>` : ""}${links}`;
   if (st.clientWidth < 520) { pop.classList.add("dock"); st.after(pop); track("feature"); return; } // phones: a card under the map
   st.appendChild(pop);
   const r = st.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;

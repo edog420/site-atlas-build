@@ -726,7 +726,8 @@ def traffic(ctx):
             ms.add("traffic", "point", [r["lon"], r["lat"]], style="aadt", label=f"{r['aadt']:,}",
                    props={"route": r["route"], "where": title_case(r.get("where")), "Count year": str(r.get("year") or "")})
         if front and front.get("lon") is not None and front.get("aadt"):
-            ms.add("traffic", "line", front.pop("paths"), style="aadt-seg")
+            ms.add("traffic", "line", front.pop("paths"), style="aadt-seg",
+                   props={k: v for k, v in {"n": front.get("route"), "Cars a day": f"{int(front['aadt']):,}", "Count year": str(front.get("year") or "")}.items() if v})
             ms.add("traffic", "point", [front["lon"], front["lat"]], style="aadt-front", label=f"{int(front['aadt']):,}",
                    props={"route": front["route"], "where": "Road in front of the site", "Count year": str(front.get("year") or "")})
             ms.legend("traffic", f"In front of the site ({front.get('year')})", "aadt-front")
@@ -964,7 +965,7 @@ def access(ctx):
         ms.add("access", "point", [x["lon"], x["lat"]], style="city", label=x["name"])
     for h in hosp[:4]:
         ms.add("access", "point", [h["lon"], h["lat"]], style="hospital",
-               props={k: v for k, v in {"n": h.get("name"), "c": h.get("type"), "trauma": h.get("trauma"), "beds": h.get("beds")}.items() if v})
+               props={k: h[k] for k in ("name", "type", "beds", "trauma", "emergency", "drive_mi", "drive_min") if h.get(k) not in (None, "")})
     for i in ix:
         ms.add("access", "point", [i["lon"], i["lat"]], style="interchange", label=i["label"])
     ms.add("access", "point", [c["lon"], c["lat"]], style="site-pin", label="Site")
@@ -1018,7 +1019,8 @@ def schools(ctx):
     # Label only the closest few: in a town, every school within 4 miles piles labels on top of each other.
     for i, s in enumerate(out[:30]):
         ms.add("schools", "point", [s["lon"], s["lat"]], style="school-pub" if s["type"] == "Public" else "school-pvt", label=s["name"] if i < 6 and s["miles"] < 4 else None,
-               props={k: v for k, v in {"n": s.get("name"), "c": s.get("type"), "city": s.get("city")}.items() if v})
+               props={k: v for k, v in (("n", s["name"]), ("type", s.get("type")), ("level", s.get("level")), ("grade", (s.get("dpi") or {}).get("grade")),
+                                        ("miles", s.get("miles")), ("drive_min", s.get("drive_min"))) if v not in (None, "")})
     ms.legend("schools", "Public school", "school-pub"); ms.legend("schools", "Private school", "school-pvt")
     ms.add("schools", "point", [c["lon"], c["lat"]], style="site-pin", label="Site")
     data = {"schools": out[:25], "needs_ratings": not grades}
@@ -1119,7 +1121,7 @@ out center tags;""")
         if i.get("lon") and i["miles"] is not None and i["miles"] < 7:
             ms.add("outdoors", "point", [i["lon"], i["lat"]], style="park" if i["kind"] in ("Park", "Nature", "Golf", "Greenway or trail") else "place",
                    label=i["name"] if i["kind"] in ("Nature", "Attraction", "Museum") and i["miles"] < 6 else None,
-                   props={"n": i["name"], "Type": i["kind"]})
+                   props={"n": i["name"], "kind": i["kind"], "miles": i["miles"]})
     ms.legend("outdoors", "Park, trail or nature", "park"); ms.legend("outdoors", "Attraction", "place")
     ms.add("outdoors", "point", [c["lon"], c["lat"]], style="site-pin", label="Site")
     kinds = Counter(i["kind"] for i in uniq)
