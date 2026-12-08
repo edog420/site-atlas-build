@@ -14,13 +14,12 @@ Output goes into the report's research as home_comps, absorption and mls_market,
 from __future__ import annotations
 
 import json
-import math
 import os
 import statistics as st
 import sys
 from datetime import date, timedelta
 
-from .core import get_json, hav_mi, qs, save_json
+from .core import get_json, hav_mi, qs
 from .tables import guess, num, read_table, to_date
 
 FIELDS = {
@@ -97,7 +96,7 @@ def reso_fetch(center: dict, miles: float, months: int = 24) -> tuple[list[dict]
                      headers={"Content-Type": "application/x-www-form-urlencoded"}, ttl=0)
         tok = t["access_token"]
     dlat = miles / 69.0
-    dlon = miles / (69.172 * max(0.2, abs(math.cos(math.radians(center["lat"])))))
+    dlon = miles / (69.172 * max(0.2, abs(__import__("math").cos(__import__("math").radians(center["lat"])))))
     since = (date.today() - timedelta(days=30 * months)).isoformat()
     flt = (f"Latitude ge {center['lat'] - dlat:.5f} and Latitude le {center['lat'] + dlat:.5f} and "
            f"Longitude ge {center['lon'] - dlon:.5f} and Longitude le {center['lon'] + dlon:.5f} and "
@@ -111,7 +110,7 @@ def reso_fetch(center: dict, miles: float, months: int = 24) -> tuple[list[dict]
     return rows, "Canopy MLS (RESO Web API)"
 
 
-def analyze(listings: list[dict], center: dict, miles: float) -> dict:
+def analyze(listings: list[dict], center: dict, miles: float, site_type: str = "") -> dict:
     today = date.today()
     for x in listings:
         x["miles"] = round(hav_mi(center["lat"], center["lon"], x["lat"], x["lon"]), 2) if x["lat"] and x["lon"] else None
@@ -151,7 +150,7 @@ def analyze(listings: list[dict], center: dict, miles: float) -> dict:
 
 
 def to_research(a: dict, source: dict) -> dict:
-    s = a["stats"]
+    s, today = a["stats"], date.today()
     fmt = lambda v: f"${v:,.0f}" if v else "–"
     rows = [[c["address"] or c["mls"], c["close_date"].isoformat() if c["close_date"] else "",
              fmt(c["close_price"]), f"{c['sqft']:,.0f}" if c["sqft"] else "–", fmt(c["close_price"] / c["sqft"]) if c["sqft"] else "–",
@@ -168,7 +167,7 @@ def to_research(a: dict, source: dict) -> dict:
                {"label": "Sale to list price", "value": f"{s['sale_to_list_pct']}%" if s["sale_to_list_pct"] else "–"}]
     src = [dict(source)]
     out = {
-        "home_comps": {"status": "done", "headline": f"{len(a['comps'])} closest recent home sales, median {fmt(s['median_ppsf'])} a sq ft",
+        "home_comps": {"status": "done", "headline": f"Five closest new-home comps, median {fmt(s['median_ppsf'])} a sq ft",
                        "summary": f"Closed sales within {s['radius_mi']:g} miles in the last 12 months, newest and nearest first.",
                        "tables": [{"columns": ["Address", "Closed", "Price", "Sq ft", "Per sq ft", "Built", "Days on market", "Away"],
                                    "numeric": [2, 3, 4, 5, 6, 7], "rows": rows}], "sources": src},
@@ -208,6 +207,6 @@ def cli(a):
     res = analyze(listings, center, a.miles)
     out = to_research(res, source)
     p = os.path.join(a.dir, "research-mls.json")
-    save_json(p, out, indent=1)
+    json.dump(out, open(p, "w"), indent=1, default=str)
     print(json.dumps(res["stats"], indent=1, default=str))
     print(f"wrote {p}. Merge with: python3 -m atlas merge {a.dir} {p}", file=sys.stderr)

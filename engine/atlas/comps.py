@@ -27,10 +27,9 @@ import re
 import statistics as st
 import sys
 import time
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 
-from .core import arc_paths, centroid, get_json, hav_mi, key, osm_point, overpass, pmap, qs, rings_area_acres, save_json
-from .locate import load_county
+from .core import ring_area_acres, arc_paths, centroid, get_json, hav_mi, overpass, osm_point, pmap, qs
 from .reliability import rate
 
 TODAY = date.today()
@@ -73,6 +72,19 @@ OBS_FORMAT = {
 
 
 # ---------------------------------------------------------------- small helpers
+
+def _keys() -> dict:
+    """API keys from the environment, else the project's private key file (never committed)."""
+    out = {k: v for k, v in os.environ.items() if k.endswith(("_API_KEY", "_API_TOKEN"))}
+    p = os.environ.get("ATLAS_KEYS", "/mnt/project-files/.private/site-atlas-keys.env")
+    if os.path.exists(p):
+        for line in open(p):
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                out.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+    return out
+
 
 def _arc_all(layer: str, where: str, *, point=None, miles=None, fields="*", geometry=False, centroid_=False,
              max_rows=6000, timeout=120) -> list[dict]:
@@ -123,7 +135,7 @@ def _date(v) -> date | None:
     if v in (None, ""):
         return None
     if isinstance(v, (int, float)):
-        return datetime.fromtimestamp(v / 1000, tz=timezone.utc).date() if v > 1e11 else None
+        return datetime.utcfromtimestamp(v / 1000).date() if v > 1e11 else None
     s = str(v).strip()
     for fmt in ("%Y-%m-%d", "%Y%m%d", "%m/%d/%Y", "%Y-%m", "%Y-%m-%dT%H:%M:%S"):
         try:
@@ -198,10 +210,6 @@ def _short(v) -> str:
     return "–" if v is None else f"${v / 1e6:.2f}M" if v >= 1e6 else f"${v / 1000:.0f}k"
 
 
-def _count_word(n: int) -> str:
-    return ("No", "One", "Two", "Three", "Four", "Five")[min(5, n)]
-
-
 def _money(v, d=0):
     return "–" if v is None else f"${v:,.{d}f}"
 
@@ -223,7 +231,8 @@ def subject(rep: dict, args) -> dict:
 # ---------------------------------------------------------------- county sales adapters
 
 def _registry(state: str, county: str) -> dict:
-    return load_county(state, county) if state and county else {}
+    p = os.path.join(os.path.dirname(__file__), "..", "..", "registry", f"{state.lower()}-{county.lower().replace(' ', '-')}.json")
+    return json.load(open(p)) if os.path.exists(p) else {}
 
 
 def counties_near(sub: dict, miles: float) -> list[tuple[str, str]]:
@@ -237,9 +246,6 @@ def counties_near(sub: dict, miles: float) -> list[tuple[str, str]]:
         return [x for x in out if x[0]] or [(sub["state"], sub["county"])]
     except Exception:
         return [(sub["state"], sub["county"])]
-
-
-BAD_INSTRUMENTS = {"QCD", "DCL", "DTH", "CRD", "TRD", "ADJ", "PLT", "EAD", "WLL", "CMD", "ESM", "EST"}  # deeds that are not open-market sales
 
 
 def sales_for_county(state: str, county: str, sub: dict, miles: float, months: int) -> tuple[list[dict], dict | None]:
@@ -274,7 +280,7 @@ def sales_for_county(state: str, county: str, sub: dict, miles: float, months: i
             " ".join(str(a.get(k) or "").strip() for k in cfg.get("address", []) if a.get(k))
         rows.append({
             "county": county, "state": state, "price": price, "date": d,
-            "acres": _num(a.get(cfg.get("acres"))) or (round(rings_area_acres(arc_paths(f.get("geometry"))), 2) or None),
+            "acres": _num(a.get(cfg.get("acres"))) or (round(ring_area_acres(arc_paths(f.get("geometry"))[0]), 2) if arc_paths(f.get("geometry")) else None),
             "address": _addr(addr, a.get(cfg.get("pin"))), "owner": str(a.get(cfg.get("owner")) or "").strip(),
             "year_built": int(_num(a.get(cfg.get("year_built"))) or 0) or None, "sqft": _num(a.get(cfg.get("size"))),
             "vacant": (str(a.get(cfg["type"])).upper() == cfg.get("vacant_value", "LAND ONLY")) if cfg.get("type")
@@ -312,12 +318,12 @@ def onemap_parcel(lon, lat) -> dict:
 
 def hpi_series(state: str, county: str) -> tuple[dict, dict | None]:
     """Quarterly FHFA index from FRED, as {(year, quarter): value}. Empty if no key."""
-    fred = key("FRED_API_KEY")
+    key = _keys().get("FRED_API_KEY")
     sid = _registry(state, county).get("hpi_series") or HPI_DEFAULT.get(state)
-    if not fred or not sid:
+    if not key or not sid:
         return {}, None
     try:
-        j = get_json("https://api.stlouisfed.org/fred/series/observations?" + qs({"series_id": sid, "api_key": fred, "file_type": "json",
+        j = get_json("https://api.stlouisfed.org/fred/series/observations?" + qs({"series_id": sid, "api_key": key, "file_type": "json",
                      "observation_start": (TODAY - timedelta(days=365 * 6)).isoformat()}), ttl=7 * 86400)
         s = {}
         for o in j.get("observations", []):
@@ -389,7 +395,7 @@ def land_comps(sub: dict, miles: float, months: int, counties, hpi, obs: dict) -
     land = [r for r in rows if r["vacant"] and (r["acres"] or 0) >= 0.5]
     excluded = []
     # 1. deed screen: assessor flags and non-warranty deeds
-    bad_inst = BAD_INSTRUMENTS
+    bad_inst = {"QCD", "DCL", "DTH", "CRD", "TRD", "ADJ", "PLT", "EAD", "WLL", "CMD", "ESM", "EST"}
     keep = []
     for r in land:
         if r["qual_flag"]:
@@ -406,7 +412,7 @@ def land_comps(sub: dict, miles: float, months: int, counties, hpi, obs: dict) -
         k = (r["county"], r["date"], r["owner"].upper() or r["pin"])
         groups.setdefault(k, []).append(r)
     deals = []
-    for g in groups.values():
+    for k, g in groups.items():
         if len(g) == 1:
             deals.append(dict(g[0], parcels=1, bundle=None))
             continue
@@ -811,7 +817,7 @@ def apartment_inventory(sub: dict, miles: float) -> tuple[list[dict], list[dict]
         tgt = next((m for m in merged if m["owner"] and x["owner"] and m["owner"][:18] == x["owner"][:18]
                     and hav_mi(m["lat"], m["lon"], x["lat"], x["lon"]) < 0.3), None)
         if tgt:
-            tgt["assessed"] = (tgt["assessed"] or 0) + (x["assessed"] or 0) or None
+            tgt["assessed"] += x["assessed"] or 0
             tgt["parcels"] = tgt.get("parcels", 1) + 1
         else:
             merged.append(dict(x, parcels=1))
@@ -912,9 +918,8 @@ def apartments(sub: dict, inv: list[dict], obs: dict, fmr: dict | None, market_v
             p["researched"] = True
             for f in ("name", "units", "year_built", "renovated", "product", "affordable", "amenities"):
                 if o.get(f) not in (None, "", []):
-                    rec, res = _num(p.get(f)), _num(o[f])
-                    if f in ("units", "year_built") and rec and res is not None and abs(res - rec) > (2 if f == "year_built" else max(5, 0.05 * rec)):
-                        p.setdefault("conflicts", []).append(f"{f.replace('_', ' ')}: records say {rec:.0f}, research says {res:.0f}")
+                    if f in ("units", "year_built") and p.get(f) and abs(_num(o[f]) - _num(p[f])) > (2 if f == "year_built" else max(5, 0.05 * _num(p[f]))):
+                        p.setdefault("conflicts", []).append(f"{f.replace('_', ' ')}: records say {p[f]:.0f}, research says {_num(o[f]):.0f}")
                     p[f] = o[f]
             p["observations"] = o.get("observations", [])
         props.append(p)
@@ -1129,8 +1134,8 @@ def apartments(sub: dict, inv: list[dict], obs: dict, fmr: dict | None, market_v
 
 # ================================================================ benchmarks
 
-def fmr_for(rep: dict) -> tuple[dict | None, dict | None]:
-    tok = key("HUD_API_TOKEN")
+def fmr_for(sub: dict, rep: dict) -> tuple[dict | None, dict | None]:
+    tok = _keys().get("HUD_API_TOKEN")
     fips = rep["site"].get("county_fips") or ""
     if not tok or not fips:
         return None, None
@@ -1156,7 +1161,8 @@ def market_vacancy(rep: dict) -> tuple[dict | None, dict | None]:
         a = j["features"][0]["attributes"]
         return ({"pct": a["B25004_calc_pctRVE"], "moe": round(a["B25004_calc_pctRVM"], 1), "for_rent": a["B25004_002E"], "renters": a["B25003_003E"],
                  "area": a["NAME"]},
-                _src("US Census Bureau, American Community Survey 5-year (rental vacancy), via Esri Living Atlas", ACS_VAC))
+                _src("US Census Bureau, American Community Survey 5-year (rental vacancy), via Esri Living Atlas",
+                     "https://www.arcgis.com/home/item.html?id=" + "ACS_Housing_Units_Vacancy_Status"))
     except Exception:
         return None, None
 
@@ -1230,7 +1236,7 @@ def build_research(sub, apt, com, land, fmr, fmr_src, mv, mv_src, bp, bp_src, hp
             rows.append([_cell(p["name"], url), f"{p['miles']} mi", f"{p['year_built']:.0f}" if _num(p.get("year_built")) else "–",
                          f"{_num(p['units']):.0f}" if _num(p.get("units")) else "–", p.get("class") or p.get("class_stated") or "–",
                          rc(1), rc(2), rc(3), vac, f"{p['comparability']}", f"{p['confidence']} {_grade(p['confidence'])}"])
-        tables = [{"title": f"{_count_word(len(apt['picks']))} best apartment comp{'' if len(apt['picks']) == 1 else 's'}", "columns": ["Community", "Away", "Built", "Units", "Class", "1 bed", "2 bed", "3 bed", "Vacancy",
+        tables = [{"title": f"{["No", "One", "Two", "Three", "Four", "Five"][min(5, len(apt['picks']))]} best apartment comp{'' if len(apt['picks']) == 1 else 's'}", "columns": ["Community", "Away", "Built", "Units", "Class", "1 bed", "2 bed", "3 bed", "Vacancy",
                                                                        "Match /100", "Confidence"], "numeric": [1, 2, 3, 5, 6, 7, 8, 9], "rows": rows}]
         mrows = []
         for b, lab in ((0, "Studio"), (1, "1 bed"), (2, "2 bed"), (3, "3 bed")):
@@ -1271,12 +1277,8 @@ def build_research(sub, apt, com, land, fmr, fmr_src, mv, mv_src, bp, bp_src, hp
         pts.append(f"Pool: {apt['pool']} apartment properties within the radius from assessor records; {apt['researched']} have rent research. "
                    "Match weighs distance 30%, vintage 25%, class 15%, size 15%, product 15%.")
         two = s.get(2)
-        if not two:
-            head = "Apartment comps ranked by match and confidence"
-        elif _money(two["net_effective"]) == _money(two["rent"]):
-            head = f"Two-bedroom comps ask {_money(two['rent'])} a month, with no concessions listed"
-        else:
-            head = f"Two-bedroom comps ask {_money(two['rent'])} a month, {_money(two['net_effective'])} net of concessions"
+        head = (f"Two-bedroom comps ask {_money(two['rent'])} a month, {_money(two['net_effective'])} net of concessions"
+                if two else "Apartment comps ranked by match and confidence")
         metrics = []
         if two:
             metrics.append({"label": "2 bed asking (weighted)", "value": _money(two["rent"])})
@@ -1301,7 +1303,7 @@ def build_research(sub, apt, com, land, fmr, fmr_src, mv, mv_src, bp, bp_src, hp
         if av_items:
             charts.append({"label": "Listed availability", "note": "units advertised ÷ total units, overstates true vacancy", "unit": "%", "items": av_items})
         out["apartment_comps"] = {"status": "done", "headline": head, "charts": charts,
-                                  "summary": f"{_count_word(len(apt['picks']))} communit{'y' if len(apt['picks']) == 1 else 'ies'} picked from {apt['pool']} in county records by how closely they match a new class {sub['klass']} "
+                                  "summary": f"{["No", "One", "Two", "Three", "Four", "Five"][min(5, len(apt['picks']))]} communit{'y' if len(apt['picks']) == 1 else 'ies'} picked from {apt['pool']} in county records by how closely they match a new class {sub['klass']} "
                                              f"{sub['product']} project, then by how well their rents are confirmed.",
                                   "metrics": metrics, "chart": chart, "tables": tables, "points": pts, "sources": srcs, "method": "atlas comps"}
     else:
@@ -1335,13 +1337,13 @@ def build_research(sub, apt, com, land, fmr, fmr_src, mv, mv_src, bp, bp_src, hp
         best = com["picks"][0]
         out["home_comps"] = {"status": "done",
                              "headline": f"{best['name']} is the closest match: {_money(best.get('median_price'))} median new-home sale, {best['closings_per_month']} closings a month",
-                             "summary": f"{_count_word(len(com['picks']))} communit{'y' if len(com['picks']) == 1 else 'ies'} with homes built since {YEAR - 6}, ranked by distance, recent building, product and scale, then by how many recorded sales back the prices.",
+                             "summary": f"{["No", "One", "Two", "Three", "Four", "Five"][min(5, len(com['picks']))]} communit{'y' if len(com['picks']) == 1 else 'ies'} with homes built since {YEAR - 6}, ranked by distance, recent building, product and scale, then by how many recorded sales back the prices.",
                              "metrics": [{"label": "Median new-home sale, top pick", "value": _money(best.get("median_price"))},
                                          {"label": "Per sq ft, top pick", "value": _money(best.get("median_ppsf"))},
                                          {"label": "Closings a month, top 5", "value": f"{sum(c['closings_per_month'] for c in com['picks']):.1f}"},
                                          {"label": "Communities found", "value": f"{len(com.get('all', []))}"}],
                              "chart": {"label": "Median recorded new-home price", "unit": "$", "items": [{"label": c["name"], "value": c["median_price"]} for c in com["picks"] if c.get("median_price")]},
-                             "tables": [{"title": f"{_count_word(len(com['picks']))} best new-home communit{'y' if len(com['picks']) == 1 else 'ies'}", "columns": ["Community", "Away", "Type", "Homes built", "Years", "Median sale",
+                             "tables": [{"title": f"{["No", "One", "Two", "Three", "Four", "Five"][min(5, len(com['picks']))]} best new-home communit{'y' if len(com['picks']) == 1 else 'ies'}", "columns": ["Community", "Away", "Type", "Homes built", "Years", "Median sale",
                                          "Per sq ft", "Asking", "Sales, 12 mo", "Per month", "Match /100", "Confidence"], "numeric": [1, 3, 5, 6, 7, 8, 9, 10], "rows": rows}],
                              "points": pts, "sources": srcs, "method": "atlas comps"}
     # ---- new homes for sale now (builder and listing sites, NewHomeSource first)
@@ -1458,7 +1460,7 @@ def build_research(sub, apt, com, land, fmr, fmr_src, mv, mv_src, bp, bp_src, hp
         m.append({"label": "Apartment lease-up, units a month", "value": f"{st.median(p['leaseup']['units_per_month'] for p in lu):.1f}"})
     if bp and bp.get("ytd"):
         y = bp["ytd"]
-        m.append({"label": f"County homes permitted this year through {_month_name(bp['ytd_through'])}", "value": f"{y['sf']:,} single family, {y['u5']:,} in 5+ unit buildings"})
+        m.append({"label": f"County homes permitted through {bp['ytd_through']}", "value": f"{y['sf']:,} single family, {y['u5']:,} in 5+ unit buildings"})
         src.append(bp_src)
     if bp and bp.get("year"):
         pts.append(f"County permits in {bp['last_year']}: {bp['year']['sf']:,} single-family and {bp['year']['u5']:,} units in buildings of 5 or more.")
@@ -1475,8 +1477,6 @@ def build_research(sub, apt, com, land, fmr, fmr_src, mv, mv_src, bp, bp_src, hp
             head = f"The five busiest nearby communities close about {tot:.0f} new homes a month"
         elif lu:
             head = f"New apartments here lease about {m[0]['value']} units a month"
-        elif bp and bp.get("ytd"):
-            head = f"The county permitted {bp['ytd']['sf']:,} single-family homes and {bp['ytd']['u5']:,} units in 5+ unit buildings this year through {_month_name(bp['ytd_through'])}"
         else:
             head = m[0]["label"] + ": " + m[0]["value"]
         out["absorption"] = {"status": "done", "headline": head,
@@ -1485,16 +1485,9 @@ def build_research(sub, apt, com, land, fmr, fmr_src, mv, mv_src, bp, bp_src, hp
     return out
 
 
-def _month_name(ym) -> str:
-    """'2026-10' -> 'October 2026'; anything else comes back as given."""
-    import calendar
-    mt = re.match(r"^(\d{4})-(\d{1,2})$", str(ym or ""))
-    return f"{calendar.month_name[int(mt.group(2))]} {mt.group(1)}" if mt and 1 <= int(mt.group(2)) <= 12 else str(ym)
-
-
 # ================================================================ CLI
 
-def todo_file(apt, com) -> dict:
+def todo_file(apt, com, land) -> dict:
     return {
         "how": "Fill observations for each property below (format in atlas/comps.py OBS_FORMAT). Read the property's own site and at least one listing site "
                "(apartments.com, rentcafe, zillow) so rents can be cross-checked. Record the date you read each. Leave out what you cannot find.",
@@ -1529,7 +1522,7 @@ def _pipeline_map(d, rep, apt, com):
         return
     feats = [f for f in base.get("features", []) if f.get("s") in ("parcel", "site-pin")]
     n = 0
-    for p in apt.get("picks", []) + apt.get("also", []):
+    for p in apt.get("picks", []) + apt.get("also", []) + apt.get("all", [])[:0]:
         if p.get("lat") and (_num(p.get("year_built")) or 0) >= YEAR - 5:
             feats.append({"k": "point", "c": [p["lon"], p["lat"]], "s": "dev-apt", "l": p["name"],
                           "p": {"Built": p.get("year_built"), "Units": p.get("units"), "Type": "Apartments"}})
@@ -1549,7 +1542,7 @@ def _pipeline_map(d, rep, apt, com):
     m.update({"id": "pipeline", "title": "Built in the last five years", "features": feats,
               "legend": [{"l": "Site", "s": "parcel"}, {"l": "Apartments", "s": "dev-apt"}, {"l": "New-home community", "s": "dev-home"}]})
     rep.setdefault("maps", {})["pipeline"] = m
-    save_json(os.path.join(d, "report.json"), rep, separators=(",", ":"))
+    json.dump(rep, open(os.path.join(d, "report.json"), "w"), separators=(",", ":"), default=str)
 
 
 def cli(a):
@@ -1563,7 +1556,7 @@ def cli(a):
     sub["_counties"] = counties
     log("Counties in radius:", ", ".join(c for _, c in counties))
     hpi, hpi_src = hpi_series(sub["state"], sub["county"])
-    fmr, fmr_src = fmr_for(rep)
+    fmr, fmr_src = fmr_for(sub, rep)
     mv, mv_src = market_vacancy(rep)
     bp, bp_src = permits(rep)
     log(f"Benchmarks: HPI {'yes' if hpi else 'no'}, FMR {'yes' if fmr else 'no'}, ACS vacancy {'yes' if mv else 'no'}, permits {'yes' if bp else 'no'}")
@@ -1586,9 +1579,9 @@ def cli(a):
         "benchmarks": {"fmr": fmr, "market_vacancy": mv, "permits": bp, "hpi_last": max(hpi.items())[1] if hpi else None},
         "gaps": inv_gaps + land["gaps"] + com.get("gaps", [])}
     _pipeline_map(a.dir, rep, apt, com)
-    save_json(os.path.join(a.dir, "comps.json"), _clean(full), indent=1)
-    save_json(os.path.join(a.dir, "comps-todo.json"), _clean(todo_file(apt, com)), indent=1)
+    json.dump(_clean(full), open(os.path.join(a.dir, "comps.json"), "w"), indent=1, default=str)
+    json.dump(_clean(todo_file(apt, com, land)), open(os.path.join(a.dir, "comps-todo.json"), "w"), indent=1, default=str)
     p = os.path.join(a.dir, "research-comps.json")
-    save_json(p, _clean(res), indent=1)
+    json.dump(_clean(res), open(p, "w"), indent=1, default=str)
     log(f"Done in {time.time() - t0:.0f}s. Wrote comps.json, comps-todo.json and {p}.")
     log(f"Merge with: python3 -m atlas merge {a.dir} {p}")

@@ -1,7 +1,6 @@
 """The owner's hub: one private page listing every report, who opened it, and which clients fit.
 
   python3 -m atlas hub add <report dir> --url <artifact url>         add or refresh a report card
-  python3 -m atlas hub edition <report id> --client <name> --url <client copy url>   record a locked client copy
   python3 -m atlas hub views <report id> <views.json>                 who opened it (from db_query + db_profiles)
   python3 -m atlas hub matches <report id> <matches.json> [--picks picks.json]
 Writes hub/hub.json and hub/thumbs/. Publish the hub/ folder with publish_files.
@@ -13,7 +12,7 @@ import os
 import shutil
 import sys
 
-from .core import now_iso, save_json
+from .core import now_iso
 
 HUB = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "hub")
 
@@ -28,7 +27,7 @@ def _load():
 def _save(h):
     h["updated"] = now_iso()
     os.makedirs(HUB, exist_ok=True)
-    save_json(os.path.join(HUB, "hub.json"), h, indent=1)
+    json.dump(h, open(os.path.join(HUB, "hub.json"), "w"), indent=1, default=str)
     print(f"hub: {len(h['reports'])} reports → {HUB}/hub.json", file=sys.stderr)
 
 
@@ -36,7 +35,7 @@ def _find(h, rid):
     return next((r for r in h["reports"] if r["id"] == rid), None)
 
 
-def add(dirp: str, url: str | None, slug: str | None = None):
+def add(dirp: str, url: str | None):
     rep = json.load(open(os.path.join(dirp, "report.json")))
     h = _load()
     rid = rep["meta"]["id"]
@@ -55,7 +54,7 @@ def add(dirp: str, url: str | None, slug: str | None = None):
     done = story.get("status") == "done"
     card.update({"title": rep["meta"]["title"], "subtitle": rep["meta"].get("subtitle", ""), "type": rep["meta"].get("project_type", ""),
                  "created": rep["meta"]["created"], "updated": rep["meta"].get("updated") or rep["meta"]["created"],
-                 "url": url or card.get("url"), "slug": slug or card.get("slug"), "facts": facts,
+                 "url": url or card.get("url"), "facts": facts,
                  "headline": story.get("headline") if story.get("status") == "done" else None,
                  "checks": (rep.get("checks") or {}).get("passed"),
                  "center": rep["site"]["center"],
@@ -104,7 +103,7 @@ def write_digest(rep):
          "research": {k: {kk: vv for kk, vv in v.items() if kk != "sources"} for k, v in (rep.get("research") or {}).items()},
          "insights": [{k: i.get(k) for k in ("label", "value", "unit", "formula")} for i in rep.get("insights") or []]}
     os.makedirs(os.path.join(HUB, "digest"), exist_ok=True)
-    save_json(os.path.join(HUB, "digest", f"{rep['meta']['id']}.json"), d, separators=(",", ":"))
+    json.dump(d, open(os.path.join(HUB, "digest", f"{rep['meta']['id']}.json"), "w"), separators=(",", ":"), default=str)
 
 
 REGION = (-85.2, 34.6, -81.6, 36.7)  # WNC + East TN, lon/lat
@@ -145,55 +144,16 @@ def overview_map(h):
         print(f"hub: overview map skipped ({e})", file=sys.stderr)
 
 
-def edition(rid: str, client: str, url: str, slug: str | None = None):
-    """Record a locked client copy on its report's card (one per client; a rebuilt copy keeps its first sent date)."""
-    h = _load()
-    card = _find(h, rid)
-    if not card:
-        raise SystemExit(f"No report {rid} in the hub. Add it first.")
-    old = next((e for e in card.get("editions") or [] if e.get("client") == client), {})
-    eds = [e for e in card.get("editions") or [] if e.get("client") != client]
-    eds.insert(0, {"client": client, "url": url, "slug": slug or old.get("slug"), "made": old.get("made") or now_iso(), "updated": now_iso()})
-    card["editions"] = eds
-    _save(h)
-
-
-def views(rid: str, path: str, copy: str | None = None):
-    """views.json: a list of {id, name, opens, seconds, depth, last, first, pdf, ua, sections:{id: seconds}, chapters:{id: seconds},
-    clicks:{what: n}, visits:[{at, s, depth, dev, ch}]} (each views/<uid> doc from one artifact's db as is, plus name from db_profiles).
-    --copy <client> files them under that client's locked copy; without it they are the working copy's (the owner's own shares).
-    Only that copy's reads are replaced, so run it once per artifact."""
+def views(rid: str, path: str):
+    """views.json: a list of {name, opens, seconds, depth, last, first, pdf, ua, sections:{id: seconds}, chapters:{id: seconds}, visits:[{at, s, depth, dev}]}
+    (copy each views/<uid> doc from the report db as is; names from db_profiles)."""
     h = _load()
     card = _find(h, rid)
     if not card:
         raise SystemExit(f"No report {rid} in the hub. Add it first.")
     v = json.load(open(path))
-    if isinstance(v, dict):
-        v = v.get("views") or v.get("docs") or []
-    for x in v:
-        if isinstance(x.get("data"), dict):  # a db_query row pasted whole
-            x.update({k: y for k, y in x.pop("data").items() if k not in x})
-        x["copy"] = copy or ""
-        x.pop("ua_raw", None)
-    keep = [x for x in card.get("views") or [] if (x.get("copy") or "") != (copy or "")]
-    card["views"] = sorted(keep + v, key=lambda x: str(x.get("last", "")), reverse=True)
-    for e in card.get("editions") or []:
-        if e.get("client") == copy:
-            e["synced"] = now_iso()
-    card["synced"] = now_iso()
-    h["synced"] = now_iso()
+    card["views"] = sorted(v, key=lambda x: str(x.get("last", "")), reverse=True)
     _save(h)
-
-
-def sync_list():
-    """Every artifact whose reads the hub collects: one line per working report and client copy."""
-    h = _load()
-    out = []
-    for r in h["reports"]:
-        out.append({"report": r["id"], "copy": "", "slug": r.get("slug"), "url": r.get("url")})
-        for e in r.get("editions") or []:
-            out.append({"report": r["id"], "copy": e["client"], "slug": e.get("slug"), "url": e.get("url")})
-    print(json.dumps(out, indent=1))
 
 
 def matches(rid: str, path: str, picks: str | None):
@@ -220,52 +180,8 @@ def _dig(d, *p):
 
 def cli(a):
     if a.hub_cmd == "add":
-        add(a.dir, a.url, a.slug)
-    elif a.hub_cmd == "edition":
-        edition(a.id, a.client, a.url, a.slug)
+        add(a.dir, a.url)
     elif a.hub_cmd == "views":
-        views(a.id, a.file, a.copy)
-    elif a.hub_cmd == "sync-list":
-        sync_list()
+        views(a.id, a.file)
     elif a.hub_cmd == "matches":
         matches(a.id, a.file, a.picks)
-
-
-def _logo_data_url(path: str) -> str:
-    """The logo as a data URL small enough for every report's db: at most 480 x 160, under 200 KB."""
-    import base64
-    import io
-    from PIL import Image
-    im = Image.open(path)
-    im = im.convert("RGBA") if im.mode not in ("RGB", "RGBA") else im
-    k = min(1.0, 480 / im.width, 160 / im.height)
-    if k < 1:
-        im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
-    for fmt, kw, mime in (("PNG", {"optimize": True}, "png"), ("WEBP", {"quality": 90}, "webp")):  # noqa: B007 (mime is read after the loop)
-        b = io.BytesIO(); im.save(b, fmt, **kw)
-        if b.tell() < 140_000 or fmt == "WEBP":
-            break
-    if b.tell() > 200_000:
-        raise SystemExit("brand: that logo is still over 200 KB after resizing; use a simpler image")
-    return f"data:image/{mime};base64," + base64.b64encode(b.getvalue()).decode()
-
-
-def brand_cli(a):
-    """Write hub/brand.json. Open reports (owner view) and the hub read it every 20 s and apply it live;
-    the owner's view of each report saves it into that report, so clients' open views update too."""
-    import re
-    p = os.path.join(HUB, "brand.json")
-    b = json.load(open(p)) if os.path.exists(p) else {}
-    if a.logo:
-        b["logo"] = _logo_data_url(a.logo)
-    if a.clear_logo:
-        b["logo"] = ""
-    if a.firm is not None:
-        b["firm"] = a.firm.strip()[:120]
-    if a.accent is not None:
-        if not re.fullmatch(r"#[0-9a-fA-F]{6}", a.accent):
-            raise SystemExit("brand: --accent must look like #1f3a5f")
-        b["accent"] = a.accent
-    b["updated"] = now_iso()
-    json.dump(b, open(p, "w"), separators=(",", ":"))
-    print(json.dumps({"brand": p, "firm": b.get("firm", ""), "logo_kb": len(b.get("logo", "")) // 1024, "accent": b.get("accent", ""), "updated": b["updated"]}))

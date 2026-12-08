@@ -40,7 +40,7 @@ def _build():
         raise RuntimeError("DPI data links not found")
     tmp = tempfile.mkdtemp(prefix="dpi-")
     try:
-        table = {}
+        table, names = {}, {}
         # Names, growth and proficiency from the newest indicator workbook.
         _download(ind[0], os.path.join(tmp, "ind.xlsx"))
         yr = re.search(r"(\d{4})-(\d{2})", ind[1])

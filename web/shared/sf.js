@@ -24,7 +24,7 @@ function sfDetect() {
     SF_WHY.domOk = w[0] === w[1] && w.slice(2).filter(v => Math.abs(v - miss) > 0.5).length >= 2 && new Set(w.slice(2).map(v => Math.round(v))).size >= 2;
   } catch (e) { SF_WHY.domErr = String(e); }
   try {
-    const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d", { willReadFrequently: true });
+    const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d");
     const ink = cp => { x.clearRect(0, 0, 40, 40); x.font = "28px " + SF_FONT; x.fillText(String.fromCodePoint(cp), 4, 30); return Array.from(x.getImageData(0, 0, 40, 40).data.filter((v, i) => i % 4 === 3 && v > 128)).length + ":" + Math.round(x.measureText(String.fromCodePoint(cp)).width); };
     const none = ink(0x10fffd);
     SF_WHY.canvasOk = [0x10017c, 0x1002ab, 0x10064a].every(cp => ink(cp) !== none);

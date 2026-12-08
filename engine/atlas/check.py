@@ -15,8 +15,7 @@ import os
 import re
 import sys
 
-# A figure, with an optional scale. The scale must end the word: "10 kids", "5 km" and "3 Main St" are plain 10, 5 and 3.
-NUM = re.compile(r"(?<![\w.])(?<!§ )(?<!§)\$?\d[\d,]*(?:\.\d+)?(?:\s*(?:%|(?:k|K|M|million|billion)(?![A-Za-z])))?")
+NUM = re.compile(r"(?<![\w.])(?<!§ )(?<!§)\$?\d[\d,]*(?:\.\d+)?\s*(?:%|k|K|M|million|billion)?")
 SKIP_KEYS = {"sources", "url", "lon", "lat", "geometry", "id", "pin", "alt_pin", "geoid", "maps", "c"}
 
 
@@ -135,18 +134,11 @@ def run_checks(rep: dict) -> dict:
                     errors.append({"where": k, "issue": f"The figure '{tok}' is not found anywhere in the report's data. Add it to a sourced table or remove it.",
                                    "text": t[:160]})
     errors += _consistency(rep)
-    # RPR is required on every report in the owner's project (the owner's rule). A project whose private keys file has
-    # RPR_EMAIL (or that sets ATLAS_RPR=required) has an RPR account; there a missing RPR is an error. Elsewhere it is a note.
-    from .core import key
+    # RPR is required on every report (Ethan's rule). Missing or signed out: stop and ask Ethan to sign in again.
     mn = res.get("market_now") or {}
-    rpr_required = bool(key("RPR_EMAIL")) or (key("ATLAS_RPR") or "").lower() == "required"
     if mn.get("status") != "done" and not mn.get("waived_by_owner"):
-        if rpr_required:
-            errors.append({"where": "market_now", "issue": "RPR data is missing. Check the RPR sign-in in the Claude app's browser; if it lapsed, ask the "
-                           "owner to sign in again (every time), then collect with atlas/rpr_extract.js and run `atlas rpr`. See PLAYBOOK.md, RPR."})
-        else:
-            warnings.append({"where": "market_now", "issue": "No RPR market data (this project has no RPR account set up). The report goes out "
-                             "without the \"Housing market now\" section. To add it, see PLAYBOOK.md, RPR."})
+        errors.append({"where": "market_now", "issue": "RPR data is missing. Check the RPR sign-in in the Claude app's browser; if it lapsed, ask Ethan "
+                       "to sign in again (every time), then collect with atlas/rpr_extract.js and run `atlas rpr`. See PLAYBOOK.md, RPR."})
     return {"errors": errors, "warnings": warnings, "checked": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "passed": not errors}
 

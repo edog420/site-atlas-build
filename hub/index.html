@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Impact Real Estate Group</title>
-<meta name="claude:search" content="Impact Real Estate Group, a private app for site reports: every property report with its aerial photo, a map of all sites, who opened each report and for how long, and which clients fit each site. Built like an Apple app, light and dark.">
+<title>Site Atlas</title>
+<meta name="claude:search" content="Site Atlas, a private app for site reports: every property report with its aerial photo, a map of all sites, who opened each report and for how long, and which clients fit each site. Built like an Apple app, light and dark.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
 <style>
 /*
@@ -17,7 +17,7 @@ TYPE    San Francisco (system font). Large titles, tight tracking, tabular figur
  --bg:light-dark(#fff,#000);--side:light-dark(#f5f5f7,#161618);--card:light-dark(#fff,#1c1c1e);--card-2:light-dark(#f5f5f7,#2c2c2e);
  --ink:light-dark(#1d1d1f,#f5f5f7);--ink-2:light-dark(#6e6e73,#a1a1a6);--ink-3:light-dark(#86868b,#7c7c80);
  --hair:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.1));--fill:light-dark(rgba(0,0,0,.045),rgba(255,255,255,.07));--fill-2:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.13));
- --accent:light-dark(#007aff,#0a84ff);--accent-fill:light-dark(#007aff,#0a84ff);--accent-soft:light-dark(rgba(0,122,255,.12),rgba(10,132,255,.22));
+ --accent:light-dark(#007aff,#0a84ff);--accent-soft:light-dark(rgba(0,113,227,.1),rgba(41,151,255,.18));
  --ok:light-dark(#34c759,#30d158);--warn:light-dark(#ff9500,#ff9f0a);--danger:light-dark(#ff3b30,#ff453a);
  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.06);--shadow-lg:0 12px 48px rgba(0,0,0,.18);
  --r:16px;--ctl:36px;--ease:cubic-bezier(.25,.1,.25,1);--side-w:248px;--insp-w:420px}
@@ -32,34 +32,28 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 
 /* layout */
 .app{display:grid;grid-template-columns:var(--side-w) 1fr;height:100vh;height:100dvh}
-.side{background:light-dark(rgba(236,236,240,.82),rgba(38,38,40,.82));backdrop-filter:saturate(180%) blur(30px);-webkit-backdrop-filter:saturate(180%) blur(30px);border-right:1px solid var(--hair);display:flex;flex-direction:column;padding:14px 10px 12px;min-height:0}
+.side{background:var(--side);border-right:1px solid var(--hair);display:flex;flex-direction:column;padding:18px 12px 14px;min-height:0}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 16px}
 .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(160deg,#2997ff,#0060c7);display:grid;place-items:center;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .logo svg{width:17px;height:17px;stroke-width:1.8}
 .brand b{font-size:17px;font-weight:600;letter-spacing:-.02em}
-.brand:has(.hl2){justify-content:center;padding:8px 8px 18px}
-.brand .hl2{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}.brand .lgs{height:52px;max-width:100%;display:flex;justify-content:center}.brand small{font-size:12px;font-weight:500;color:var(--ink-2);letter-spacing:0;text-align:center}
-.lgo{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}.lgo.d{display:none}
-@media(prefers-color-scheme:dark){.lgo.l{display:none}.lgo.d{display:block}}
-.search{position:relative;margin:0 0 8px}
-.search svg{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--ink-2)}
-.search input{width:100%;height:28px;font:inherit;font-size:13px;color:var(--ink);background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));border:0;border-radius:7px;padding:0 8px 0 27px;outline:none}
+.search{position:relative;margin:0 2px 16px}
+.search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--ink-3)}
+.search input{width:100%;height:var(--ctl);font:inherit;font-size:14px;color:var(--ink);background:var(--fill-2);border:0;border-radius:10px;padding:0 10px 0 30px;outline:none}
 .search input:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 .search kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:500 12px/1 inherit;color:var(--ink-3);opacity:.8;transition:opacity .15s}.search input:focus~kbd,.search input:not(:placeholder-shown)~kbd{opacity:0}
-.grp{font-size:11px;font-weight:600;color:var(--ink-3);letter-spacing:0;padding:14px 10px 4px}
-.nav{display:flex;flex-direction:column;gap:0}
-.nav button{display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;border-radius:6px;font-size:13px;letter-spacing:0;color:var(--ink);transition:background .15s}
-.nav button svg{width:16px;height:16px;stroke-width:1.6}
+.grp{font-size:12px;font-weight:600;color:var(--ink-3);letter-spacing:0;padding:16px 10px 6px}
+.nav{display:flex;flex-direction:column;gap:1px}
+.nav button{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;font-size:14px;color:var(--ink);transition:background .15s}
 .nav button svg{color:var(--accent)}
-.nav button:hover{background:transparent}
-.nav button.on{background:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.11));font-weight:400}
-.nav .ct{margin-left:auto;font-size:13px;color:var(--ink-3)}
+.nav button:hover{background:var(--fill)}
+.nav button.on{background:var(--fill-2);font-weight:500}
+.nav .ct{margin-left:auto;font-size:12px;color:var(--ink-3)}
 .side .spacer{flex:1}
-.newbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:var(--ctl);padding:0 12px;border-radius:10px;background:var(--accent-fill);color:#fff;font-weight:500;font-size:14px;transition:filter .15s}
+.newbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:var(--ctl);padding:0 12px;border-radius:10px;background:var(--accent);color:#fff;font-weight:500;font-size:14px;transition:filter .15s}
 .newbtn:hover{filter:brightness(1.08)}
 .newbtn svg{width:16px;height:16px;stroke-width:1.9}
 .upd{font-size:11px;color:var(--ink-3);text-align:center;padding-top:10px}
-.side .newbtn{display:none}
 
 .main{position:relative;min-width:0;min-height:0;display:flex}
 .content{flex:1;min-width:0;overflow:auto;scroll-behavior:smooth}
@@ -147,7 +141,7 @@ button.lrow.sel{background:var(--accent-soft)}
 @media (prefers-color-scheme:dark){.mapwrap .lt{display:none}.mapwrap .dk{display:block}}
 :root[data-theme=dark] .mapwrap .lt{display:none} :root[data-theme=dark] .mapwrap .dk{display:block}
 .pin{position:absolute;transform:translate(-50%,-100%) scale(calc(1 / var(--z)));transform-origin:50% 100%;display:flex;flex-direction:column;align-items:center;z-index:2}
-.pin .dot{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--accent-fill);border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3);display:grid;place-items:center;transition:transform .2s var(--ease)}
+.pin .dot{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--accent);border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3);display:grid;place-items:center;transition:transform .2s var(--ease)}
 .pin .dot svg{transform:rotate(45deg);color:#fff;width:15px;height:15px;stroke-width:2.2}
 .pin:hover .dot,.pin.sel .dot{transform:rotate(-45deg) scale(1.15)}
 .pin .lb{position:absolute;bottom:calc(100% + 6px);white-space:nowrap;font-size:12px;font-weight:600;padding:5px 10px;border-radius:9px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);opacity:0;transform:translateY(4px);transition:.2s var(--ease);pointer-events:none}
@@ -191,8 +185,8 @@ button.lrow.sel{background:var(--accent-soft)}
 .prompt span{flex:1;color:var(--ink)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:500;padding:8px 14px;border-radius:99px;background:var(--fill-2);color:var(--ink);white-space:nowrap;transition:filter .15s,background .15s}
 .btn:hover{background:var(--fill)}
-.btn.primary{background:var(--accent-fill);color:#fff}
-.btn.primary:hover{filter:brightness(1.08);background:var(--accent-fill)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08);background:var(--accent)}
 .btn svg{width:15px;height:15px}
 .btn.sm{font-size:13px;padding:6px 12px}
 
@@ -232,7 +226,7 @@ button.lrow.sel{background:var(--accent-soft)}
 .bars{display:flex;flex-direction:column;gap:5px;margin-top:8px}
 .br{display:grid;grid-template-columns:92px 1fr 44px;gap:8px;align-items:center;font-size:12px;color:var(--ink-2)}
 .br .tr{height:6px;border-radius:3px;background:var(--fill-2);overflow:hidden}
-.br .tr i{display:block;height:100%;background:var(--accent-fill);border-radius:3px}
+.br .tr i{display:block;height:100%;background:var(--accent);border-radius:3px}
 .br em{font-style:normal;text-align:right}
 .ask{display:flex;flex-direction:column;gap:6px}
 .ask button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--card-2);font-size:14px;transition:background .15s}
@@ -242,7 +236,7 @@ button.lrow.sel{background:var(--accent-soft)}
 .chat{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
 .chat:empty{display:none}
 .msg{font-size:14px;line-height:1.5;padding:10px 13px;border-radius:16px;max-width:92%;white-space:normal;word-wrap:break-word}
-.msg.u{align-self:flex-end;background:var(--accent-fill);color:#fff;border-bottom-right-radius:5px}
+.msg.u{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:5px}
 .msg.a{align-self:flex-start;background:var(--card-2);border-bottom-left-radius:5px}
 .msg.a p+p,.msg.a p+ul,.msg.a ul+p{margin-top:8px}
 .msg.a ul{padding-left:18px;margin:4px 0}
@@ -254,7 +248,7 @@ button.lrow.sel{background:var(--accent-soft)}
 .askbox{display:flex;gap:8px;align-items:flex-end;background:var(--card-2);border-radius:var(--r);padding:6px 6px 6px 14px;border:1px solid transparent;transition:border-color .15s}
 .askbox:focus-within{border-color:var(--accent)}
 .askbox textarea{flex:1;font:inherit;font-size:14px;color:var(--ink);background:none;border:0;outline:none;resize:none;padding:6px 0;max-height:120px;line-height:1.4}
-.askbox button{width:30px;height:30px;border-radius:50%;background:var(--accent-fill);color:#fff;display:grid;place-items:center;flex:none}
+.askbox button{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
 .askbox button:disabled{opacity:.35;cursor:default}
 .askbox button svg{width:15px;height:15px;stroke-width:2}
 .fine{font-size:12px;color:var(--ink-3);margin-top:6px}
@@ -275,8 +269,6 @@ button.lrow.sel{background:var(--accent-soft)}
 .dlg p{color:var(--ink-2);margin:6px 0 16px}
 .dlg label{display:block;font-size:13px;font-weight:500;color:var(--ink-2);margin:12px 0 6px}
 .dlg input,.dlg select{width:100%;height:var(--ctl);font:inherit;font-size:14px;color:var(--ink);background:var(--fill-2);border:0;border-radius:10px;padding:0 12px;outline:none}
-.dlg select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer}.dlg .dsel{position:relative;display:block}.dlg .dsel::after{content:"";position:absolute;right:14px;top:50%;width:6px;height:6px;border-right:1.6px solid var(--ink-2);border-bottom:1.6px solid var(--ink-2);transform:translateY(-70%) rotate(45deg);pointer-events:none}
-@media(max-width:760px){.dlg input,.dlg select{font-size:16px}}
 .dlg input:focus,.dlg select:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .dlg .row2{display:grid;grid-template-columns:2fr 1fr;gap:10px}
 .dlg .out{margin-top:18px;background:var(--card-2);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
@@ -307,11 +299,13 @@ button.lrow.sel{background:var(--accent-soft)}
  .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:500;color:var(--ink-3);padding:4px 0}
  .tabbar button svg{width:23px;height:23px}
  .tabbar button.on{color:var(--accent)}
+ .fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:21;width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,113,227,.4)}
+ .fab svg{width:22px;height:22px;stroke-width:1.9}
 }
 .msearch{display:none}
 .msearch input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--fill-2);border:0;border-radius:10px;padding:9px 12px 9px 34px;outline:none}
-.addb{display:grid;width:32px;height:32px;border:0;border-radius:50%;background:var(--fill-2);color:var(--accent);place-items:center;cursor:pointer}.addb svg{width:17px;height:17px;stroke-width:2}
-@media (max-width:760px){.quick .qa input{font-size:16px}}
+.fab{display:none}
+@media (max-width:760px){.fab{display:grid}body[data-view=sites] .fab{display:none}.quick .qa input{font-size:16px}}
 body.desk .side{padding-top:46px;background:transparent}
 body.desk .app{background:color-mix(in srgb,var(--side) 70%,transparent)}
 body.desk .main{background:var(--bg)}
@@ -368,7 +362,7 @@ body.desk .side button,body.desk .side input,body.desk .side label,body.desk .ba
 .jobs{display:grid;gap:8px;margin:-8px 0 26px}
 .job{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--r);background:var(--card);border:1px solid var(--hair);animation:rise .45s var(--ease) both}
 .job>div{flex:1;min-width:0}.job b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.job span{font-size:12px;color:var(--ink-2)}
-.job .dot{width:9px;height:9px;border-radius:50%;background:var(--accent-fill);flex:none}
+.job .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
 .job.sent .dot,.job.running .dot{animation:pulse 1.4s ease-in-out infinite}.job.done .dot{background:var(--green,#30d158)}.job.failed .dot{background:var(--orange,#ff9f0a)}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
 .qnote{font-size:13px;line-height:1.45;color:var(--ink-2);margin:0 0 24px 18px;min-height:0}.qnote:empty{margin-bottom:24px}
@@ -388,20 +382,11 @@ body.desk .side button,body.desk .side input,body.desk .side label,body.desk .ba
 .filecard b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .filecard span{font-size:13px;color:var(--ink-2)}
 .progress{height:4px;border-radius:2px;background:var(--fill-2);overflow:hidden;margin-top:10px}
-.progress i{display:block;height:100%;width:40%;background:var(--accent-fill);border-radius:2px;animation:indet 1.2s var(--ease) infinite}
+.progress i{display:block;height:100%;width:40%;background:var(--accent);border-radius:2px;animation:indet 1.2s var(--ease) infinite}
 @keyframes indet{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 .fade{animation:fade .35s var(--ease)}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-/* audience */
-h3.sub{font-size:17px;font-weight:600;letter-spacing:-.015em;margin:26px 0 10px}
-.chips button.on{background:var(--accent-fill);border-color:var(--accent);color:#fff}
-.aud{border-top:1px solid var(--hair)}.aud:first-child{border-top:0}.aud .prow{border-top:0;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit;cursor:pointer}
-.aud.open{background:var(--fill-2)}.audd{padding:0 16px 16px 66px;display:grid;gap:8px}
-.vlist{display:grid;gap:4px;font-size:12px;color:var(--ink-2)}.vlist>div{display:grid;grid-template-columns:1.6fr 1fr .6fr 1fr;gap:8px}
-.lnk{color:var(--accent);font-size:12px;background:none;border:0;padding:0}
-.cpy{display:flex;gap:8px;margin-top:4px}.cpy input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1px solid var(--hair);background:var(--card);color:var(--ink)}
-@media(max-width:600px){.audd{padding-left:16px}}
 </style>
 <script>
 /* SF Symbols on Apple devices. Any <svg data-sf="name"> is redrawn with the real
@@ -430,7 +415,7 @@ function sfDetect() {
     SF_WHY.domOk = w[0] === w[1] && w.slice(2).filter(v => Math.abs(v - miss) > 0.5).length >= 2 && new Set(w.slice(2).map(v => Math.round(v))).size >= 2;
   } catch (e) { SF_WHY.domErr = String(e); }
   try {
-    const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d", { willReadFrequently: true });
+    const c = document.createElement("canvas"); c.width = c.height = 40; const x = c.getContext("2d");
     const ink = cp => { x.clearRect(0, 0, 40, 40); x.font = "28px " + SF_FONT; x.fillText(String.fromCodePoint(cp), 4, 30); return Array.from(x.getImageData(0, 0, 40, 40).data.filter((v, i) => i % 4 === 3 && v > 128)).length + ":" + Math.round(x.measureText(String.fromCodePoint(cp)).width); };
     const none = ink(0x10fffd);
     SF_WHY.canvasOk = [0x10017c, 0x1002ab, 0x10064a].every(cp => ink(cp) !== none);
@@ -476,7 +461,7 @@ setTimeout(() => { if (!SF_OK) sfStart(); }, 1200);
 <body>
 <div class="app">
  <aside class="side">
-  <div class="brand"><div class="hl2"><span class="lgs"><img class="lgo l" src="brand/logo.png" alt="Impact Real Estate Group"><img class="lgo d" src="brand/logo-dark.png" alt=""></span></div></div>
+  <div class="brand"><span class="logo"><svg class="i" viewBox="0 0 24 24" data-sf="map.fill" data-sf-size="17"><circle cx="12" cy="7.4" r="3.5"/><path d="M12 10.9v6.6"/><path d="M7.2 17.4c-1.7.4-2.7 1.1-2.7 1.8 0 1.3 3.4 2.3 7.5 2.3s7.5-1 7.5-2.3c0-.7-1-1.4-2.7-1.8"/></svg></span><b>Site Atlas</b></div>
   <label class="search"><svg class="i" viewBox="0 0 24 24" data-sf="magnifyingglass"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search sites"></label>
   <div class="grp">Library</div>
   <nav class="nav" id="nav1"></nav>
@@ -495,12 +480,13 @@ setTimeout(() => { if (!SF_OK) sfStart(); }, 1200);
  </div>
 </div>
 <nav class="tabbar" id="tabbar"></nav>
+<button class="fab" data-new aria-label="New report"><svg class="i" viewBox="0 0 24 24" data-sf="plus"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="dlg">
  <h2 id="mt">New site report</h2>
  <p>Fill this in and copy the request into a new chat in this project. Claude runs the report and adds it here.</p>
  <label for="f-addr">Address or parcel number</label><input id="f-addr" placeholder="5620 Old Haywood Rd, or 9632586584">
- <div class="row2"><div><label for="f-county">County</label><input id="f-county" placeholder="Henderson"></div><div><label for="f-state">State</label><span class="dsel"><select id="f-state"><option>NC</option><option>TN</option><option>SC</option><option>GA</option><option>VA</option></select></span></div></div>
- <label for="f-type">Project type</label><span class="dsel"><select id="f-type"><option value="multifamily">Multifamily</option><option value="townhomes">Townhomes</option><option value="single-family lots">Single-family lots</option><option value="build-to-rent">Build-to-rent</option><option value="retail">Retail</option><option value="industrial">Industrial</option><option value="office">Office</option><option value="hospitality">Hospitality</option><option value="self-storage">Self-storage</option><option value="mixed use">Mixed use</option></select></span>
+ <div class="row2"><div><label for="f-county">County</label><input id="f-county" placeholder="Henderson"></div><div><label for="f-state">State</label><select id="f-state"><option>NC</option><option>TN</option><option>SC</option><option>GA</option><option>VA</option></select></div></div>
+ <label for="f-type">Project type</label><select id="f-type"><option>multifamily</option><option>townhomes</option><option>single-family lots</option><option>build-to-rent</option><option>retail</option><option>industrial</option><option>office</option><option>hospitality</option><option>self-storage</option><option>mixed use</option></select>
  <div class="out" id="f-out"></div>
  <div class="foot"><button class="btn" data-mclose>Cancel</button><button class="btn primary" data-mcopy><svg class="i" viewBox="0 0 24 24" data-sf="doc.on.doc"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>Copy request</button></div>
 </div></div>
@@ -552,7 +538,7 @@ const pref = (k, d) => (LS && LS.getItem("atlas." + k)) || d;
 const save = (k, v) => { try { LS && LS.setItem("atlas." + k, v); } catch {} };
 
 let H = null, view = "sites", layout = pref("layout", "grid"), sort = pref("sort", "new"), q = "", sel = null;
-const VIEWS = [["sites", "All sites", "sites"], ["map", "Map", "map"], ["ask", "Ask", "chat"], ["readers", "Audience", "eye"], ["clients", "Clients", "people"], ["brand", "Branding", "brush"]];
+const VIEWS = [["sites", "All sites", "sites"], ["map", "Map", "map"], ["ask", "Ask Atlas", "chat"], ["readers", "Readers", "eye"], ["clients", "Clients", "people"], ["brand", "Branding", "brush"]];
 const CAP = {files: null, sample: null, desktop: null, db: null, user: null, comments: null}, ROOTS = ["site-atlas/hub/", "/site-atlas/hub/", "hub/"];
 let root = null, live = false, blobs = {}, digests = {}, chats = {}, busy = false;
 
@@ -577,11 +563,11 @@ function chrome() {
   $("#nav1").innerHTML = `<span class="hl"></span>` + V.filter(v => ["sites", "map", "ask"].includes(v[0])).map(item).join("");
   $("#nav2").innerHTML = `<span class="hl"></span>` + V.filter(v => ["readers", "clients", "brand"].includes(v[0])).map(item).join("");
   moveHL();
-  $("#tabbar").innerHTML = V.filter(v => v[0] !== "ask").map(([v, l, i]) => `<button data-v="${v}" class="${view === v ? "on" : ""}">${ic(i)}<span>${l === "All sites" ? "Sites" : l}</span></button>`).join("");
+  $("#tabbar").innerHTML = V.filter(v => v[0] !== "ask").map(([v, l, i]) => `<button data-v="${v}" class="${view === v ? "on" : ""}">${ic(i)}<span>${l === "All sites" ? "Sites" : l === "Ask Atlas" ? "Ask" : l}</span></button>`).join("");
   $("#upd").textContent = H.updated ? "Updated " + ago(H.updated) : "";
   $("#bart").textContent = VIEWS.find(x => x[0] === view)[1];
-  $("#tools").innerHTML = (view === "sites" ? `<select class="sort" id="sort" aria-label="Sort">${[["new", "Newest"], ["score", "Best score"], ["read", "Most read"], ["acres", "Largest"], ["name", "Name"]].map(([v, l]) => `<option value="${v}" ${sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>
-    <div class="seg" role="group" aria-label="Layout"><button data-layout="grid" class="${layout === "grid" ? "on" : ""}" aria-label="Grid">${ic("grid")}</button><button data-layout="list" class="${layout === "list" ? "on" : ""}" aria-label="List">${ic("list")}</button></div>` : "") + `<button class="addb" data-new aria-label="New report" title="New report">${ic("plus")}</button>`;
+  $("#tools").innerHTML = view === "sites" ? `<select class="sort" id="sort" aria-label="Sort">${[["new", "Newest"], ["score", "Best score"], ["read", "Most read"], ["acres", "Largest"], ["name", "Name"]].map(([v, l]) => `<option value="${v}" ${sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <div class="seg" role="group" aria-label="Layout"><button data-layout="grid" class="${layout === "grid" ? "on" : ""}" aria-label="Grid">${ic("grid")}</button><button data-layout="list" class="${layout === "list" ? "on" : ""}" aria-label="List">${ic("list")}</button></div>` : "";
 }
 let hlPos = {};
 function moveHL() {
@@ -591,11 +577,6 @@ function moveHL() {
     hl.style.transition = "none"; hl.style.transform = `translateY(${sameNav ? from : y}px)`; hl.style.height = on.offsetHeight + "px"; hl.style.opacity = 1;
     requestAnimationFrame(() => { hl.style.transition = ""; hl.style.transform = `translateY(${y}px)`; });
     hlPos = {nav: n, y}; }
-}
-const ST = {NC: "North Carolina", SC: "South Carolina", TN: "Tennessee", GA: "Georgia", VA: "Virginia"};
-function regionName() {
-  const a = [...new Set(H.reports.map(r => r.state).filter(Boolean))].map(x => ST[x] || x);
-  return a.length ? (a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a.at(-1) : a[0]) : "your region";
 }
 function go(v) {
   if (v === view) { $("#content").scrollTo({top: 0, behavior: "smooth"}); return; }
@@ -631,7 +612,7 @@ const TYPES = ["multifamily", "townhomes", "single-family lots", "build-to-rent"
 function quickBar() {
   return `<form class="quick" data-quick autocomplete="off"><div class="qa">${ic("plus")}<input name="a" placeholder="${CAP.sample ? "Address or parcel, county and state, or drop a listing" : "Address or parcel, county and state"}" aria-label="Address or parcel for a new report">${CAP.sample ? `<label class="qatt" title="Read a listing, screenshot, PDF or spreadsheet" aria-label="Fill in from a file">${ic("clip")}<input type="file" id="qfile" accept="image/*,.pdf,.csv,.tsv,.txt,.xlsx,.xls,.json,.md,.html"></label>` : ""}</div>
     <div class="qr"><span class="lab">For</span><span class="qsel"><select name="t" aria-label="Project type">${TYPES.map(t => `<option value="${esc(t)}">${esc(title(t))}</option>`).join("")}</select></span>
-    <input name="c" class="qc" placeholder="Client, optional" aria-label="Client name, optional"><span class="sp"></span><button class="btn primary" type="submit">Build report</button></div></form><p class="qnote" id="qnote">${esc(QNOTE)}</p>${jobsStrip()}`;
+    <input name="c" class="qc" placeholder="Client, optional" aria-label="Client name, optional"><span class="sp"></span><button class="btn primary" type="submit">Build report</button></div></form><p class="qnote" id="qnote">${QNOTE}</p>${jobsStrip()}`;
 }
 /* ---------- one-click reports: the request goes to Claude through a comment on this page; progress lives in db jobs/ ---------- */
 let JOBS = [], QNOTE = "", jobT = 0, QFACTS = null;
@@ -639,7 +620,7 @@ const JOB_LABEL = {sent: "Sent to Claude", running: "Building", done: "Ready", f
 function jobsStrip() {
   const js = JOBS.filter(j => j.status !== "done" || Date.now() - new Date(j.updated || j.at).getTime() < 36e5).slice(0, 6);
   if (!js.length) return "";
-  return `<div class="jobs">${js.map(j => `<div class="job ${esc(j.status)}"><span class="dot"></span><div><b>${esc(j.kind === "copy" ? "Client copy: " + j.address : j.kind === "sync" ? "Refreshing reads" : j.address)}</b><span>${esc(j.kind ? "" : title(j.type || ""))}${j.client ? (j.kind ? "for " : " · for ") + esc(j.client) : ""} · ${esc(JOB_LABEL[j.status] || j.status)}${j.note ? " · " + esc(j.note) : ""}</span></div>${j.status === "done" && /^https:\/\//.test(j.url || "") ? `<a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">Open</a>` : `<span class="s">${esc(ago(j.at))}</span>`}</div>`).join("")}</div>`;
+  return `<div class="jobs">${js.map(j => `<div class="job ${esc(j.status)}"><span class="dot"></span><div><b>${esc(j.address)}</b><span>${esc(title(j.type || ""))}${j.client ? " · for " + esc(j.client) : ""} · ${esc(JOB_LABEL[j.status] || j.status)}${j.note ? " · " + esc(j.note) : ""}</span></div>${j.status === "done" && /^https:\/\//.test(j.url || "") ? `<a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">Open</a>` : `<span class="s">${esc(ago(j.at))}</span>`}</div>`).join("")}</div>`;
 }
 async function loadJobs() {
   const db = CAP.db; if (!db) return;
@@ -731,28 +712,6 @@ async function startReport(f) {
   }
   btn.disabled = false; btn.textContent = "Build report";
 }
-/* Send a request to Claude through a comment on this page, with a job doc for live progress. Falls back to copying the ask. */
-async function sendJob(id, job, txt, anchorEl) {
-  let sent = false;
-  try { const cm = CAP.comments; if (cm && (await cm.canSendToClaude()) === "available") { await cm.sendToClaude({anchor: await cm.anchorFor(anchorEl), text: txt}); sent = true; } } catch (e) { console.warn(e); }
-  if (sent) { try { if (CAP.db) await CAP.db.doc("jobs/" + id).set(job); } catch {} JOBS.unshift({id, ...job}); clearTimeout(jobT); jobT = setTimeout(loadJobs, 45000); toast("Sent to Claude"); }
-  else copy(txt, "Copied. Paste it into a chat in this project.");
-  return sent;
-}
-async function makeCopy(f) {
-  const rid = f.dataset.copyfor, r = H.reports.find(x => x.id === rid), c = f.c.value.trim().slice(0, 120); if (!r) return;
-  if (!c) { f.c.focus(); return; }
-  const id = "j" + Date.now().toString(36), job = {kind: "copy", address: r.title, client: c, report_id: rid, status: "sent", at: new Date().toISOString()};
-  const again = (r.editions || []).some(e => e.client.toLowerCase() === c.toLowerCase());
-  const txt = `Make a locked client copy of the ${r.title} report (report ${rid}) for ${c}.${again ? " It exists: rebuild it from my current setup and republish the same link." : ""} Job ${id}.`;
-  const b = f.querySelector("button"); b.disabled = true;
-  if (await sendJob(id, job, txt, f)) { f.c.value = ""; if (sel != null) select(sel); }
-  b.disabled = false;
-}
-async function syncReads(btn) {
-  const id = "j" + Date.now().toString(36), job = {kind: "sync", address: "Audience", status: "sent", at: new Date().toISOString()};
-  btn.disabled = true; await sendJob(id, job, `Refresh the reads for every report and client copy in the hub. Job ${id}.`, btn); btn.disabled = false;
-}
 function sites() {
   const R = reports();
   const head = `<div class="head"><div><h1>All sites</h1><p class="lede">${H.reports.length ? "Every site you have run. Select one to see its story, who read it and which clients fit." : "Your site reports will live here."}</p></div></div>${msearch()}`;
@@ -767,8 +726,8 @@ function sites() {
 }
 function mapView() {
   const R = reports().filter(r => r.center), M = H.map;
-  const head = `<div class="head"><div><h1>Map</h1><p class="lede">Every site across ${regionName()}. Select a pin to open it.</p></div></div>`;
-  if (!M) return head + empty("map", "Map not ready", "Ask Claude to refresh the hub and it will draw the region map.", "Refresh the hub.");
+  const head = `<div class="head"><div><h1>Map</h1><p class="lede">Every site across Western North Carolina and East Tennessee. Select a pin to open it.</p></div></div>`;
+  if (!M) return head + empty("map", "Map not ready", "Ask Claude to refresh the hub and it will draw the region map.", "Refresh the Site Atlas hub.");
   const [x0, y0, x1, y1] = M.bbox, mx = lon => lon * 20037508.34 / 180, my = lat => Math.log(Math.tan((90 + lat) * Math.PI / 360)) / (Math.PI / 180) * 20037508.34 / 180;
   const pins = R.map(r => { const px = (mx(r.center.lon) - x0) / (x1 - x0) * 100, py = (y1 - my(r.center.lat)) / (y1 - y0) * 100;
     return `<button class="pin ${sel === r._i ? "sel" : ""}" data-i="${r._i}" style="left:${px.toFixed(2)}%;top:${py.toFixed(2)}%" aria-label="${esc(r.title)}"><span class="lb">${esc(r.title)}</span><span class="dot">${ic("pin")}</span></button>`; }).join("");
@@ -807,72 +766,34 @@ function mapWire() {
   st.addEventListener("click", e => { if (moved > 4) { e.stopPropagation(); e.preventDefault(); } }, true);
   st.addEventListener("dblclick", e => { const r = st.getBoundingClientRect(); zoomAt(2, e.clientX - r.left, e.clientY - r.top, true); });
 }
-/* ---------- audience: every reader of every report and client copy, filed by client (reads arrive from each page's db through Claude's sync) ---------- */
-let aud = {f: "all", open: null};
-const CHN = {cover: "Cover", answers: "Answers", verdict: "Verdict", index: "Index", numbers: "By the numbers", land: "The land", risk: "Risk", utilities: "Utilities", market: "Market", people: "People", location: "Location", more: "Incentives and news", other: "Other"};
-function heat(v) { const d = (Date.now() - new Date(v.last)) / 864e5;
-  return (v.opens > 1 && (v.depth >= 50 || v.seconds >= 300)) || v.pdf ? ["Hot", "ok"] : v.seconds >= 120 || v.depth >= 40 ? ["Warm", ""] : ["Skimmed", "warn"]; }
-function audRows() {
-  const rows = [];
-  for (const r of H.reports) for (const v of r.views || []) rows.push({...v, rid: r.id, rtitle: r.title, copy: v.copy || ""});
-  return rows.sort((a, b) => String(b.last).localeCompare(String(a.last)));
-}
-function copies() {
-  const out = [];
-  for (const r of H.reports) for (const e of r.editions || []) { const vw = (r.views || []).filter(v => v.copy === e.client);
-    out.push({...e, rid: r.id, rtitle: r.title, readers: vw.length, seconds: vw.reduce((t, v) => t + (+v.seconds || 0), 0), last: vw.map(v => v.last).sort().pop() || null, opens: vw.reduce((t, v) => t + (+v.opens || 0), 0)}); }
-  return out.sort((a, b) => String(b.last || b.made).localeCompare(String(a.last || a.made)));
-}
-function syncBtn() { return `<button class="btn sm" data-sync>${ic("refresh")}Refresh reads</button>`; }
 function readers() {
-  const all = audRows(), C = copies(), wk = Date.now() - 7 * 864e5;
-  const visits = all.flatMap(v => (v.visits || []).map(x => ({...x, name: v.name, rtitle: v.rtitle, copy: v.copy}))).sort((a, b) => String(b.at).localeCompare(String(a.at)));
-  const head = `<div class="head"><div><h1>Audience</h1><p class="lede">Who opened your reports and client copies, what they read, and who came back.${H.synced ? ` Reads as of ${esc(ago(H.synced))}.` : ""}</p></div><div class="acts">${syncBtn()}</div></div>`;
-  if (!all.length && !C.length) return head + empty("eye", "No readers yet", "Make a locked client copy from a site, share it with the client at Can interact, and their reads show up here: visits, minutes, chapters, PDF downloads and returns.", "Make a locked client copy of my latest report for ");
-  const people = new Set(all.map(v => v.name)).size, hot = all.filter(v => heat(v)[0] === "Hot").length;
-  const tiles = `<div class="stats fade">${[[fi(people), people === 1 ? "Reader" : "Readers"], [fi(visits.filter(x => new Date(x.at) > wk).length), "Visits, last 7 days"], [mins(all.reduce((t, v) => t + (+v.seconds || 0), 0)), "Read in all"], [fi(hot), "Hot leads"]].map(([b, l]) => `<div class="stat"><b>${b}</b><span>${l}</span></div>`).join("")}</div>`;
-  const copyList = C.length ? `<h3 class="sub">Client copies</h3><div class="box fade">${C.map(c => { const u = safe(c.url);
-    return `<div class="prow"><span class="sic ${c.readers ? "ok" : ""}">${ic(c.readers ? "eye" : "link")}</span><div><div class="nm">${esc(c.client)}</div><div class="mt">${esc(c.rtitle)} · sent ${esc(ago(c.made))}</div></div>
-    <div class="num">${c.readers ? `<b>${mins(c.seconds)}</b><span>${fi(c.readers)} ${c.readers === 1 ? "reader" : "readers"} · ${esc(ago(c.last))}</span>` : `<b style="font-size:14px;color:var(--ink-2)">Not opened yet</b>${u ? `<span><button class="lnk" data-copytext="${esc(u)}" data-msg="Link copied">Copy link</button></span>` : ""}`}</div></div>`; }).join("")}</div>` : "";
-  const F = [["all", "Everyone"], ["hot", "Hot"], ["back", "Came back"], ["pdf", "Saved PDF"]];
-  const pick = all.filter(v => aud.f === "all" || (aud.f === "hot" && heat(v)[0] === "Hot") || (aud.f === "back" && v.opens > 1) || (aud.f === "pdf" && v.pdf));
-  const ppl = `<h3 class="sub">Readers</h3><div class="chips" style="margin-bottom:12px">${F.map(([k, l]) => `<button data-audf="${k}" class="${aud.f === k ? "on" : ""}">${l}</button>`).join("")}</div>
-   <div class="box fade">${pick.length ? pick.map(v => { const key = v.rid + "|" + v.copy + "|" + (v.id || v.name), [hl, ht] = heat(v), open = aud.open === key;
-     const ch = Object.entries(v.chapters || {}).filter(t => t[1] >= 5).sort((a, b) => b[1] - a[1]).slice(0, 6), mx = Math.max(1, ...ch.map(t => t[1]));
-     const links = Object.entries(v.clicks || {}).filter(([k]) => k.startsWith("link:")).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => k.slice(5));
-     const maps = Object.keys(v.clicks || {}).filter(k => k.startsWith("map:")).map(k => title(k.slice(4).replace(/[-_]/g, " ")));
-     return `<div class="aud${open ? " open" : ""}"><button class="prow" data-aud="${esc(key)}" style="width:100%;text-align:left">${av(v.name)}<div><div class="nm">${esc(v.name)} <span class="pill ${ht}">${hl}</span>${v.opens > 1 ? ` <span class="pill ok">Came back ${fi(v.opens - 1)}×</span>` : ""}</div>
-       <div class="mt">${v.copy ? `${esc(v.copy)} copy` : "Your copy"} · ${esc(v.rtitle)}</div></div><div class="num"><b>${mins(v.seconds)}</b><span>${esc(ago(v.last))}${v.pdf ? " · PDF" : ""}</span></div></button>
-       ${open ? `<div class="audd"><div class="mt">${fi(v.opens)} ${v.opens === 1 ? "visit" : "visits"} · ${fi(v.depth)}% of the page${v.ua ? " · " + esc(String(v.ua).toLowerCase()) : ""} · first ${esc(ago(v.first))}</div>
-         ${ch.length ? `<div class="bars">${ch.map(([k, x]) => `<div class="br"><span>${esc(CHN[k] || title(k))}</span><div class="tr"><i style="width:${(x / mx * 100).toFixed(0)}%"></i></div><em>${mins(x)}</em></div>`).join("")}</div>` : ""}
-         ${maps.length ? `<p class="mt">Opened maps: ${esc(maps.slice(0, 6).join(", "))}</p>` : ""}${links.length ? `<p class="mt">Checked sources on ${esc(links.join(", "))}</p>` : ""}
-         ${(v.visits || []).length ? `<div class="vlist">${(v.visits || []).slice(-8).reverse().map(x => `<div><span>${esc(new Date(x.at).toLocaleString("en-US", {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}))}</span><span>${mins(x.s)}</span><span>${fi(x.depth)}%</span><span>${esc(x.dev || "")}</span></div>`).join("")}</div>` : ""}</div>` : ""}</div>`; }).join("")
-     : `<p class="mt" style="padding:16px">No one here yet.</p>`}</div>`;
-  const feed = visits.length ? `<h3 class="sub">Latest visits</h3><div class="box fade">${visits.slice(0, 12).map(x => `<div class="prow">${av(x.name)}<div><div class="nm">${esc(x.name)}</div><div class="mt">${esc(x.rtitle)}${x.copy ? " · " + esc(x.copy) + " copy" : ""}</div></div><div class="num"><b>${mins(x.s)}</b><span>${esc(ago(x.at))} · ${fi(x.depth)}%</span></div></div>`).join("")}</div>` : "";
-  return head + tiles + copyList + ppl + feed + `<p class="fine" style="margin-top:18px">Reads are recorded for people signed in to Claude whom you added at Can interact. Opens by view-only people or through a public link are not recorded.</p>`;
+  const by = new Map();
+  for (const r of H.reports) for (const v of r.views || []) { const p = by.get(v.name) || {name: v.name, reports: [], seconds: 0, last: null, pdf: 0};
+    p.reports.push(r.title); p.seconds += +v.seconds || 0; p.pdf += +v.pdf || 0; if (!p.last || String(v.last) > String(p.last)) p.last = v.last; by.set(v.name, p); }
+  const P = [...by.values()].sort((a, b) => String(b.last).localeCompare(String(a.last)));
+  const head = `<div class="head"><div><h1>Readers</h1><p class="lede">Everyone who opened a report, most recent first.</p></div></div>`;
+  if (!P.length) return head + empty("eye", "No readers yet", "When someone you share a report with opens it, they show up here with how long they read and what they read most.", "Who has read my site reports? Update the hub.");
+  return head + `<div class="box fade">${P.map(p => `<div class="prow">${av(p.name)}<div><div class="nm">${esc(p.name)}</div><div class="mt">${esc(p.reports.join(", "))}</div></div>
+    <div class="num"><b>${mins(p.seconds)}</b><span>${esc(ago(p.last))}${p.pdf ? " · PDF" : ""}</span></div></div>`).join("")}</div>`;
 }
 /* ---------- branding: default client-facing look for new reports (db brand/default; Claude copies it into each report) ---------- */
 let BRAND = null, brandT = 0;
-const SW = ["#007aff", "#2e3860", "#af52de", "#ff2d55", "#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#8e8e93"];
+const SW = ["#007aff", "#af52de", "#ff2d55", "#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#8e8e93"];
 const okLogo = u => typeof u === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : "";
-async function loadBrand() { try { if (!CAP.db) return; const s = await CAP.db.doc("brand/default").get(); const v = s?.data ? (typeof s.data === "function" ? s.data() : s.data) : s; BRAND = v && typeof v === "object" ? v : {}; if (view === "brand") render(false); } catch { BRAND = BRAND || {}; } brandFile(); }
-// Firm branding Claude saved to the project (site-atlas/hub/brand.json, e.g. a logo sent in chat). The newer of it and the db copy wins.
-async function brandFile() { const f = CAP.files; if (!f) return;
-  for (const r of root ? [root] : ROOTS) { try { const b = JSON.parse(new TextDecoder().decode((await f.read(r + "brand.json")).bytes));
-    if (b && String(b.updated || "") > String(BRAND?.updated || "")) { BRAND = {...(BRAND || {}), ...b}; if (view === "brand") render(false); } return; } catch (e) { if (e?.code === "not_granted") return; } } }
+async function loadBrand() { try { if (!CAP.db) return; const s = await CAP.db.doc("brand/default").get(); const v = s?.data ? (typeof s.data === "function" ? s.data() : s.data) : s; BRAND = v && typeof v === "object" ? v : {}; if (view === "brand") render(false); } catch { BRAND = BRAND || {}; } }
 function saveBrand() { clearTimeout(brandT); const st = $("#brSt"); if (st) st.textContent = "Saving";
   brandT = setTimeout(async () => { try { await CAP.db.doc("brand/default").set({...BRAND, updated: new Date().toISOString()}); if ($("#brSt")) $("#brSt").textContent = "Saved. New reports use this look."; } catch { if ($("#brSt")) $("#brSt").textContent = "Could not save."; } }, 600); }
 function brandView() {
   const head = `<div class="head"><div><h1>Branding</h1><p class="lede">How your reports look to clients. New reports start with this, and you can change any single report with its Customize button.</p></div></div>`;
   if (!CAP.db) return head + empty("brush", "Branding needs the live app", "Open this page in Claude to save your branding.");
-  const b = {firm: "Impact Real Estate Group", ...(BRAND || {})}, ac = /^#[0-9a-f]{6}$/i.test(b.accent || "") ? b.accent : "#007aff";
+  const b = BRAND || {}, ac = /^#[0-9a-f]{6}$/i.test(b.accent || "") ? b.accent : "#007aff";
   const pv = [...(H?.reports || [])].sort((x, y) => String(y.created || "").localeCompare(String(x.created || "")))[0];
   return head + `<div class="brandg fade"><div class="box" style="padding:20px">
     <label class="fl">Your company<input data-br="firm" value="${esc(b.firm || "")}" placeholder="Shown as Prepared by"></label>
-    <label class="fl">Logo</label><div class="logo-row">${okLogo(b.logo) ? `<img src="${okLogo(b.logo)}" alt="Logo">` : `<img src="brand/logo.png" alt="Impact Real Estate Group">`}<button class="btn sm" data-brlogo>${b.logo ? "Change" : "Upload logo"}</button>${b.logo ? `<button class="btn sm" data-brlogox>Remove</button>` : ""}<input type="file" id="brfile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></div>
+    <label class="fl">Logo</label><div class="logo-row">${okLogo(b.logo) ? `<img src="${okLogo(b.logo)}" alt="Logo">` : ""}<button class="btn sm" data-brlogo>${b.logo ? "Change" : "Upload logo"}</button>${b.logo ? `<button class="btn sm" data-brlogox>Remove</button>` : ""}<input type="file" id="brfile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></div>
     <label class="fl" style="margin-top:16px">Accent color</label><div class="sws">${SW.map(c => `<button data-brac="${c}" class="${ac === c ? "on" : ""}" style="background:${c}" aria-label="Color ${c}"></button>`).join("")}<label class="swc${SW.includes(ac) ? "" : " on"}" title="Custom color" style="${SW.includes(ac) ? "" : `--c:${ac}`}"><input type="color" id="bracc" value="${ac}" aria-label="Custom color"></label></div>
     <p class="fine" id="brSt" style="margin-top:18px">${b.updated ? "Saved " + esc(ago(b.updated)) : "Changes save as you go."}</p></div>
-    <div class="box bprev" style="--ac:${ac}"><div class="bp-img" style="${pv?.thumb ? `background-image:url('${esc(img(pv.thumb))}')` : ""}"></div><div class="bp-b">${okLogo(b.logo) ? `<img src="${okLogo(b.logo)}" alt="">` : `<img src="brand/logo.png" alt="">`}<span>${esc(title(pv?.type || "multifamily"))} site report</span><b>${esc((pv?.title || "Your next site").split(",")[0])}</b><em>Prepared for Your Client${b.firm ? " by " + esc(b.firm) : ""}</em></div></div></div>`;
+    <div class="box bprev" style="--ac:${ac}"><div class="bp-img" style="${pv?.thumb ? `background-image:url('${esc(img(pv.thumb))}')` : ""}"></div><div class="bp-b">${okLogo(b.logo) ? `<img src="${okLogo(b.logo)}" alt="">` : ""}<span>${esc(title(pv?.type || "multifamily"))} site report</span><b>${esc((pv?.title || "Your next site").split(",")[0])}</b><em>Prepared for Your Client${b.firm ? " by " + esc(b.firm) : ""}</em></div></div></div>`;
 }
 function readImg(file) {
   return new Promise(ok => { const url = URL.createObjectURL(file), im = new Image();
@@ -957,7 +878,7 @@ function matchRows(r) {
     <span class="pill">${esc(title(m.confidence))}</span></div>`).join("");
 }
 function inspector(i) {
-  const r = H.reports[i], vw0 = r.views || [], vw = vw0, u = safe(r.url), upf = (FITS?.fits || []).filter(f => f.site === r.id), fits = (r.picks || r.matches || []).length + upf.length;
+  const r = H.reports[i], vw = r.views || [], u = safe(r.url), upf = (FITS?.fits || []).filter(f => f.site === r.id), fits = (r.picks || r.matches || []).length + upf.length;
   const tone = s => s >= 4 ? "var(--ok)" : s >= 3 ? "var(--accent)" : "var(--warn)";
   const asks = [["refresh", "Refresh the data", `Refresh the ${r.title} report with the latest data and republish it.`],
     ["people", "Find clients who fit", `Here is my client list. Which clients fit ${r.title}?`],
@@ -970,13 +891,9 @@ function inspector(i) {
    <div class="ifacts">${(r.facts || []).map(f => `<div><b>${esc(f.v)}</b><span>${esc(f.l)}</span></div>`).join("")}</div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="pill">Made ${esc(ago(r.created))}</span>${r.checks ? `<span class="pill ok">Every figure checked</span>` : r.checks === false ? `<span class="pill warn">Needs a check</span>` : ""}</div>
    ${u ? `<h3>Send to a client</h3><div class="share">
-     <div class="sopt"><span class="sic ok">${ic("check")}</span><div><b>1. Set it up on your copy</b><p>Open the report and press Customize: client, logo, sections, order, notes. This copy is yours to work in. Do not send its link.</p></div></div>
-     <div class="sopt"><span class="sic ok">${ic("link")}</span><div><b>2. Make the client's locked copy</b><p>Type the client's name below. Claude freezes what you set up into a new link with no Customize button, and later edits to your copy never reach it. Asking again updates the same link.</p></div></div>
-     <div class="sopt"><span class="sic">${ic("eye")}</span><div><b>3. Share the locked link</b><p>Press Share on the client copy and add their email at Can interact to see what they read, or publish it to the web (reads by people not signed in are not counted).</p></div></div>
-     <form class="cpy" data-copyfor="${esc(r.id)}"><input name="c" placeholder="Client name" aria-label="Client name" maxlength="120" autocomplete="off"><button class="btn primary sm" type="submit">Make locked copy</button></form>
-     ${JOBS.filter(j => j.kind === "copy" && j.report_id === r.id && j.status !== "done").map(j => `<div class="job ${esc(j.status)}" style="margin-top:8px"><span class="dot"></span><div><b>${esc(j.client)}</b><span>${esc(JOB_LABEL[j.status] || j.status)}${j.note ? " · " + esc(j.note) : ""}</span></div></div>`).join("")}
-     ${(r.editions || []).length ? `<div class="box" style="margin-top:10px">${r.editions.map(e => { const eu = safe(e.url), vw = vw0.filter(v => v.copy === e.client), sec = vw.reduce((t, v) => t + (+v.seconds || 0), 0);
-       return `<div class="prow" style="grid-template-columns:1fr auto"><div><div class="nm">${esc(e.client)}</div><div class="mt">Sent ${esc(ago(e.made))} · ${vw.length ? `${fi(vw.length)} ${vw.length === 1 ? "reader" : "readers"}, ${mins(sec)}` : "not opened yet"}</div></div>${eu ? `<div style="display:flex;gap:6px"><a class="btn sm" href="${esc(eu)}" target="_blank" rel="noopener">Open</a><button class="btn sm" data-copytext="${esc(`Here is the site report for ${r.title}: ${eu}`)}" data-msg="Message copied">Copy message</button></div>` : ""}</div>`; }).join("")}</div>` : ""}</div>` : ""}
+     <div class="sopt"><span class="sic ok">${ic("eye")}</span><div><b>To named people, tracked</b><p>Open the report, press Share, add their email and set Can interact. They open it signed in to Claude, and you see who read it, for how long, by chapter, and when they came back.</p></div></div>
+     <div class="sopt"><span class="sic">${ic("link")}</span><div><b>Anyone with the link, not tracked</b><p>In Share, publish it to the web. No account or domain needed to open it, but reads by people who are not signed in are not counted.</p></div></div>
+     <div class="acts"><button class="btn sm" data-copytext="${esc(`Here is the site report for ${r.title}: ${u}`)}" data-msg="Message copied">${ic("link")}Copy a message with the link</button></div></div>` : ""}
    ${(r.scores || []).length ? `<h3>Scorecard</h3>${r.scores.map(s => `<div class="score"><span class="lb">${esc(s.label)}</span><span class="pp">${[1, 2, 3, 4, 5].map(n => `<i style="${n <= s.score ? `background:${tone(s.score)}` : ""}"></i>`).join("")}</span><span class="note">${esc(s.note)}</span></div>`).join("")}` : ""}
    ${(r.strengths || []).length ? `<h3>Strengths</h3><ul class="blist ok">${r.strengths.map(x => `<li>${ic("check")}<span>${esc(x)}</span></li>`).join("")}</ul>` : ""}
    ${(r.watch || []).length ? `<h3>Watch</h3><ul class="blist wt">${r.watch.map(x => `<li>${ic("warn")}<span>${esc(x)}</span></li>`).join("")}</ul>` : ""}
@@ -984,10 +901,10 @@ function inspector(i) {
    ${vw.length ? vw.map(v => { const CH = {cover: "Cover", answers: "Answers", verdict: "Verdict", index: "Index", numbers: "By the numbers", land: "The land", risk: "Risk", utilities: "Utilities", market: "Market", people: "People", location: "Location", more: "Incentives and news"};
      const src = Object.keys(v.chapters || {}).length ? Object.entries(v.chapters).map(([k, x]) => [CH[k] || title(k), x]) : Object.entries(v.sections || {}).map(([k, x]) => [title(k), x]);
      const top = src.filter(t => t[1] >= 5).sort((a, b) => b[1] - a[1]).slice(0, 5), mx = Math.max(1, ...top.map(t => t[1])), vis = (v.visits || []).slice(-5).reverse();
-     return `<div class="rdr">${av(v.name)}<div style="flex:1;min-width:0"><div class="nm">${esc(v.name)}${v.copy ? ` <span class="pill">${esc(v.copy)} copy</span>` : ""}${v.opens > 1 ? ` <span class="pill ok">Came back ${fi(v.opens - 1)}×</span>` : ""}</div><div class="mt">${fi(v.opens)} ${v.opens === 1 ? "visit" : "visits"} · ${mins(v.seconds)} · ${fi(v.depth)}% read${v.pdf ? " · PDF" : ""}${v.ua ? " · " + esc(String(v.ua).toLowerCase()) : ""} · ${esc(ago(v.last))}</div>
+     return `<div class="rdr">${av(v.name)}<div style="flex:1;min-width:0"><div class="nm">${esc(v.name)}${v.opens > 1 ? ` <span class="pill ok">Came back ${fi(v.opens - 1)}×</span>` : ""}</div><div class="mt">${fi(v.opens)} ${v.opens === 1 ? "visit" : "visits"} · ${mins(v.seconds)} · ${fi(v.depth)}% read${v.pdf ? " · PDF" : ""}${v.ua ? " · " + esc(String(v.ua).toLowerCase()) : ""} · ${esc(ago(v.last))}</div>
      ${vis.length > 1 ? `<div class="mt" style="margin-top:6px">${vis.map(x => `${esc(ago(x.at))}, ${mins(x.s)}`).join(" · ")}</div>` : ""}
      ${top.length ? `<div class="bars">${top.map(([k, s]) => `<div class="br"><span>${esc(k)}</span><div class="tr"><i style="width:${(s / mx * 100).toFixed(0)}%"></i></div><em>${mins(s)}</em></div>`).join("")}</div>` : ""}</div></div>`; }).join("")
-     : `<p class="mt" style="color:var(--ink-2);font-size:14px">No one has opened it yet. Share a client copy at “Can interact” so reads are counted.</p>`}
+     : `<p class="mt" style="color:var(--ink-2);font-size:14px">No one has opened it yet. Share it at “Can interact” so reads are counted.</p>`}
    <h3>Clients who fit ${fits ? `<span class="pill ok">${fits}</span>` : ""}</h3>
    ${fits ? `<div class="box">${matchRows(r)}${upf.sort((a, b) => b.score - a.score).map(m => `<div class="prow"><div class="ring" style="--p:${+m.score || 0};--c:${m.score >= 75 ? "var(--ok)" : m.score >= 50 ? "var(--accent)" : "var(--warn)"}"><b>${fi(m.score)}</b></div><div><div class="nm">${esc(m.name)}${m.company ? ` <span class="mt">${esc(m.company)}</span>` : ""}</div><ul class="why">${(m.why || []).slice(0, 2).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><span></span></div>`).join("")}</div>`
      : `<p style="color:var(--ink-2);font-size:14px">Upload a client list in <button data-v="clients" style="color:var(--accent)">Clients</button> to find fits.</p>`}
@@ -1020,7 +937,7 @@ async function digest(i) {
   try { digests[r.id] = await getText(r.digest || `digest/${r.id}.json`); } catch { digests[r.id] = JSON.stringify(r); }
   return digests[r.id];
 }
-const SYS = `You are the site analyst for Impact Real Estate Group, a commercial real estate firm. Answer the owner's question using ONLY the site report data below. Be brief and plain: lead with the answer, then at most 4 short bullets. Use exact figures from the data with units, and name the section a figure comes from in parentheses. If the data does not contain the answer, say "That is not in the report" and say what Claude could research to find it. Never invent numbers, names or sources. Plain text with optional **bold** and - bullets only.`;
+const SYS = `You are Site Atlas, a commercial real estate site analyst. Answer the owner's question using ONLY the site report data below. Be brief and plain: lead with the answer, then at most 4 short bullets. Use exact figures from the data with units, and name the section a figure comes from in parentheses. If the data does not contain the answer, say "That is not in the report" and say what Claude could research to find it. Never invent numbers, names or sources. Plain text with optional **bold** and - bullets only.`;
 async function ask(key, text) {
   text = String(text || "").trim(); if (!text || busy || !CAP.sample) return;
   busy = true; const c = chats[key] = chats[key] || []; c.push({role: "user", content: text});
@@ -1050,7 +967,7 @@ async function ask(key, text) {
   busy = false; refresh(); document.querySelectorAll(`[data-asksend="${key}"]`).forEach(b => b.disabled = false);
 }
 function askView() {
-  return `<div class="askpage"><div class="head"><div><h1>Ask</h1><p class="lede">Ask across every site you have run. Compare, rank, or pull a figure without opening a report.</p></div></div>
+  return `<div class="askpage"><div class="head"><div><h1>Ask Atlas</h1><p class="lede">Ask across every site you have run. Compare, rank, or pull a figure without opening a report.</p></div></div>
    ${chatUI("all", ["Which site is strongest for multifamily, and why?", "Compare utilities across my sites", "Which sites have flood or slope risk?", "Where are incomes highest?"])}</div>`;
 }
 function select(i) {
@@ -1085,9 +1002,6 @@ document.addEventListener("click", e => {
   const as = t.closest("[data-asksend]"); if (as) { const inp = document.querySelector(`[data-askin="${as.dataset.asksend}"]`); const v = inp.value; inp.value = ""; ask(as.dataset.asksend, v); return; }
   const inst = t.closest("[data-install]"); if (inst) { const d = CAP.desktop?.install; (inst.dataset.install === "installed" ? d?.open?.() : d?.request?.())?.then(r => { if (r === "installed" || r === "opened") inst.remove(); }).catch(() => {}); return; }
   const c = t.closest("[data-copytext]"); if (c) { copy(c.dataset.copytext, c.dataset.msg); return; }
-  const af = t.closest("[data-audf]"); if (af) { aud.f = af.dataset.audf; render(false); return; }
-  const ar = t.closest("[data-aud]"); if (ar) { aud.open = aud.open === ar.dataset.aud ? null : ar.dataset.aud; render(false); return; }
-  const sy = t.closest("[data-sync]"); if (sy) { syncReads(sy); return; }
   if (t.closest("[data-new]")) { const f = () => { const i = $("[data-quick] input"); if (i) { i.focus(); i.closest("form").animate([{transform: "scale(1)"}, {transform: "scale(1.015)"}, {transform: "scale(1)"}], {duration: 380, easing: "ease-out"}); } };
     q = ""; $("#q").value = ""; if (view !== "sites") { go("sites"); setTimeout(f, 380); } else { $("#content").scrollTo({top: 0, behavior: "smooth"}); f(); } return; }
   if (t.closest("[data-mclose]") || t.id === "modal") { modal(false); return; }
@@ -1107,7 +1021,6 @@ document.addEventListener("dragleave", e => e.target.closest?.("[data-quick]")?.
 document.addEventListener("drop", e => { const q = e.target.closest?.("[data-quick]"); if (!q || !CAP.sample) return; e.preventDefault(); q.classList.remove("over"); const fl = e.dataTransfer.files[0]; if (fl) readListing(fl); });
 document.addEventListener("paste", e => { const q = e.target.closest?.("[data-quick]"); const fl = [...(e.clipboardData?.files || [])][0]; if (q && fl && CAP.sample) { e.preventDefault(); readListing(fl); } });
 document.addEventListener("submit", e => {
-  const cf = e.target.closest("[data-copyfor]"); if (cf) { e.preventDefault(); makeCopy(cf); return; }
   const f = e.target.closest("[data-quick]"); if (!f) return; e.preventDefault(); startReport(f);
 });
 document.addEventListener("change", e => { if (e.target.id === "upfile" && e.target.files[0]) readSheet(e.target.files[0]);
@@ -1156,7 +1069,7 @@ function desk(d) {
   const gv = v => () => go(v);
   d.Menu?.setApplicationMenu([{role: "editMenu"}, {label: "View", submenu: [
     {label: "All Sites", accelerator: "CmdOrCtrl+1", click: gv("sites")}, {label: "Map", accelerator: "CmdOrCtrl+2", click: gv("map")},
-    {label: "Ask", accelerator: "CmdOrCtrl+3", click: gv("ask")}, {label: "Readers", accelerator: "CmdOrCtrl+4", click: gv("readers")},
+    {label: "Ask Atlas", accelerator: "CmdOrCtrl+3", click: gv("ask")}, {label: "Readers", accelerator: "CmdOrCtrl+4", click: gv("readers")},
     {label: "Clients", accelerator: "CmdOrCtrl+5", click: gv("clients")}, {type: "separator"},
     {label: "Find", accelerator: "CmdOrCtrl+F", click: () => $("#q").focus()}, {label: "Refresh", accelerator: "CmdOrCtrl+R", click: () => goLive()}]},
     {label: "Site", submenu: [{label: "New Report…", accelerator: "CmdOrCtrl+N", click: () => document.querySelector(".newbtn")?.click()}]}]).catch(() => {});
@@ -1175,8 +1088,6 @@ async function caps() {
 }
 let lastLive = 0;
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && live && Date.now() - lastLive > 30000) goLive(); });
-// Stay live while open: new reports, thumbnails and branding appear within about 20 seconds of landing in the project.
-setInterval(() => { if (document.visibilityState === "visible" && live && Date.now() - lastLive > 18000) { goLive(); brandFile(); } }, 20000);
 fetch("hub.json").then(r => r.json()).then(j => { if (!live) H = j; render(); }).catch(() => { if (!H) $("#page").innerHTML = empty("warn", "The hub could not load", "Ask Claude to refresh the hub."); });
 setTimeout(caps, 0);
 }

@@ -9,7 +9,7 @@ import math
 import time
 from collections import Counter, defaultdict
 
-from .core import (arc_paths, arc_query, grid_in, drive_table, fetch, get_json, hav_mi, osm_point, overpass, pmap, qs)
+from .core import (arc_paths, arc_query, grid_in, drive_table, fetch, get_json, hav_mi, osm_point, overpass, pmap, qs, unmerc)
 from .maps import BASES, frame
 from .mod_site import R, S, add_parcel
 
@@ -145,7 +145,7 @@ def _esri_tracts(c) -> tuple[dict, dict, str]:
         url = f"{ESRI_ACS}/{name}/FeatureServer/2"
         return name, arc_query(url, point=(c["lon"], c["lat"]), miles=10.5, fields=ESRI_LAYERS[name], geometry=True,
                                count=2000, ttl=30 * 86400, timeout=120)
-    for _name, feats in pmap(one, list(ESRI_LAYERS), 4):
+    for name, feats in pmap(one, list(ESRI_LAYERS), 4):
         for f in feats:
             a, g = f["attributes"], f.get("geometry") or {}
             gid = a.get("GEOID")
@@ -162,6 +162,7 @@ def _esri_tracts(c) -> tuple[dict, dict, str]:
             if "B25058_001E" in a:
                 d["B25064_001E"] = a.get("B25058_001E")
     try:
+        import re
         meta = json.dumps(get_json(f"{ESRI_ACS}/ACS_Population_View_Centroids/FeatureServer/2?f=json", ttl=7 * 86400))
         m = re.search(r"_(20\d\d)_(20\d\d)_", meta)
         vintage = f"{m.group(1)}–{m.group(2)}" if m else ""
@@ -343,8 +344,6 @@ def growth(ctx):
                        "deaths": n(cty, f"DEATHS{yr}"), "domestic": n(cty, f"DOMESTICMIG{yr}"),
                        "international": n(cty, f"INTERNATIONALMIG{yr}"), "natural": n(cty, f"NATURALCHG{yr}")})
     series = [r for r in series if r["population"]]
-    if not series:
-        return R("error", note="Census population estimates had no rows for this county.")
     first, last = series[0], series[-1]
     five = next((r for r in series if r["year"] == latest - 5), first)
     def pct(a, b):
@@ -413,24 +412,6 @@ def housing_market(ctx):
                 n = lambda i: int(float(p[i] or 0))
                 return {"year": yr, "single_family": n(7), "two_units": n(10), "three_four": n(13), "five_plus": n(16)}
         return None
-    # Rental vacancy: tract, county and state (ACS 5-year via Esri Living Atlas). Under about 5% is a tight market.
-    VAC = "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/ACS_Housing_Units_Vacancy_Status_View_Centroids/FeatureServer"
-    tract = ((ctx["site"].get("census") or {}).get("tract") or {}).get("geoid")
-    rv = {}
-    for lvl, lyr, gid in (("tract", 2, tract), ("county", 1, fips), ("state", 0, fips[:2])):
-        if not gid:
-            continue
-        try:
-            f = arc_query(f"{VAC}/{lyr}", where=f"GEOID = '{gid}'", fields="NAME,B25004_calc_pctRVE,B25004_calc_pctRVM,B25004_002E,B25003_003E", ttl=30 * 86400, timeout=40)
-            if f and f[0]["attributes"].get("B25004_calc_pctRVE") is not None:
-                a = f[0]["attributes"]
-                rv[lvl] = {"pct": round(a["B25004_calc_pctRVE"], 1), "moe": round(a.get("B25004_calc_pctRVM") or 0, 1), "for_rent": a.get("B25004_002E"),
-                           "renters": a.get("B25003_003E"), "area": a.get("NAME")}
-        except Exception:
-            pass
-    if rv:
-        out["rental_vacancy"] = rv
-        src.append(S("US Census Bureau ACS 5-year rental vacancy, via Esri Living Atlas", f"{VAC}/1"))
     permits = [p for p in pmap(bps, list(range(y - 10, y)), 5) if p]
     if permits:
         out["permits"] = permits
@@ -489,7 +470,8 @@ def jobs(ctx):
         series = {}
         for s in j.get("Results", {}).get("series", []):
             k = s["seriesID"][-1]
-            series[k] = sorted((int(d["year"]), float(d["value"])) for d in s["data"] if d["period"] == "M13")
+            rows = [d for d in s["data"] if d["period"] == "M13"] or [d for d in s["data"]]
+            series[k] = sorted([(int(d["year"]), float(d["value"])) for d in rows if d["period"] == "M13"])
             latest = s["data"][0] if s["data"] else None
             if latest:
                 series[k + "_latest"] = {"period": f"{latest['periodName']} {latest['year']}", "value": float(latest["value"])}
@@ -845,18 +827,6 @@ CITIES = [
 ]
 
 
-HIFLD_HOSP = "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/Hospitals_RAPT/FeatureServer/6"
-HOSP_SKIP = ("PSYCHIATRIC", "LONG TERM CARE", "CHRONIC DISEASE")
-
-
-def _hosp_name(n):
-    n = " ".join((n or "").split()).title()
-    n = re.sub(r"(?<=\S )(Of|And|The|For|At|In|On)\b", lambda m: m.group(0).lower(), n)
-    n = re.sub(r"\b(Unc|Va|Ut|Hca|Ecu|Musc|Llc|Ii|Iii|Mcleod|Ahec)\b",
-               lambda m: {"Mcleod": "McLeod", "Ahec": "AHEC"}.get(m.group(0), m.group(0).upper()), n)
-    return n
-
-
 KEY_CITIES = ("Asheville", "Charlotte", "Knoxville")          # always shown, with miles
 KEY_AIRPORTS = ("AVL", "GSP", "CLT", "TYS")
 
@@ -867,35 +837,14 @@ def access(ctx):
     o = (c["lon"], c["lat"])
     out, src = {}, [S("OpenStreetMap"), S("OSRM road routing (OpenStreetMap)")]
     hosp, hosp_err = [], None
-    try:  # HIFLD hospitals (federal, with beds, type and trauma level); OpenStreetMap only if it fails
-        seen = set()
-        for f in arc_query(HIFLD_HOSP, point=o, miles=40, where="STATUS='OPEN'",
-                           fields="NAME,TYPE,BEDS,TRAUMA,HELIPAD,CITY,LATITUDE,LONGITUDE", count=200, ttl=30 * 86400, timeout=60):
-            a = f["attributes"]
-            if a.get("LATITUDE") is None or (a.get("TYPE") or "") in HOSP_SKIP:
-                continue
-            nm = _hosp_name(a.get("NAME"))
-            if nm.lower() in seen:
-                continue
-            seen.add(nm.lower())
-            tr = a.get("TRAUMA") if a.get("TRAUMA") and not str(a.get("TRAUMA")).startswith("NOT") else None
-            beds = a.get("BEDS") if isinstance(a.get("BEDS"), (int, float)) and a["BEDS"] > 0 else None
-            hosp.append({"name": nm, "lon": a["LONGITUDE"], "lat": a["LATITUDE"], "beds": beds,
-                         "type": (a.get("TYPE") or "").title() or None, "trauma": re.sub(r"\b[IV]{1,4}\b", lambda m: m.group(0).upper(), tr.title(), flags=re.I) if tr else None,
-                         "emergency": "yes" if (a.get("TYPE") in ("GENERAL ACUTE CARE", "CRITICAL ACCESS")) else None})
-        if hosp:
-            src.insert(0, S("HIFLD Hospitals (DHS, via FEMA)", HIFLD_HOSP))
-    except Exception:
-        hosp = []
-    if not hosp:
-      try:
+    try:
         els = overpass(f'[out:json][timeout:60];nwr(around:64000,{c["lat"]},{c["lon"]})["amenity"="hospital"];out center tags;')
         for e in els:
             p = osm_point(e); t = e.get("tags", {})
             nm = (t.get("name") or "").lower()
             if p and nm and "veterinar" not in nm and (t.get("emergency") == "yes" or t.get("beds") or any(w in nm for w in ("hospital", "medical center", "health system"))):
                 hosp.append({"name": t["name"], "lon": p[0], "lat": p[1], "beds": t.get("beds"), "emergency": t.get("emergency")})
-      except Exception as e:
+    except Exception as e:
         hosp_err = f"Hospital lookup failed (OpenStreetMap did not answer: {e}). Re-run access or add hospitals in research."
     for h in hosp:
         h["crow_mi"] = hav_mi(c["lat"], c["lon"], h["lat"], h["lon"])

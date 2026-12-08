@@ -7,7 +7,6 @@ import io
 import json
 import math
 import os
-import threading
 import time
 import urllib.error
 import urllib.parse
@@ -53,29 +52,6 @@ def _cache_path(key: str) -> str:
     return os.path.join(CACHE, hashlib.sha1(key.encode()).hexdigest())
 
 
-def _write_atomic(path: str, data: bytes) -> None:
-    """Write to a temp file, then rename: a reader on another thread or process never sees half a file."""
-    tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
-    try:
-        with open(tmp, "wb") as f:
-            f.write(data)
-        os.replace(tmp, path)
-    except OSError:
-        try:
-            os.remove(tmp)
-        except OSError:
-            pass
-
-
-def save_json(path: str, obj: Any, **kw) -> None:
-    """json.dump to a file without ever leaving it half written (report.json is rewritten by several commands)."""
-    kw.setdefault("default", str)
-    tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
-    with open(tmp, "w") as f:
-        json.dump(obj, f, **kw)
-    os.replace(tmp, path)
-
-
 def fetch(url: str, *, data: bytes | None = None, headers: dict | None = None, timeout: int = 45,
           retries: int = 2, ttl: int = 6 * 3600, binary: bool = False) -> Any:
     """GET (or POST when data is given). Cached on disk for ttl seconds. Returns text or bytes."""
@@ -97,7 +73,8 @@ def fetch(url: str, *, data: bytes | None = None, headers: dict | None = None, t
                 if r.headers.get("Content-Encoding") == "gzip":
                     raw = gzip.decompress(raw)
             if ttl:
-                _write_atomic(path, raw)
+                with open(path, "wb") as f:
+                    f.write(raw)
             return raw if binary else raw.decode("utf-8", "replace")
         except urllib.error.HTTPError as e:
             last = e
@@ -105,8 +82,7 @@ def fetch(url: str, *, data: bytes | None = None, headers: dict | None = None, t
                 break
         except Exception as e:  # timeouts, resets
             last = e
-        if i < retries:
-            time.sleep(0.8 * (2 ** i))
+        time.sleep(0.8 * (2 ** i))
     raise FetchError(f"{urllib.parse.urlsplit(url).netloc}: {last}")
 
 
@@ -160,27 +136,6 @@ def ring_area_acres(ring: list) -> float:
     for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]):
         s += (x1 * kx) * (y2 * ky) - (x2 * kx) * (y1 * ky)
     return abs(s) / 2 / 4046.856
-
-
-def _signed_area(ring: list) -> float:
-    return sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1])) / 2
-
-
-def rings_area_acres(rings: list) -> float:
-    """Area of one parcel's rings in acres: outer rings add, holes subtract.
-    A ring is a hole when it winds the other way from the largest ring and sits inside another ring
-    (ArcGIS writes outer rings clockwise and holes counter-clockwise; the containment test guards odd sources)."""
-    rings = [r for r in rings or [] if len(r) >= 3]
-    if not rings:
-        return 0.0
-    big = max(rings, key=lambda r: abs(_signed_area(r)))
-    sign = _signed_area(big) >= 0
-    total = 0.0
-    for r in rings:
-        a = ring_area_acres(r)
-        hole = r is not big and (_signed_area(r) >= 0) != sign and any(point_in_ring(r[0][0], r[0][1], o) for o in rings if o is not r)
-        total += -a if hole else a
-    return max(total, 0.0)
 
 
 def bbox_of(rings: Iterable[list]) -> list[float]:

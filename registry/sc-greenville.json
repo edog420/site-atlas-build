@@ -45,14 +45,6 @@
  },
  "zoning": [
   {
-   "name": "City of Greenville",
-   "url": "https://citygis.greenvillesc.gov/arcgis/rest/services/AddressSearchAGOL/AddressSearchAllLayers/MapServer/22",
-   "field": "ZONING",
-   "where": "ZONING <> 'UNZONED'",
-   "code": "https://library.municode.com/sc/greenville/codes/code_of_ordinances",
-   "note": "City of Greenville Development Code districts (2024 rewrite: RN, RH, MX, MXS)."
-  },
-  {
    "name": "Greenville County",
    "url": "https://services3.arcgis.com/bjOyhhlaaCIcmO3H/arcgis/rest/services/Current_Zoning_Designation/FeatureServer/7",
    "field": "ZONING",
@@ -97,15 +89,6 @@
    "name": "Piedmont Area Plan land conservation",
    "url": "https://services3.arcgis.com/bjOyhhlaaCIcmO3H/arcgis/rest/services/Piedmont_Area_Plan_Online_WFL1/FeatureServer/99",
    "label": "Piedmont Area Plan place type: {DESCR}"
-  },
-  {
-   "name": "Greenville downtown design overlay",
-   "url": "https://citygis.greenvillesc.gov/arcgis/rest/services/AddressSearchAGOL/AddressSearchAllLayers/MapServer/17"
-  },
-  {
-   "name": "Greenville preservation overlay",
-   "url": "https://citygis.greenvillesc.gov/arcgis/rest/services/AddressSearchAGOL/AddressSearchAllLayers/MapServer/27",
-   "label": "{NAME}"
   }
  ],
  "municipal": {
