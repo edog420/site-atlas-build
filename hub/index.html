@@ -754,7 +754,7 @@ async function syncReads(btn) {
 }
 function sites() {
   const R = reports();
-  const head = `<div class="head"><div><h1>All sites</h1><p class="lede">${H.reports.length ? `${fi(H.reports.length)} ${H.reports.length === 1 ? "site" : "sites"}` : "Your site reports will live here."}</p></div></div>${msearch()}`;
+  const head = `<div class="head"><div><h1>All sites</h1>${H.reports.length ? "" : `<p class="lede">Your site reports will live here.</p>`}</div></div>${msearch()}`;
   if (!H.reports.length) return head + quickBar() + empty("pin", "No sites yet", "Start a report and it appears here with its aerial photo, readers and client fits.", "Run a site report for 5620 Old Haywood Rd, Mills River, Henderson County, NC, for multifamily.");
   if (!R.length) return head + empty("sites", "No matches", `Nothing matches “${esc(q)}”. Try a town, county or project type.`);
   const body = layout === "list"
