@@ -357,11 +357,15 @@ body.desk .side button,body.desk .side input,body.desk .side label,body.desk .ba
 .quick .qa input[name=a]{flex:2 1 0}
 .card .ft .seen{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--ink-3)}.card .ft .seen svg.i{width:15px;height:15px}
 .quick .qa .qc{flex:1 1 0;min-width:0;max-width:220px;height:22px;padding:0 0 0 12px;border:0;border-left:1px solid var(--hair);border-radius:0;font:inherit;font-size:15px;color:var(--ink);background:none;outline:none}
-.brandg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:900px){.brandg{grid-template-columns:1fr}}
+.brandg{max-width:620px}.gh{font-size:13px;font-weight:600;color:var(--ink-2);margin:0 0 8px 4px}.brandg .box+.gh{margin-top:28px}
+.grp{padding:0 16px}.gr{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;padding:8px 0;font-size:15px}.gr+.gr{border-top:.5px solid var(--hair)}.gr>span{flex:none;color:var(--ink)}
+.gr input[data-br]{flex:1;min-width:0;height:36px;border:0;background:none;text-align:right;font:inherit;font-size:15px;color:var(--ink-2);outline:none}.gr input[data-br]:focus{color:var(--ink)}
+.gr .lk{border:0;background:none;padding:4px 2px;font:inherit;font-size:15px;color:var(--accent);cursor:pointer}.gr .lk:hover{opacity:.7}.gf{margin:8px 4px 0}
+@media(max-width:560px){.gr:has(.sws){flex-direction:column;align-items:flex-start}}
 .fl{display:block;font-size:12px;color:var(--ink-2);margin:0 0 12px}.fl{font-size:13px;font-weight:500}.fl input{display:block;width:100%;height:var(--ctl);margin-top:6px;padding:0 12px;border-radius:10px;border:0;background:var(--fill-2);color:var(--ink);font:inherit;font-size:14px;font-weight:400;outline:none}.fl input:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
-.logo-row{display:flex;align-items:center;gap:10px}.logo-row img{height:40px;max-width:160px;object-fit:contain;border-radius:8px;background:#fff;padding:4px}
-.sws{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sws{gap:12px}.sws button{width:28px;height:28px;border-radius:50%;border:0;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s}.sws button:hover{transform:scale(1.1)}.sws button.on,.swc.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
-.swc{position:relative;width:28px;height:28px;border-radius:50%;cursor:pointer;background:conic-gradient(from 90deg,#ff453a,#ff9f0a,#ffd60a,#30d158,#64d2ff,#0a84ff,#bf5af2,#ff375f,#ff453a);transition:transform .2s var(--ease)}.swc:hover{transform:scale(1.1)}
+.logo-row{display:flex;align-items:center;gap:14px}.logo-row img{height:28px;max-width:140px;object-fit:contain}
+.sws{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sws{gap:10px}.sws button{width:24px;height:24px;border-radius:50%;border:0;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s}.sws button:hover{transform:scale(1.1)}.sws button.on,.swc.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.swc{position:relative;width:24px;height:24px;border-radius:50%;cursor:pointer;background:conic-gradient(from 90deg,#ff453a,#ff9f0a,#ffd60a,#30d158,#64d2ff,#0a84ff,#bf5af2,#ff375f,#ff453a);transition:transform .2s var(--ease)}.swc:hover{transform:scale(1.1)}
 .swc.on::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--c)}.swc input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .bprev{overflow:hidden;padding:0;background:#fff;color:#1d1d1f}.bp-img{height:170px;background:linear-gradient(135deg,#9bb07a,#6f8a5a 40%,#c9b98f) center/cover}.bp-b{padding:20px 22px 24px}.bp-b img{height:30px;max-width:140px;object-fit:contain;display:block;margin-bottom:14px}
 .bp-b span{display:block;color:var(--ac);font-size:12px;font-weight:600}.bp-b b{display:block;font-size:26px;letter-spacing:-.03em;margin:4px 0 8px}.bp-b em{font-style:normal;font-size:13px;color:#6e6e73}
@@ -866,12 +870,16 @@ function brandView() {
   if (!CAP.db) return head + empty("brush", "Branding needs the live app", "Open this page in Claude to save your branding.");
   const b = {firm: "Impact Real Estate Group", ...(BRAND || {})}, ac = /^#[0-9a-f]{6}$/i.test(b.accent || "") ? b.accent : "#007aff";
   const pv = [...(H?.reports || [])].sort((x, y) => String(y.created || "").localeCompare(String(x.created || "")))[0];
-  return head + `<div class="brandg fade"><div class="box" style="padding:20px">
-    <label class="fl">Your company<input data-br="firm" value="${esc(b.firm || "")}" placeholder="Shown as Prepared by"></label>
-    <label class="fl">Logo</label><div class="logo-row">${okLogo(b.logo) ? `<img src="${okLogo(b.logo)}" alt="Logo">` : `<img src="brand/logo.png" alt="Impact Real Estate Group">`}<button class="btn sm" data-brlogo>${b.logo ? "Change" : "Upload logo"}</button>${b.logo ? `<button class="btn sm" data-brlogox>Remove</button>` : ""}<input type="file" id="brfile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></div>
-    <label class="fl" style="margin-top:16px">Accent color</label><div class="sws">${SW.map(c => `<button data-brac="${c}" class="${ac === c ? "on" : ""}" style="background:${c}" aria-label="Color ${c}"></button>`).join("")}<label class="swc${SW.includes(ac) ? "" : " on"}" title="Custom color" style="${SW.includes(ac) ? "" : `--c:${ac}`}"><input type="color" id="bracc" value="${ac}" aria-label="Custom color"></label></div>
-    <p class="fine" id="brSt" style="margin-top:18px">${b.updated ? "Saved " + esc(ago(b.updated)) : "Changes save as you go."}</p></div>
-    <div class="box bprev" style="--ac:${ac}"><div class="bp-img" style="${pv?.thumb ? `background-image:url('${esc(img(pv.thumb))}')` : ""}"></div><div class="bp-b">${okLogo(b.logo) ? `<img src="${okLogo(b.logo)}" alt="">` : `<img src="brand/logo.png" alt="">`}<span>${esc(title(pv?.type || "multifamily"))} site report</span><b>${esc((pv?.title || "Your next site").split(",")[0])}</b><em>Prepared for Your Client${b.firm ? " by " + esc(b.firm) : ""}</em></div></div></div>`;
+  return head + `<div class="brandg fade">
+    <h3 class="gh">Preview</h3>
+    <div class="box bprev" style="--ac:${ac}"><div class="bp-img" style="${pv?.thumb ? `background-image:url('${esc(img(pv.thumb))}')` : ""}"></div><div class="bp-b">${okLogo(b.logo) ? `<img src="${okLogo(b.logo)}" alt="">` : `<img src="brand/logo.png" alt="">`}<span>${esc(title(pv?.type || "multifamily"))} site report</span><b>${esc((pv?.title || "Your next site").split(",")[0])}</b><em>Prepared for Your Client${b.firm ? " by " + esc(b.firm) : ""}</em></div></div>
+    <h3 class="gh">Report style</h3>
+    <div class="box grp">
+      <label class="gr"><span>Company</span><input data-br="firm" value="${esc(b.firm || "")}" placeholder="Shown as Prepared by"></label>
+      <div class="gr"><span>Logo</span><div class="logo-row">${okLogo(b.logo) ? `<img src="${okLogo(b.logo)}" alt="Logo">` : `<img class="lgo l" src="brand/logo.png" alt="Impact Real Estate Group"><img class="lgo d" src="brand/logo-dark.png" alt="">`}<button class="lk" data-brlogo>${b.logo ? "Change" : "Upload"}</button>${b.logo ? `<button class="lk" data-brlogox>Remove</button>` : ""}<input type="file" id="brfile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></div></div>
+      <div class="gr"><span>Accent color</span><div class="sws">${SW.map(c => `<button data-brac="${c}" class="${ac === c ? "on" : ""}" style="background:${c}" aria-label="Color ${c}"></button>`).join("")}<label class="swc${SW.includes(ac) ? "" : " on"}" title="Custom color" style="${SW.includes(ac) ? "" : `--c:${ac}`}"><input type="color" id="bracc" value="${ac}" aria-label="Custom color"></label></div></div>
+    </div>
+    <p class="fine gf" id="brSt">${b.updated ? "Saved " + esc(ago(b.updated)) : "Changes save as you go."}</p></div>`;
 }
 function readImg(file) {
   return new Promise(ok => { const url = URL.createObjectURL(file), im = new Image();
