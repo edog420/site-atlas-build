@@ -1042,6 +1042,12 @@ def schools(ctx):
                 near["assigned"] = True
             assigned.append({"name": near["name"] if near else nm, "level": lv.get(str(a.get("level")), "Other"), "grades": f"{(a.get('gslo') or '').lstrip('0').replace('KG', 'K').replace('PK', 'Pre-K') or 'K'}–{(a.get('gshi') or '').lstrip('0')}",
                              "id": a.get("ncessch"), "open": bool(near), "miles": near["miles"] if near else None, "grade": ((near or {}).get("dpi") or {}).get("grade")})
+        # Some districts filed every school's zone as the whole county: a level with 3+ "zoned" schools says nothing
+        per = {lv_: sum(r["level"] == lv_ for r in assigned) for lv_ in {r["level"] for r in assigned}}
+        assigned = [r for r in assigned if per[r["level"]] <= 2 and r["level"] != "Other"]
+        for s_ in out:
+            if s_.get("assigned") and not any(r["id"] == s_.get("id") for r in assigned):
+                s_.pop("assigned")
         assigned.sort(key=lambda r: ("Elementary", "Middle", "High", "Other").index(r["level"]))
         if assigned:
             src.append(S("NCES School Attendance Boundary Survey (2015-16)", SABS, "2015-16"))
