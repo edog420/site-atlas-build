@@ -31,5 +31,10 @@
  "sewer_lines": [],
  "water_lines": [],
  "manholes": [],
- "hydrants": []
+ "hydrants": [],
+ "contours": {
+  "url": "https://services1.arcgis.com/23uf7jKvz6SRPFWJ/arcgis/rest/services/ContourData/FeatureServer/1",
+  "field": "Elevation",
+  "interval_ft": 20
+ }
 }

@@ -45,7 +45,33 @@
   "reachable_from_cloud": true
  },
  "overlays": [],
- "sewer_lines": [],
+ "sewer_lines": [
+  {
+   "name": "Waynesville sewer",
+   "url": "https://maps.haywoodcountync.gov/arcgis/rest/services/Land_Records/Public_Access/MapServer/30",
+   "note": "Line work only; pipe size is not published."
+  },
+  {
+   "name": "Canton sewer",
+   "url": "https://maps.haywoodcountync.gov/arcgis/rest/services/Land_Records/Public_Access/MapServer/26",
+   "note": "Line work only; pipe size is not published."
+  },
+  {
+   "name": "Clyde sewer",
+   "url": "https://maps.haywoodcountync.gov/arcgis/rest/services/Land_Records/Public_Access/MapServer/27",
+   "note": "Line work only; pipe size is not published."
+  },
+  {
+   "name": "Lake Junaluska sewer",
+   "url": "https://maps.haywoodcountync.gov/arcgis/rest/services/Land_Records/Public_Access/MapServer/28",
+   "note": "Line work only; pipe size is not published."
+  },
+  {
+   "name": "Maggie Valley sewer",
+   "url": "https://maps.haywoodcountync.gov/arcgis/rest/services/Land_Records/Public_Access/MapServer/29",
+   "note": "Line work only; pipe size is not published."
+  }
+ ],
  "water_lines": [],
  "manholes": [],
  "hydrants": []

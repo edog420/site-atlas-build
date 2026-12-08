@@ -51,5 +51,19 @@
  "municipal": {
   "url": "https://gis.johnsoncitytn.org/arcgis/rest/services/AdministrativeArea/CityLimits/MapServer/0",
   "field": "NAME"
+ },
+ "sales": {
+  "url": "https://services3.arcgis.com/nLnrKGwI08veJ5uu/arcgis/rest/services/Washington_County_Parcels_view/FeatureServer/0",
+  "price": "PRICE",
+  "date": "SALEDATE",
+  "acres": "CALC_ACRE",
+  "address": "ADDRESS",
+  "type": "VI",
+  "year_built": "YRBLT",
+  "size": "SFLA",
+  "months": 36,
+  "where": "PRICE >= 20000 AND SALEYEAR >= '{since_year}'",
+  "improved_type": "I",
+  "note": "Washington County assessor snapshot (January 2025); latest sale per parcel. Sales after that are found in research."
  }
 }

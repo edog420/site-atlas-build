@@ -149,7 +149,7 @@ def topography(ctx):
             feats = arc_query(cr["url"], env=env, geometry=True, fields=cr.get("field", "*"), count=4000, timeout=90)
             for f in feats:
                 z = f["attributes"].get(cr.get("field", "")) if cr.get("field") else None
-                major = z is not None and float(z) % 25 == 0
+                major = z is not None and float(z) % (cr.get("interval_ft", 5) * 5) == 0  # every fifth line is an index contour
                 for p in arc_paths(f.get("geometry")):
                     ms.add("topo", "line", [simplify(p, 0.000008)], style="contour-major" if major else "contour", label=f"{int(z)}′" if major and z is not None else None)
             drew = bool(feats)
@@ -937,6 +937,8 @@ def sales(ctx):
         mdy = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})$", date)
         if mdy:  # text dates (Jefferson TN CAMA): 12/31/2024
             date = f"{mdy[3]}-{int(mdy[1]):02d}-{int(mdy[2]):02d}"
+        if sr.get("months") and date and date < time.strftime("%Y-%m-%d", time.gmtime(time.time() - sr["months"] * 30.4 * 86400)):
+            continue  # text-dated layers can't filter by date on the server
         def _n(v):
             try:
                 return float(str(v).replace(",", "")) if v not in (None, "", " ") else None
@@ -945,6 +947,9 @@ def sales(ctx):
         yb = _n(a.get(sr.get("year_built", "")))
         ad = sr.get("address", "")
         addr = " ".join(str(a.get(k) or "").strip() for k in ad if str(a.get(k) or "").strip()) if isinstance(ad, list) else str(a.get(ad) or "").strip()
+        tn = re.match(r"([A-Za-z].*?)\s+(\d+[A-Z]?)$", addr)
+        if tn and not re.search(r"\b(HWY|HIGHWAY|US|SR|ROUTE|RT|I|STATE|COUNTY|CO)$", tn[1].upper()):  # TN assessor order: "WATERS RD 325" -> "325 WATERS RD"
+            addr = f"{tn[2]} {tn[1]}"
         if not ac and ring:
             ac = sum(ring_area_acres(r) for r in ring[:1])
         if yb is None and sr.get("improved_if") and (_n(a.get(sr["improved_if"])) or 0) > 0:

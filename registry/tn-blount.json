@@ -51,5 +51,19 @@
  "sewer_lines": [],
  "water_lines": [],
  "manholes": [],
- "hydrants": []
+ "hydrants": [],
+ "sales": {
+  "url": "https://services3.arcgis.com/NIOS5f3vobGvnGtD/arcgis/rest/services/BlountParcels/FeatureServer/0",
+  "price": "PRICE",
+  "date": "SALEDATE",
+  "acres": "CALC_ACRE",
+  "address": "ADDRESS",
+  "type": "VI",
+  "year_built": "YRBLT",
+  "size": "SFLA",
+  "months": 36,
+  "where": "PRICE >= 20000 AND SALEYEAR >= '{since_year}'",
+  "improved_type": "I",
+  "note": "Blount County assessor parcels, updated weekly; latest sale per parcel."
+ }
 }
