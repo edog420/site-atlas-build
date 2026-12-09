@@ -158,19 +158,20 @@ def _parcel_meta(lyr: dict) -> dict | None:
     """A county tax-parcel layer: polygons with an owner and a parcel number. Returns the field map for locate."""
     name, geom = lyr.get("name", ""), lyr.get("geometryType", "")
     fields = [f["name"] for f in lyr.get("fields") or []]
+    text = [f["name"] for f in lyr.get("fields") or [] if f.get("type", "esriFieldTypeString") == "esriFieldTypeString"]
     if geom != "esriGeometryPolygon" or not re.search(r"parcel|tax ?map|cadast|propert", name, re.I) or re.search(r"lines?$|dimension|annotation|anno|label|hook|lot ?line|sold|sales|histor", name, re.I):
         return None
-    owner = _pick(fields, r"owner_?name1?", r"own_?name1?", r"ownnam1?", r"owner1?", r"own1", r"(?!.*(mail|addr)).*owner.*")
-    pin = _pick(fields, r"pin", r"parcel_?id", r"parcelid", r"parcel_?no", r"parcel_?num(ber)?", r"tms", r"tmsno", r"map_?no", r"parid", r"apn", r"gpin", r"pid", r"gislink", r"parcel")
+    owner = _pick(text, r"(current_?)?owner_?name_?1?", r"own_?name1?", r"ownnam1?", r"owner1?", r"own1", r"(?!.*(mail|addr|_id)).*owner.*", r"name_?1")
+    pin = _pick(fields, r"pin", r"[a-z]{2}_?pin", r"parcel_?id", r"parcelid", r"parcel_?no", r"parcel_?num(ber)?", r"tms", r"tmsno", r"map_?no", r"parid", r"apn", r"gpin", r"pid", r"gislink", r"parcel")
     if not owner or not pin:
         return None
     m = {"owner": owner,
-         "address": _pick(fields, r"(phys|site|location|loc|prop|property)_?addr(ess)?1?", r"site_?address", r"situs(_?addr(ess)?)?", r"address", r"full_?addr(ess)?", r"location"),
-         "city": _pick(fields, r"(phys|site|prop|situs)_?city", r"city"),
+         "address": _pick(text, r"phys(ical)?_?(street_?)?addr(ess)?", r"(phys|site|location|loc|prop|property)_?addr(ess)?1?", r"site_?address", r"situs(_?addr(ess)?)?", r"address", r"full_?addr(ess)?", r"location"),
+         "city": _pick(text, r"(phys|site|prop|situs)_?city", r"city"),
          "acres": _pick(fields, r"calc_?acre?s?", r"gis_?acres", r"deed_?acres", r"acres?", r"acreage", r"tot_?acres", r"legal_?acres"),
-         "total_value": _pick(fields, r"tot(al)?_?(appr(aised)?|mkt|market|assessed)?_?val(ue)?", r"app_?value", r"appr_?val(ue)?", r"fair_?mkt_?val(ue)?", r"mkt_?val(ue)?", r"appraised_?val(ue)?", r"total_?value", r"totval"),
-         "land_value": _pick(fields, r"land_?(appr|mkt|market)?_?val(ue)?", r"landval"),
-         "sale_price": _pick(fields, r"sale_?price", r"saleprice", r"sale_?amt", r"sale1_?consd?", r"price"),
+         "total_value": _pick(fields, r"tot(al)?_?(appr(aised)?|mkt|market|assessed)?_?val(ue)?", r"app_?value", r"appr_?val(ue)?", r"fair_?mkt_?val(ue)?", r"mkt_?val(ue)?", r"appraised_?val(ue)?", r"total_?value", r"totval", r"total_?fmv(_?cur(rent)?)?"),
+         "land_value": _pick(fields, r"land_?(appr|mkt|market)?_?val(ue)?", r"landval", r"land_?fmv(_?cur(rent)?)?"),
+         "sale_price": _pick(fields, r"sale_?price", r"saleprice", r"sale_?amt", r"sale1_?consd?", r"sales?_?amount", r"price"),
          "sale_date": _pick(fields, r"sale_?date", r"saledate", r"saledt", r"sale1_?date", r"deed_?date"),
          "use": _pick(fields, r"land_?use", r"use_?code", r"lu_?code", r"class(_?code)?", r"prop_?class")}
     return {"pin": [pin], "map": {k: v for k, v in m.items() if v}}

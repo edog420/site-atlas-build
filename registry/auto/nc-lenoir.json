@@ -1,0 +1,60 @@
+{
+ "county": "Lenoir",
+ "state": "NC",
+ "fips": "37107",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 64,
+  "layers_checked": 251
+ },
+ "zoning": [
+  {
+   "name": "County Zoning",
+   "url": "https://services3.arcgis.com/bDx73HOFAO3oSeDq/arcgis/rest/services/OpenGov/FeatureServer/19",
+   "field": "Zoning",
+   "as_of": "2026-08",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Pink Hill Zoning",
+   "url": "https://services3.arcgis.com/bDx73HOFAO3oSeDq/arcgis/rest/services/OpenGov/FeatureServer/5",
+   "field": "Zoning",
+   "as_of": "2026-08",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Kinston Zoning",
+   "url": "https://services3.arcgis.com/bDx73HOFAO3oSeDq/arcgis/rest/services/OpenGov/FeatureServer/4",
+   "field": "ZONING",
+   "as_of": "2026-08",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "parcels": {
+  "url": "https://services3.arcgis.com/bDx73HOFAO3oSeDq/arcgis/rest/services/OpenGov/FeatureServer/2",
+  "source": "Lenoir County parcels (found automatically, services3.arcgis.com)",
+  "pin": [
+   "nc_pin"
+  ],
+  "map": {
+   "owner": "CURRENT_OWNER_NAME_1",
+   "address": "PHYSICAL_STREET_ADDRESS",
+   "acres": "deed_acres",
+   "total_value": "TOTAL_FMV_CURRENT",
+   "land_value": "LAND_FMV_CUR",
+   "sale_price": "SALES_AMOUNT"
+  },
+  "auto": true
+ }
+}
