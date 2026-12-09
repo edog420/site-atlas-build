@@ -35,7 +35,15 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .num{font-variant-numeric:tabular-nums}
 /* nav */
 .gnav{position:sticky;top:0;z-index:40;height:52px;background:light-dark(rgba(255,255,255,.72),rgba(22,22,23,.72));backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair-2)}
-.gnav .wrap{display:flex;align-items:center;gap:20px;height:52px}
+.gnav .wrap{display:flex;align-items:center;gap:6px;height:52px}
+.gnav a.brand{margin-right:auto;padding-right:20px}
+.gnav .chapters{flex:0 1 auto;min-width:0;justify-content:safe flex-end;margin-right:10px}
+.gnav .chapters.ov{mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.gnav .btn{flex:none}
+@media(max-width:700px){.gnav .btn.blue.ib{width:32px;height:32px;margin-left:4px}}
+@media(max-width:900px){html{scroll-padding-top:100px}.gnav{height:auto}.gnav .wrap{flex-wrap:wrap;height:auto;row-gap:0;padding-top:8px}.gnav .chapters{order:5;flex:1 0 100%;justify-content:flex-start;margin:0 0 4px -10px;padding-bottom:4px}}
+.gnav .btn.ib:not(.blue){width:32px;height:32px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:none;color:var(--ink-2)}.gnav .btn.ib:not(.blue):hover{background:var(--fill-2);color:var(--ink)}.gnav .btn.ib:not(.blue)[hidden]{display:none}.gnav .btn.ib:not(.blue) svg{display:block}.gnav .btn.ib:not(.blue) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.gnav .btn.blue{height:28px;padding:0 13px;margin-left:6px}
 .btn.ib svg{display:none}
 @media(max-width:700px){.gnav .btn.ib{width:36px;height:36px;padding:0;border-radius:50%;display:inline-grid;place-items:center}.gnav .btn.ib[hidden]{display:none}.gnav .btn.ib svg{display:block}.gnav .btn.ib span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 #chapters{position:relative}
@@ -43,6 +51,10 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .chapters{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:safe center;scroll-behavior:smooth}.chapters::-webkit-scrollbar{display:none}
 .chapters a{flex:none;color:var(--ink-2);font-size:12px;letter-spacing:-.01em;padding:6px 10px;border-radius:999px;transition:color .2s,background .2s}
 .chapters a:hover{color:var(--ink);text-decoration:none}.chapters a.on{color:var(--ink);background:var(--fill-2)}
+.gnav .btn.ib+.btn.ib{margin-left:-12px}  /* actions sit together, 8px apart, like a toolbar */
+.chapters.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+.chapters.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.chapters.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 15px;border-radius:999px;border:0;background:var(--fill-2);font-size:12px;font-weight:400;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;transition:background .2s,transform .2s var(--ease),opacity .2s}
 .btn:hover{background:light-dark(rgba(0,0,0,.11),rgba(255,255,255,.18));text-decoration:none}.btn:active{transform:scale(.97)}
 .btn.blue{background:var(--action);color:#fff}.btn.blue:hover{filter:brightness(1.1)}
@@ -580,8 +592,8 @@ setTimeout(() => { if (!SF_OK) sfStart(); }, 1200);
 <header class="gnav"><div class="wrap">
  <a class="brand" href="#top" aria-label="Impact Real Estate Group, back to top"><img class="lgo l" src="brand/logo.png" alt="Impact Real Estate Group"><img class="lgo d" src="brand/logo-dark.png" alt=""></a>
  <nav class="chapters" id="chapters" aria-label="Chapters"></nav>
- <button class="btn ib" id="cusBtn" hidden aria-label="Customize"><svg data-sf="slider.horizontal.3" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6h8.8M17.7 6h2.8M3.5 12h2.8M11.7 12h8.8M3.5 18h6.8M15.7 18h4.8"/><circle cx="15" cy="6" r="2.4"/><circle cx="9" cy="12" r="2.4"/><circle cx="13" cy="18" r="2.4"/></svg><span>Customize</span></button>
- <button class="btn ib" id="insBtn" hidden aria-label="Readers"><svg data-sf="eye" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.8c-4.9 0-8.1 4-8.9 5.6-.2.4-.2.8 0 1.2.8 1.6 4 5.6 8.9 5.6s8.1-4 8.9-5.6c.2-.4.2-.8 0-1.2-.8-1.6-4-5.6-8.9-5.6z"/><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span>Readers</span></button>
+ <button class="btn ib" id="cusBtn" hidden aria-label="Customize" title="Customize"><svg data-sf="slider.horizontal.3" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6h8.8M17.7 6h2.8M3.5 12h2.8M11.7 12h8.8M3.5 18h6.8M15.7 18h4.8"/><circle cx="15" cy="6" r="2.4"/><circle cx="9" cy="12" r="2.4"/><circle cx="13" cy="18" r="2.4"/></svg><span>Customize</span></button>
+ <button class="btn ib" id="insBtn" hidden aria-label="Readers" title="Readers"><svg data-sf="eye" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.8c-4.9 0-8.1 4-8.9 5.6-.2.4-.2.8 0 1.2.8 1.6 4 5.6 8.9 5.6s8.1-4 8.9-5.6c.2-.4.2-.8 0-1.2-.8-1.6-4-5.6-8.9-5.6z"/><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span>Readers</span></button>
  <button class="btn blue ib" data-pdf hidden aria-label="Download PDF"><svg data-sf="arrow.down.doc" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.8 3.5H7.4a1.9 1.9 0 0 0-1.9 1.9v13.2c0 1 .9 1.9 1.9 1.9h9.2c1 0 1.9-.9 1.9-1.9V8.2z"/><path d="M13.8 3.5v4.7h4.7"/><path d="M12 10.6v6.6M9.3 14.5 12 17.2l2.7-2.7"/></svg><span>Download PDF</span></button>
 </div></header>
 <main id="app"><div class="loading">Loading report</div></main>
@@ -1569,6 +1581,13 @@ function build() {
   if (ok("terrain") && $("#t3d")) try { window.__t3d = terrain3D($("#t3d"), D("terrain"), D("terrain").image); } catch (e) { console.error(e); }
   const navItems = [["glance", "Answers"], ["verdict", "Verdict"], ...chapters.map(c => ["c-" + c.id, names[c.id].replace(/ and news$/, "")]), ["sources", "Sources"]].filter(([id]) => document.getElementById(id));
   $("#chapters").innerHTML = navItems.map(([id, n]) => `<a href="#${id}" data-nav="${id}">${esc(n)}</a>`).join("");
+<<<<<<< HEAD
+  // Fade whichever edge has more links past it, instead of cutting a word off hard.
+  { const n = $("#chapters"), edge = () => { n.classList.toggle("fl", n.scrollLeft > 2); n.classList.toggle("fr", n.scrollLeft + n.clientWidth < n.scrollWidth - 2); };
+    if (!n._edge) { n._edge = 1; n.addEventListener("scroll", edge, {passive: true}); new ResizeObserver(edge).observe(n); } edge(); }
+=======
+  { const n = $("#chapters"), fit = () => n.classList.toggle("ov", n.scrollWidth > n.clientWidth + 2); fit(); new ResizeObserver(fit).observe(n); }
+>>>>>>> 3e11cc9 (Report nav: links right-aligned beside the actions, Customize and Readers as quiet icon buttons, even spacing, chapters on their own row on narrow screens, soft fade when links overflow)
   // rings
   const drawRing = k => { const r = dm.rings?.[k]; if (!r) return;
     $("#ages").innerHTML = `<p class="note" style="margin:0 0 10px">Age</p>` + bars(r.ages.map(a => ({l: a.group, v: a.pct, tip: fi(a.n) + " people"})));
