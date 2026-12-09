@@ -4,8 +4,8 @@
  "fips": "45023",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 104,
-  "layers_checked": 203
+  "services_checked": 108,
+  "layers_checked": 242
  },
  "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
  "zoning": [],
@@ -36,8 +36,8 @@
    "owner": "Name_1",
    "acres": "GIS_ACRES"
   },
-  "auto": true,
-  "as_of": "2024-10"
+  "as_of": "2024-10",
+  "auto": true
  },
  "municipal": {
   "url": "https://services8.arcgis.com/h9JHFVWvWofKfQhH/arcgis/rest/services/Chester_LMI/FeatureServer/8",

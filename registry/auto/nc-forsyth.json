@@ -4,10 +4,19 @@
  "fips": "37067",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 245,
-  "layers_checked": 293
+  "services_checked": 328,
+  "layers_checked": 377
  },
  "zoning": [
+  {
+   "name": "Zoning with URLs",
+   "url": "https://services2.arcgis.com/Im95SkJOu2S4B5ES/arcgis/rest/services/Zoning_Layer_with_URLs/FeatureServer/0",
+   "field": "ZONING_DISTRICT",
+   "as_of": "2025-12",
+   "where": "ZONING_DISTRICT IS NOT NULL AND ZONING_DISTRICT NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services2.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
   {
    "name": "Corporate Limits Zoning",
    "url": "https://maps.co.forsyth.nc.us/arcgis/rest/services/Planning_Inspection/Planning_Inspection/MapServer/1",
@@ -34,6 +43,11 @@
  "manholes": [],
  "hydrants": [
   {
+   "name": "Kernersville Hydrants (Guilford County Hydrants)",
+   "url": "https://services5.arcgis.com/RR1v7NWFfwk98pUn/arcgis/rest/services/Guilford_County_Hydrants/FeatureServer/31",
+   "auto": true
+  },
+  {
    "name": "Hydrants Comprehensive Clemmons August11 2017 (Missing Hydrant Map data)",
    "url": "https://services6.arcgis.com/V6sNeGaYTKvIBXue/arcgis/rest/services/Missing_Hydrant_Map_data/FeatureServer/0",
    "auto": true
@@ -45,8 +59,8 @@
   }
  ],
  "parcels": {
-  "url": "https://maps.co.forsyth.nc.us/arcgis/rest/services/Fire/Fire/MapServer/3",
-  "source": "Forsyth County parcels (found automatically, maps.co.forsyth.nc.us)",
+  "url": "https://services1.arcgis.com/5Yf8nIJWE7cxpd3N/arcgis/rest/services/Parcels_Hosted/FeatureServer/0",
+  "source": "Forsyth County parcels (found automatically, services1.arcgis.com)",
   "pin": [
    "PIN"
   ],
@@ -56,10 +70,11 @@
    "acres": "ACREAGE",
    "total_value": "TOTALVALUE"
   },
+  "as_of": "2026-12",
   "auto": true
  },
  "municipal": {
-  "url": "https://maps.co.forsyth.nc.us/arcgis/rest/services/Planning_Inspection/Planning_Inspection/MapServer/0",
+  "url": "https://services.arcgis.com/XAnuVx6VEMybNvyd/arcgis/rest/services/Parcels_for_Mailing_Labels_in_Temp_Viewer/FeatureServer/18",
   "field": "MUNICIPALITY"
  }
 }

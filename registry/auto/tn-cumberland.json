@@ -30,8 +30,8 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true,
-  "as_of": "2023-02"
+  "as_of": "2023-02",
+  "auto": true
  },
  "municipal": {
   "url": "https://services1.arcgis.com/x5wCko8UnSi4h0CB/arcgis/rest/services/Suitable_area__DT_SR_P_CL__WFL1/FeatureServer/2",

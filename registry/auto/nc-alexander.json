@@ -4,8 +4,8 @@
  "fips": "37003",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 90,
-  "layers_checked": 213
+  "services_checked": 92,
+  "layers_checked": 215
  },
  "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
  "zoning": [],
@@ -20,7 +20,7 @@
  "water_lines": [
   {
    "name": "Water Lines (maps.alexandercountync.gov)",
-   "url": "https://maps.alexandercountync.gov/arcgis/rest/services/Website_map/MapServer/58",
+   "url": "https://maps.alexandercountync.gov/arcgis/rest/services/BoundaryLayers/MapServer/37",
    "auto": true,
    "size_field": "DIAMETER"
   }

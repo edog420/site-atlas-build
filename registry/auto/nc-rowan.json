@@ -4,8 +4,8 @@
  "fips": "37159",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 214,
-  "layers_checked": 385
+  "services_checked": 224,
+  "layers_checked": 526
  },
  "zoning": [
   {
@@ -18,12 +18,21 @@
    "auto": true
   },
   {
-   "name": "Town Zoning",
+   "name": "Town Zoning (Rowan County area)",
    "url": "https://services5.arcgis.com/3sjPFdTeOMIkNjsx/arcgis/rest/services/Town_Zoning/FeatureServer/3",
    "field": "zoning",
    "as_of": "2026-09",
    "where": "zoning IS NOT NULL AND zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "East Spencer Zoning",
+   "url": "https://gis.rowancountync.gov/arcgis/rest/services/Public/Alll_Zoning/MapServer/10",
+   "field": "ZoningClas",
+   "as_of": null,
+   "where": "ZoningClas IS NOT NULL AND ZoningClas NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.rowancountync.gov; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },
   {
@@ -36,8 +45,53 @@
    "auto": true
   },
   {
+   "name": "Cleveland Zoning",
+   "url": "https://gis.rowancountync.gov/arcgis/rest/services/Public/Alll_Zoning/MapServer/4",
+   "field": "District",
+   "as_of": null,
+   "where": "District IS NOT NULL AND District NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.rowancountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Granite Quarry Zoning",
+   "url": "https://gis.rowancountync.gov/arcgis/rest/services/Public/Alll_Zoning/MapServer/11",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.rowancountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Landis Zoning",
+   "url": "https://gis.rowancountync.gov/arcgis/rest/services/Public/Alll_Zoning/MapServer/5",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.rowancountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Salisbury zoning",
+   "url": "https://gis.rowancountync.gov/arcgis/rest/services/Public/Alll_Zoning/MapServer/2",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.rowancountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
    "name": "COUNTY ZONING",
    "url": "https://gis.rowancountync.gov/arcgis/rest/services/Public/publicdata/MapServer/17",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.rowancountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Rowan County Zoning",
+   "url": "https://gis.rowancountync.gov/arcgis/rest/services/Public/Alll_Zoning/MapServer/12",
    "field": "ZONING",
    "as_of": null,
    "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
@@ -65,6 +119,7 @@
    "land_value": "LANDFMV",
    "sale_price": "SALE_AMT"
   },
+  "as_of": null,
   "auto": true
  },
  "municipal": {

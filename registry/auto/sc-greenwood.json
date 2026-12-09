@@ -4,8 +4,8 @@
  "fips": "45047",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 46,
-  "layers_checked": 72
+  "services_checked": 55,
+  "layers_checked": 119
  },
  "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
  "zoning": [],
@@ -13,5 +13,9 @@
  "sewer_lines": [],
  "water_lines": [],
  "manholes": [],
- "hydrants": []
+ "hydrants": [],
+ "municipal": {
+  "url": "https://services5.arcgis.com/NO7aJ04ULuRAQfZr/arcgis/rest/services/Stormwater_City_of_Greenwood_WFL1/FeatureServer/8",
+  "field": "NAME"
+ }
 }

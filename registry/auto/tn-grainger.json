@@ -4,8 +4,8 @@
  "fips": "47057",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 38,
-  "layers_checked": 49
+  "services_checked": 39,
+  "layers_checked": 50
  },
  "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
  "zoning": [],

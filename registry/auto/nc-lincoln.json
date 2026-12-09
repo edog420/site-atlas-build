@@ -4,8 +4,8 @@
  "fips": "37109",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 239,
-  "layers_checked": 581
+  "services_checked": 245,
+  "layers_checked": 923
  },
  "zoning": [
   {
@@ -18,7 +18,7 @@
    "auto": true
   },
   {
-   "name": "City Zoning Districts",
+   "name": "City Zoning Districts (Lincoln County area)",
    "url": "https://services8.arcgis.com/TaX0xkzgvxdv4n56/arcgis/rest/services/Lincolnton_ETJ_Parcels/FeatureServer/7",
    "field": "ZONECODE",
    "as_of": "2026-07",
@@ -45,6 +45,24 @@
    "auto": true
   },
   {
+   "name": "County Zoning Districts",
+   "url": "https://gis.lincolncountync.gov/server/rest/services/Tax/Server_OperationalSP/MapServer/25",
+   "field": "ZONECODE",
+   "as_of": null,
+   "where": "ZONECODE IS NOT NULL AND ZONECODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.lincolncountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "County Zoning Districts",
+   "url": "https://arcgisserver.lincolncountync.gov/arcgis/rest/services/Server_OperationalSP/MapServer/25",
+   "field": "ZONECODE",
+   "as_of": null,
+   "where": "ZONECODE IS NOT NULL AND ZONECODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from arcgisserver.lincolncountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
    "name": "Updated ETJ Zoning",
    "url": "https://services8.arcgis.com/TaX0xkzgvxdv4n56/arcgis/rest/services/Lincolnton_ETJ_Parcels/FeatureServer/9",
    "field": "ZONING",
@@ -53,15 +71,63 @@
    "parcel_based": true,
    "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
+  },
+  {
+   "name": "GISPRODUCTION.LINCOLN.Zoning",
+   "url": "https://services8.arcgis.com/TaX0xkzgvxdv4n56/arcgis/rest/services/Environmental_Health_WFL1/FeatureServer/1",
+   "field": "ZONECODE",
+   "as_of": "2023-04",
+   "where": "ZONECODE IS NOT NULL AND ZONECODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
   }
  ],
  "overlays": [],
  "sewer_lines": [],
- "water_lines": [],
+ "water_lines": [
+  {
+   "name": "Waterlines 4K (gis.lincolncountync.gov)",
+   "url": "https://gis.lincolncountync.gov/server/rest/services/Tax/Server_TopographicSP/MapServer/47",
+   "auto": true
+  },
+  {
+   "name": "Waterlines 144K (gis.lincolncountync.gov)",
+   "url": "https://gis.lincolncountync.gov/server/rest/services/Tax/Server_TopographicSP/MapServer/119",
+   "auto": true
+  },
+  {
+   "name": "Waterlines 1K (gis.lincolncountync.gov)",
+   "url": "https://gis.lincolncountync.gov/server/rest/services/Tax/Server_TopographicSP/MapServer/11",
+   "auto": true
+  }
+ ],
  "manholes": [],
- "hydrants": [],
+ "hydrants": [
+  {
+   "name": "Extract Hydrant1 (Fire Department Hydrant View)",
+   "url": "https://services8.arcgis.com/TaX0xkzgvxdv4n56/arcgis/rest/services/Fire_Department_Hydrant_View/FeatureServer/280",
+   "auto": true
+  }
+ ],
+ "parcels": {
+  "url": "https://services8.arcgis.com/TaX0xkzgvxdv4n56/arcgis/rest/services/CountyWest_PropertySearch/FeatureServer/1",
+  "source": "Lincoln County parcels (found automatically, services8.arcgis.com; last updated 2023-01, so owners and sales may be out of date)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "NAME1",
+   "address": "PHYSICALADDR",
+   "city": "CITY",
+   "total_value": "TOTALVALUE",
+   "land_value": "LANDVALUE",
+   "sale_price": "SALEPRICE"
+  },
+  "as_of": "2023-01",
+  "auto": true
+ },
  "municipal": {
-  "url": "https://services8.arcgis.com/TaX0xkzgvxdv4n56/arcgis/rest/services/Lincolnton_ETJ_Parcels/FeatureServer/1",
+  "url": "https://arcgisserver.lincolncountync.gov/arcgis/rest/services/Server_OperationalSP/MapServer/16",
   "field": "NAME"
  }
 }

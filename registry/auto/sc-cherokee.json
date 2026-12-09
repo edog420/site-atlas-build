@@ -4,8 +4,8 @@
  "fips": "45021",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 56,
-  "layers_checked": 147
+  "services_checked": 61,
+  "layers_checked": 165
  },
  "zoning": [
   {
@@ -71,7 +71,7 @@
   }
  ],
  "municipal": {
-  "url": "https://services3.arcgis.com/5WiV1cFjOcoTFxQs/arcgis/rest/services/SC_GaffneyCity_01/FeatureServer/17",
+  "url": "https://services3.arcgis.com/5WiV1cFjOcoTFxQs/arcgis/rest/services/SC_GaffneyCity_01/FeatureServer/2",
   "field": "NAME"
  }
 }

@@ -4,17 +4,35 @@
  "fips": "47065",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 313,
-  "layers_checked": 233
+  "services_checked": 447,
+  "layers_checked": 301
  },
  "zoning": [
   {
-   "name": "zoning (Hamilton County area)",
-   "url": "https://services9.arcgis.com/b7VbpZSIoQ7S1Sl6/arcgis/rest/services/2015_zoning/FeatureServer/2",
+   "name": "Zoning Signal Mtn",
+   "url": "https://gis.hamiltontn.gov/server/rest/services/PropertyZoning/MapServer/5",
    "field": "ZONE",
-   "as_of": "2025-03",
+   "as_of": null,
    "where": "ZONE IS NOT NULL AND ZONE NOT IN ('', ' ', 'None', 'CITY', 'City')",
-   "caveat": "Found automatically from services9.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "caveat": "Found automatically from gis.hamiltontn.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Walden Zoning",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Walden_Zoning/FeatureServer/0",
+   "field": "ZONE",
+   "as_of": "2025-08",
+   "where": "ZONE IS NOT NULL AND ZONE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Chattanooga Zoning City Export Features",
+   "url": "https://services5.arcgis.com/74bZbbuf05Ctvbzv/arcgis/rest/services/EuclidHL___Chattanooga_Current_Zoning/FeatureServer/2",
+   "field": "HL_Zoning_Category",
+   "as_of": "2025-07",
+   "where": "HL_Zoning_Category IS NOT NULL AND HL_Zoning_Category NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },
   {
@@ -25,18 +43,78 @@
    "where": "ZONE IS NOT NULL AND ZONE NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services9.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
+  },
+  {
+   "name": "zoning (Hamilton County area)",
+   "url": "https://services9.arcgis.com/b7VbpZSIoQ7S1Sl6/arcgis/rest/services/2014_zoning/FeatureServer/2",
+   "field": "ZONE",
+   "as_of": "2025-03",
+   "where": "ZONE IS NOT NULL AND ZONE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services9.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Zoning Red Bank",
+   "url": "https://gis.hamiltontn.gov/server/rest/services/PropertyZoning/MapServer/3",
+   "field": "ZONE",
+   "as_of": null,
+   "where": "ZONE IS NOT NULL AND ZONE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.hamiltontn.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Lakesite Corporate Zoning Clip",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Lakesite_Corporate_Zoning_Clip_11012022/FeatureServer/0",
+   "field": "ZONE",
+   "as_of": "2023-04",
+   "where": "ZONE IS NOT NULL AND ZONE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Zoning Soddy Daisy",
+   "url": "https://gis.hamiltontn.gov/server/rest/services/PropertyZoning/MapServer/4",
+   "field": "ZONE",
+   "as_of": null,
+   "where": "ZONE IS NOT NULL AND ZONE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.hamiltontn.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Primary Zoning",
+   "url": "https://services3.arcgis.com/U5EPlcuyrkHzL2HM/arcgis/rest/services/Primary_Zoning/FeatureServer/1688",
+   "field": "ZoningCode",
+   "as_of": "2024-07",
+   "where": "ZoningCode IS NOT NULL AND ZoningCode NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "zoning (Hamilton County area)",
+   "url": "https://services9.arcgis.com/b7VbpZSIoQ7S1Sl6/arcgis/rest/services/2015_zoning/FeatureServer/2",
+   "field": "ZONE",
+   "as_of": "2025-03",
+   "where": "ZONE IS NOT NULL AND ZONE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services9.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
   }
  ],
  "overlays": [],
  "sewer_lines": [],
  "water_lines": [],
  "manholes": [],
- "hydrants": [],
+ "hydrants": [
+  {
+   "name": "Chattanooga State Private Hydrants (Chattanooga State Private Hydrants)",
+   "url": "https://services2.arcgis.com/OIAIimblRxPs0xxc/arcgis/rest/services/Chattanooga_State_Private_Hydrants/FeatureServer/0",
+   "auto": true
+  }
+ ],
  "parcels": {
-  "url": "https://services9.arcgis.com/b7VbpZSIoQ7S1Sl6/arcgis/rest/services/existing_zoning/FeatureServer/4",
-  "source": "Hamilton County parcels (found automatically, services9.arcgis.com)",
+  "url": "https://gis.hamiltontn.gov/server/rest/services/Parcels/MapServer/0",
+  "source": "Hamilton County parcels (found automatically, gis.hamiltontn.gov)",
   "pin": [
-   "GISLINK"
+   "TAX_MAP_NO"
   ],
   "map": {
    "owner": "OWNERNAME1",
@@ -48,11 +126,11 @@
    "sale_date": "SALE1DATE",
    "use": "LUCODE"
   },
-  "auto": true,
-  "as_of": "2026-09"
+  "as_of": null,
+  "auto": true
  },
  "municipal": {
-  "url": "https://services9.arcgis.com/p32OFU0tOg1QpCBl/arcgis/rest/services/City_of_Chattanooga_Public_Assets_11_WFL1/FeatureServer/1",
-  "field": "name"
+  "url": "https://services2.arcgis.com/cclAu9OKhOfjeUdr/arcgis/rest/services/SLRP_Staff_Review_of_Zoning_WFL1/FeatureServer/7",
+  "field": "NAME"
  }
 }

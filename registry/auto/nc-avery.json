@@ -4,8 +4,8 @@
  "fips": "37011",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 73,
-  "layers_checked": 170
+  "services_checked": 76,
+  "layers_checked": 173
  },
  "zoning": [
   {
@@ -37,7 +37,7 @@
    "sale_price": "SALEPRICE",
    "sale_date": "DEED_DATE"
   },
-  "auto": true,
-  "as_of": "2024-05"
+  "as_of": "2024-05",
+  "auto": true
  }
 }

@@ -4,8 +4,8 @@
  "fips": "37009",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 69,
-  "layers_checked": 180
+  "services_checked": 73,
+  "layers_checked": 181
  },
  "zoning": [
   {
@@ -50,7 +50,7 @@
   "note": "Found automatically (services1.arcgis.com, edited 2026-03)."
  },
  "municipal": {
-  "url": "https://services1.arcgis.com/vj28eVZMB2OMIUh5/arcgis/rest/services/ArtCultRecApp/FeatureServer/13",
+  "url": "https://services1.arcgis.com/vj28eVZMB2OMIUh5/arcgis/rest/services/AsheED_Environmental_Infrastructure/FeatureServer/10",
   "field": "NAME"
  }
 }

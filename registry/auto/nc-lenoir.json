@@ -4,15 +4,33 @@
  "fips": "37107",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 94,
-  "layers_checked": 304
+  "services_checked": 100,
+  "layers_checked": 345
  },
  "zoning": [
   {
    "name": "County Zoning",
-   "url": "https://services3.arcgis.com/bDx73HOFAO3oSeDq/arcgis/rest/services/OpenGov/FeatureServer/19",
+   "url": "https://services3.arcgis.com/bDx73HOFAO3oSeDq/arcgis/rest/services/Parcels_Zoning_Addressing/FeatureServer/2",
    "field": "Zoning",
-   "as_of": "2026-08",
+   "as_of": "2026-11",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "County Zoning",
+   "url": "https://services3.arcgis.com/nJbIFHiSnaX0z0hS/arcgis/rest/services/LenoirNC_Parcels_Zoning_Addressing/FeatureServer/2",
+   "field": "Zone_Dist",
+   "as_of": "2022-11",
+   "where": "Zone_Dist IS NOT NULL AND Zone_Dist NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Pink Hill Zoning",
+   "url": "https://services3.arcgis.com/nJbIFHiSnaX0z0hS/arcgis/rest/services/LenoirNC_Parcels_Zoning_Addressing/FeatureServer/7",
+   "field": "Zoning",
+   "as_of": "2022-11",
    "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
@@ -43,6 +61,24 @@
    "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
+  },
+  {
+   "name": "Kinston Zoning",
+   "url": "https://services3.arcgis.com/nJbIFHiSnaX0z0hS/arcgis/rest/services/LenoirNC_Parcels_Zoning_Addressing/FeatureServer/3",
+   "field": "ZONING",
+   "as_of": "2022-11",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "County Zoning",
+   "url": "https://services3.arcgis.com/bDx73HOFAO3oSeDq/arcgis/rest/services/OpenGov/FeatureServer/19",
+   "field": "Zoning",
+   "as_of": "2026-08",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
   }
  ],
  "overlays": [],
@@ -64,7 +100,7 @@
    "land_value": "LAND_FMV_CUR",
    "sale_price": "SALES_AMOUNT"
   },
-  "auto": true,
-  "as_of": "2026-08"
+  "as_of": "2026-08",
+  "auto": true
  }
 }

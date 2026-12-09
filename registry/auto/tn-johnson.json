@@ -4,12 +4,12 @@
  "fips": "47091",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 8,
-  "layers_checked": 8
+  "services_checked": 16,
+  "layers_checked": 74
  },
  "zoning": [
   {
-   "name": "Mountain City July2017 Zoning",
+   "name": "Mountain City July Zoning",
    "url": "https://services3.arcgis.com/duOXQT76rrwCBokY/arcgis/rest/services/Mountain_City_Zoning/FeatureServer/0",
    "field": "Zone_Curre",
    "as_of": "2023-03",

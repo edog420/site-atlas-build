@@ -4,8 +4,8 @@
  "fips": "37151",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 154,
-  "layers_checked": 637
+  "services_checked": 165,
+  "layers_checked": 703
  },
  "zoning": [
   {
@@ -67,8 +67,8 @@
    "auto": true
   },
   {
-   "name": " Public Sewer (Randolph County Roads)",
-   "url": "https://gis.randolphcountync.gov/arcgis/rest/services/PW/PW_ParcelMap/MapServer/3",
+   "name": " Public Sewer (Randolph County Municipalities)",
+   "url": "https://gis.randolphcountync.gov/arcgis/rest/services/PW/PW_ParcelMap/FeatureServer/3",
    "auto": true
   }
  ],
@@ -94,25 +94,25 @@
  ],
  "manholes": [
   {
-   "name": "Manholes (Asheboro AGOL Utilities)",
-   "url": "https://services8.arcgis.com/9QE58QTmzLaWSc9H/arcgis/rest/services/Asheboro_AGOL_Utilities/FeatureServer/10",
+   "name": "Manholes (Asheboro AGOL Utilities view)",
+   "url": "https://services8.arcgis.com/9QE58QTmzLaWSc9H/arcgis/rest/services/Asheboro_AGOL_Utilities_view/FeatureServer/10",
    "auto": true
   }
  ],
  "hydrants": [
   {
-   "name": "Fire Hydrants (Asheboro AGOL Utilities)",
-   "url": "https://services8.arcgis.com/9QE58QTmzLaWSc9H/arcgis/rest/services/Asheboro_AGOL_Utilities/FeatureServer/3",
+   "name": "Fire Hydrants (Asheboro AGOL Utilities view)",
+   "url": "https://services8.arcgis.com/9QE58QTmzLaWSc9H/arcgis/rest/services/Asheboro_AGOL_Utilities_view/FeatureServer/3",
+   "auto": true
+  },
+  {
+   "name": "GuilRand Hydrants (Guilford County Hydrants)",
+   "url": "https://services5.arcgis.com/RR1v7NWFfwk98pUn/arcgis/rest/services/Guilford_County_Hydrants/FeatureServer/37",
    "auto": true
   },
   {
    "name": "Water Hydrant (Water Utilities FALL26  Aerial Photo WFL1)",
    "url": "https://services1.arcgis.com/WNjnNBUGE2GvnLVk/arcgis/rest/services/Water_Utilities_FALL26__Aerial_Photo_WFL1/FeatureServer/2",
-   "auto": true
-  },
-  {
-   "name": "Water Hydrant (Water Utilities Map 2026 WFL1)",
-   "url": "https://services1.arcgis.com/WNjnNBUGE2GvnLVk/arcgis/rest/services/Water_Utilities_Map_2026_WFL1/FeatureServer/1",
    "auto": true
   }
  ],

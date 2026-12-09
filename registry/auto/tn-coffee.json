@@ -4,10 +4,20 @@
  "fips": "47031",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 79,
-  "layers_checked": 148
+  "services_checked": 94,
+  "layers_checked": 179
  },
  "zoning": [
+  {
+   "name": "Coffee Zoning",
+   "url": "https://services7.arcgis.com/8PmFuaCvSsknw5Z0/arcgis/rest/services/Coffee_Zoning/FeatureServer/0",
+   "field": "ZONE_",
+   "as_of": "2026-09",
+   "where": "ZONE_ IS NOT NULL AND ZONE_ NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
+   "caveat": "Found automatically from services7.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
   {
    "name": "Tullahoma Zoning Project",
    "url": "https://services5.arcgis.com/CCsXJ8hDZ7P0xrDc/arcgis/rest/services/Tullahoma_Interactive_Zoning_Map_12_2025_WFL1/FeatureServer/5",
@@ -72,7 +82,7 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true,
-  "as_of": "2025-02"
+  "as_of": "2025-02",
+  "auto": true
  }
 }

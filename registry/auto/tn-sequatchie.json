@@ -4,8 +4,8 @@
  "fips": "47153",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 155,
-  "layers_checked": 379
+  "services_checked": 198,
+  "layers_checked": 509
  },
  "zoning": [
   {
@@ -57,8 +57,8 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true,
-  "as_of": "2025-01"
+  "as_of": "2025-01",
+  "auto": true
  },
  "municipal": {
   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Signal_Mountain_Corporate_Limits_04272023/FeatureServer/0",

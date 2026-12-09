@@ -4,8 +4,8 @@
  "fips": "45091",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 281,
-  "layers_checked": 279
+  "services_checked": 301,
+  "layers_checked": 311
  },
  "zoning": [
   {
@@ -67,51 +67,21 @@
  "overlays": [],
  "sewer_lines": [
   {
-   "name": "SewerLines 62012 (Tega Cay edited ajb)",
-   "url": "https://services3.arcgis.com/a5CuNasj3jD7sKzm/arcgis/rest/services/Tega_Cay_edited_ajb/FeatureServer/6",
-   "auto": true,
-   "size_field": "SIZE"
-  },
-  {
-   "name": "gravitymains (GravityMains)",
-   "url": "https://services3.arcgis.com/a5CuNasj3jD7sKzm/arcgis/rest/services/GravityMains/FeatureServer/0",
-   "auto": true,
-   "size_field": "DIAMETER"
-  },
-  {
    "name": "forcemains (ForceMains)",
    "url": "https://services3.arcgis.com/a5CuNasj3jD7sKzm/arcgis/rest/services/ForceMains/FeatureServer/0",
    "auto": true,
    "size_field": "DIAMETER"
   }
  ],
- "water_lines": [
-  {
-   "name": "WaterLines 6/2012 (Tega Cay edited ajb)",
-   "url": "https://services3.arcgis.com/a5CuNasj3jD7sKzm/arcgis/rest/services/Tega_Cay_edited_ajb/FeatureServer/7",
-   "auto": true,
-   "size_field": "SIZE"
-  }
- ],
+ "water_lines": [],
  "manholes": [
-  {
-   "name": "Manholes 102412 (Tega Cay edited ajb)",
-   "url": "https://services3.arcgis.com/a5CuNasj3jD7sKzm/arcgis/rest/services/Tega_Cay_edited_ajb/FeatureServer/4",
-   "auto": true
-  },
   {
    "name": "manholes (manholes)",
    "url": "https://services3.arcgis.com/a5CuNasj3jD7sKzm/arcgis/rest/services/manholes/FeatureServer/0",
    "auto": true
   }
  ],
- "hydrants": [
-  {
-   "name": "Hydrants join (Tega Cay edited ajb)",
-   "url": "https://services3.arcgis.com/a5CuNasj3jD7sKzm/arcgis/rest/services/Tega_Cay_edited_ajb/FeatureServer/1",
-   "auto": true
-  }
- ],
+ "hydrants": [],
  "parcels": {
   "url": "https://services6.arcgis.com/W6O50Z96zQI72BXH/arcgis/rest/services/240808_Rock_Hill_SC___Owned_Property_Map_WFL1/FeatureServer/3",
   "source": "York County parcels (found automatically, services6.arcgis.com; last updated 2024-08, so owners and sales may be out of date)",
@@ -125,8 +95,8 @@
    "sale_price": "SalePrice",
    "use": "LandUse"
   },
-  "auto": true,
-  "as_of": "2024-08"
+  "as_of": "2024-08",
+  "auto": true
  },
  "municipal": {
   "url": "https://services6.arcgis.com/6ESUmZSBswsZLmEN/arcgis/rest/services/Municipalities/FeatureServer/0",

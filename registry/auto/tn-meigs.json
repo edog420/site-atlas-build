@@ -4,8 +4,8 @@
  "fips": "47121",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 75,
-  "layers_checked": 91
+  "services_checked": 79,
+  "layers_checked": 97
  },
  "zoning": [
   {
@@ -60,7 +60,7 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true,
-  "as_of": "2025-03"
+  "as_of": "2025-03",
+  "auto": true
  }
 }

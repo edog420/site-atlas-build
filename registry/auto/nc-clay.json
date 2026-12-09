@@ -4,8 +4,8 @@
  "fips": "37043",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 13,
-  "layers_checked": 13
+  "services_checked": 18,
+  "layers_checked": 32
  },
  "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
  "zoning": [],
@@ -13,5 +13,13 @@
  "sewer_lines": [],
  "water_lines": [],
  "manholes": [],
- "hydrants": []
+ "hydrants": [],
+ "sales": {
+  "url": "https://services1.arcgis.com/G1mwdEPg7m4axJRX/arcgis/rest/services/Parcels_Clay_County/FeatureServer/0",
+  "price": "SalePrice",
+  "date": "DeedDate",
+  "months": 36,
+  "min_price": 20000,
+  "note": "Found automatically (services1.arcgis.com, edited 2026-09)."
+ }
 }

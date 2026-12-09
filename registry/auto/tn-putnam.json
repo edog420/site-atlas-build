@@ -4,8 +4,8 @@
  "fips": "47141",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 87,
-  "layers_checked": 127
+  "services_checked": 91,
+  "layers_checked": 137
  },
  "zoning": [
   {
@@ -62,11 +62,11 @@
    "acres": "CALC_ACRE",
    "land_value": "LANDVAL"
   },
-  "auto": true,
-  "as_of": "2020-08"
+  "as_of": "2020-08",
+  "auto": true
  },
  "municipal": {
-  "url": "https://services1.arcgis.com/bnkHG6EjYZUDa3UU/arcgis/rest/services/Monterey_Zoning_Map_2025_WFL1/FeatureServer/5",
-  "field": "City"
+  "url": "https://services1.arcgis.com/bnkHG6EjYZUDa3UU/arcgis/rest/services/Putnam_County_Highway_Department_Map_WFL1/FeatureServer/9",
+  "field": "NAME"
  }
 }

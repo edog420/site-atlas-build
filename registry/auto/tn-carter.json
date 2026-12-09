@@ -4,8 +4,8 @@
  "fips": "47019",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 174,
-  "layers_checked": 232
+  "services_checked": 196,
+  "layers_checked": 300
  },
  "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
  "zoning": [],
@@ -13,15 +13,9 @@
  "sewer_lines": [],
  "water_lines": [],
  "manholes": [],
- "hydrants": [
-  {
-   "name": "Elizabethton Hydrants (Area Hydrants)",
-   "url": "https://gis.johnsoncitytn.org/pub/rest/services/WaterDistribution/Area_Hydrants/MapServer/4",
-   "auto": true
-  }
- ],
+ "hydrants": [],
  "municipal": {
-  "url": "https://services2.arcgis.com/sFeLdas1ukfB6i8T/arcgis/rest/services/CityLimits_JohnsonCity_PublicView/FeatureServer/0",
+  "url": "https://services2.arcgis.com/sFeLdas1ukfB6i8T/arcgis/rest/services/CityLimits_JohnsonCityGeneralized/FeatureServer/0",
   "field": "NAME"
  }
 }

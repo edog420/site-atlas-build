@@ -4,19 +4,10 @@
  "fips": "47107",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 72,
-  "layers_checked": 105
+  "services_checked": 74,
+  "layers_checked": 115
  },
  "zoning": [
-  {
-   "name": "Charleston Zoning",
-   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Charleston_Zoning_21926/FeatureServer/0",
-   "field": "ZONING",
-   "as_of": "2026-03",
-   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
-   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
-   "auto": true
-  },
   {
    "name": "Niota Zoning",
    "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Niota_Zoning_6102026/FeatureServer/0",
@@ -84,11 +75,11 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true,
-  "as_of": "2025-03"
+  "as_of": "2025-03",
+  "auto": true
  },
  "municipal": {
-  "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Charleston_Corporate_Limits_21816_Dissolve/FeatureServer/0",
+  "url": "https://services.arcgis.com/DN2fPfpggEPlLhP6/arcgis/rest/services/Athens_AGOL_Input/FeatureServer/1",
   "field": "NAME"
  }
 }

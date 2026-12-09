@@ -4,8 +4,8 @@
  "fips": "45057",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 232,
-  "layers_checked": 207
+  "services_checked": 246,
+  "layers_checked": 256
  },
  "zoning": [
   {
@@ -28,6 +28,26 @@
    "auto": true
   },
   {
+   "name": "County Data Exp Export Feature Commercial Zoning",
+   "url": "https://services3.arcgis.com/rJcpRneDUBgTeCT3/arcgis/rest/services/Zoning_Layer_Update_4_3_2023/FeatureServer/21",
+   "field": "Zoning",
+   "as_of": "2023-04",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Zoning City",
+   "url": "https://services.arcgis.com/TL5Ii4EYksDBPH1o/arcgis/rest/services/Zoning_City/FeatureServer/0",
+   "field": "DIST",
+   "as_of": "2026-09",
+   "where": "DIST IS NOT NULL AND DIST NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
+   "caveat": "Found automatically from services.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
    "name": "City Zoning (Lancaster County area)",
    "url": "https://services3.arcgis.com/rJcpRneDUBgTeCT3/arcgis/rest/services/City_Zoning6_23/FeatureServer/0",
    "field": "DIST",
@@ -38,10 +58,40 @@
    "auto": true
   },
   {
+   "name": "LC Cityof Lancaster Zoning",
+   "url": "https://services3.arcgis.com/rJcpRneDUBgTeCT3/arcgis/rest/services/LC_CityofLancasterZoning/FeatureServer/0",
+   "field": "DIST",
+   "as_of": "2024-12",
+   "where": "DIST IS NOT NULL AND DIST NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
    "name": "Heath Springs Zoning",
    "url": "https://services3.arcgis.com/rJcpRneDUBgTeCT3/arcgis/rest/services/Heath_Springs_Zoning_1_18_2023/FeatureServer/0",
    "field": "Zoning",
    "as_of": "2026-10",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Zoning Districts NEW",
+   "url": "https://services3.arcgis.com/rJcpRneDUBgTeCT3/arcgis/rest/services/ZoningDistricts_NEW/FeatureServer/0",
+   "field": "Zoning",
+   "as_of": "2026-11",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Zoning (Lancaster County area)",
+   "url": "https://services3.arcgis.com/rJcpRneDUBgTeCT3/arcgis/rest/services/Zoning_2_28_2022/FeatureServer/0",
+   "field": "Zoning",
+   "as_of": "2022-02",
    "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "parcel_based": true,
    "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
@@ -105,11 +155,11 @@
    "sale_price": "SALE_PRICE",
    "use": "CLASS"
   },
-  "auto": true,
-  "as_of": "2026-11"
+  "as_of": "2026-11",
+  "auto": true
  },
  "municipal": {
-  "url": "https://services8.arcgis.com/h9JHFVWvWofKfQhH/arcgis/rest/services/Lancaster_LMI/FeatureServer/7",
-  "field": "CITY_NAME"
+  "url": "https://services3.arcgis.com/rJcpRneDUBgTeCT3/arcgis/rest/services/Municipalities/FeatureServer/0",
+  "field": "NAME"
  }
 }

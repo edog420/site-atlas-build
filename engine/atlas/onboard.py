@@ -23,7 +23,7 @@ AGOL = "https://www.arcgis.com/sharing/rest/search"
 STATES = {"NC": ("37", "North Carolina"), "SC": ("45", "South Carolina"), "TN": ("47", "Tennessee"), "GA": ("13", "Georgia"),
           "VA": ("51", "Virginia"), "KY": ("21", "Kentucky"), "AL": ("01", "Alabama"), "WV": ("54", "West Virginia")}
 STALE_YEARS = 6  # zoning or sales layers not edited in this long are skipped
-SKIP_NAME = re.compile(r"storm|drain|overlay|moratori|translat|crosswalk|allowed|outline|pre.?udo|\bsum\b|summary|conversion|labels?\b|stream|parking|rezon|ems|police|sheriff|asset|priority|water|sewer|snow|trash|garbage|hunt|school|flood|fire|request|case|change|histor|propos|future|draft|old|archive|"
+SKIP_NAME = re.compile(r"storm|drain|overlay|moratori|translat|crosswalk|allowed|outline|generaliz|pre.?udo|\bsum\b|summary|conversion|labels?\b|stream|parking|rezon|ems|police|sheriff|asset|priority|water|sewer|snow|trash|garbage|hunt|school|flood|fire|request|case|change|histor|propos|future|draft|old|archive|"
                        r"vote|elect|census|test|buffer|notif|permit|complaint|survey|_form|fieldworker|equival|conflict|working|assignment|scratch|backup|temp\b|copy", re.I)
 
 

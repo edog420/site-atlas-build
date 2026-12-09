@@ -4,8 +4,8 @@
  "fips": "47115",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 160,
-  "layers_checked": 276
+  "services_checked": 205,
+  "layers_checked": 400
  },
  "zoning": [
   {
@@ -18,7 +18,7 @@
    "auto": true
   },
   {
-   "name": "Corporate Zoning 06042026B",
+   "name": "Corporate Zoning",
    "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Corporate_Zoning_06042026B/FeatureServer/0",
    "field": "Zone_Curre",
    "as_of": "2026-06",
@@ -27,7 +27,7 @@
    "auto": true
   },
   {
-   "name": "Kimball Zoning82426",
+   "name": "Kimball Zoning",
    "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/KimballZoning82426/FeatureServer/0",
    "field": "Zone_Curre",
    "as_of": "2026-08",
@@ -55,7 +55,7 @@
   },
   {
    "name": "Corporate Zoning Dissolve",
-   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Corporate_Zoning_102326_Dissolve/FeatureServer/0",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Corporate_Zoning_08182026_Dissolve/FeatureServer/0",
    "field": "Zone_Curre",
    "as_of": "2026-10",
    "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
@@ -63,10 +63,19 @@
    "auto": true
   },
   {
-   "name": "South Pitts Corp Zoning05042026",
+   "name": "South Pitts Corp Zoning",
    "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/SouthPittsCorpZoning05042026/FeatureServer/0",
    "field": "Zone_Curre",
    "as_of": "2026-05",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Corporate Zoning Dissolve",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Corporate_Zoning_102326_Dissolve/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2026-10",
    "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
@@ -105,11 +114,11 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true,
-  "as_of": "2025-03"
+  "as_of": "2025-03",
+  "auto": true
  },
  "municipal": {
-  "url": "https://services9.arcgis.com/p32OFU0tOg1QpCBl/arcgis/rest/services/City_of_Chattanooga_Public_Assets_11_WFL1/FeatureServer/1",
-  "field": "name"
+  "url": "https://pwgis.chattanooga.gov/server/rest/services/Administrative_Areas/CityLimits/FeatureServer/0",
+  "field": "NAME"
  }
 }

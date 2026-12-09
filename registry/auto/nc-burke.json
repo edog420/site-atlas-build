@@ -3,9 +3,9 @@
  "state": "NC",
  "fips": "37023",
  "auto": {
-  "generated": "2026-12-08",
-  "services_checked": 184,
-  "layers_checked": 241
+  "generated": "2026-12-09",
+  "services_checked": 266,
+  "layers_checked": 289
  },
  "zoning": [
   {
@@ -13,8 +13,17 @@
    "url": "https://services3.arcgis.com/axQ4OCSpcxALIQsV/arcgis/rest/services/Municipal_Zoning_FS/FeatureServer/76",
    "field": "ZONE_ID",
    "as_of": "2023-10",
-   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None')",
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Rutherford College Zoning",
+   "url": "https://gis.burkenc.org/arcgis/rest/services/PublicAccessAux/MapServer/13",
+   "field": "ZONE_ID",
+   "as_of": null,
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.burkenc.org; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },
   {
@@ -22,8 +31,17 @@
    "url": "https://services3.arcgis.com/axQ4OCSpcxALIQsV/arcgis/rest/services/Municipal_Zoning_FS/FeatureServer/72",
    "field": "ZONE_ID",
    "as_of": "2023-10",
-   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None')",
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Glen Alpine Zoning",
+   "url": "https://gis.burkenc.org/arcgis/rest/services/PublicAccessAux/MapServer/14",
+   "field": "ZONE_ID",
+   "as_of": null,
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.burkenc.org; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },
   {
@@ -31,8 +49,17 @@
    "url": "https://services3.arcgis.com/axQ4OCSpcxALIQsV/arcgis/rest/services/Municipal_Zoning_FS/FeatureServer/75",
    "field": "Base_Distr",
    "as_of": "2023-10",
-   "where": "Base_Distr IS NOT NULL AND Base_Distr NOT IN ('', ' ', 'None')",
+   "where": "Base_Distr IS NOT NULL AND Base_Distr NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Morganton Zoning",
+   "url": "https://gis.burkenc.org/arcgis/rest/services/PublicAccessAux/MapServer/9",
+   "field": "Base_Distr",
+   "as_of": null,
+   "where": "Base_Distr IS NOT NULL AND Base_Distr NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.burkenc.org; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },
   {
@@ -40,7 +67,34 @@
    "url": "https://services3.arcgis.com/axQ4OCSpcxALIQsV/arcgis/rest/services/Municipal_Zoning_FS/FeatureServer/77",
    "field": "ZONE_ID",
    "as_of": "2023-10",
-   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None')",
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Valdese Zoning",
+   "url": "https://gis.burkenc.org/arcgis/rest/services/PublicAccessAux/MapServer/10",
+   "field": "ZONE_ID",
+   "as_of": null,
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.burkenc.org; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Rhodhiss Zoning",
+   "url": "https://gis.burkenc.org/arcgis/rest/services/PublicAccessAux/MapServer/18",
+   "field": "Zoning",
+   "as_of": null,
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.burkenc.org; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Burke Zoning",
+   "url": "https://services3.arcgis.com/axQ4OCSpcxALIQsV/arcgis/rest/services/Burke_Zoning_FS/FeatureServer/43",
+   "field": "ZONING",
+   "as_of": "2025-09",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },
@@ -82,64 +136,27 @@
   }
  ],
  "overlays": [],
- "sewer_lines": [
-  {
-   "name": "Sewer Pipes by others (gis.burkenc.org)",
-   "url": "https://gis.burkenc.org/arcgis/rest/services/Burke_General_Services_EDITS/FeatureServer/12",
-   "auto": true,
-   "size_field": "size"
-  },
-  {
-   "name": "Burke Sewer Pipes (gis.burkenc.org)",
-   "url": "https://gis.burkenc.org/arcgis/rest/services/Burke_General_Services_EDITS/FeatureServer/11",
-   "auto": true,
-   "size_field": "size"
-  }
- ],
- "water_lines": [
-  {
-   "name": "Water Pipes by others (gis.burkenc.org)",
-   "url": "https://gis.burkenc.org/arcgis/rest/services/Burke_General_Services_EDITS/FeatureServer/14",
-   "auto": true,
-   "size_field": "diameter"
-  },
-  {
-   "name": "Burke Water Pipes (gis.burkenc.org)",
-   "url": "https://gis.burkenc.org/arcgis/rest/services/Burke_General_Services_EDITS/FeatureServer/13",
-   "auto": true,
-   "size_field": "diameter"
-  }
- ],
- "manholes": [
-  {
-   "name": "Sewer Manholes (gis.burkenc.org)",
-   "url": "https://gis.burkenc.org/arcgis/rest/services/Burke_General_Services_EDITS/FeatureServer/4",
-   "auto": true
-  }
- ],
- "hydrants": [
-  {
-   "name": "Water Hydrants (gis.burkenc.org)",
-   "url": "https://gis.burkenc.org/arcgis/rest/services/Burke_General_Services_EDITS/FeatureServer/7",
-   "auto": true
-  }
- ],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
  "parcels": {
-  "url": "https://services1.arcgis.com/HFXT3ZVvUhhNGNnw/arcgis/rest/services/parcel_pwa/FeatureServer/0",
-  "source": "Burke County parcels (found automatically, services1.arcgis.com; last updated 2018-04, so owners and sales may be out of date)",
+  "url": "https://gis.burkenc.org/arcgis/rest/services/Parcels_VIEWER_MapImage_v3/FeatureServer/1",
+  "source": "Burke County parcels (found automatically, gis.burkenc.org)",
   "pin": [
    "PIN"
   ],
   "map": {
-   "owner": "OWNER_MA_1",
+   "owner": "PROPERTY_OWNER",
+   "address": "LOCATION_ADDR",
    "acres": "ACREAGE",
    "sale_date": "DEED_DATE"
   },
-  "auto": true,
-  "as_of": "2018-04"
+  "as_of": null,
+  "auto": true
  },
  "municipal": {
-  "url": "https://gis.burkenc.org/arcgis/rest/services/BurkeMapMetricsSP/MapServer/20",
+  "url": "https://gis.burkenc.org/arcgis/rest/services/PublicAccessMainPro/MapServer/6",
   "field": "NAME"
  }
 }

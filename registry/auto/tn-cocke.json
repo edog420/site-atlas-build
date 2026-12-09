@@ -4,8 +4,8 @@
  "fips": "47029",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 54,
-  "layers_checked": 144
+  "services_checked": 58,
+  "layers_checked": 156
  },
  "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
  "zoning": [],
@@ -15,13 +15,13 @@
  "manholes": [],
  "hydrants": [
   {
-   "name": "CockeCo Hydrants Projected (Cocke County CWPP Response Resource Map WFL1)",
-   "url": "https://services6.arcgis.com/QEyiCvfuRZ3ukz4g/arcgis/rest/services/Cocke_County_CWPP_Response_Resource_Map_WFL1/FeatureServer/7",
+   "name": "CockeCo Hydrants Projected (Cocke County CWPP Wildfire Resource Map WFL1)",
+   "url": "https://services6.arcgis.com/QEyiCvfuRZ3ukz4g/arcgis/rest/services/Cocke_County_CWPP_Wildfire_Resource_Map_WFL1/FeatureServer/7",
    "auto": true
   }
  ],
  "parcels": {
-  "url": "https://services6.arcgis.com/QEyiCvfuRZ3ukz4g/arcgis/rest/services/Cocke_County_CWPP_Response_Resource_Map_WFL1/FeatureServer/52",
+  "url": "https://services6.arcgis.com/QEyiCvfuRZ3ukz4g/arcgis/rest/services/Cocke_County_CWPP_Wildfire_Resource_Map_WFL1/FeatureServer/52",
   "source": "Cocke County parcels (found automatically, services6.arcgis.com; last updated 2024-09, so owners and sales may be out of date)",
   "pin": [
    "PARCELID"
@@ -36,7 +36,7 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true,
-  "as_of": "2024-09"
+  "as_of": "2024-09",
+  "auto": true
  }
 }

@@ -25,7 +25,7 @@
  "hydrants": [
   {
    "name": "Hydrants (gis.yanceycountync.org)",
-   "url": "https://gis.yanceycountync.org/server/rest/services/OperationalLayers/MapServer/2",
+   "url": "https://gis.yanceycountync.org/server/rest/services/OperationalLayers2025/MapServer/4",
    "auto": true
   }
  ],
@@ -41,6 +41,7 @@
    "sale_date": "DEED_DATE",
    "use": "CLASS"
   },
+  "as_of": null,
   "auto": true
  }
 }

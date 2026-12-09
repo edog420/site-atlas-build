@@ -4,8 +4,8 @@
  "fips": "37193",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 153,
-  "layers_checked": 350
+  "services_checked": 161,
+  "layers_checked": 355
  },
  "zoning": [
   {
@@ -81,7 +81,7 @@
   }
  ],
  "sales": {
-  "url": "https://services3.arcgis.com/Ln79nASXXta396ZQ/arcgis/rest/services/NorthWilkesboro_TownWebMap/FeatureServer/19",
+  "url": "https://services3.arcgis.com/xb2qUX5xzfQSbb1s/arcgis/rest/services/Parcels_Wilkesboros/FeatureServer/0",
   "price": "SALEPRICE",
   "date": "SALEDATE",
   "acres": "ACRES",
@@ -105,6 +105,7 @@
    "sale_date": "SALEDATE",
    "use": "CLASS"
   },
+  "as_of": null,
   "auto": true
  },
  "municipal": {

@@ -4,16 +4,33 @@
  "fips": "47145",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 73,
-  "layers_checked": 146
+  "services_checked": 103,
+  "layers_checked": 229
  },
  "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
  "zoning": [],
  "overlays": [],
- "sewer_lines": [],
+ "sewer_lines": [
+  {
+   "name": "Existing Sewer (Roane County LRPC WFL1)",
+   "url": "https://services8.arcgis.com/SvCBjkEAPoQudsgp/arcgis/rest/services/Roane_County_LRPC_WFL1/FeatureServer/76",
+   "auto": true,
+   "size_field": "DIAMETER"
+  }
+ ],
  "water_lines": [],
  "manholes": [],
  "hydrants": [
+  {
+   "name": "Hydrants RoaneCities (Hydrants RoaneCities)",
+   "url": "https://services8.arcgis.com/SvCBjkEAPoQudsgp/arcgis/rest/services/Hydrants_RoaneCities/FeatureServer/0",
+   "auto": true
+  },
+  {
+   "name": "Hydrants RoaneRural (Hydrants RoaneRural)",
+   "url": "https://services8.arcgis.com/SvCBjkEAPoQudsgp/arcgis/rest/services/Hydrants_RoaneRural/FeatureServer/0",
+   "auto": true
+  },
   {
    "name": "Fire Hydrants (CityofHarrimanHydrantsLightsPublic)",
    "url": "https://services5.arcgis.com/SUeybBEm1HHE5R6V/arcgis/rest/services/CityofHarrimanHydrantsLightsPublic/FeatureServer/1",
@@ -35,11 +52,11 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true,
-  "as_of": "2020-06"
+  "as_of": "2020-06",
+  "auto": true
  },
  "municipal": {
-  "url": "https://services5.arcgis.com/SUeybBEm1HHE5R6V/arcgis/rest/services/BaseLayersPublic/FeatureServer/3",
+  "url": "https://services8.arcgis.com/SvCBjkEAPoQudsgp/arcgis/rest/services/Roane_County_LRPC_WFL1/FeatureServer/63",
   "field": "NAME"
  }
 }

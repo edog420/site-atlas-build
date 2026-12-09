@@ -4,8 +4,8 @@
  "fips": "37025",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 348,
-  "layers_checked": 535
+  "services_checked": 405,
+  "layers_checked": 503
  },
  "zoning": [
   {
@@ -45,6 +45,15 @@
    "auto": true
   },
   {
+   "name": "H Zoning GISlink Aug",
+   "url": "https://services7.arcgis.com/tW1wibhalOW3iStx/arcgis/rest/services/H_Zoning_GISlink_View/FeatureServer/0",
+   "field": "H_Zoning_Code",
+   "as_of": "2021-11",
+   "where": "H_Zoning_Code IS NOT NULL AND H_Zoning_Code NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services7.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
    "name": "Harrisburg Zoning",
    "url": "https://location.cabarruscounty.us/arcgisservices/rest/services/opendata/MapServer/37",
    "field": "ZONINGCODE",
@@ -64,7 +73,7 @@
   },
   {
    "name": "Cabarrus County Zoning",
-   "url": "https://location.cabarruscounty.us/arcgisservices/rest/services/opendata/MapServer/35",
+   "url": "https://location.cabarruscounty.us/arcgisservices/rest/services/OpenData/Cabarrus_County_Zoning/MapServer/0",
    "field": "ZONINGCODE",
    "as_of": null,
    "where": "ZONINGCODE IS NOT NULL AND ZONINGCODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
@@ -90,6 +99,15 @@
    "auto": true
   },
   {
+   "name": "Cabarrus County Zoning",
+   "url": "https://location.cabarruscounty.us/arcgisservices/rest/services/opendata/MapServer/35",
+   "field": "ZONINGCODE",
+   "as_of": null,
+   "where": "ZONINGCODE IS NOT NULL AND ZONINGCODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from location.cabarruscounty.us; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
    "name": "Kannapolis Zoning",
    "url": "https://location.cabarruscounty.us/arcgisservices/rest/services/opendata/MapServer/38",
    "field": "BASE_DISTR",
@@ -109,7 +127,13 @@
    "auto": true
   }
  ],
- "hydrants": [],
+ "hydrants": [
+  {
+   "name": "Harrisburg Fire District Hydrants (Harrisburg Fire District Hydrants)",
+   "url": "https://services7.arcgis.com/tW1wibhalOW3iStx/arcgis/rest/services/Harrisburg_Fire_District_Hydrants/FeatureServer/0",
+   "auto": true
+  }
+ ],
  "municipal": {
   "url": "https://services2.arcgis.com/0esqB0FgvL32hAbY/arcgis/rest/services/GeocortexZoningStaff_WFL1/FeatureServer/82",
   "field": "Municipality"

@@ -4,8 +4,8 @@
  "fips": "45059",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 145,
-  "layers_checked": 375
+  "services_checked": 151,
+  "layers_checked": 397
  },
  "zoning": [
   {
@@ -71,13 +71,13 @@
  ],
  "hydrants": [
   {
-   "name": "LCPW Hydrants (LCPW Hydrants)",
-   "url": "https://www.laurenscountygis.org/arcgis/rest/services/Pebble/TaxParcel/MapServer/63",
+   "name": "LCWSC Hydrants (LCPW Hydrants)",
+   "url": "https://www.laurenscountygis.org/arcgis/rest/services/Pebble/TaxParcel/MapServer/62",
    "auto": true
   },
   {
-   "name": "LCWSC Hydrants (LCPW Hydrants)",
-   "url": "https://www.laurenscountygis.org/arcgis/rest/services/Pebble/TaxParcel/MapServer/62",
+   "name": "LCPW Hydrants (LCPW Hydrants)",
+   "url": "https://www.laurenscountygis.org/arcgis/rest/services/Pebble/TaxParcel/MapServer/63",
    "auto": true
   },
   {
@@ -99,6 +99,7 @@
    "sale_price": "Sale_Price",
    "sale_date": "Sale_Date"
   },
+  "as_of": null,
   "auto": true
  }
 }

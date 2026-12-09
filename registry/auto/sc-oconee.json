@@ -4,8 +4,8 @@
  "fips": "45073",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 104,
-  "layers_checked": 249
+  "services_checked": 149,
+  "layers_checked": 390
  },
  "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
  "zoning": [],
@@ -31,5 +31,9 @@
   }
  ],
  "manholes": [],
- "hydrants": []
+ "hydrants": [],
+ "municipal": {
+  "url": "https://services2.arcgis.com/xPCLC1gCi03Ni6Q1/arcgis/rest/services/Sidewalk_EI_24_Project/FeatureServer/90",
+  "field": "Label"
+ }
 }
