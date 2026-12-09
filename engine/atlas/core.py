@@ -76,6 +76,10 @@ def save_json(path: str, obj: Any, **kw) -> None:
     os.replace(tmp, path)
 
 
+_DOWN: dict[str, tuple[int, float]] = {}  # host -> (failures, skip until): one dead server costs one wait per run, not one per call
+_DOWN_LOCK = threading.Lock()
+
+
 def fetch(url: str, *, data: bytes | None = None, headers: dict | None = None, timeout: int = 45,
           retries: int = 2, ttl: int = 6 * 3600, binary: bool = False) -> Any:
     """GET (or POST when data is given). Cached on disk for ttl seconds. Returns text or bytes."""
@@ -85,6 +89,9 @@ def fetch(url: str, *, data: bytes | None = None, headers: dict | None = None, t
         with open(path, "rb") as f:
             raw = f.read()
         return raw if binary else raw.decode("utf-8", "replace")
+    host = urllib.parse.urlsplit(url).netloc
+    if _DOWN.get(host, (0, 0))[1] > time.time():  # failed twice already this run: don't wait on it again
+        raise FetchError(f"{host}: not responding (skipped after repeated failures)")
     h = {"User-Agent": UA, "Accept-Encoding": "gzip"}
     if headers:
         h.update(headers)
@@ -101,7 +108,7 @@ def fetch(url: str, *, data: bytes | None = None, headers: dict | None = None, t
             return raw if binary else raw.decode("utf-8", "replace")
         except urllib.error.HTTPError as e:
             last = e
-            if e.code in (400, 401, 403, 404):
+            if e.code in (400, 401, 403, 404, 504):  # 504: the server's own backend timed out; asking again waits just as long
                 break
             if e.code == 429 and i < retries:  # rate limited (Wikipedia, Overpass): wait as long as the server asks, up to 20 s
                 try:
@@ -114,7 +121,12 @@ def fetch(url: str, *, data: bytes | None = None, headers: dict | None = None, t
             last = e
         if i < retries:
             time.sleep(0.8 * (2 ** i))
-    raise FetchError(f"{urllib.parse.urlsplit(url).netloc}: {last}")
+    if not isinstance(last, urllib.error.HTTPError) or last.code in (502, 503, 504):  # gateway errors, timeouts, resets
+        with _DOWN_LOCK:
+            n = _DOWN.get(host, (0, 0))[0] + 1
+            gw = isinstance(last, urllib.error.HTTPError) and last.code == 504
+            _DOWN[host] = (n, time.time() + 600 if n >= 2 or gw else 0)
+    raise FetchError(f"{host}: {last}")
 
 
 def get_json(url: str, **kw) -> Any:
