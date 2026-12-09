@@ -7,6 +7,7 @@ import io
 import json
 import math
 import os
+import re
 import sys
 import threading
 import time
@@ -26,7 +27,57 @@ KEY_FILES = [os.environ.get("ATLAS_KEYS", ""), "/mnt/project-files/.private/site
              os.path.expanduser("~/.config/site-atlas/keys.env")]
 
 
+KEY_NAMES = ("CENSUS_API_KEY", "FRED_API_KEY", "HUD_API_TOKEN", "BLS_API_KEY", "RPR_EMAIL", "CLOUDFLARE_API_TOKEN",
+             "CLOUDFLARE_ACCOUNT_ID", "SITE_ADMIN_KEY", "GOOGLE_MAPS_API_KEY", "CANOPY_RESO_URL", "CANOPY_TOKEN")
+
+
+def _key_lines(path: str) -> dict:
+    out = {}
+    try:
+        if os.path.getsize(path) > 65536:
+            return out
+        for line in open(path, errors="ignore"):
+            line = line.strip()
+            if "=" in line and not line.startswith("#"):
+                k, v = line.split("=", 1)
+                k, v = k.strip(), v.strip().strip('"').strip("'")
+                if re.fullmatch(r"[A-Z][A-Z0-9_]+", k) and v:
+                    out[k] = v
+    except OSError:
+        pass
+    return out
+
+
+def import_keys() -> list[str]:
+    """Merge a keys file the owner dropped into the project files (any name ending in keys.env, or an upload holding
+    known key lines) into the private keys file. Existing values are kept; returns the names added."""
+    dest = KEY_FILES[1]
+    if not os.path.isdir("/mnt/project-files"):
+        return []
+    have = _key_lines(dest) if os.path.isfile(dest) else {}
+    found: dict = {}
+    for root, dirs, files in os.walk("/mnt/project-files"):
+        dirs[:] = [d for d in dirs if d not in (".private", "site-atlas", "reports", "node_modules", ".git") and root.count(os.sep) < 5]
+        for f in files:
+            path = os.path.join(root, f)
+            if f.endswith("keys.env") or "uploads" in root:
+                got = _key_lines(path)
+                if any(k in KEY_NAMES for k in got):
+                    found.update({k: v for k, v in got.items() if k not in found})
+    new = {k: v for k, v in found.items() if k not in have}
+    if new:
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        lines = open(dest).read().splitlines() if os.path.isfile(dest) else ["# Private API keys for Site Atlas. Never commit, publish or copy into site-atlas/."]
+        with open(dest, "w") as fh:
+            fh.write("\n".join(lines + [f"{k}={v}" for k, v in new.items()]) + "\n")
+    return sorted(new)
+
+
 def _load_keys() -> None:
+    try:
+        import_keys()
+    except Exception:
+        pass
     for path in KEY_FILES:
         if path and os.path.isfile(path):
             with open(path) as f:

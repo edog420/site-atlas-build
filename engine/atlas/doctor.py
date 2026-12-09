@@ -46,7 +46,8 @@ HOSTS = [
 ]
 KEYS = [("CENSUS_API_KEY", "block-group demographics (tract-level without it)"), ("FRED_API_KEY", "economy section"),
         ("HUD_API_TOKEN", "HUD rents and income limits"), ("BLS_API_KEY", "higher BLS limits"),
-        ("RPR_EMAIL", "RPR market data (owner's project only)")]
+        ("RPR_EMAIL", "RPR market data (owner's project only)"),
+        ("CLOUDFLARE_API_TOKEN", "reports website (WEBSITE-SETUP.md)"), ("CLOUDFLARE_ACCOUNT_ID", "reports website")]
 
 
 def _reach(host: str) -> tuple[str, str | None]:
@@ -83,6 +84,10 @@ def main(argv=None) -> int:
         except ImportError:
             line(False, f"{pkg} missing", f"pip install {pkg}")
     line(True if shutil.which("node") else None, "Node.js (only for `atlas pdf`)", "Optional. Readers can still save a PDF from the report's own button.")
+    from .core import import_keys
+    added = import_keys()
+    if added:
+        line(True, f"imported keys from an uploaded keys file: {', '.join(added)}")
     kf = next((p for p in KEY_FILES if p and os.path.isfile(p)), None)
     line(True if kf else None, f"keys file: {kf or 'none found'}",
          "Optional. Put NAME=value lines in /mnt/project-files/.private/site-atlas-keys.env (see SETUP.md).")

@@ -1,182 +1,200 @@
 {
- "county": "Buncombe",
- "state": "NC",
- "fips": "37021",
- "gis_home": "https://gis.buncombenc.gov/arcgis/rest/services",
- "zoning": [
-  {
-   "name": "City of Asheville",
-   "url": "https://gis.ashevillenc.gov/server/rest/services/Districts/ZoningDistricts/FeatureServer/11",
-   "field": "districts",
-   "link_field": "hyperlink",
-   "code": "https://library.municode.com/nc/asheville/codes/code_of_ordinances?nodeId=PTIICOOR_CH7DE"
-  },
-  {
-   "name": "Town of Woodfin",
-   "url": "https://services1.arcgis.com/dUkMSguHjSnNcU9J/arcgis/rest/services/Woodfin_Zoning_Latest/FeatureServer/0",
-   "field": "ZoningCode",
-   "link_field": "CodeOfOrd",
-   "as_of": "2026-03-17",
-   "source": "Land of Sky Regional Council"
-  },
-  {
-   "name": "Town of Weaverville",
-   "url": "https://services5.arcgis.com/lA7fMEY4qaPiZF6g/arcgis/rest/services/Zoning_ForApp/FeatureServer/0",
-   "field": "Code",
-   "as_of": "2026-10-14"
-  },
-  {
-   "name": "Town of Fletcher",
-   "url": "https://services1.arcgis.com/dUkMSguHjSnNcU9J/arcgis/rest/services/FletcherZoning_02052025/FeatureServer/0",
-   "field": "Zoning",
-   "link_field": "CodeOfOrd",
-   "as_of": "2026-10-14",
-   "source": "Land of Sky Regional Council"
-  },
-  {
-   "name": "Buncombe County",
-   "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata/MapServer/5",
-   "field": "ZoningCode",
-   "code": "https://library.municode.com/nc/buncombe_county/codes/code_of_ordinances?nodeId=PTIICOOR_CH78ZO"
-  },
-  {
-   "name": "Town of Black Mountain",
-   "url": "https://gis.buncombecounty.org/arcgis/rest/services/bcmapimage2_A/MapServer/31",
-   "field": "ZoneCode",
-   "where": "ZoneCode IS NOT NULL AND ZoneCode NOT IN ('', ' ', 'None', 'CITY', 'City')",
-   "as_of": "2026",
-   "note": "Found by the county search on 2026-12-09; confirm the district with the jurisdiction before relying on it."
-  },
-  {
-   "name": "Town of Montreat",
-   "url": "https://gis.buncombecounty.org/arcgis/rest/services/bcmapimage2_A/MapServer/19",
-   "field": "Zoning",
-   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
-   "as_of": "2026",
-   "note": "Found by the county search on 2026-12-09; confirm the district with the jurisdiction before relying on it."
-  }
- ],
- "overlays": [
-  {
-   "name": "Asheville zoning overlays",
-   "url": "https://gis.ashevillenc.gov/server/rest/services/Planning/ZoningOverlays/MapServer/30"
-  },
-  {
-   "name": "Asheville historic districts",
-   "url": "https://gis.ashevillenc.gov/server/rest/services/Planning/ZoningOverlays/MapServer/20"
-  },
-  {
-   "name": "Buncombe zoning overlay",
-   "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata_2/MapServer/7",
-   "label": "{Type}"
-  }
- ],
- "municipal": {
-  "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata/MapServer/4",
-  "field": "Description"
- },
- "contours": {
-  "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata_2/MapServer/1",
-  "interval_ft": 5
- },
- "buildings": {
-  "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata_2/MapServer/5"
- },
- "slope_image_server": "https://gis.buncombenc.gov/arcgis/rest/services/PERCENTSLOPE/ImageServer",
- "aerial_image_server": "https://gis.buncombenc.gov/arcgis/rest/services/Images_2024_posthelene/ImageServer",
- "sewer_lines": [
-  {
-   "name": "MSD gravity main",
-   "url": "https://services6.arcgis.com/VLA0ImJ33zhtGEaP/arcgis/rest/services/MSD_Layers/FeatureServer/1",
-   "size_field": "DIAMETER"
-  },
-  {
-   "name": "MSD force main",
-   "url": "https://services6.arcgis.com/VLA0ImJ33zhtGEaP/arcgis/rest/services/MSD_Layers/FeatureServer/0",
-   "size_field": "DIAMETER"
-  }
- ],
- "manholes": [
-  {
-   "name": "MSD manhole",
-   "url": "https://services6.arcgis.com/VLA0ImJ33zhtGEaP/arcgis/rest/services/MSD_Layers/FeatureServer/2"
-  }
- ],
- "service_area": [
-  {
-   "name": "MSD service area",
-   "url": "https://services6.arcgis.com/VLA0ImJ33zhtGEaP/arcgis/rest/services/MSD_Layers/FeatureServer/3"
-  }
- ],
- "water_lines": [],
- "hydrants": [],
- "utility_notes": "Sewer: Metropolitan Sewerage District (MSD). Water: City of Asheville Water Resources (lines not public). Confirm capacity with the provider.",
- "parcels": {
-  "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata/MapServer/1",
-  "source": "Buncombe County parcels",
-  "alt_url": "https://gis.buncombecounty.org/arcgis/rest/services/opendata/MapServer/1",
-  "alt_reachable_from_cloud": false,
-  "pin": [
-   "PIN"
+  "county": "Buncombe",
+  "state": "NC",
+  "fips": "37021",
+  "gis_home": "https://gis.buncombenc.gov/arcgis/rest/services",
+  "zoning": [
+    {
+      "name": "City of Asheville",
+      "url": "https://gis.ashevillenc.gov/server/rest/services/Districts/ZoningDistricts/FeatureServer/11",
+      "field": "districts",
+      "link_field": "hyperlink",
+      "code": "https://library.municode.com/nc/asheville/codes/code_of_ordinances?nodeId=PTIICOOR_CH7DE"
+    },
+    {
+      "name": "Town of Woodfin",
+      "url": "https://services1.arcgis.com/dUkMSguHjSnNcU9J/arcgis/rest/services/Woodfin_Zoning_Latest/FeatureServer/0",
+      "field": "ZoningCode",
+      "link_field": "CodeOfOrd",
+      "as_of": "2026-03-17",
+      "source": "Land of Sky Regional Council"
+    },
+    {
+      "name": "Town of Weaverville",
+      "url": "https://services5.arcgis.com/lA7fMEY4qaPiZF6g/arcgis/rest/services/Zoning_ForApp/FeatureServer/0",
+      "field": "Code",
+      "as_of": "2026-10-14"
+    },
+    {
+      "name": "Town of Fletcher",
+      "url": "https://services1.arcgis.com/dUkMSguHjSnNcU9J/arcgis/rest/services/FletcherZoning_02052025/FeatureServer/0",
+      "field": "Zoning",
+      "link_field": "CodeOfOrd",
+      "as_of": "2026-10-14",
+      "source": "Land of Sky Regional Council"
+    },
+    {
+      "name": "Buncombe County",
+      "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata/MapServer/5",
+      "field": "ZoningCode",
+      "code": "https://library.municode.com/nc/buncombe_county/codes/code_of_ordinances?nodeId=PTIICOOR_CH78ZO"
+    },
+    {
+      "name": "Town of Black Mountain",
+      "url": "https://gis.buncombecounty.org/arcgis/rest/services/bcmapimage2_A/MapServer/31",
+      "field": "ZoneCode",
+      "where": "ZoneCode IS NOT NULL AND ZoneCode NOT IN ('', ' ', 'None', 'CITY', 'City')",
+      "as_of": "2026",
+      "note": "Found by the county search on 2026-12-09; confirm the district with the jurisdiction before relying on it."
+    },
+    {
+      "name": "Town of Montreat",
+      "url": "https://gis.buncombecounty.org/arcgis/rest/services/bcmapimage2_A/MapServer/19",
+      "field": "Zoning",
+      "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+      "as_of": "2026",
+      "note": "Found by the county search on 2026-12-09; confirm the district with the jurisdiction before relying on it."
+    }
   ],
-  "map": {
-   "owner": "Owner",
-   "address": [
-    "HouseNumber",
-    "NumberSuffix",
-    "StreetPrefix",
-    "StreetName",
-    "StreetType",
-    "StreetPostDirection"
-   ],
-   "acres": "Acreage",
-   "land_value": "LandValue",
-   "total_value": "AppraisedValue",
-   "sale_date": "DeedDate",
-   "subdivision": "SubName",
-   "mail": [
-    "CareOf",
-    "Address",
-    "CityName",
-    "State",
-    "Zipcode"
-   ],
-   "updated": "UpdateDate",
-   "card": "PropCard"
-  }
- },
- "skipped_stale": [
-  {
-   "name": "Town of Montreat zoning",
-   "url": "https://services1.arcgis.com/dUkMSguHjSnNcU9J/arcgis/rest/services/Montreat_Zoning_Map/FeatureServer/0",
-   "last_edit": "2018-01-29"
-  },
-  {
-   "name": "Town of Black Mountain zoning",
-   "url": "https://services1.arcgis.com/dUkMSguHjSnNcU9J/arcgis/rest/services/BFZoning9_2017/FeatureServer/0",
-   "last_edit": "2017-09-14"
-  }
- ],
- "comps_sales": {
-  "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata/MapServer/1",
-  "stamps": "Stamps",
-  "date": "DeedDate",
-  "date_format": "yyyymmdd",
-  "where": "Stamps > 0",
-  "acres": "Acreage",
-  "address": [
-   "HouseNumber",
-   "StreetPrefix",
-   "StreetName",
-   "StreetType"
+  "overlays": [
+    {
+      "name": "Asheville zoning overlays",
+      "url": "https://gis.ashevillenc.gov/server/rest/services/Planning/ZoningOverlays/MapServer/30"
+    },
+    {
+      "name": "Asheville historic districts",
+      "url": "https://gis.ashevillenc.gov/server/rest/services/Planning/ZoningOverlays/MapServer/20"
+    },
+    {
+      "name": "Buncombe zoning overlay",
+      "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata_2/MapServer/7",
+      "label": "{Type}"
+    }
   ],
-  "owner": "Owner",
-  "improved": "Improved",
-  "qual": "Reason",
-  "instrument": "Instrument",
-  "land_value": "LandValue",
-  "pin": "PIN",
-  "subdivision": "SubName",
-  "note": "Parcel layer holds each parcel's latest deed only. Price = excise stamps x 500. Reason codes are assessor sale flags."
- }
+  "municipal": {
+    "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata/MapServer/4",
+    "field": "Description"
+  },
+  "contours": {
+    "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata_2/MapServer/1",
+    "interval_ft": 5
+  },
+  "buildings": {
+    "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata_2/MapServer/5"
+  },
+  "slope_image_server": "https://gis.buncombenc.gov/arcgis/rest/services/PERCENTSLOPE/ImageServer",
+  "aerial_image_server": "https://gis.buncombenc.gov/arcgis/rest/services/Images_2024_posthelene/ImageServer",
+  "sewer_lines": [
+    {
+      "name": "MSD gravity main",
+      "url": "https://services6.arcgis.com/VLA0ImJ33zhtGEaP/arcgis/rest/services/MSD_Layers/FeatureServer/1",
+      "size_field": "DIAMETER"
+    },
+    {
+      "name": "MSD force main",
+      "url": "https://services6.arcgis.com/VLA0ImJ33zhtGEaP/arcgis/rest/services/MSD_Layers/FeatureServer/0",
+      "size_field": "DIAMETER"
+    }
+  ],
+  "manholes": [
+    {
+      "name": "MSD manhole",
+      "url": "https://services6.arcgis.com/VLA0ImJ33zhtGEaP/arcgis/rest/services/MSD_Layers/FeatureServer/2"
+    }
+  ],
+  "service_area": [
+    {
+      "name": "MSD service area",
+      "url": "https://services6.arcgis.com/VLA0ImJ33zhtGEaP/arcgis/rest/services/MSD_Layers/FeatureServer/3"
+    }
+  ],
+  "water_lines": [],
+  "hydrants": [],
+  "utility_notes": "Sewer: Metropolitan Sewerage District (MSD). Water: City of Asheville Water Resources (lines not public). Confirm capacity with the provider.",
+  "parcels": {
+    "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata/MapServer/1",
+    "source": "Buncombe County parcels",
+    "alt_url": "https://gis.buncombecounty.org/arcgis/rest/services/opendata/MapServer/1",
+    "alt_reachable_from_cloud": false,
+    "pin": [
+      "PIN"
+    ],
+    "map": {
+      "owner": "Owner",
+      "address": [
+        "HouseNumber",
+        "NumberSuffix",
+        "StreetPrefix",
+        "StreetName",
+        "StreetType",
+        "StreetPostDirection"
+      ],
+      "acres": "Acreage",
+      "land_value": "LandValue",
+      "total_value": "AppraisedValue",
+      "sale_date": "DeedDate",
+      "subdivision": "SubName",
+      "mail": [
+        "CareOf",
+        "Address",
+        "CityName",
+        "State",
+        "Zipcode"
+      ],
+      "updated": "UpdateDate",
+      "card": "PropCard"
+    }
+  },
+  "skipped_stale": [
+    {
+      "name": "Town of Montreat zoning",
+      "url": "https://services1.arcgis.com/dUkMSguHjSnNcU9J/arcgis/rest/services/Montreat_Zoning_Map/FeatureServer/0",
+      "last_edit": "2018-01-29"
+    },
+    {
+      "name": "Town of Black Mountain zoning",
+      "url": "https://services1.arcgis.com/dUkMSguHjSnNcU9J/arcgis/rest/services/BFZoning9_2017/FeatureServer/0",
+      "last_edit": "2017-09-14"
+    }
+  ],
+  "comps_sales": {
+    "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata/MapServer/1",
+    "stamps": "Stamps",
+    "date": "DeedDate",
+    "date_format": "yyyymmdd",
+    "where": "Stamps > 0",
+    "acres": "Acreage",
+    "address": [
+      "HouseNumber",
+      "StreetPrefix",
+      "StreetName",
+      "StreetType"
+    ],
+    "owner": "Owner",
+    "improved": "Improved",
+    "qual": "Reason",
+    "instrument": "Instrument",
+    "land_value": "LandValue",
+    "pin": "PIN",
+    "subdivision": "SubName",
+    "note": "Parcel layer holds each parcel's latest deed only. Price = excise stamps x 500. Reason codes are assessor sale flags."
+  },
+  "apartments": {
+    "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata/MapServer/1",
+    "where": "Class = '411' AND CAST(TotalMarketValue AS INT) >= 1500000",
+    "geometry": true,
+    "map": {
+      "owner": "Owner",
+      "address": [
+        "HouseNumber",
+        "StreetPrefix",
+        "StreetName",
+        "StreetType"
+      ],
+      "value": "TotalMarketValue",
+      "acres": "Acreage",
+      "pin": "PIN"
+    },
+    "note": "Class 411 is apartments (414 holds hotels). TotalMarketValue is text, hence the CAST. Address is the owner's mail; the site address is built from the street parts."
+  }
 }
