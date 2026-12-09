@@ -69,5 +69,15 @@
  "water_lines": [],
  "manholes": [],
  "hydrants": [],
- "sales_note": "Spartanburg County's parcel layer publishes sale dates but not sale prices, so land comps come from research and MLS."
+ "sales_note": "Spartanburg County's parcel layer publishes sale dates but not sale prices, so land comps come from research and MLS.",
+ "sales": {
+  "url": "https://services9.arcgis.com/HoRra3ATPLGmyjn6/arcgis/rest/services/CAMA_Parcels_2_25/FeatureServer/0",
+  "price": "SaleAmount",
+  "date": "SaleDate",
+  "acres": "Acreage",
+  "year_built": "YearBuilt",
+  "months": 36,
+  "min_price": 20000,
+  "note": "Found automatically (services9.arcgis.com, edited 2026-11)."
+ }
 }

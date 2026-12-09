@@ -15,5 +15,21 @@
  "sewer_lines": [],
  "water_lines": [],
  "manholes": [],
- "hydrants": []
+ "hydrants": [],
+ "parcels": {
+  "url": "https://services1.arcgis.com/59960rq18IxUcAVI/arcgis/rest/services/Pickens_Open_data/FeatureServer/6",
+  "source": "Pickens County parcels (county open data)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "NAME1",
+   "address": "LOCADD",
+   "city": "LOCCITY",
+   "acres": "ACRES",
+   "sale_price": "SALEP",
+   "sale_date": "SALEDT"
+  },
+  "as_of": "2026-12"
+ }
 }

@@ -163,7 +163,7 @@ def _classify(lyr: dict) -> tuple[str, dict] | None:
         return "sales", {"price": price, "date": date, "acres": _pick(fields, r"calc_?acre?s?", r"gis_?acres", r"deeded_?acreage", r"acres?", r"acreage", r"deed_?acres"),
                          "address": _pick(fields, r"(phys|site|location|prop)_?addr(ess)?", r"address", r"siteadd", r"physical_?addr"),
                          "year_built": _pick(fields, r"yr_?blt", r"year_?built", r"yearbuilt", r"structyear"), "size": _pick(fields, r"sfla", r"bldg_?size", r"heated_?(sq_?ft|area)", r"sq_?ft")}
-    if re.search(r"storm|drain|culvert|reclaim|abandon|retired|proposed", name, re.I):
+    if re.search(r"storm|drain|culvert|reclaim|abandon|retired|proposed", name + " " + lyr.get("_svc", "").rsplit("/rest/services/", 1)[-1], re.I):
         return None
     if geom == "esriGeometryPolyline" and re.search(r"sewer|gravity|force ?main|sanitary|wastewater", name, re.I) and not re.search(r"lateral|service", name, re.I):
         return "sewer_lines", {"size_field": _pick(fields, r"diameter", r"pipe_?dia(meter)?", r"size", r"pipesize", r"dia")}

@@ -40,5 +40,17 @@
  "sewer_lines": [],
  "water_lines": [],
  "manholes": [],
- "hydrants": []
+ "hydrants": [],
+ "sales": {
+  "url": "https://services5.arcgis.com/nnPdUHKQP39nTRCn/arcgis/rest/services/Parcels/FeatureServer/0",
+  "price": "PRICE",
+  "date": "SALEDATE",
+  "acres": "CALC_ACRE",
+  "address": "ADDRESS",
+  "year_built": "YRBLT",
+  "size": "SFLA",
+  "months": 36,
+  "min_price": 20000,
+  "note": "Found automatically (services5.arcgis.com, edited 2026-11)."
+ }
 }
