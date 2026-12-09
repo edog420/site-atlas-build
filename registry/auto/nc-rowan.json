@@ -1,0 +1,74 @@
+{
+ "county": "Rowan",
+ "state": "NC",
+ "fips": "37159",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 214,
+  "layers_checked": 385
+ },
+ "zoning": [
+  {
+   "name": "Landis Zoning Export",
+   "url": "https://services8.arcgis.com/WGlnj6HNCk6JGkOU/arcgis/rest/services/Landis_Zoning_Test_view/FeatureServer/0",
+   "field": "ZONING",
+   "as_of": "2026-11",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Town Zoning",
+   "url": "https://services5.arcgis.com/3sjPFdTeOMIkNjsx/arcgis/rest/services/Town_Zoning/FeatureServer/3",
+   "field": "zoning",
+   "as_of": "2026-09",
+   "where": "zoning IS NOT NULL AND zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Conditional Zoning",
+   "url": "https://services5.arcgis.com/3sjPFdTeOMIkNjsx/arcgis/rest/services/Town_Zoning/FeatureServer/1",
+   "field": "zoning",
+   "as_of": "2026-11",
+   "where": "zoning IS NOT NULL AND zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "COUNTY ZONING",
+   "url": "https://gis.rowancountync.gov/arcgis/rest/services/Public/publicdata/MapServer/17",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.rowancountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "parcels": {
+  "url": "https://gis.rowancountync.gov/arcgis/rest/services/Public/RowanTaxParcels/MapServer/0",
+  "source": "Rowan County parcels (found automatically, gis.rowancountync.gov)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "OWNNAME",
+   "address": "PHYSADDR",
+   "city": "CITY",
+   "acres": "CALCACRE",
+   "total_value": "TOT_VAL",
+   "land_value": "LANDFMV",
+   "sale_price": "SALE_AMT"
+  },
+  "auto": true
+ },
+ "municipal": {
+  "url": "https://services.arcgis.com/FKrJWv8CWiYT6Rsn/arcgis/rest/services/Rowan_County_Municipalities/FeatureServer/0",
+  "field": "CITY_NAME"
+ }
+}

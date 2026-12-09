@@ -1,0 +1,80 @@
+{
+ "county": "Rhea",
+ "state": "TN",
+ "fips": "47143",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 64,
+  "layers_checked": 78
+ },
+ "zoning": [
+  {
+   "name": "Graysville Corporate Zoning Dissolve",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Graysville_Corporate_Zoning_81524_Dissolve/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2024-08",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Spring City Zoning",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Spring_City_Zoning_2162024/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2024-02",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Dayton Zoning",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Dayton_Zoning_08122025/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2025-08",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [
+  {
+   "name": "Hydrants (DaytonCity gdb)",
+   "url": "https://services8.arcgis.com/Dyz1RguVpLdByPmR/arcgis/rest/services/DaytonCity_gdb/FeatureServer/2",
+   "auto": true
+  }
+ ],
+ "sales": {
+  "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Rhea_Parcels_Joined_3_7_25/FeatureServer/0",
+  "price": "PRICE",
+  "date": "SALEDATE",
+  "acres": "CALC_ACRE",
+  "address": "ADDRESS",
+  "year_built": "YRBLT",
+  "size": "SFLA",
+  "months": 36,
+  "min_price": 20000,
+  "note": "Found automatically (services8.arcgis.com, edited 2025-03)."
+ },
+ "parcels": {
+  "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Rhea_Parcels_Joined_3_7_25/FeatureServer/0",
+  "source": "Rhea County parcels (found automatically, services8.arcgis.com)",
+  "pin": [
+   "PARCELID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "city": "CITY",
+   "acres": "CALC_ACRE",
+   "land_value": "LANDMKTVAL",
+   "sale_price": "PRICE",
+   "sale_date": "SALEDATE",
+   "use": "LANDUSE"
+  },
+  "auto": true
+ }
+}

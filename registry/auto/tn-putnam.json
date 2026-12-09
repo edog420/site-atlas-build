@@ -1,0 +1,71 @@
+{
+ "county": "Putnam",
+ "state": "TN",
+ "fips": "47141",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 87,
+  "layers_checked": 127
+ },
+ "zoning": [
+  {
+   "name": "Monterey Zoning",
+   "url": "https://services1.arcgis.com/EMZFDxQzNQloLbAf/arcgis/rest/services/Monterey_Zoning_WFL1/FeatureServer/3",
+   "field": "Zone_Curre",
+   "as_of": "2024-05",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services1.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Zoning Districs",
+   "url": "https://services1.arcgis.com/bnkHG6EjYZUDa3UU/arcgis/rest/services/Monterey_Zoning_Map_2025_WFL1/FeatureServer/12",
+   "field": "Zone_Current",
+   "as_of": "2025-12",
+   "where": "Zone_Current IS NOT NULL AND Zone_Current NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services1.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Baxter Zoning",
+   "url": "https://services1.arcgis.com/EMZFDxQzNQloLbAf/arcgis/rest/services/Baxter_Zoning_240926/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2024-09",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services1.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Algood Zoning",
+   "url": "https://services1.arcgis.com/EMZFDxQzNQloLbAf/arcgis/rest/services/Algood_Zoning_220802/FeatureServer/0",
+   "field": "Zoning",
+   "as_of": "2022-08",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services1.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "parcels": {
+  "url": "https://services8.arcgis.com/qJpn8feEWHB40aWm/arcgis/rest/services/Cookeville_VPA_WFL1/FeatureServer/5",
+  "source": "Putnam County parcels (found automatically, services8.arcgis.com)",
+  "pin": [
+   "PARCELID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "acres": "CALC_ACRE",
+   "land_value": "LANDVAL"
+  },
+  "auto": true
+ },
+ "municipal": {
+  "url": "https://services1.arcgis.com/bnkHG6EjYZUDa3UU/arcgis/rest/services/Monterey_Zoning_Map_2025_WFL1/FeatureServer/5",
+  "field": "City"
+ }
+}

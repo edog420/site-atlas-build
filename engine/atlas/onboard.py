@@ -146,7 +146,9 @@ def _classify(lyr: dict) -> tuple[str, dict] | None:
     if geom == "esriGeometryPolygon" and re.search(r"zoning|zone ?dist|^zones?$|_zoning|zoning_", name, re.I) and not SKIP_NAME.search(name):
         fld = _pick(fields, r"base_?distr(ict)?", r"zone_?code", r"zoning", r"zone_?class", r"zon_?code", r"zone", r"zoning_?\d", r"zone_?id", r"zone1", r"zoning_?code", r"district", r"dist", r"(?!.*(objectid|_fid|globalid)).*zon(e|ing)(?!.*(objectid|_fid|globalid)).*")
         pb = bool(_pick(fields, r"owner_?name1?", r"own_?name1?", r"owner1?", r"gislink", r"parcel_?id", r"pin"))  # one row per parcel
-        return ("zoning", {"field": fld, **({"parcel_based": True} if pb else {})}) if fld else None
+        if not fld or re.search(r"propos|future|flu|draft", fld + " " + name, re.I):  # a proposed or future map, not the adopted one
+            return None
+        return ("zoning", {"field": fld, **({"parcel_based": True} if pb else {})})
     price = _pick(fields, r"sale_?price", r"saleprice", r"price", r"sapric", r"sale_?amt", r"sale_?amount", r"consideration")
     date = _pick(fields, r"sale_?date", r"saledt", r"saledate", r"deed_?date", r"sale_?dt", r"transfer_?date")
     if price and date and geom in ("esriGeometryPolygon", "esriGeometryPoint"):

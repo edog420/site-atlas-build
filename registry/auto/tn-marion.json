@@ -1,0 +1,114 @@
+{
+ "county": "Marion",
+ "state": "TN",
+ "fips": "47115",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 160,
+  "layers_checked": 276
+ },
+ "zoning": [
+  {
+   "name": "Corporate Zoning",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Corporate_Zoning_11252026/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2026-11",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Corporate Zoning 06042026B",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Corporate_Zoning_06042026B/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2026-06",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Kimball Zoning82426",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/KimballZoning82426/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2026-08",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Monteagle Zoning Master",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Monteagle_Zoning_Master_02062026/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2026-02",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Jasper Zoning",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Jasper_Zoning_1062026/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2026-10",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Corporate Zoning Dissolve",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Corporate_Zoning_102326_Dissolve/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2026-10",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "South Pitts Corp Zoning05042026",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/SouthPittsCorpZoning05042026/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2026-05",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "sales": {
+  "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Parcels_Joined_372025/FeatureServer/0",
+  "price": "PRICE",
+  "date": "SALEDATE",
+  "acres": "CALC_ACRE",
+  "address": "ADDRESS",
+  "year_built": "YRBLT",
+  "size": "SFLA",
+  "months": 36,
+  "min_price": 20000,
+  "note": "Found automatically (services8.arcgis.com, edited 2025-03)."
+ },
+ "parcels": {
+  "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Parcels_Joined_372025/FeatureServer/0",
+  "source": "Marion County parcels (found automatically, services8.arcgis.com)",
+  "pin": [
+   "PARCELID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "city": "CITY",
+   "acres": "CALC_ACRE",
+   "land_value": "LANDMKTVAL",
+   "sale_price": "PRICE",
+   "sale_date": "SALEDATE",
+   "use": "LANDUSE"
+  },
+  "auto": true
+ },
+ "municipal": {
+  "url": "https://services9.arcgis.com/p32OFU0tOg1QpCBl/arcgis/rest/services/City_of_Chattanooga_Public_Assets_11_WFL1/FeatureServer/1",
+  "field": "name"
+ }
+}

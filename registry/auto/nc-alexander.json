@@ -1,0 +1,45 @@
+{
+ "county": "Alexander",
+ "state": "NC",
+ "fips": "37003",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 90,
+  "layers_checked": 213
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [
+  {
+   "name": "Sewer Lines (maps.alexandercountync.gov)",
+   "url": "https://maps.alexandercountync.gov/arcgis/rest/services/BoundaryLayers/MapServer/38",
+   "auto": true
+  }
+ ],
+ "water_lines": [
+  {
+   "name": "Water Lines (maps.alexandercountync.gov)",
+   "url": "https://maps.alexandercountync.gov/arcgis/rest/services/Website_map/MapServer/58",
+   "auto": true,
+   "size_field": "DIAMETER"
+  }
+ ],
+ "manholes": [],
+ "hydrants": [
+  {
+   "name": "Hydrants (maps.alexandercountync.gov)",
+   "url": "https://maps.alexandercountync.gov/arcgis/rest/services/BoundaryLayers/MapServer/36",
+   "auto": true
+  },
+  {
+   "name": "Hydrants (maps.alexandercountync.gov)",
+   "url": "https://maps.alexandercountync.gov/arcgis/rest/services/Website_map/MapServer/57",
+   "auto": true
+  }
+ ],
+ "municipal": {
+  "url": "https://maps.alexandercountync.gov/arcgis/rest/services/BoundaryLayers/MapServer/4",
+  "field": "CITY_NAME"
+ }
+}

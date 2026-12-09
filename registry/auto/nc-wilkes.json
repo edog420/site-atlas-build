@@ -1,0 +1,114 @@
+{
+ "county": "Wilkes",
+ "state": "NC",
+ "fips": "37193",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 153,
+  "layers_checked": 350
+ },
+ "zoning": [
+  {
+   "name": "North Wilkesboro Town Web Map NW Zoning",
+   "url": "https://services3.arcgis.com/Ln79nASXXta396ZQ/arcgis/rest/services/NorthWilkesboro_TownWebMap/FeatureServer/21",
+   "field": "ZoningCode",
+   "as_of": "2026-09",
+   "where": "ZoningCode IS NOT NULL AND ZoningCode NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Wilkesboro Zoning",
+   "url": "https://services3.arcgis.com/xb2qUX5xzfQSbb1s/arcgis/rest/services/Wilkesboro_PublicTownWebMap/FeatureServer/13",
+   "field": "ZoneCode",
+   "as_of": "2026-09",
+   "where": "ZoneCode IS NOT NULL AND ZoneCode NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [
+  {
+   "name": "ssGravity Main (NorthWilkesboro TownWebMap)",
+   "url": "https://services3.arcgis.com/Ln79nASXXta396ZQ/arcgis/rest/services/NorthWilkesboro_TownWebMap/FeatureServer/5",
+   "auto": true,
+   "size_field": "Diameter"
+  },
+  {
+   "name": "Sewer Gravity Main (NorthWilkesboro Utilities)",
+   "url": "https://services3.arcgis.com/Ln79nASXXta396ZQ/arcgis/rest/services/NorthWilkesboro_Utilities/FeatureServer/8",
+   "auto": true,
+   "size_field": "Diameter"
+  },
+  {
+   "name": "Sewer Force Main (NorthWilkesboro Utilities)",
+   "url": "https://services3.arcgis.com/Ln79nASXXta396ZQ/arcgis/rest/services/NorthWilkesboro_Utilities/FeatureServer/10",
+   "auto": true,
+   "size_field": "Diameter"
+  }
+ ],
+ "water_lines": [
+  {
+   "name": "Water Main (NorthWilkesboro Utilities)",
+   "url": "https://services3.arcgis.com/Ln79nASXXta396ZQ/arcgis/rest/services/NorthWilkesboro_Utilities/FeatureServer/26",
+   "auto": true,
+   "size_field": "Diameter"
+  }
+ ],
+ "manholes": [
+  {
+   "name": "ssManhole (NorthWilkesboro TownWebMap)",
+   "url": "https://services3.arcgis.com/Ln79nASXXta396ZQ/arcgis/rest/services/NorthWilkesboro_TownWebMap/FeatureServer/4",
+   "auto": true
+  },
+  {
+   "name": "Manhole (NorthWilkesboro Utilities)",
+   "url": "https://services3.arcgis.com/Ln79nASXXta396ZQ/arcgis/rest/services/NorthWilkesboro_Utilities/FeatureServer/6",
+   "auto": true
+  }
+ ],
+ "hydrants": [
+  {
+   "name": "wsHydrant (NorthWilkesboro TownWebMap)",
+   "url": "https://services3.arcgis.com/Ln79nASXXta396ZQ/arcgis/rest/services/NorthWilkesboro_TownWebMap/FeatureServer/2",
+   "auto": true
+  },
+  {
+   "name": "Hydrant (NorthWilkesboro Utilities)",
+   "url": "https://services3.arcgis.com/Ln79nASXXta396ZQ/arcgis/rest/services/NorthWilkesboro_Utilities/FeatureServer/16",
+   "auto": true
+  }
+ ],
+ "sales": {
+  "url": "https://services3.arcgis.com/Ln79nASXXta396ZQ/arcgis/rest/services/NorthWilkesboro_TownWebMap/FeatureServer/19",
+  "price": "SALEPRICE",
+  "date": "SALEDATE",
+  "acres": "ACRES",
+  "year_built": "YEARBUILT",
+  "size": "SQFT",
+  "months": 36,
+  "min_price": 20000,
+  "note": "Found automatically (services3.arcgis.com, edited 2026-09)."
+ },
+ "parcels": {
+  "url": "https://gis.wilkescounty.net/arcgis/rest/services/LandRecords/Parcels/MapServer/0",
+  "source": "Wilkes County parcels (found automatically, gis.wilkescounty.net)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "OWNER1",
+   "city": "CITY",
+   "acres": "ACRES",
+   "sale_price": "SALEPRICE",
+   "sale_date": "SALEDATE",
+   "use": "CLASS"
+  },
+  "auto": true
+ },
+ "municipal": {
+  "url": "https://services3.arcgis.com/xb2qUX5xzfQSbb1s/arcgis/rest/services/Wilkesboro_Jurisdiction/FeatureServer/0",
+  "field": "Jurisdiction"
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "county": "Lincoln",
+ "state": "NC",
+ "fips": "37109",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 239,
+  "layers_checked": 581
+ },
+ "zoning": [
+  {
+   "name": "Industrial Zoning",
+   "url": "https://services8.arcgis.com/TaX0xkzgvxdv4n56/arcgis/rest/services/LEDA_DPI_Map_Layers/FeatureServer/89",
+   "field": "ZONECODE",
+   "as_of": "2023-03",
+   "where": "ZONECODE IS NOT NULL AND ZONECODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "City Zoning Districts",
+   "url": "https://services8.arcgis.com/TaX0xkzgvxdv4n56/arcgis/rest/services/Lincolnton_ETJ_Parcels/FeatureServer/7",
+   "field": "ZONECODE",
+   "as_of": "2026-07",
+   "where": "ZONECODE IS NOT NULL AND ZONECODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Lincoln County Zoning",
+   "url": "https://services8.arcgis.com/TaX0xkzgvxdv4n56/arcgis/rest/services/Zoning_Color_Scheme/FeatureServer/2",
+   "field": "ZONECODE",
+   "as_of": "2022-05",
+   "where": "ZONECODE IS NOT NULL AND ZONECODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "County Zoning Districts",
+   "url": "https://services8.arcgis.com/TaX0xkzgvxdv4n56/arcgis/rest/services/Lincolnton_ETJ_Parcels/FeatureServer/8",
+   "field": "ZONECODE",
+   "as_of": "2026-07",
+   "where": "ZONECODE IS NOT NULL AND ZONECODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Updated ETJ Zoning",
+   "url": "https://services8.arcgis.com/TaX0xkzgvxdv4n56/arcgis/rest/services/Lincolnton_ETJ_Parcels/FeatureServer/9",
+   "field": "ZONING",
+   "as_of": "2026-09",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "municipal": {
+  "url": "https://services8.arcgis.com/TaX0xkzgvxdv4n56/arcgis/rest/services/Lincolnton_ETJ_Parcels/FeatureServer/1",
+  "field": "NAME"
+ }
+}

@@ -668,6 +668,11 @@ def _palette(code: str) -> str:
     return "z-other"
 
 
+def _not_district(code) -> bool:
+    """A county layer's placeholder for land a town zones ("Salisbury City", "ETJ", "Town of X"), not a district code."""
+    return bool(re.fullmatch(r"(?i)\s*((city|town|village) of .+|.+ (city|town|village|limits|municipal)|incorporated|municipal|in city|etj|n/?a)\s*", str(code)))
+
+
 def zoning(ctx):
     reg, ms = ctx["reg"], ctx["maps"]
     c = ctx["site"]["center"]
@@ -683,7 +688,7 @@ def zoning(ctx):
         a = f[0]["attributes"]
         fld = z.get("field") or next((k for k in a if k.upper() in ("ZONING", "ZONE", "ZONE_CODE", "CLASSIFICA", "DISTRICT", "DISTRICTS", "ZONINGCODE")), None)
         code = a.get(fld) if fld else None
-        if not code:
+        if not code or _not_district(code):
             continue
         # how much of the site does it cover?
         share = None
@@ -716,7 +721,7 @@ def zoning(ctx):
                 a = g["attributes"]
                 fld = z.get("field") or next((k for k in a if k.upper() in ("ZONING", "ZONE", "ZONE_CODE", "CLASSIFICA", "DISTRICT", "DISTRICTS", "ZONINGCODE")), None)
                 code = str(a.get(fld) or "").strip() if fld else ""
-                if not code:
+                if not code or _not_district(code):
                     continue
                 d = dist_to_rings_mi(c["lon"], c["lat"], arc_paths(g.get("geometry"))) * 5280
                 if best is None or d < best[0]:

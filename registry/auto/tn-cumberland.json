@@ -1,0 +1,39 @@
+{
+ "county": "Cumberland",
+ "state": "TN",
+ "fips": "47035",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 26,
+  "layers_checked": 96
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "parcels": {
+  "url": "https://services1.arcgis.com/EMZFDxQzNQloLbAf/arcgis/rest/services/Parcels_CAMA/FeatureServer/0",
+  "source": "Cumberland County parcels (found automatically, services1.arcgis.com)",
+  "pin": [
+   "PARCELID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "city": "CITY",
+   "acres": "CALC_ACRE",
+   "land_value": "LANDMKTVAL",
+   "sale_price": "PRICE",
+   "sale_date": "SALEDATE",
+   "use": "LANDUSE"
+  },
+  "auto": true
+ },
+ "municipal": {
+  "url": "https://services1.arcgis.com/x5wCko8UnSi4h0CB/arcgis/rest/services/Suitable_area__DT_SR_P_CL__WFL1/FeatureServer/2",
+  "field": "Name"
+ }
+}
