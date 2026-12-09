@@ -1163,7 +1163,7 @@ function terrain3D(host, T, imgSrc) {
   const pts = new Map(); let last = null, settle = 0;
   host.addEventListener("pointerdown", e => { if (e.target.closest(".ui,.ctl,.north")) return; stop(); pts.set(e.pointerId, [e.clientX, e.clientY]); host.setPointerCapture?.(e.pointerId); host.classList.add("drag"); held = true; kick(); });
   host.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pts.size === 1) { const dy = (e.clientX - p[0]) * .008, dp = -(e.clientY - p[1]) * .006; tyaw += dy; tpitch = Math.min(1.4, Math.max(.02, tpitch + dp)); vyaw = vyaw * .5 + dy * .5; vpitch = vpitch * .5 + dp * .5; }
+    if (pts.size === 1) { const dy = -(e.clientX - p[0]) * .008, dp = -(e.clientY - p[1]) * .006; tyaw += dy; tpitch = Math.min(1.4, Math.max(.02, tpitch + dp)); vyaw = vyaw * .5 + dy * .5; vpitch = vpitch * .5 + dp * .5; }
     else { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (last) tzoom = Math.min(3, Math.max(.6, tzoom * d / last)); last = d; vyaw = vpitch = 0; }
     kick(); });
   const up = e => { pts.delete(e.pointerId); last = null; if (!pts.size) { host.classList.remove("drag"); held = false; if (performance.now() - (host._lm || 0) > 80) vyaw = vpitch = 0; kick(); } };
