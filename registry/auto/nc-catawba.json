@@ -3,16 +3,17 @@
  "state": "NC",
  "fips": "37035",
  "auto": {
-  "generated": "2026-12-08",
-  "services_checked": 172,
+  "generated": "2026-12-09",
+  "services_checked": 302,
   "layers_checked": 253
  },
  "zoning": [
   {
-   "name": "Municipal Zoning (Catawba County area)",
+   "name": "Hickory Zoning",
    "url": "https://services3.arcgis.com/axQ4OCSpcxALIQsV/arcgis/rest/services/Municipal_Zoning_FS/FeatureServer/73",
    "field": "Zoning",
    "as_of": "2023-10",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }

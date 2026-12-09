@@ -3,9 +3,9 @@
  "state": "TN",
  "fips": "47107",
  "auto": {
-  "generated": "2026-12-08",
-  "services_checked": 46,
-  "layers_checked": 72
+  "generated": "2026-12-09",
+  "services_checked": 72,
+  "layers_checked": 105
  },
  "zoning": [
   {
@@ -13,7 +13,7 @@
    "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Charleston_Zoning_21926/FeatureServer/0",
    "field": "ZONING",
    "as_of": "2026-03",
-   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None')",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },
@@ -22,7 +22,7 @@
    "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Niota_Zoning_6102026/FeatureServer/0",
    "field": "Zone_Curre",
    "as_of": "2026-06",
-   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None')",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },
@@ -31,7 +31,7 @@
    "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Etowah_Zoning_05262023/FeatureServer/0",
    "field": "Zone_Curre",
    "as_of": "2023-05",
-   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None')",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },
@@ -40,7 +40,7 @@
    "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Englewood_Zoning_12082021/FeatureServer/0",
    "field": "Zone_Curre",
    "as_of": "2021-12",
-   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None')",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }
@@ -68,10 +68,6 @@
   "min_price": 20000,
   "note": "Found automatically (services8.arcgis.com, edited 2025-03)."
  },
- "municipal": {
-  "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Charleston_Corporate_Limits_21816_Dissolve/FeatureServer/0",
-  "field": "NAME"
- },
  "parcels": {
   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/McMinn_Parcels_Joined_3_7_25/FeatureServer/0",
   "source": "McMinn County parcels (found automatically, services8.arcgis.com)",
@@ -89,5 +85,9 @@
    "use": "LANDUSE"
   },
   "auto": true
+ },
+ "municipal": {
+  "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Charleston_Corporate_Limits_21816_Dissolve/FeatureServer/0",
+  "field": "NAME"
  }
 }

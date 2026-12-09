@@ -3,9 +3,9 @@
  "state": "TN",
  "fips": "47171",
  "auto": {
-  "generated": "2026-12-08",
-  "services_checked": 93,
-  "layers_checked": 171
+  "generated": "2026-12-09",
+  "services_checked": 108,
+  "layers_checked": 232
  },
  "zoning": [
   {
@@ -13,7 +13,7 @@
    "url": "https://services3.arcgis.com/duOXQT76rrwCBokY/arcgis/rest/services/July_2017_Unicoi_Zoning/FeatureServer/0",
    "field": "Zone_Curre",
    "as_of": "2022-09",
-   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None')",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },
@@ -22,7 +22,7 @@
    "url": "https://services3.arcgis.com/duOXQT76rrwCBokY/arcgis/rest/services/Erwin_Zoning_November_2017/FeatureServer/0",
    "field": "Zone_Curre",
    "as_of": "2026-01",
-   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None')",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }

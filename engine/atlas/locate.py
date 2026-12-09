@@ -116,6 +116,21 @@ def _parcel_from(attrs: dict, geom: dict | None, pmap: dict, county: str, st: st
         v = out.get(k)
         if isinstance(v, (int, float)) and v > 1e11:
             out[k] = time.strftime("%Y-%m-%d", time.gmtime(v / 1000))
+    for k in ("sale_price", "total_value", "land_value", "acres"):  # some layers store numbers as text ("250,000", ".00")
+        v = out.get(k)
+        if isinstance(v, str):
+            try:
+                out[k] = float(v.replace(",", "").replace("$", "").strip())
+            except ValueError:
+                out[k] = None
+            if out[k] is not None and out[k].is_integer() and k != "acres":
+                out[k] = int(out[k])
+    if out.get("acres") == 0:
+        out["acres"] = None  # unrecorded, not zero
+    for k in ("sale_date", "deed_date"):  # 19980827 -> 1998-08-27
+        v = str(out.get(k) or "")
+        if re.fullmatch(r"(19|20)\d{6}", v):
+            out[k] = f"{v[:4]}-{v[4:6]}-{v[6:]}"
     if isinstance(out.get("sale_price"), (int, float)) and out["sale_price"] < 100:
         out["sale_price"] = None  # $1 and similar: a nominal deed, not a sale price
     if "use_codes" in pmap and out.get("use") is not None:

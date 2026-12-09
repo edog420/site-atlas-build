@@ -3,7 +3,7 @@
  "state": "TN",
  "fips": "47145",
  "auto": {
-  "generated": "2026-12-08",
+  "generated": "2026-12-09",
   "services_checked": 73,
   "layers_checked": 146
  },
@@ -20,10 +20,6 @@
    "auto": true
   }
  ],
- "municipal": {
-  "url": "https://services5.arcgis.com/SUeybBEm1HHE5R6V/arcgis/rest/services/BaseLayersPublic/FeatureServer/3",
-  "field": "NAME"
- },
  "parcels": {
   "url": "https://services5.arcgis.com/SUeybBEm1HHE5R6V/arcgis/rest/services/BaseLayersPublic/FeatureServer/0",
   "source": "Roane County parcels (found automatically, services5.arcgis.com)",
@@ -40,5 +36,9 @@
    "use": "LANDUSE"
   },
   "auto": true
+ },
+ "municipal": {
+  "url": "https://services5.arcgis.com/SUeybBEm1HHE5R6V/arcgis/rest/services/BaseLayersPublic/FeatureServer/3",
+  "field": "NAME"
  }
 }

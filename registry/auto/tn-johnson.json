@@ -3,16 +3,17 @@
  "state": "TN",
  "fips": "47091",
  "auto": {
-  "generated": "2026-12-08",
+  "generated": "2026-12-09",
   "services_checked": 8,
   "layers_checked": 8
  },
  "zoning": [
   {
-   "name": "Mountain City Zoning",
+   "name": "Mountain City July2017 Zoning",
    "url": "https://services3.arcgis.com/duOXQT76rrwCBokY/arcgis/rest/services/Mountain_City_Zoning/FeatureServer/0",
    "field": "Zone_Curre",
    "as_of": "2023-03",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }

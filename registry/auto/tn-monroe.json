@@ -3,9 +3,9 @@
  "state": "TN",
  "fips": "47123",
  "auto": {
-  "generated": "2026-12-08",
-  "services_checked": 52,
-  "layers_checked": 82
+  "generated": "2026-12-09",
+  "services_checked": 66,
+  "layers_checked": 104
  },
  "zoning": [
   {
@@ -13,6 +13,7 @@
    "url": "https://services9.arcgis.com/ce7KWJtkyRqyMe6X/arcgis/rest/services/ZoningMadisonville_20210225/FeatureServer/0",
    "field": "Zone_Current",
    "as_of": "2025-09",
+   "where": "Zone_Current IS NOT NULL AND Zone_Current NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services9.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }
@@ -23,7 +24,7 @@
  "manholes": [],
  "hydrants": [],
  "parcels": {
-  "url": "https://services9.arcgis.com/ce7KWJtkyRqyMe6X/arcgis/rest/services/Parcels_CAMA_A/FeatureServer/0",
+  "url": "https://services9.arcgis.com/ce7KWJtkyRqyMe6X/arcgis/rest/services/Parcels_Update/FeatureServer/0",
   "source": "Monroe County parcels (found automatically, services9.arcgis.com)",
   "pin": [
    "PARCELID"

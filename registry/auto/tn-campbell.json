@@ -3,10 +3,11 @@
  "state": "TN",
  "fips": "47013",
  "auto": {
-  "generated": "2026-12-08",
+  "generated": "2026-12-09",
   "services_checked": 23,
   "layers_checked": 112
  },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
  "zoning": [],
  "overlays": [],
  "sewer_lines": [],

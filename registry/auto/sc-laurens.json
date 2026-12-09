@@ -3,9 +3,9 @@
  "state": "SC",
  "fips": "45059",
  "auto": {
-  "generated": "2026-12-08",
-  "services_checked": 119,
-  "layers_checked": 287
+  "generated": "2026-12-09",
+  "services_checked": 145,
+  "layers_checked": 375
  },
  "zoning": [
   {
@@ -13,6 +13,7 @@
    "url": "https://services7.arcgis.com/zHNS16tz3znqN3gM/arcgis/rest/services/New_FI_Zoning_Swipe_Map_gdb/FeatureServer/0",
    "field": "ZONING",
    "as_of": "2025-11",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services7.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }
@@ -20,24 +21,30 @@
  "overlays": [],
  "sewer_lines": [
   {
-   "name": "LCPW Sewer ROW 2024 (Laurens Utility Right of Way Map)",
-   "url": "https://services.arcgis.com/Ie0K5n4UyLAfvdiX/arcgis/rest/services/Laurens_Utility_Right_of_Way_Map/FeatureServer/1",
+   "name": "ClintonCity Sewer (LCPW Hydrants)",
+   "url": "https://www.laurenscountygis.org/arcgis/rest/services/Pebble/TaxParcel/MapServer/56",
    "auto": true
   },
   {
-   "name": "Clinton Gravity Main (Clinton26CommercePark)",
-   "url": "https://services5.arcgis.com/wrWCyykqs30GbvTI/arcgis/rest/services/Clinton26CommercePark/FeatureServer/1",
+   "name": "LCPW Sewer (LCPW Hydrants)",
+   "url": "https://www.laurenscountygis.org/arcgis/rest/services/Pebble/TaxParcel/MapServer/55",
    "auto": true,
-   "size_field": "DIAMETER"
+   "size_field": "Diameter"
   },
   {
-   "name": "LCWSC Gravity Main (Clinton26CommercePark)",
-   "url": "https://services5.arcgis.com/wrWCyykqs30GbvTI/arcgis/rest/services/Clinton26CommercePark/FeatureServer/9",
+   "name": "LCWSC SewerLines (LCPW Hydrants)",
+   "url": "https://www.laurenscountygis.org/arcgis/rest/services/Pebble/TaxParcel/MapServer/54",
    "auto": true,
-   "size_field": "DIAMETER"
+   "size_field": "Diameter"
   }
  ],
  "water_lines": [
+  {
+   "name": "LCWSC Waterlines (LCPW Hydrants)",
+   "url": "https://www.laurenscountygis.org/arcgis/rest/services/Pebble/TaxParcel/MapServer/67",
+   "auto": true,
+   "size_field": "DIAMETER"
+  },
   {
    "name": "LCWSC Water Mains (FIFD)",
    "url": "https://services3.arcgis.com/YQLyddqtM8cTAr6Y/arcgis/rest/services/FIFD/FeatureServer/4",
@@ -46,6 +53,11 @@
   }
  ],
  "manholes": [
+  {
+   "name": "LCWSC Manholes (LCPW Hydrants)",
+   "url": "https://www.laurenscountygis.org/arcgis/rest/services/Pebble/TaxParcel/MapServer/52",
+   "auto": true
+  },
   {
    "name": "Clinton Manholes (Clinton26CommercePark)",
    "url": "https://services5.arcgis.com/wrWCyykqs30GbvTI/arcgis/rest/services/Clinton26CommercePark/FeatureServer/0",
@@ -57,5 +69,36 @@
    "auto": true
   }
  ],
- "hydrants": []
+ "hydrants": [
+  {
+   "name": "LCPW Hydrants (LCPW Hydrants)",
+   "url": "https://www.laurenscountygis.org/arcgis/rest/services/Pebble/TaxParcel/MapServer/63",
+   "auto": true
+  },
+  {
+   "name": "LCWSC Hydrants (LCPW Hydrants)",
+   "url": "https://www.laurenscountygis.org/arcgis/rest/services/Pebble/TaxParcel/MapServer/62",
+   "auto": true
+  },
+  {
+   "name": "Hydrant Meter (Hydrant Meter)",
+   "url": "https://services.arcgis.com/cxl6bDPUL9BTjSRZ/arcgis/rest/services/Hydrant_Meter/FeatureServer/0",
+   "auto": true
+  }
+ ],
+ "parcels": {
+  "url": "https://www.laurenscountygis.org/arcgis/rest/services/Pebble/TaxParcel/MapServer/5",
+  "source": "Laurens County parcels (found automatically, www.laurenscountygis.org)",
+  "pin": [
+   "TMS"
+  ],
+  "map": {
+   "owner": "Owner",
+   "address": "Property_Address",
+   "acres": "Acres",
+   "sale_price": "Sale_Price",
+   "sale_date": "Sale_Date"
+  },
+  "auto": true
+ }
 }

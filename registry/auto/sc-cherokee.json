@@ -3,7 +3,7 @@
  "state": "SC",
  "fips": "45021",
  "auto": {
-  "generated": "2026-12-08",
+  "generated": "2026-12-09",
   "services_checked": 56,
   "layers_checked": 147
  },
@@ -13,6 +13,7 @@
    "url": "https://services3.arcgis.com/5WiV1cFjOcoTFxQs/arcgis/rest/services/SC_GaffneyCity_01/FeatureServer/3",
    "field": "ZONECLASS",
    "as_of": "2026-11",
+   "where": "ZONECLASS IS NOT NULL AND ZONECLASS NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }

@@ -12,8 +12,8 @@
  "overlays": [],
  "sewer_lines": [
   {
-   "name": "Force Main (2025 08 25 FINAL Belmont LUCID Model WFL1)",
-   "url": "https://services2.arcgis.com/Hf3qZTqMAN4Emj4f/arcgis/rest/services/2025_08_25_FINAL_Belmont_LUCID_Model_WFL1/FeatureServer/5",
+   "name": "Force Main (2025 08 19   Belmont  NC CLUP Sewer 5yr LOS WFL1)",
+   "url": "https://services2.arcgis.com/Hf3qZTqMAN4Emj4f/arcgis/rest/services/2025_08_19___Belmont__NC_CLUP_Sewer_5yr_LOS_WFL1/FeatureServer/5",
    "auto": true,
    "size_field": "DIAMETER"
   }
@@ -21,8 +21,8 @@
  "water_lines": [],
  "manholes": [
   {
-   "name": "Manholes (2025 08 25 FINAL Belmont LUCID Model WFL1)",
-   "url": "https://services2.arcgis.com/Hf3qZTqMAN4Emj4f/arcgis/rest/services/2025_08_25_FINAL_Belmont_LUCID_Model_WFL1/FeatureServer/4",
+   "name": "Manholes (2025 08 19   Belmont  NC CLUP Sewer 5yr LOS WFL1)",
+   "url": "https://services2.arcgis.com/Hf3qZTqMAN4Emj4f/arcgis/rest/services/2025_08_19___Belmont__NC_CLUP_Sewer_5yr_LOS_WFL1/FeatureServer/4",
    "auto": true
   }
  ],

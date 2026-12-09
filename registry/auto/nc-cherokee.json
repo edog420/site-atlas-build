@@ -3,7 +3,7 @@
  "state": "NC",
  "fips": "37039",
  "auto": {
-  "generated": "2026-12-08",
+  "generated": "2026-12-09",
   "services_checked": 40,
   "layers_checked": 35
  },
@@ -13,7 +13,7 @@
    "url": "https://services5.arcgis.com/UmQCfTNQbyTzAV5N/arcgis/rest/services/AndrewsNCZoning/FeatureServer/0",
    "field": "ZoneType",
    "as_of": "2026-01",
-   "where": "ZoneType IS NOT NULL AND ZoneType NOT IN ('', ' ', 'None')",
+   "where": "ZoneType IS NOT NULL AND ZoneType NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },
@@ -22,7 +22,7 @@
    "url": "https://services5.arcgis.com/UmQCfTNQbyTzAV5N/arcgis/rest/services/MurphyNCZoning/FeatureServer/0",
    "field": "ZoneType",
    "as_of": "2026-01",
-   "where": "ZoneType IS NOT NULL AND ZoneType NOT IN ('', ' ', 'None')",
+   "where": "ZoneType IS NOT NULL AND ZoneType NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }

@@ -3,9 +3,9 @@
  "state": "NC",
  "fips": "37121",
  "auto": {
-  "generated": "2026-12-08",
-  "services_checked": 51,
-  "layers_checked": 93
+  "generated": "2026-12-09",
+  "services_checked": 72,
+  "layers_checked": 135
  },
  "zoning": [
   {
@@ -13,6 +13,7 @@
    "url": "https://services1.arcgis.com/vj28eVZMB2OMIUh5/arcgis/rest/services/Spruce_Pine_Zoning/FeatureServer/0",
    "field": "ZoneCode",
    "as_of": "2026-07",
+   "where": "ZoneCode IS NOT NULL AND ZoneCode NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services1.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }

@@ -4,8 +4,8 @@
  "fips": "37107",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 64,
-  "layers_checked": 251
+  "services_checked": 94,
+  "layers_checked": 304
  },
  "zoning": [
   {
@@ -19,10 +19,19 @@
   },
   {
    "name": "Pink Hill Zoning",
-   "url": "https://services3.arcgis.com/bDx73HOFAO3oSeDq/arcgis/rest/services/OpenGov/FeatureServer/5",
+   "url": "https://services3.arcgis.com/bDx73HOFAO3oSeDq/arcgis/rest/services/Parcels_Zoning_Addressing/FeatureServer/7",
    "field": "Zoning",
-   "as_of": "2026-08",
+   "as_of": "2026-11",
    "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Kinston Zoning Dec23",
+   "url": "https://services3.arcgis.com/bDx73HOFAO3oSeDq/arcgis/rest/services/Parcels_Zoning_Addressing/FeatureServer/3",
+   "field": "ZONING",
+   "as_of": "2026-11",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },

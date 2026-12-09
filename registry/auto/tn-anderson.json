@@ -3,9 +3,9 @@
  "state": "TN",
  "fips": "47001",
  "auto": {
-  "generated": "2026-12-08",
-  "services_checked": 135,
-  "layers_checked": 258
+  "generated": "2026-12-09",
+  "services_checked": 139,
+  "layers_checked": 264
  },
  "zoning": [
   {
@@ -13,6 +13,16 @@
    "url": "https://services8.arcgis.com/vL7QLF4BNi1wukPE/arcgis/rest/services/AndersonTN_PSALayers/FeatureServer/3",
    "field": "ZONING_1",
    "as_of": "2023-05",
+   "where": "ZONING_1 IS NOT NULL AND ZONING_1 NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Zoning New",
+   "url": "https://services8.arcgis.com/vL7QLF4BNi1wukPE/arcgis/rest/services/ZoningNew/FeatureServer/0",
+   "field": "ZONING_1",
+   "as_of": "2026-01",
    "where": "ZONING_1 IS NOT NULL AND ZONING_1 NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "parcel_based": true,
    "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
@@ -87,10 +97,6 @@
    "auto": true
   }
  ],
- "municipal": {
-  "url": "https://services8.arcgis.com/vL7QLF4BNi1wukPE/arcgis/rest/services/DynBase/FeatureServer/1",
-  "field": "NAME"
- },
  "parcels": {
   "url": "https://services8.arcgis.com/vL7QLF4BNi1wukPE/arcgis/rest/services/Cadastral/FeatureServer/37",
   "source": "Anderson County parcels (found automatically, services8.arcgis.com)",
@@ -107,5 +113,9 @@
    "use": "LANDUSE"
   },
   "auto": true
+ },
+ "municipal": {
+  "url": "https://services8.arcgis.com/vL7QLF4BNi1wukPE/arcgis/rest/services/DynBase/FeatureServer/1",
+  "field": "NAME"
  }
 }

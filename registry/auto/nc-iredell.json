@@ -9,8 +9,8 @@
  },
  "zoning": [
   {
-   "name": "Love Valley Zoning",
-   "url": "https://maps.iredellcountync.gov/server/rest/services/Data/Zoning/MapServer/5",
+   "name": "Davidson Zoning",
+   "url": "https://maps.iredellcountync.gov/server/rest/services/Data/Zoning/MapServer/6",
    "field": "ZONING",
    "as_of": null,
    "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
@@ -18,8 +18,8 @@
    "auto": true
   },
   {
-   "name": "Davidson Zoning",
-   "url": "https://maps.iredellcountync.gov/server/rest/services/Data/Zoning/MapServer/6",
+   "name": "Love Valley Zoning",
+   "url": "https://maps.iredellcountync.gov/server/rest/services/Data/Zoning/MapServer/5",
    "field": "ZONING",
    "as_of": null,
    "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",

@@ -3,9 +3,9 @@
  "state": "NC",
  "fips": "37189",
  "auto": {
-  "generated": "2026-12-08",
-  "services_checked": 121,
-  "layers_checked": 278
+  "generated": "2026-12-09",
+  "services_checked": 150,
+  "layers_checked": 306
  },
  "zoning": [
   {
@@ -13,6 +13,7 @@
    "url": "https://services5.arcgis.com/qWbsNTne6eidnUv9/arcgis/rest/services/BlowingRock_Zoning/FeatureServer/0",
    "field": "ZONE_CODE",
    "as_of": "2025-06",
+   "where": "ZONE_CODE IS NOT NULL AND ZONE_CODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }

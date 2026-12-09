@@ -3,7 +3,7 @@
  "state": "TN",
  "fips": "47029",
  "auto": {
-  "generated": "2026-12-08",
+  "generated": "2026-12-09",
   "services_checked": 54,
   "layers_checked": 144
  },
@@ -15,13 +15,13 @@
  "manholes": [],
  "hydrants": [
   {
-   "name": "CockeCo Hydrants Projected (Cocke County CWPP Wildfire Resource Map WFL1)",
-   "url": "https://services6.arcgis.com/QEyiCvfuRZ3ukz4g/arcgis/rest/services/Cocke_County_CWPP_Wildfire_Resource_Map_WFL1/FeatureServer/7",
+   "name": "CockeCo Hydrants Projected (Cocke County CWPP Response Resource Map WFL1)",
+   "url": "https://services6.arcgis.com/QEyiCvfuRZ3ukz4g/arcgis/rest/services/Cocke_County_CWPP_Response_Resource_Map_WFL1/FeatureServer/7",
    "auto": true
   }
  ],
  "parcels": {
-  "url": "https://services6.arcgis.com/QEyiCvfuRZ3ukz4g/arcgis/rest/services/Cocke_County_CWPP_Wildfire_Resource_Map_WFL1/FeatureServer/52",
+  "url": "https://services6.arcgis.com/QEyiCvfuRZ3ukz4g/arcgis/rest/services/Cocke_County_CWPP_Response_Resource_Map_WFL1/FeatureServer/52",
   "source": "Cocke County parcels (found automatically, services6.arcgis.com)",
   "pin": [
    "PARCELID"

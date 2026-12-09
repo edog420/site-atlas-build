@@ -213,6 +213,17 @@ def _check(kind: str, lyr: dict, env: list, rings: list) -> dict | None:
         return None
     if kind == "parcels" and n < 2000:  # a subdivision's or a town's lots, not the county's parcels
         return None
+    if kind == "parcels":  # most rows must carry a parcel number and a real owner name
+        m = lyr["_meta"]
+        try:
+            f = arc_query(url, env=env, where=f"{m['pin'][0]} IS NOT NULL", fields=",".join([m["pin"][0], m["map"]["owner"]]), count=40)
+        except FetchError:
+            return None
+        ok = [x["attributes"] for x in f if str(x["attributes"].get(m["pin"][0]) or "").strip()
+              and re.search(r"[A-Za-z]{2}", str(x["attributes"].get(m["map"]["owner"]) or ""))
+              and not re.search(r"update in progress|unknown|n/?a$", str(x["attributes"].get(m["map"]["owner"])), re.I)]
+        if len(ok) < max(10, len(f) * 0.6):  # a few placeholder rows are fine; a layer of them is not
+            return None
     if kind == "sales":  # the engine filters by date on the server; the layer must accept that
         m = lyr["_meta"]
         since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 3 * 365 * 86400))
@@ -330,7 +341,8 @@ def discover(st: str, county: str, *, budget: float = 150, log=lambda *_: None) 
                 e["size_field"] = lyr["_meta"]["size_field"]
             reg[k].append(e)
     if found.get("parcels"):  # the county's own tax parcels: owners, values and outlines where the state has none
-        lyr, ok = max(found["parcels"], key=lambda x: (x[1]["count"], x[1]["as_of"] or ""))
+        top = max(ok["count"] for _, ok in found["parcels"])  # among layers covering (nearly) the whole county, the one with the most fields mapped
+        lyr, ok = max(found["parcels"], key=lambda x: (x[1]["count"] >= 0.9 * top, len(x[0]["_meta"]["map"]), x[1]["count"], x[1]["as_of"] or ""))
         reg["parcels"] = {"url": lyr["_url"], "source": f"{reg['county']} County parcels (found automatically, {host(lyr['_url'])})", **lyr["_meta"], "auto": True}
     if found.get("municipal"):
         lyr, _ = max(found["municipal"], key=lambda x: x[1]["count"])

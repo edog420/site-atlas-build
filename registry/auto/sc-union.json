@@ -3,8 +3,8 @@
  "state": "SC",
  "fips": "45087",
  "auto": {
-  "generated": "2026-12-08",
-  "services_checked": 22,
+  "generated": "2026-12-09",
+  "services_checked": 24,
   "layers_checked": 53
  },
  "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",

@@ -26,7 +26,7 @@
  "water_lines": [
   {
    "name": "Water Lines (gis.caldwellcountync.org)",
-   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/Public_Access/MapServer/42",
+   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/Public_Access2/MapServer/5",
    "auto": true
   },
   {
