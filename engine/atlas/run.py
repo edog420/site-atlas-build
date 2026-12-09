@@ -297,7 +297,8 @@ def catalog(_args):
                       "research": {k: {"group": g, "title": t, "default_for": d} for k, (g, t, d) in RESEARCH.items()}}, indent=1))
 
 
-def main(argv=None):
+def _main(argv=None):
+    global _ARGS
     ap = argparse.ArgumentParser(prog="atlas")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="build a report")
@@ -375,7 +376,7 @@ def main(argv=None):
     x = ss.add_parser("add"); x.add_argument("dir"); x.add_argument("--client", required=True); x.add_argument("--custom")
     x = ss.add_parser("off"); x.add_argument("which", help="a link token or a client name")
     ss.add_parser("deploy"); ss.add_parser("views"); ss.add_parser("list")
-    a = ap.parse_args(argv)
+    a = _ARGS = ap.parse_args(argv)
     d = getattr(a, "dir", None)
     if d and a.cmd != "run" and not os.path.exists(os.path.join(d, "report.json")):
         near = sorted(x for x in os.listdir(os.path.dirname(os.path.abspath(d)) or ".") if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(d)), x, "report.json"))) \
@@ -469,8 +470,40 @@ def main(argv=None):
         from .match import cli as match_cli
         return match_cli(a)
     {"run": run, "merge": merge, "catalog": catalog, "refresh": refresh}[a.cmd](a)
-    sys.stdout.flush(); sys.stderr.flush()
-    os._exit(0)  # do not wait on a straggling request thread once the report is written
+    return _HARD_EXIT
+
+
+_ARGS = None
+_HARD_EXIT = object()
+# Commands that only read: everything else changes files, so it syncs right after (PLAYBOOK, "Sync right after every change").
+_READ_ONLY = {"catalog", "check", "doctor", "sync", ("hub", "sync-list"), ("site", "list")}
+
+
+def _autosync(a) -> None:
+    """Push a change to the other installs the moment it is made. Off with ATLAS_AUTOSYNC=0 (tests set it)."""
+    if a is None or os.environ.get("ATLAS_AUTOSYNC", "1") == "0":
+        return
+    sub = getattr(a, "hub_cmd", None) or getattr(a, "site_cmd", None)
+    if a.cmd in _READ_ONLY or (a.cmd, sub) in _READ_ONLY:
+        return
+    try:
+        from .sync import sync_retry
+        r = sync_retry()
+        print(f"sync: pushed={r['pushed']} pulled={len(r['pulled'])}"
+              + (f"; publish: {', '.join(r['publish_reports'])}" if r["publish_reports"] else "")
+              + ("; republish the hub page" if r["republish_hub"] else "")
+              + ("; report design changed: republish report artifacts" if r["template_changed"] else ""), file=sys.stderr)
+    except (Exception, SystemExit) as e:  # never fail the change itself; the hourly run retries
+        print(f"sync: not done ({str(e).splitlines()[0] if str(e) else type(e).__name__}); run `atlas sync` again", file=sys.stderr)
+
+
+def main(argv=None):
+    rc = _main(argv)
+    _autosync(_ARGS)
+    if rc is _HARD_EXIT:
+        sys.stdout.flush(); sys.stderr.flush()
+        os._exit(0)  # do not wait on a straggling request thread once the report is written
+    return rc
 
 
 if __name__ == "__main__":

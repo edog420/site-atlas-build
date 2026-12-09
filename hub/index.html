@@ -58,7 +58,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .newbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:var(--ctl);padding:0 12px;border-radius:10px;background:var(--accent-fill);color:#fff;font-weight:500;font-size:14px;transition:filter .15s}
 .newbtn:hover{filter:brightness(1.08)}
 .newbtn svg{width:16px;height:16px;stroke-width:1.9}
-.upd{font-size:11px;color:var(--ink-3);text-align:center;padding-top:10px}
+.upd{font-size:11px;color:var(--ink-3);text-align:center;padding-top:10px}.upd .linkbtn{color:var(--accent);font:inherit;background:none;border:0;padding:0;cursor:pointer;app-region:no-drag;-webkit-app-region:no-drag}
 .side .newbtn{display:none}
 
 .main{position:relative;min-width:0;min-height:0;display:flex}
@@ -204,7 +204,10 @@ button.lrow.sel{background:var(--accent-soft)}
 .main.open .insp{width:var(--insp-w);border-left-color:var(--hair)}
 .insp .in{width:var(--insp-w);height:100%;overflow:auto;overscroll-behavior:contain}
 .insp .hero{aspect-ratio:3/2;background:var(--card-2) center/cover;position:relative}
-.insp .close{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.5);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.insp .close{position:absolute;right:12px;top:12px;z-index:2;app-region:no-drag;-webkit-app-region:no-drag;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.5);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+/* close stays in its top-right corner. The desktop app's native drag strip is kept thinner than 12px (see desk()) so it never covers the button;
+   the sidebar and toolbar still drag the window through app-region. Only if the app refuses a thin strip does the button drop below it. */
+body.dragstrip .insp .close{top:56px}
 .insp .close svg{width:15px;height:15px;stroke-width:2}
 .insp .back{display:none}
 .insp .body{padding:20px 22px 40px}
@@ -586,7 +589,7 @@ function chrome() {
   $("#nav2").innerHTML = `<span class="hl"></span>` + V.filter(v => ["readers", "clients", "brand"].includes(v[0])).map(item).join("");
   moveHL();
   $("#tabbar").innerHTML = V.filter(v => v[0] !== "ask").map(([v, l, i]) => `<button data-v="${v}" class="${view === v ? "on" : ""}">${ic(i)}<span>${l === "All sites" ? "Sites" : l}</span></button>`).join("");
-  $("#upd").textContent = H.updated ? "Updated " + ago(H.updated) : "";
+  updLabel();
   $("#bart").textContent = VIEWS.find(x => x[0] === view)[1];
   $("#tools").innerHTML = "";
 }
@@ -649,7 +652,10 @@ function jobsStrip() {
 }
 async function loadJobs() {
   const db = CAP.db; if (!db) return;
-  try { const q = await db.collection("jobs").get(); const rows = (q.docs || q || []).map(d => ({id: d.id, ...(typeof d.data === "function" ? d.data() : d.data ?? d)}));
+  try { applyJobs(await db.collection("jobs").get()); } catch {}
+}
+function applyJobs(q) {
+  try { const rows = (q.docs || q || []).map(d => ({id: d.id, ...(typeof d.data === "function" ? d.data() : d.data ?? d)}));
     JOBS = rows.filter(j => j && j.address).sort((a, b) => String(b.at).localeCompare(String(a.at)));
     if (view === "sites") { const s = $(".jobs"), html = jobsStrip(); if (s) s.outerHTML = html || "<span></span>"; else if (html) $("#qnote")?.insertAdjacentHTML("afterend", html); }
     clearTimeout(jobT); if (JOBS.some(j => j.status === "sent" || j.status === "running")) jobT = setTimeout(loadJobs, 45000);
@@ -860,15 +866,15 @@ function readers() {
   return head + tiles + copyList + ppl + feed + `<p class="fine" style="margin-top:18px">Reads are recorded for people signed in to Claude who can write to the report: Can interact for people in your Claude organization, Editor for people outside it (outside guests at Can interact are view-only). Your own opens, view-only people and public-link visitors are not recorded.</p>`;
 }
 /* ---------- branding: default client-facing look for new reports (db brand/default; Claude copies it into each report) ---------- */
-let BRAND = null, brandT = 0;
+let BRAND = null, brandT = 0, brandEdit = 0;
 const SW = ["#007aff", "#2e3860", "#af52de", "#ff2d55", "#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#8e8e93"];
 const okLogo = u => typeof u === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : "";
-async function loadBrand() { try { if (!CAP.db) return; const s = await CAP.db.doc("brand/default").get(); const v = s?.data ? (typeof s.data === "function" ? s.data() : s.data) : s; BRAND = v && typeof v === "object" ? v : {}; if (view === "brand") render(false); } catch { BRAND = BRAND || {}; } brandFile(); }
+async function loadBrand() { try { if (!CAP.db) return; const s = await CAP.db.doc("brand/default").get(); const v = s?.data ? (typeof s.data === "function" ? s.data() : s.data) : s; BRAND = v && typeof v === "object" ? v : {}; if (view === "brand") bgRender(); } catch { BRAND = BRAND || {}; } brandFile(); }
 // Firm branding Claude saved to the project (site-atlas/hub/brand.json, e.g. a logo sent in chat). The newer of it and the db copy wins.
 async function brandFile() { const f = CAP.files; if (!f) return;
   for (const r of root ? [root] : ROOTS) { try { const b = JSON.parse(new TextDecoder().decode((await f.read(r + "brand.json")).bytes));
-    if (b && String(b.updated || "") > String(BRAND?.updated || "")) { BRAND = {...(BRAND || {}), ...b}; if (view === "brand") render(false); } return; } catch (e) { if (e?.code === "not_granted") return; } } }
-function saveBrand() { clearTimeout(brandT); const st = $("#brSt"); if (st) st.textContent = "Saving";
+    if (b && String(b.updated || "") > String(BRAND?.updated || "")) { BRAND = {...(BRAND || {}), ...b}; if (view === "brand") bgRender(); } return; } catch (e) { if (e?.code === "not_granted") return; } } }
+function saveBrand() { brandEdit = Date.now(); clearTimeout(brandT); const st = $("#brSt"); if (st) st.textContent = "Saving";
   brandT = setTimeout(async () => { try { await CAP.db.doc("brand/default").set({...BRAND, updated: new Date().toISOString()}); if ($("#brSt")) $("#brSt").textContent = "Saved. New reports use this look."; } catch { if ($("#brSt")) $("#brSt").textContent = "Could not save."; } }, 600); }
 function brandView() {
   const head = `<div class="head"><div><h1>Branding</h1><p class="lede">How your reports look to clients. New reports start with this, and you can change any single report with its Customize button.</p></div></div>`;
@@ -960,7 +966,7 @@ CLIENTS (${list.length} of ${rows.length}): ${JSON.stringify(list)}`;
 }
 async function fitsDoc() { const db = CAP.db, u = CAP.user; if (!db || !u) return null; try { const id = await u.id(); return id ? db.doc(`data/users/${id}/atlas/fits`) : null; } catch { return null; } }
 async function saveFits() { try { const d = await fitsDoc(); if (d) await d.set(FITS); } catch {} }
-async function loadFits() { try { const d = await fitsDoc(); if (!d) return; const s = await d.get(); const v = s?.data ? (typeof s.data === "function" ? s.data() : s.data) : s; if (v?.fits) { FITS = v; if (view === "clients") render(false); chrome(); } } catch {} }
+async function loadFits() { try { const d = await fitsDoc(); if (!d) return; const s = await d.get(); const v = s?.data ? (typeof s.data === "function" ? s.data() : s.data) : s; if (v?.fits) { FITS = v; if (view === "clients") bgRender(); chrome(); } } catch {} }
 function matchRows(r) {
   const picks = r.picks || [];
   if (picks.length) return picks.map(p => `<div class="prow">${av(p.name)}<div><div class="nm">${esc(p.name)}${p.company ? ` <span class="mt">${esc(p.company)}</span>` : ""}</div><ul class="why"><li>${esc(p.why)}</li>${p.confirm ? `<li class="g">${esc(p.confirm)}</li>` : ""}</ul></div><span></span></div>`).join("");
@@ -978,7 +984,7 @@ function inspector(i) {
   $("#inspIn").innerHTML = `<div class="hero" style="${r.thumb ? `background-image:url('${esc(img(r.thumb))}')` : ""}"><button class="close" data-close aria-label="Close">${ic("x", "i", ' data-sf-size="20" data-sf-weight="500"')}</button><button class="back" data-close>${ic("back")}Sites</button></div>
    <div class="body"><h2>${esc(r.title)}</h2><div class="loc">${esc(r.subtitle)}${r.type ? ", " + esc(title(r.type)) : ""}</div>
    ${r.headline ? `<p class="hl">${esc(r.headline)}</p>` : ""}
-   <div class="acts">${u ? `<a class="btn primary" href="${esc(u)}" target="_blank" rel="noopener">${ic("open")}Open report</a><button class="btn" data-copytext="${esc(u)}" data-msg="Link copied">${ic("link")}Copy link</button>` : ""}</div>
+   <div class="acts">${u ? `<a class="btn primary" href="${esc(u)}" target="_blank" rel="noopener">${ic("open")}Open report</a><button class="btn" data-copytext="${esc(u)}" data-msg="Link copied">${ic("link")}Copy link</button>` : `<button class="btn primary" data-syncnow>${ic("refresh")}Publish to this account</button><span class="fine" style="align-self:center">Made on another install. Claude publishes it here on the next sync.</span>`}</div>
    <div class="ifacts">${(r.facts || []).map(f => `<div><b>${esc(f.v)}</b><span>${esc(f.l)}</span></div>`).join("")}</div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="pill">Made ${esc(ago(r.created))}</span>${r.checks ? `<span class="pill ok">Every figure checked</span>` : r.checks === false ? `<span class="pill warn">Needs a check</span>` : ""}</div>
    ${u ? `<h3>Send to a client</h3><div class="share">
@@ -1140,16 +1146,47 @@ addEventListener("keydown", e => {
   if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $("#q").focus(); }
 });
 $("#content").addEventListener("scroll", () => $("#bar").classList.toggle("stuck", $("#content").scrollTop > 40), {passive: true});
+/* ---------- background refresh: new data never wipes what the person is typing ----------
+   Live checks (every ~20s) only redraw when hub.json actually changed. If a text field is focused, the redraw
+   waits until the person leaves it; otherwise typed values, focus, caret and scroll are carried across the redraw. */
+let hubTxt = "", bgPending = false;
+const isField = el => !!el && el.matches?.("input:not([type=hidden]):not([type=file]):not([type=button]):not([type=submit]),textarea,select,[contenteditable=true]");
+const fieldKey = el => { if (el.id) return "#" + CSS.escape(el.id);
+  for (const a of ["data-askin", "data-br", "data-q", "name"]) if (el.hasAttribute(a)) { const f = el.closest("form[data-quick],form[data-copyfor]"); return (f ? (f.hasAttribute("data-quick") ? "[data-quick] " : `[data-copyfor="${CSS.escape(f.dataset.copyfor || "")}"] `) : "") + `[${a}="${CSS.escape(el.getAttribute(a))}"]`; }
+  return null; };
+function userBusy() { const a = document.activeElement; return isField(a) && a.id !== "q" && !!a.closest("#page,#inspIn"); }
+function keepState(fn) {
+  const keep = [], a = document.activeElement;
+  document.querySelectorAll("#page input,#page textarea,#page select,#inspIn input,#inspIn textarea,#inspIn select").forEach(el => {
+    if (!isField(el)) return; const k = fieldKey(el); if (!k) return;
+    keep.push({k, v: el.type === "checkbox" || el.type === "radio" ? el.checked : el.value, chk: el.type === "checkbox" || el.type === "radio", h: el.style.height}); });
+  const fk = isField(a) ? fieldKey(a) : null, ss = fk && "selectionStart" in a ? [a.selectionStart, a.selectionEnd] : null;
+  const sc = [$("#content")?.scrollTop, $("#inspIn")?.scrollTop, ...[...document.querySelectorAll("#page .msgs,#inspIn .msgs")].map(m => m.scrollTop)];
+  fn();
+  for (const x of keep) { const el = document.querySelector(x.k); if (!el) continue; if (x.chk) el.checked = x.v; else if (el.value !== x.v && x.v !== "") el.value = x.v; if (x.h) el.style.height = x.h; }
+  if ($("#content") && sc[0] != null) $("#content").scrollTop = sc[0]; if ($("#inspIn") && sc[1] != null) $("#inspIn").scrollTop = sc[1];
+  [...document.querySelectorAll("#page .msgs,#inspIn .msgs")].forEach((m, i) => { if (sc[i + 2] != null) m.scrollTop = sc[i + 2]; });
+  if (fk) { const el = document.querySelector(fk); if (el && document.activeElement !== el) { el.focus({preventScroll: true}); if (ss) try { el.setSelectionRange(ss[0], ss[1]); } catch {} } }
+}
+function bgRender() {
+  if (!H) return;
+  if (userBusy()) { bgPending = true; return; }
+  bgPending = false; keepState(() => { render(false); if (sel != null && H.reports[sel]) inspector(sel); });
+}
+// Catch up on a held-back refresh once the person leaves the field (and is not just moving to another one).
+document.addEventListener("focusout", () => { if (bgPending) setTimeout(() => { if (bgPending && !userBusy()) bgRender(); }, 400); });
 async function goLive() {
   const f = CAP.files; if (!f) return;
   for (const r of root ? [root] : ROOTS) {
-    try { lastLive = Date.now(); const b = await f.read(r + "hub.json"); const j = JSON.parse(new TextDecoder().decode(b.bytes)); root = r; live = true;
-      if (!H || String(j.updated) >= String(H.updated)) H = j;
+    try { lastLive = Date.now(); const b = await f.read(r + "hub.json"); const txt = new TextDecoder().decode(b.bytes); const j = JSON.parse(txt); root = r; const was = live; live = true;
+      // Nothing changed since the last check: leave the page alone so typing, focus and scroll are never disturbed.
+      if (was && txt === hubTxt) return;
+      if (!H || String(j.updated) >= String(H.updated)) { H = j; hubTxt = txt; } else return;
       await Promise.all([...H.reports.map(x => x.thumb), H.map?.light, H.map?.dark].filter(p => p && !blobs[p] && !/^blob:/.test(p)).map(async p => {
         try { const rb = await f.read(root + p); blobs[p] = URL.createObjectURL(new Blob([rb.bytes], {type: /png$/.test(p) ? "image/png" : "image/jpeg"})); } catch {} }));
       if (H.map) { if (blobs[H.map.light]) H.map.light = blobs[H.map.light]; if (H.map.dark && blobs[H.map.dark]) H.map.dark = blobs[H.map.dark]; }
-      render(false); if (sel != null && H.reports[sel]) inspector(sel); return;
-    } catch (e) { if (e?.code === "not_granted") return; }
+      bgRender(); return;
+    } catch (e) { if (e?.code === "not_granted") { liveDenied = true; chrome(); return; } }
   }
 }
 function appIcon() {
@@ -1164,7 +1201,9 @@ function appIcon() {
 function desk(d) {
   document.body.classList.add("desk");
   d.app?.dock?.setIcon(appIcon()).catch(() => {});
-  d.window?.setOptions({titleBarStyle: "hiddenInset", vibrancy: "sidebar", dragHeight: 44, width: 1280, height: 820, minWidth: 720, minHeight: 520}).catch(() => {});
+  const wo = h => ({titleBarStyle: "hiddenInset", vibrancy: "sidebar", dragHeight: h, width: 1280, height: 820, minWidth: 720, minHeight: 520});
+  // A thin native strip keeps the inspector's X (top 12px) clickable; .side and .bar drag the window via app-region.
+  d.window?.setOptions(wo(8)).catch(() => { document.body.classList.add("dragstrip"); return d.window.setOptions(wo(44)); }).catch(() => {});
   const gv = v => () => go(v);
   d.Menu?.setApplicationMenu([{role: "editMenu"}, {label: "View", submenu: [
     {label: "All Sites", accelerator: "CmdOrCtrl+1", click: gv("sites")}, {label: "Map", accelerator: "CmdOrCtrl+2", click: gv("map")},
@@ -1178,21 +1217,63 @@ async function caps() {
   const [files, sample, desktop, db, user, comments] = await Promise.all(["files", "sample", "desktop", "db", "user", "comments"].map(n => window.claude.use(n).catch(() => null)));
   Object.assign(CAP, {files, sample, desktop, db, user, comments});
   setTimeout(() => { try { if (db && typeof SF_WHY === "object") db.doc("diag/sf").set({...SF_WHY, ok: !!SF_OK, at: new Date().toISOString()}).catch(() => {}); } catch {} }, 2000);
-  loadFits(); loadJobs(); loadBrand();
+  loadFits(); loadJobs(); loadBrand(); subscribeLive();
   if (desktop?.window) desk(desktop);
   else if (desktop?.install) { try { const st = await desktop.install.state();
     // Installed but this view cannot open it: still say so, so the app never seems to vanish
     if (st === "installed" && !desktop.install.open) $(".side .spacer").insertAdjacentHTML("afterend", `<p class="install done">${ic("check")}Installed on this Mac. Press Command-Space and type Impact.</p>`);
     else if (st === "available" || st === "installed")
     $(".side .spacer").insertAdjacentHTML("afterend", `<button class="install" data-install="${st}">${ic(st === "installed" ? "open" : "down")}${st === "installed" ? "Open the desktop app" : "Install as a desktop app"}</button>`); } catch {} }
-  if (H) { render(false); if (sel != null) inspector(sel); }
-  goLive();
+  if (H) bgRender();
+  goLive().then(readSync).then(() => syncNow(false));
 }
 let lastLive = 0;
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && live && Date.now() - lastLive > 30000) goLive(); });
+
+/* ---------- instant sync between every open copy (Claude, the desktop app, other devices) ----------
+   db changes (jobs, branding, client fits) arrive by push the moment they are saved anywhere. hub.json lives in the
+   project files, which cannot push, so Claude bumps the db doc sync/hub after every hub change and each open copy
+   rereads hub.json at once; a 10 s check backs that up. */
+let liveDenied = false;
+/* ---------- every install stays a one-to-one copy: opening the hub asks Claude to sync (atlas sync) ----------
+   hub/sync.json is written by `atlas sync` on this install (never synced). When it is missing or older than 10 minutes,
+   the hub sends one sync request to Claude (at most one per 10 minutes, across every open copy, via db doc sync/request). */
+let SYNC = null, syncAsked = 0;
+async function readSync() { const f = CAP.files; if (!f || !root) return; try { SYNC = JSON.parse(new TextDecoder().decode((await f.read(root + "sync.json")).bytes)); } catch { SYNC = SYNC || {}; } updLabel(); }
+async function syncNow(force) {
+  const cm = CAP.comments, db = CAP.db; if (!cm || Date.now() - syncAsked < 60000) return;
+  const last = Date.parse(SYNC?.last || 0) || 0; if (!force && Date.now() - last < 600000) return;
+  try { if (db && !force) { const s = await db.doc("sync/request").get(); const v = typeof s?.data === "function" ? s.data() : s?.data; if (v?.at && Date.now() - Date.parse(v.at) < 600000) return; } } catch {}
+  try { if ((await cm.canSendToClaude()) !== "available") return; syncAsked = Date.now();
+    const id = "s" + Date.now().toString(36);
+    await cm.sendToClaude({anchor: await cm.anchorFor($("#upd")), text: `Sync Site Atlas with every other install now: run atlas sync and do what it prints (PLAYBOOK, Every install stays connected). Job ${id}.`});
+    try { if (db) await db.doc("sync/request").set({at: new Date().toISOString(), id}); } catch {}
+    if (force) toast("Syncing with the other installs"); updLabel();
+  } catch (e) { console.warn(e); }
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-syncnow]")) syncNow(true); });
+function updLabel() { const u = $("#upd"); if (!u || !H) return;
+  if (!liveDenied && SYNC) { const t = SYNC.last ? "Synced " + esc(ago(SYNC.last).replace(/^Just/, "just")) : "Not synced yet";
+    u.innerHTML = `${t}. <button class="linkbtn" data-syncnow>${Date.now() - syncAsked < 60000 ? "Syncing" : "Sync now"}</button>`; return; }
+  if (liveDenied) { u.innerHTML = `${H.updated ? "Updated " + esc(ago(H.updated)) + ". " : ""}<button class="linkbtn" data-golive>Connect for live updates</button>`; return; }
+  u.textContent = H.updated ? "Updated " + ago(H.updated) + (live ? "" : " (saved copy)") : ""; }
+document.addEventListener("click", e => { if (e.target.closest("[data-golive]")) { liveDenied = false; lastLive = 0; goLive().then(() => { brandFile(); updLabel(); }); } });
+function subscribeLive() {
+  const db = CAP.db; if (!db) return;
+  const data = s => typeof s?.data === "function" ? s.data() : s?.data;
+  try { db.collection("jobs").onSnapshot(q => applyJobs(q), () => {}); } catch {}
+  try { db.doc("brand/default").onSnapshot(sn => { if (!sn?.exists || sn.metadata?.hasPendingWrites || Date.now() - brandEdit < 4000) return; const v = data(sn);
+    if (v && typeof v === "object" && String(v.updated || "") !== String(BRAND?.updated || "")) { BRAND = {...v}; if (view === "brand") bgRender(); } }, () => {}); } catch {}
+  try { db.doc("sync/hub").onSnapshot(sn => { if (sn?.exists && !sn.metadata?.fromCache) { lastLive = 0; goLive(); brandFile(); } }, () => {}); } catch {}
+  fitsDoc().then(d => { try { d?.onSnapshot(sn => { if (!sn?.exists || sn.metadata?.hasPendingWrites) return; const v = data(sn); if (v?.fits && JSON.stringify(v) !== JSON.stringify(FITS)) { FITS = v; if (view === "clients") bgRender(); chrome(); } }, () => {}); } catch {} });
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && CAP.files && !liveDenied && Date.now() - lastLive > 3000) { goLive(); brandFile(); } });
+addEventListener("focus", () => { if (CAP.files && !liveDenied && Date.now() - lastLive > 3000) { goLive(); brandFile(); } });
 // Stay live while open: new reports, thumbnails and branding appear within about 20 seconds of landing in the project.
-setInterval(() => { if (document.visibilityState === "visible" && live && Date.now() - lastLive > 18000) { goLive(); brandFile(); } }, 20000);
-fetch("hub.json").then(r => r.json()).then(j => { if (!live) H = j; render(); }).catch(() => { if (!H) $("#page").innerHTML = empty("warn", "The hub could not load", "Ask Claude to refresh the hub."); });
+setInterval(() => { if (document.visibilityState === "visible" && CAP.files && !liveDenied && Date.now() - lastLive > 9000) { goLive(); brandFile(); } }, 10000);
+setInterval(updLabel, 30000);
+setInterval(() => { if (document.visibilityState === "visible") readSync(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") readSync().then(() => syncNow(false)); });
+fetch("hub.json").then(r => r.json()).then(j => { if (!live) { H = j; render(); } }).catch(() => { if (!H) $("#page").innerHTML = empty("warn", "The hub could not load", "Ask Claude to refresh the hub."); });
 setTimeout(caps, 0);
 }
 </script>

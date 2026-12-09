@@ -450,14 +450,29 @@ def permits(ctx):
         ms.legend("permits", "Homes and townhomes", "permit-sf"); ms.legend("permits", "Apartments", "permit-mf"); ms.legend("permits", "Commercial", "permit-com")
         if res_units:
             view["points"].append(f"About {res_units:,} new homes and apartments were permitted within {miles:g} miles in two years.")
+    # a city-only permit map near a site outside that city shows the neighbor's building, not the site's: lead with the Census
+    # count for the site's own permit office and keep the city's records as context
+    site_pl = ((ctx["site"].get("census") or {}).get("place") or {}).get("geoid")
+    partial = [L for L in used if L.get("place_geoid") and L["place_geoid"] != site_pl]
+    partial = bool(rows) and len(partial) == len(used)
+    data["local_partial"] = partial
+    if partial:
+        where = ", ".join(L["juris"] for L in used)
+        view["charts"] = []   # a quarterly chart of a neighbor's permits reads as the site's market
+        view["points"].insert(0, f"The site is outside {where}, whose permit map is the only local one here. Its {len(rows):,} new-construction permits "
+                                 f"within {miles:g} miles in two years are on the map and in the table as context; the figures above are the Census count "
+                                 "for the site's own permit office.")
+        for t_ in view["tables"]:
+            t_["title"] = f"Largest new projects nearby, {where} only"
     if town:
         t = town[-1]
         tot = lambda y: y["single_family"] + y["two_four"] + y["five_plus"]
         avg5 = sum(tot(y) for y in town[-5:]) / len(town[-5:])
-        if not rows:
+        if not rows or partial:
             view["headline"] = (f"{town_name[0].upper() + town_name[1:]} permitted {tot(t):,} new homes in {t['year']}"
                                 + (f", {t['five_plus']:,} of them in apartment buildings" if t["five_plus"] else ", all in smaller buildings" if tot(t) else ""))
-            view["lede"] = (("Every local permit map for this area was down when the report ran, so" if errs else "No local permit map covers this site, so")
+            view["lede"] = (("Every local permit map for this area was down when the report ran, so" if errs and not partial else
+                             "No local permit map covers this site's jurisdiction, so" if partial else "No local permit map covers this site, so")
                             + f" this is the Census count of new homes permitted in {town_name}. It counts housing units only, not commercial buildings.")
             view["metrics"] = [{"label": f"New homes permitted, {t['year']}", "value": f"{tot(t):,}"},
                                {"label": "Single-family", "value": f"{t['single_family']:,}"},

@@ -261,10 +261,23 @@ def parcels_by_pin(pins: list[str], county: str, st: str) -> list[dict]:
                     feats = arc_query(pm["url"], where=where + f" AND UPPER({cf}) LIKE '{county.upper().replace(' COUNTY', '')}%'", geometry=True, count=5)
                 if not feats:  # no county field, or its spelling differs: only an exact PIN match counts, never a prefix
                     feats = arc_query(pm["url"], where=f"({exact})", geometry=True, count=5)
-            except FetchError:
-                if label not in DOWN:
-                    DOWN.append(label)
-                continue  # host down or blocked: fall back to the next layer
+            except FetchError as e:
+                feats = []
+                if "403" in str(e):  # some county firewalls refuse OR'd clauses as SQL injection: ask one exact number at a time
+                    for f in pm["pin"]:
+                        for p in forms:
+                            try:
+                                feats = arc_query(pm["url"], where=f"{f} = '{p}'", geometry=True, count=5)
+                            except FetchError:
+                                feats = []
+                            if feats:
+                                break
+                        if feats:
+                            break
+                if not feats:
+                    if label not in DOWN:
+                        DOWN.append(label)
+                    continue  # host down or blocked: fall back to the next layer
             if feats:
                 pinv = lambda ft: {str(ft["attributes"].get(f) or "").upper() for f in pm["pin"]}
                 same = [ft for ft in feats if pinv(ft) & set(forms)]

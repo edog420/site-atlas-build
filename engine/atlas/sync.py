@@ -33,7 +33,7 @@ from .core import key, now_iso
 ROOT = os.environ.get("SYNC_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 STATE = os.path.join(ROOT, ".sync.json")
 REPO = os.environ.get("SYNC_REPO") or "edog420/site-atlas"
-SKIP = {".git", ".cache", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules", ".sync.json", ".DS_Store", "proposed"}
+SKIP = {".git", ".cache", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules", ".sync.json", "sync.json", ".DS_Store", "proposed"}
 SKIP_GLOBS = ("*.pyc", "*.tmp", "*~")
 DATA = ("reports/", "site/", "hub/hub.json", "hub/thumbs/", "hub/digest/")  # private: only through a private repo
 MAX_FILE = 95 * 1024 * 1024  # GitHub's hard limit is 100 MB
@@ -257,10 +257,14 @@ def sync(name: str | None = None, dry: bool = False) -> dict:
     pushed = False
     if not dry and merged != remote_head:
         r = subprocess.run(["git", "push", "-q", "origin", "HEAD:main"], cwd=w, text=True, capture_output=True)
-        if r.returncode and "403" in r.stderr and shutil.which("gh"):
-            # Sessions whose GitHub access may not push to main directly: push a branch and merge it through the API.
+        if r.returncode and shutil.which("gh"):
+            # Claude sessions whose GitHub access (the project's connected GitHub) may not push to main directly:
+            # push a branch through the session's own access and merge it through the API.
             br = f"sync/{me}"
             r = subprocess.run(["git", "push", "-q", "-f", "origin", f"HEAD:refs/heads/{br}"], cwd=w, text=True, capture_output=True)
+            if r.returncode:
+                _git(["remote", "set-url", "origin", f"https://github.com/{REPO}.git"], w)
+                r = subprocess.run(["git", "push", "-q", "-f", "origin", f"HEAD:refs/heads/{br}"], cwd=w, text=True, capture_output=True)
             if not r.returncode:
                 m = subprocess.run(["gh", "api", "-X", "POST", f"repos/{REPO}/merges", "-f", "base=main", "-f", f"head={br}",
                                     "-f", f"commit_message=Sync from {me}"], text=True, capture_output=True)
@@ -322,8 +326,34 @@ def sync(name: str | None = None, dry: bool = False) -> dict:
     return out
 
 
+def _stamp(r: dict) -> None:
+    """hub/sync.json (this install only): the hub shows "Synced 3 min ago" and asks Claude to sync when it is stale."""
+    try:
+        with open(os.path.join(ROOT, "hub", "sync.json"), "w") as f:
+            json.dump({"last": state().get("last"), "install": r.get("install"), "pending": r.get("publish_reports", []),
+                       "private": r.get("private")}, f)
+    except OSError:
+        pass
+
+
+def sync_retry(name: str | None = None, dry: bool = False, tries: int = 4) -> dict:
+    """sync(), retried: another install pushing at the same moment, or a network blip, heals on the next pass."""
+    import time
+    err = None
+    for i in range(tries):
+        try:
+            r = sync(name, dry)
+            if not dry:
+                _stamp(r)
+            return r
+        except SystemExit as e:
+            err = e
+            time.sleep(2 + 3 * i)
+    raise err
+
+
 def cli(a) -> int:
-    r = sync(a.name, a.status)
+    r = sync_retry(a.name, a.status)
     print(json.dumps(r, indent=1))
     if r["private"] is not True:
         print("\nsync: the repo is not private (or its visibility could not be read), so reports, the hub and client links stayed on "

@@ -1,5 +1,6 @@
 """Shared plumbing: HTTP with retries and a disk cache, geometry, ArcGIS and Overpass helpers."""
 from __future__ import annotations
+import atexit
 
 import gzip
 import hashlib
@@ -130,6 +131,23 @@ def save_json(path: str, obj: Any, **kw) -> None:
 
 _DOWN: dict[str, tuple[int, float]] = {}  # host -> (failures, skip until): one dead server costs one wait per run, not one per call
 _DOWN_LOCK = threading.Lock()
+BLOCKED: set[str] = set()  # hosts the environment's network settings refuse (proxy 403/407): skipped at once for the rest of the run
+
+
+def _report_blocked() -> None:
+    if BLOCKED:
+        print("not reachable, blocked by this environment's network settings: " + ", ".join(sorted(BLOCKED))
+              + ". Those sections are marked not reachable; the rest of the report is complete. Ship it and list these hosts.",
+              file=sys.stderr)
+
+
+atexit.register(_report_blocked)
+
+
+def _proxy_refused(e: Exception) -> bool:
+    """True when an outbound proxy refused the host (a network setting), not when the server itself failed."""
+    t = str(getattr(e, "reason", "") or e)
+    return "Tunnel connection failed" in t and ("403" in t or "407" in t)
 
 
 def fetch(url: str, *, data: bytes | None = None, headers: dict | None = None, timeout: int = 45,
@@ -142,6 +160,8 @@ def fetch(url: str, *, data: bytes | None = None, headers: dict | None = None, t
             raw = f.read()
         return raw if binary else raw.decode("utf-8", "replace")
     host = urllib.parse.urlsplit(url).netloc
+    if host in BLOCKED:  # never wait on a host the network settings refuse, and never stop to ask: mark it and move on
+        raise FetchError(f"{host}: not reachable (blocked by this environment's network settings)")
     if _DOWN.get(host, (0, 0))[1] > time.time():  # failed twice already this run: don't wait on it again
         raise FetchError(f"{host}: not responding (skipped after repeated failures)")
     h = {"User-Agent": UA, "Accept-Encoding": "gzip"}
@@ -182,6 +202,10 @@ def _fetch_net(url, host, data, h, timeout, retries, ttl, binary, path):
                 continue
         except Exception as e:  # timeouts, resets
             last = e
+            if _proxy_refused(e):
+                with _DOWN_LOCK:
+                    BLOCKED.add(host)
+                raise FetchError(f"{host}: not reachable (blocked by this environment's network settings)") from e
         if i < retries:
             time.sleep(0.8 * (2 ** i))
     if not isinstance(last, urllib.error.HTTPError) or last.code in (502, 503, 504):  # gateway errors, timeouts, resets

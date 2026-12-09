@@ -108,7 +108,10 @@ def setup(domain: str | None, project: str) -> None:
     c.setdefault("project", project)
     c["account_id"] = _env()["CLOUDFLARE_ACCOUNT_ID"]
     if not _cf("GET", f"/pages/projects/{c['project']}").get("success"):
-        _wr(["pages", "project", "create", c["project"], "--production-branch", "main"])
+        # Create through the API: newer wrangler sends `pages project create` to Workers and fails.
+        r = _cf("POST", "/pages/projects", {"name": c["project"], "production_branch": "main"})
+        if not r.get("success"):
+            raise SystemExit(f"Could not create the Pages project: {r.get('errors')}")
     c["pages_url"] = f"https://{c['project']}.pages.dev"
     if not c.get("d1_id"):
         dbs = _cf("GET", "/d1/database?name=atlas-views").get("result") or []
