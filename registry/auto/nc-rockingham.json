@@ -1,0 +1,102 @@
+{
+ "county": "Rockingham",
+ "state": "NC",
+ "fips": "37157",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 92,
+  "layers_checked": 285
+ },
+ "zoning": [
+  {
+   "name": "Mayodan LDP ZONING",
+   "url": "https://maps.ptrc.org/arcgis/rest/services/Municipal/Mayodan_LDP_2025/MapServer/4",
+   "field": "ZoningNEW",
+   "as_of": null,
+   "where": "ZoningNEW IS NOT NULL AND ZoningNEW NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from maps.ptrc.org; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Eden Zoning",
+   "url": "https://services3.arcgis.com/e3NxHWC9V2lElNX2/arcgis/rest/services/Eden_Base_Map_WFL1/FeatureServer/7",
+   "field": "ZONE_CODE",
+   "as_of": "2026-01",
+   "where": "ZONE_CODE IS NOT NULL AND ZONE_CODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Reidsville Zoning Map",
+   "url": "https://services6.arcgis.com/F05wl398YvOrLJax/arcgis/rest/services/Reidsville_Public_Zoning_Map_WFL1/FeatureServer/2",
+   "field": "ZONING",
+   "as_of": "2024-10",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services6.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "County Zoning",
+   "url": "https://services3.arcgis.com/e3NxHWC9V2lElNX2/arcgis/rest/services/Eden_Base_Map_WFL1/FeatureServer/13",
+   "field": "ZONE_CODE",
+   "as_of": "2026-01",
+   "where": "ZONE_CODE IS NOT NULL AND ZONE_CODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [
+  {
+   "name": "Gravity Mains (Eden Utility Map WFL1)",
+   "url": "https://services3.arcgis.com/e3NxHWC9V2lElNX2/arcgis/rest/services/Eden_Utility_Map_WFL1/FeatureServer/10",
+   "auto": true
+  },
+  {
+   "name": "Sewer Tap Line (Eden Utility Map WFL1)",
+   "url": "https://services3.arcgis.com/e3NxHWC9V2lElNX2/arcgis/rest/services/Eden_Utility_Map_WFL1/FeatureServer/7",
+   "auto": true
+  },
+  {
+   "name": "County Gravity Sewer (Rockingham County MapSocial 4)",
+   "url": "https://services2.arcgis.com/C2olgb07G9lj1OxH/arcgis/rest/services/Rockingham_County_MapSocial_4/FeatureServer/10",
+   "auto": true,
+   "size_field": "DIAMETER"
+  }
+ ],
+ "water_lines": [
+  {
+   "name": "Eden Water Lines (Eden Utility Map WFL1)",
+   "url": "https://services3.arcgis.com/e3NxHWC9V2lElNX2/arcgis/rest/services/Eden_Utility_Map_WFL1/FeatureServer/6",
+   "auto": true,
+   "size_field": "SIZE"
+  }
+ ],
+ "manholes": [
+  {
+   "name": "Manholes (Eden Utility Map WFL1)",
+   "url": "https://services3.arcgis.com/e3NxHWC9V2lElNX2/arcgis/rest/services/Eden_Utility_Map_WFL1/FeatureServer/9",
+   "auto": true
+  },
+  {
+   "name": "Manholes (Stoneville StoryMap Display WFL1)",
+   "url": "https://services1.arcgis.com/ySdDRRYRdCC5uUJz/arcgis/rest/services/Stoneville_StoryMap_Display_WFL1/FeatureServer/2",
+   "auto": true
+  }
+ ],
+ "hydrants": [
+  {
+   "name": "Fire Hydrants (Eden Utility Map WFL1)",
+   "url": "https://services3.arcgis.com/e3NxHWC9V2lElNX2/arcgis/rest/services/Eden_Utility_Map_WFL1/FeatureServer/0",
+   "auto": true
+  }
+ ],
+ "sales": {
+  "url": "https://services2.arcgis.com/6ceReeeoWYqSyV5I/arcgis/rest/services/Tax_gdb/FeatureServer/9",
+  "price": "SALE_PRICE",
+  "date": "SALE_DATE",
+  "months": 36,
+  "min_price": 20000,
+  "note": "Found automatically (services2.arcgis.com, edited 2026-12)."
+ }
+}

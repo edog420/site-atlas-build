@@ -1,0 +1,99 @@
+{
+ "county": "Guilford",
+ "state": "NC",
+ "fips": "37081",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 429,
+  "layers_checked": 406
+ },
+ "zoning": [
+  {
+   "name": "Zoning Gibsonville",
+   "url": "https://maps.ptrc.org/arcgis/rest/services/Municipal/Gibsonville_Zoning_20230104/MapServer/0",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from maps.ptrc.org; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Sedalia Zoning",
+   "url": "https://services5.arcgis.com/TovAR3dduBpEhBC0/arcgis/rest/services/Sedalia_Zoning/FeatureServer/10",
+   "field": "ZONING",
+   "as_of": "2022-06",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Zoning Districts (Guilford County area)",
+   "url": "https://services1.arcgis.com/NP9XRUGtccDdwVYa/arcgis/rest/services/Zoning_Districts/FeatureServer/0",
+   "field": "ZONE",
+   "as_of": "2021-09",
+   "where": "ZONE IS NOT NULL AND ZONE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services1.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "County Zoning",
+   "url": "https://gcgis.guilfordcountync.gov/arcgis/rest/services/GISDV/Zoning/FeatureServer/0",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gcgis.guilfordcountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Greensboro Zoning Districts",
+   "url": "https://gis.greensboro-nc.gov/arcgis/rest/services/Planning/Zoning_MS/MapServer/7",
+   "field": "ZONINGDISTRICT",
+   "as_of": null,
+   "where": "ZONINGDISTRICT IS NOT NULL AND ZONINGDISTRICT NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.greensboro-nc.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [
+  {
+   "name": "Sewer Rehab (Water and Sewer Rehabilitation Program Map Service)",
+   "url": "https://gis.greensboro-nc.gov/arcgis/rest/services/WaterResources/WaterSewerRehabPublicViewer_MS/MapServer/1",
+   "auto": true
+  }
+ ],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [
+  {
+   "name": "FireHydrants (Fire Hydrants Greensboro WFL1)",
+   "url": "https://services1.arcgis.com/LHR3xygGZdtJuI79/arcgis/rest/services/Fire_Hydrants_Greensboro_WFL1/FeatureServer/0",
+   "auto": true
+  },
+  {
+   "name": "High Point Hydrants (Guilford County Hydrants)",
+   "url": "https://services5.arcgis.com/RR1v7NWFfwk98pUn/arcgis/rest/services/Guilford_County_Hydrants/FeatureServer/30",
+   "auto": true
+  },
+  {
+   "name": "Gibsonville Hydrants (Guilford County Hydrants)",
+   "url": "https://services5.arcgis.com/RR1v7NWFfwk98pUn/arcgis/rest/services/Guilford_County_Hydrants/FeatureServer/0",
+   "auto": true
+  }
+ ],
+ "parcels": {
+  "url": "https://gcgis.guilfordcountync.gov/arcgis/rest/services/GC_Cadastral_Current/GC_Parcels/FeatureServer/0",
+  "source": "Guilford County parcels (found automatically, gcgis.guilfordcountync.gov)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "PROPERTY_OWNER",
+   "address": "LOCATION_ADDR",
+   "city": "CITY",
+   "acres": "ACREAGE",
+   "sale_date": "DEED_DATE"
+  },
+  "auto": true
+ }
+}

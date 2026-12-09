@@ -1,0 +1,26 @@
+{
+ "county": "Van Buren",
+ "state": "TN",
+ "fips": "47175",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 6,
+  "layers_checked": 6
+ },
+ "zoning": [
+  {
+   "name": "Spencer Zoning",
+   "url": "https://services1.arcgis.com/EMZFDxQzNQloLbAf/arcgis/rest/services/Spencer_Zoning_260205/FeatureServer/0",
+   "field": "ZONE",
+   "as_of": "2026-09",
+   "where": "ZONE IS NOT NULL AND ZONE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services1.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}

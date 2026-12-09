@@ -23,7 +23,7 @@ AGOL = "https://www.arcgis.com/sharing/rest/search"
 STATES = {"NC": ("37", "North Carolina"), "SC": ("45", "South Carolina"), "TN": ("47", "Tennessee"), "GA": ("13", "Georgia"),
           "VA": ("51", "Virginia"), "KY": ("21", "Kentucky"), "AL": ("01", "Alabama"), "WV": ("54", "West Virginia")}
 STALE_YEARS = 6  # zoning or sales layers not edited in this long are skipped
-SKIP_NAME = re.compile(r"storm|drain|overlay|moratori|parking|rezon|ems|police|sheriff|asset|priority|water|sewer|snow|trash|garbage|hunt|school|flood|fire|request|case|change|histor|propos|future|draft|old|archive|"
+SKIP_NAME = re.compile(r"storm|drain|overlay|moratori|translat|crosswalk|allowed|outline|pre.?udo|\bsum\b|summary|conversion|labels?\b|stream|parking|rezon|ems|police|sheriff|asset|priority|water|sewer|snow|trash|garbage|hunt|school|flood|fire|request|case|change|histor|propos|future|draft|old|archive|"
                        r"vote|elect|census|test|buffer|notif|permit|complaint|survey|_form|fieldworker|equival|conflict|working|assignment|scratch|backup|temp\b|copy", re.I)
 
 
@@ -50,6 +50,9 @@ def _county_info(st: str, county: str) -> dict | None:
     return {"geoid": f[0]["attributes"]["GEOID"], "env": env, "rings": rings, "towns": towns, "fips": fips}
 
 
+NOBBOX = " #nobbox"
+
+
 def _agol_services(st: str, county: str, info: dict) -> dict[str, str]:
     """Service URL -> item title, for items whose footprint overlaps the county and is not statewide."""
     _, sname = STATES[st.upper()]
@@ -60,12 +63,15 @@ def _agol_services(st: str, county: str, info: dict) -> dict[str, str]:
     owners: list[str] = []  # the county's own AGOL accounts: everything they publish is a candidate, found or not by keyword
     cname = re.sub(r"[^a-z]", "", county.lower())
     queries = [f'({t}) AND (type:"Feature Service" OR type:"Map Service")' for t in terms]
+    # without the map-area filter: items saved with no extent never match a bbox search (Guilford, Greensboro)
+    queries += [f'({x}) AND (type:"Feature Service" OR type:"Map Service")' + NOBBOX
+                for x in [f'"{county} County" zoning', f'"{county} County" parcels'] + [f'"{t}" zoning' for t in info["towns"][:8]]]
     i = 0
     while i < len(queries):
         q = queries[i]
         i += 1
         try:
-            res = get_json(AGOL + "?" + qs({"q": q, "num": 100, "f": "json"} if q.startswith(("owner:", "orgid:")) else
+            res = get_json(AGOL + "?" + qs({"q": q.replace(NOBBOX, ""), "num": 100, "f": "json"} if q.startswith(("owner:", "orgid:")) or q.endswith(NOBBOX) else
                                            {"q": q, "bbox": ",".join(map(str, e)), "num": 50, "f": "json"}), ttl=7 * 86400, timeout=30)
         except FetchError:
             continue
@@ -291,7 +297,10 @@ def discover(st: str, county: str, *, budget: float = 150, log=lambda *_: None) 
             services.update({r: "" for r in roots if r not in services})
     found: dict[str, list] = {}
     with ThreadPoolExecutor(10) as ex:
-        futs = [ex.submit(_layers, s) for s in list(services)[:160]]
+        # big counties return hundreds of services: read the likely ones first (zoning, parcels, utilities, limits)
+        want = re.compile(r"zon|parcel|tax|cadast|propert|sale|sewer|water|hydrant|manhole|limit|municipal|boundar|juris|land.?records|planning|public|opendata|open.?data", re.I)
+        ranked = sorted(services, key=lambda u: (not want.search(u + " " + (services[u] or "")), list(services).index(u)))
+        futs = [ex.submit(_layers, s) for s in ranked[:200]]
         layers = []
         for f in as_completed(futs, timeout=max(10, budget - (time.time() - t0))):
             try:

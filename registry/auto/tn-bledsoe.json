@@ -1,0 +1,47 @@
+{
+ "county": "Bledsoe",
+ "state": "TN",
+ "fips": "47007",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 54,
+  "layers_checked": 119
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "sales": {
+  "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Parcels_Joined_3_7_25/FeatureServer/0",
+  "price": "PRICE",
+  "date": "SALEDATE",
+  "acres": "CALC_ACRE",
+  "address": "ADDRESS",
+  "year_built": "YRBLT",
+  "size": "SFLA",
+  "months": 36,
+  "min_price": 20000,
+  "note": "Found automatically (services8.arcgis.com, edited 2025-03)."
+ },
+ "parcels": {
+  "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Parcels_Joined_3_7_25/FeatureServer/0",
+  "source": "Bledsoe County parcels (found automatically, services8.arcgis.com)",
+  "pin": [
+   "PARCELID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "city": "CITY",
+   "acres": "CALC_ACRE",
+   "land_value": "LANDMKTVAL",
+   "sale_price": "PRICE",
+   "sale_date": "SALEDATE",
+   "use": "LANDUSE"
+  },
+  "auto": true
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "county": "Kershaw",
+ "state": "SC",
+ "fips": "45055",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 152,
+  "layers_checked": 207
+ },
+ "zoning": [
+  {
+   "name": "Zoning Kershaw",
+   "url": "https://services6.arcgis.com/kyYrMHheB5jkAnFA/arcgis/rest/services/Kershaw_County_Zoning/FeatureServer/15",
+   "field": "ZONING",
+   "as_of": "2026-07",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services6.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [
+  {
+   "name": "KershawCountyHydrants (Kershaw County Hydrants First Due VIEW)",
+   "url": "https://services6.arcgis.com/kyYrMHheB5jkAnFA/arcgis/rest/services/Kershaw_County_Hydrants_First_Due/FeatureServer/0",
+   "auto": true
+  }
+ ]
+}

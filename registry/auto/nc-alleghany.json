@@ -1,0 +1,35 @@
+{
+ "county": "Alleghany",
+ "state": "NC",
+ "fips": "37005",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 2,
+  "layers_checked": 48
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [
+  {
+   "name": "Fire Hydrants (AlleghanyCo Parcels)",
+   "url": "https://www.webgis.net/arcgis/rest/services/NC/Alleghany/MapServer/1",
+   "auto": true
+  }
+ ],
+ "parcels": {
+  "url": "https://www.webgis.net/arcgis/rest/services/NC/Alleghany/MapServer/11",
+  "source": "Alleghany County parcels (found automatically, www.webgis.net)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "sale_date": "DEED_DATE"
+  },
+  "auto": true
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "county": "Mecklenburg",
+ "state": "NC",
+ "fips": "37119",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 587,
+  "layers_checked": 563
+ },
+ "zoning": [
+  {
+   "name": "Cornelius Zoning Map",
+   "url": "https://services9.arcgis.com/t3Nf3qEIAMJrXZIt/arcgis/rest/services/Cornelius_Zoning_Map_WFL1/FeatureServer/11",
+   "field": "Zoning_Des",
+   "as_of": "2026-11",
+   "where": "Zoning_Des IS NOT NULL AND Zoning_Des NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services9.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "City of Charlotte Zoning",
+   "url": "https://meckgis.mecklenburgcountync.gov/server/rest/services/CityofCharlotteZoning/FeatureServer/0",
+   "field": "zoneclass",
+   "as_of": null,
+   "where": "zoneclass IS NOT NULL AND zoneclass NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from meckgis.mecklenburgcountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Charlotte Zoning",
+   "url": "https://gis.charlottenc.gov/arcgis/rest/services/PLN/Zoning/MapServer/0",
+   "field": "ZoneClass",
+   "as_of": null,
+   "where": "ZoneClass IS NOT NULL AND ZoneClass NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.charlottenc.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "sales": {
+  "url": "https://services9.arcgis.com/t3Nf3qEIAMJrXZIt/arcgis/rest/services/Cornelius_Parcels/FeatureServer/0",
+  "price": "saleprice",
+  "date": "saledate",
+  "acres": "gisacres",
+  "address": "address",
+  "year_built": "yearbuilt",
+  "size": "heatedarea",
+  "months": 36,
+  "min_price": 20000,
+  "note": "Found automatically (services9.arcgis.com, edited 2025-11)."
+ },
+ "parcels": {
+  "url": "https://gis.charlottenc.gov/arcgis/rest/services/PLN/AllParcelData/MapServer/0",
+  "source": "Mecklenburg County parcels (found automatically, gis.charlottenc.gov)",
+  "pin": [
+   "parcelid"
+  ],
+  "map": {
+   "owner": [
+    "owner1lastname",
+    "owner1firstname"
+   ],
+   "address": "location_address",
+   "city": "city",
+   "acres": "legalacres",
+   "total_value": "totalvalue",
+   "sale_price": "saleprice",
+   "sale_date": "saledate"
+  },
+  "auto": true
+ },
+ "curated": "Zoning trimmed by hand to official Charlotte and Cornelius layers; owner joins last and first name."
+}
