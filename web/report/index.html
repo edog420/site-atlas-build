@@ -38,7 +38,6 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .gnav .wrap{display:flex;align-items:center;gap:6px;height:52px}
 .gnav a.brand{margin-right:auto;padding-right:20px}
 .gnav .chapters{flex:0 1 auto;min-width:0;justify-content:safe flex-end;margin-right:10px}
-.gnav .chapters.ov{mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
 .gnav .btn{flex:none}
 @media(max-width:700px){.gnav .btn.blue.ib{width:32px;height:32px;margin-left:4px}}
 @media(max-width:900px){html{scroll-padding-top:100px}.gnav{height:auto}.gnav .wrap{flex-wrap:wrap;height:auto;row-gap:0;padding-top:8px}.gnav .chapters{order:5;flex:1 0 100%;justify-content:flex-start;margin:0 0 4px -10px;padding-bottom:4px}}
@@ -51,7 +50,6 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .chapters{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:safe center;scroll-behavior:smooth}.chapters::-webkit-scrollbar{display:none}
 .chapters a{flex:none;color:var(--ink-2);font-size:12px;letter-spacing:-.01em;padding:6px 10px;border-radius:999px;transition:color .2s,background .2s}
 .chapters a:hover{color:var(--ink);text-decoration:none}.chapters a.on{color:var(--ink);background:var(--fill-2)}
-.gnav .btn.ib+.btn.ib{margin-left:-12px}  /* actions sit together, 8px apart, like a toolbar */
 .chapters.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
 .chapters.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 .chapters.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
@@ -1581,13 +1579,9 @@ function build() {
   if (ok("terrain") && $("#t3d")) try { window.__t3d = terrain3D($("#t3d"), D("terrain"), D("terrain").image); } catch (e) { console.error(e); }
   const navItems = [["glance", "Answers"], ["verdict", "Verdict"], ...chapters.map(c => ["c-" + c.id, names[c.id].replace(/ and news$/, "")]), ["sources", "Sources"]].filter(([id]) => document.getElementById(id));
   $("#chapters").innerHTML = navItems.map(([id, n]) => `<a href="#${id}" data-nav="${id}">${esc(n)}</a>`).join("");
-<<<<<<< HEAD
   // Fade whichever edge has more links past it, instead of cutting a word off hard.
   { const n = $("#chapters"), edge = () => { n.classList.toggle("fl", n.scrollLeft > 2); n.classList.toggle("fr", n.scrollLeft + n.clientWidth < n.scrollWidth - 2); };
     if (!n._edge) { n._edge = 1; n.addEventListener("scroll", edge, {passive: true}); new ResizeObserver(edge).observe(n); } edge(); }
-=======
-  { const n = $("#chapters"), fit = () => n.classList.toggle("ov", n.scrollWidth > n.clientWidth + 2); fit(); new ResizeObserver(fit).observe(n); }
->>>>>>> 3e11cc9 (Report nav: links right-aligned beside the actions, Customize and Readers as quiet icon buttons, even spacing, chapters on their own row on narrow screens, soft fade when links overflow)
   // rings
   const drawRing = k => { const r = dm.rings?.[k]; if (!r) return;
     $("#ages").innerHTML = `<p class="note" style="margin:0 0 10px">Age</p>` + bars(r.ages.map(a => ({l: a.group, v: a.pct, tip: fi(a.n) + " people"})));
