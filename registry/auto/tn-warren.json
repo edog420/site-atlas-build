@@ -1,0 +1,47 @@
+{
+ "county": "Warren",
+ "state": "TN",
+ "fips": "47177",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 19,
+  "layers_checked": 63
+ },
+ "zoning": [
+  {
+   "name": "Morrison Zoning",
+   "url": "https://services1.arcgis.com/EMZFDxQzNQloLbAf/arcgis/rest/services/Morrison_Zoning/FeatureServer/0",
+   "field": "Zone",
+   "as_of": "2026-09",
+   "where": "Zone IS NOT NULL AND Zone NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services1.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "parcels": {
+  "url": "https://services3.arcgis.com/u2GVj9XBeyjTKkMn/arcgis/rest/services/2026_Update_McMinnville_TN_Zoning/FeatureServer/0",
+  "source": "Warren County parcels (found automatically, services3.arcgis.com)",
+  "pin": [
+   "PARCELID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "acres": "CALC_ACRE",
+   "land_value": "LANDVAL",
+   "sale_price": "PRICE",
+   "sale_date": "SALEDATE",
+   "use": "LANDUSE"
+  },
+  "auto": true
+ },
+ "municipal": {
+  "url": "https://services3.arcgis.com/u2GVj9XBeyjTKkMn/arcgis/rest/services/Admin_shp/FeatureServer/0",
+  "field": "NAME"
+ }
+}

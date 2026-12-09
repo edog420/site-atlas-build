@@ -1,0 +1,45 @@
+{
+ "county": "Chester",
+ "state": "SC",
+ "fips": "45023",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 104,
+  "layers_checked": 203
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [
+  {
+   "name": "Sewer Lines chester (Sewer Lines )",
+   "url": "https://services6.arcgis.com/BAJNi3EgCdtQ1BCG/arcgis/rest/services/Sewer_Lines_chester/FeatureServer/0",
+   "auto": true,
+   "size_field": "SIZE"
+  },
+  {
+   "name": "City of Chester Sanitary Landfill Trace (JG) (City of Chester Sanitary Landfill Trace (JG))",
+   "url": "https://services4.arcgis.com/GtJG8crLf0cm8pr6/arcgis/rest/services/City_of_Chester_Sanitary_Landfill_Trace_(JG)/FeatureServer/0",
+   "auto": true
+  }
+ ],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "parcels": {
+  "url": "https://services8.arcgis.com/7uCc8YS9s04rg0sr/arcgis/rest/services/Parcels_10_7_24/FeatureServer/0",
+  "source": "Chester County parcels (found automatically, services8.arcgis.com)",
+  "pin": [
+   "TAXMAP_NO"
+  ],
+  "map": {
+   "owner": "Name_1",
+   "acres": "GIS_ACRES"
+  },
+  "auto": true
+ },
+ "municipal": {
+  "url": "https://services8.arcgis.com/h9JHFVWvWofKfQhH/arcgis/rest/services/Chester_LMI/FeatureServer/8",
+  "field": "CITY_NAME"
+ }
+}

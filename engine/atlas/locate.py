@@ -133,6 +133,8 @@ def _parcel_from(attrs: dict, geom: dict | None, pmap: dict, county: str, st: st
             out[k] = f"{v[:4]}-{v[4:6]}-{v[6:]}"
         elif mt := re.fullmatch(r"(\d{1,2})/(\d{1,2})/((?:19|20)\d\d)(?: .*)?", v):  # 06/25/1969 -> 1969-06-25
             out[k] = f"{mt[3]}-{int(mt[1]):02d}-{int(mt[2]):02d}"
+        elif mt := re.fullmatch(r"(\d{1,2})/((?:19|20)\d\d)", v):  # 7/1975 -> 1975-07
+            out[k] = f"{mt[2]}-{int(mt[1]):02d}"
     if isinstance(out.get("sale_price"), (int, float)) and out["sale_price"] < 100:
         out["sale_price"] = None  # $1 and similar: a nominal deed, not a sale price
     if "use_codes" in pmap and out.get("use") is not None:

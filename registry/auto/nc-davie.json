@@ -1,0 +1,36 @@
+{
+ "county": "Davie",
+ "state": "NC",
+ "fips": "37059",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 169,
+  "layers_checked": 372
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [
+  {
+   "name": "hydrant (gis.daviecountync.gov)",
+   "url": "https://gis.daviecountync.gov/server/rest/services/davie_fire_rme_inspections/MapServer/2",
+   "auto": true
+  }
+ ],
+ "parcels": {
+  "url": "https://gis.daviecountync.gov/server/rest/services/davie_fire_rme_inspections/MapServer/4",
+  "source": "Davie County parcels (found automatically, gis.daviecountync.gov)",
+  "pin": [
+   "ncpin"
+  ],
+  "map": {
+   "owner": "name1",
+   "city": "city",
+   "total_value": "totalmarketvalue"
+  },
+  "auto": true
+ }
+}

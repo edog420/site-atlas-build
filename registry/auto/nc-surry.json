@@ -1,0 +1,30 @@
+{
+ "county": "Surry",
+ "state": "NC",
+ "fips": "37171",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 21,
+  "layers_checked": 35
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "parcels": {
+  "url": "https://services.arcgis.com/yJw0QBrxA9TD7hLs/arcgis/rest/services/Parcels/FeatureServer/0",
+  "source": "Surry County parcels (found automatically, services.arcgis.com)",
+  "pin": [
+   "ParcelID"
+  ],
+  "map": {
+   "owner": "Name1",
+   "city": "City",
+   "sale_price": "SalePrice"
+  },
+  "auto": true
+ }
+}

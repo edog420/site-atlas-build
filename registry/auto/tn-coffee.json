@@ -1,0 +1,77 @@
+{
+ "county": "Coffee",
+ "state": "TN",
+ "fips": "47031",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 79,
+  "layers_checked": 148
+ },
+ "zoning": [
+  {
+   "name": "Tullahoma Zoning Project",
+   "url": "https://services5.arcgis.com/CCsXJ8hDZ7P0xrDc/arcgis/rest/services/Tullahoma_Interactive_Zoning_Map_12_2025_WFL1/FeatureServer/5",
+   "field": "ZONE_",
+   "as_of": "2026-05",
+   "where": "ZONE_ IS NOT NULL AND ZONE_ NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
+   "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "ZONING Coffee",
+   "url": "https://services5.arcgis.com/PCqaN0DanqMk18pL/arcgis/rest/services/ZONING_Coffee/FeatureServer/0",
+   "field": "ZONE_",
+   "as_of": "2026-06",
+   "where": "ZONE_ IS NOT NULL AND ZONE_ NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
+   "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Manchester Zoning",
+   "url": "https://services5.arcgis.com/PCqaN0DanqMk18pL/arcgis/rest/services/Manchester_Zoning/FeatureServer/0",
+   "field": "ZONE_",
+   "as_of": "2026-08",
+   "where": "ZONE_ IS NOT NULL AND ZONE_ NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
+   "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "sales": {
+  "url": "https://services8.arcgis.com/zy33d4XAzkBSw7Ve/arcgis/rest/services/Coffee_County_Parcels/FeatureServer/0",
+  "price": "PRICE",
+  "date": "SALEDATE",
+  "acres": "CALC_ACRE",
+  "address": "ADDRESS",
+  "year_built": "YRBLT",
+  "size": "SFLA",
+  "months": 36,
+  "min_price": 20000,
+  "note": "Found automatically (services8.arcgis.com, edited 2025-02)."
+ },
+ "parcels": {
+  "url": "https://services8.arcgis.com/zy33d4XAzkBSw7Ve/arcgis/rest/services/Coffee_County_Parcels/FeatureServer/0",
+  "source": "Coffee County parcels (found automatically, services8.arcgis.com)",
+  "pin": [
+   "GISLINK"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "city": "CITY",
+   "acres": "CALC_ACRE",
+   "land_value": "LANDMKTVAL",
+   "sale_price": "PRICE",
+   "sale_date": "SALEDATE",
+   "use": "LANDUSE"
+  },
+  "auto": true
+ }
+}

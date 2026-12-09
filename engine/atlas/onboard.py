@@ -178,8 +178,8 @@ def _parcel_meta(lyr: dict) -> dict | None:
     text = [f["name"] for f in lyr.get("fields") or [] if f.get("type", "esriFieldTypeString") == "esriFieldTypeString"]
     if geom != "esriGeometryPolygon" or not re.search(r"parcel|tax ?map|cadast|propert", name, re.I) or re.search(r"lines?$|dimension|annotation|anno|label|hook|lot ?line|sold|sales|histor", name, re.I):
         return None
-    owner = _pick(text, r"(current_?)?owner_?name_?1?", r"own_?name1?", r"ownnam1?", r"owner1?", r"own1", r"(?!.*(mail|addr|_id)).*owner.*", r"name_?1")
-    pin = _pick(fields, r"pin", r"[a-z]{2}_?pin", r"parcel_?id", r"parcelid", r"parcel_?no", r"parcel_?num(ber)?", r"tms", r"tmsno", r"map_?no", r"parid", r"apn", r"gpin", r"pid", r"gislink", r"parcel")
+    owner = _pick(text, r"(current_?)?owner_?name_?1?", r"own_?name1?", r"ownnam1?", r"owner1?", r"own1", r"(?!.*(mail|addr|_id|prev|former|grantor|orig)).*owner.*", r"name_?1")
+    pin = _pick(fields, r"pin", r"[a-z]{2}_?pin", r"tax_?map_?(no|num(ber)?)", r"parcel_?id", r"parcelid", r"parcel_?no", r"parcel_?num(ber)?", r"tms", r"tmsno", r"map_?no", r"parid", r"apn", r"gpin", r"pid", r"gislink", r"parcel")
     if not owner or not pin:
         return None
     m = {"owner": owner,
@@ -247,6 +247,16 @@ def _check(kind: str, lyr: dict, env: list, rings: list) -> dict | None:
             return None
         if sum(bool(re.search(r"[A-Za-z]", v)) for v in vals) < len(vals) / 2:  # district numbers, not zoning codes
             return None
+        if lyr["_meta"].get("_from_parcels"):  # a zoning column on county parcels: one code on most rows is a fill value, not zoning
+            fld = lyr["_meta"]["field"]
+            try:
+                st = get_json(url + "/query?" + qs({"f": "json", "where": "1=1", "groupByFieldsForStatistics": fld, "outStatistics": json.dumps(
+                    [{"statisticType": "count", "onStatisticField": fld, "outStatisticFieldName": "n"}])}), ttl=86400, timeout=30).get("features", [])
+            except FetchError:
+                st = []
+            ns = sorted((x["attributes"].get("n") or 0 for x in st), reverse=True)
+            if ns and sum(ns) and ns[0] / sum(ns) > 0.5:
+                return None
     return {"count": n, "as_of": time.strftime("%Y-%m", time.gmtime(edit)) if edit else None, "title": meta.get("name")}
 
 
@@ -291,6 +301,11 @@ def discover(st: str, county: str, *, budget: float = 150, log=lambda *_: None) 
         pm = _parcel_meta(lyr)
         if pm:
             cands.append(("parcels", {**lyr, "_meta": pm}))
+            svc = re.sub(r"/(Feature|Map)Server$", "", lyr.get("_svc", "")).rsplit("/", 1)[-1]
+            zf = _pick([f["name"] for f in lyr.get("fields") or []], r"zoning", r"zone", r"zoning_?code", r"zone_?code")
+            if (not c or c[0] != "zoning") and zf and re.search(r"zoning", svc, re.I):  # a town's zoning published as parcels with a zoning column
+                name = re.sub(r"^(\d{2,4}_?)+|update_?|_?(tn|nc|sc)_?(?=zoning)", "", svc, flags=re.I)
+                cands.append(("zoning", {**lyr, "name": name, "_meta": {"field": zf, "parcel_based": True, "_from_parcels": True}}))
     with ThreadPoolExecutor(10) as ex:
         futs = {ex.submit(_check, k, lyr, info["env"], info["rings"]): (k, lyr) for k, lyr in cands}
         try:

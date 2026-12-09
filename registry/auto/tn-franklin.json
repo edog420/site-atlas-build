@@ -1,0 +1,44 @@
+{
+ "county": "Franklin",
+ "state": "TN",
+ "fips": "47051",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 80,
+  "layers_checked": 113
+ },
+ "zoning": [
+  {
+   "name": "Winchester Zoning",
+   "url": "https://services8.arcgis.com/wdfTR9YtFQnql9l3/arcgis/rest/services/Winchester_Zoning/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2026-07",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "parcels": {
+  "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Franklin_9_7_22_Parcels_Joined/FeatureServer/0",
+  "source": "Franklin County parcels (found automatically, services8.arcgis.com)",
+  "pin": [
+   "PARCELID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "city": "CITY",
+   "acres": "CALC_ACRE",
+   "land_value": "LANDMKTVAL",
+   "sale_price": "PRICE",
+   "sale_date": "SALEDATE",
+   "use": "LANDUSE"
+  },
+  "auto": true
+ }
+}

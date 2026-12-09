@@ -1,0 +1,17 @@
+{
+ "county": "White",
+ "state": "TN",
+ "fips": "47185",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 34,
+  "layers_checked": 96
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}

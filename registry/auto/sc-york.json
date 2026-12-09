@@ -1,0 +1,134 @@
+{
+ "county": "York",
+ "state": "SC",
+ "fips": "45091",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 281,
+  "layers_checked": 279
+ },
+ "zoning": [
+  {
+   "name": "Zoning Tega Cay",
+   "url": "https://services8.arcgis.com/h9JHFVWvWofKfQhH/arcgis/rest/services/CityofTegaCaySC_Zoning/FeatureServer/2",
+   "field": "ZoningCode",
+   "as_of": "2026-04",
+   "where": "ZoningCode IS NOT NULL AND ZoningCode NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Rock Hill SPAC Zoning",
+   "url": "https://services2.arcgis.com/PHE9qNOpoV9nz2FG/arcgis/rest/services/RockHill_SPAC/FeatureServer/12",
+   "field": "ZONE",
+   "as_of": "2023-02",
+   "where": "ZONE IS NOT NULL AND ZONE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services2.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Zoning Districts (solid fill)",
+   "url": "https://crh-vmw-gisvdr1.cityofrockhillsc.gov/arcgis/rest/services/DynamicStaticServices/DynamicService/MapServer/8",
+   "field": "ZONE",
+   "as_of": null,
+   "where": "ZONE IS NOT NULL AND ZONE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from crh-vmw-gisvdr1.cityofrockhillsc.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "cloverzoning",
+   "url": "https://services8.arcgis.com/h9JHFVWvWofKfQhH/arcgis/rest/services/TownofCloverSC_Zoning/FeatureServer/0",
+   "field": "Zoning",
+   "as_of": "2026-11",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Townof Fort Mill Zoning",
+   "url": "https://services8.arcgis.com/h9JHFVWvWofKfQhH/arcgis/rest/services/TownofFortMillSC_Zoning/FeatureServer/4",
+   "field": "ZONING",
+   "as_of": "2025-09",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Town of Fort Mill Zoning",
+   "url": "https://services8.arcgis.com/9DcCkxgoIscCej54/arcgis/rest/services/Town_of_Fort_Mill_Map_WFL1/FeatureServer/7",
+   "field": "Zoning",
+   "as_of": "2026-12",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [
+  {
+   "name": "SewerLines 62012 (Tega Cay edited ajb)",
+   "url": "https://services3.arcgis.com/a5CuNasj3jD7sKzm/arcgis/rest/services/Tega_Cay_edited_ajb/FeatureServer/6",
+   "auto": true,
+   "size_field": "SIZE"
+  },
+  {
+   "name": "gravitymains (GravityMains)",
+   "url": "https://services3.arcgis.com/a5CuNasj3jD7sKzm/arcgis/rest/services/GravityMains/FeatureServer/0",
+   "auto": true,
+   "size_field": "DIAMETER"
+  },
+  {
+   "name": "forcemains (ForceMains)",
+   "url": "https://services3.arcgis.com/a5CuNasj3jD7sKzm/arcgis/rest/services/ForceMains/FeatureServer/0",
+   "auto": true,
+   "size_field": "DIAMETER"
+  }
+ ],
+ "water_lines": [
+  {
+   "name": "WaterLines 6/2012 (Tega Cay edited ajb)",
+   "url": "https://services3.arcgis.com/a5CuNasj3jD7sKzm/arcgis/rest/services/Tega_Cay_edited_ajb/FeatureServer/7",
+   "auto": true,
+   "size_field": "SIZE"
+  }
+ ],
+ "manholes": [
+  {
+   "name": "Manholes 102412 (Tega Cay edited ajb)",
+   "url": "https://services3.arcgis.com/a5CuNasj3jD7sKzm/arcgis/rest/services/Tega_Cay_edited_ajb/FeatureServer/4",
+   "auto": true
+  },
+  {
+   "name": "manholes (manholes)",
+   "url": "https://services3.arcgis.com/a5CuNasj3jD7sKzm/arcgis/rest/services/manholes/FeatureServer/0",
+   "auto": true
+  }
+ ],
+ "hydrants": [
+  {
+   "name": "Hydrants join (Tega Cay edited ajb)",
+   "url": "https://services3.arcgis.com/a5CuNasj3jD7sKzm/arcgis/rest/services/Tega_Cay_edited_ajb/FeatureServer/1",
+   "auto": true
+  }
+ ],
+ "parcels": {
+  "url": "https://services6.arcgis.com/W6O50Z96zQI72BXH/arcgis/rest/services/240808_Rock_Hill_SC___Owned_Property_Map_WFL1/FeatureServer/3",
+  "source": "York County parcels (found automatically, services6.arcgis.com)",
+  "pin": [
+   "ParcelID"
+  ],
+  "map": {
+   "owner": "Owner1",
+   "address": "PropertyAddress",
+   "acres": "Acres",
+   "sale_price": "SalePrice",
+   "use": "LandUse"
+  },
+  "auto": true
+ },
+ "municipal": {
+  "url": "https://services6.arcgis.com/6ESUmZSBswsZLmEN/arcgis/rest/services/Municipalities/FeatureServer/0",
+  "field": "NAME"
+ }
+}
