@@ -771,6 +771,14 @@ def zoning(ctx):
     ms.raster("zoning", "Road names", BASES["light_ref"], opacity=1)
     add_parcel(ms, "zoning", ctx)
     if not hits:
+        town = (ctx["site"].get("census") or {}).get("place") or {}
+        tn_ = str(town.get("name") or "").strip()
+        if tn_ and not re.search(r"\bCDP\b", tn_):  # an incorporated town or city, not a census-designated place
+            gov = re.sub(r"\s+(city|town|village)$", "", tn_, flags=re.I)
+            kind = "Town" if re.search(r"\btown$", tn_, re.I) else "City"
+            return R("partial", data={"overlays": overlays, "needs_research": True, "governed_by": f"{kind} of {gov}"},
+                     note=f"The site is inside the {kind} of {gov}, so {gov}'s own zoning applies; no open copy of its zoning map was found. "
+                          "Claude looks up the district in the research step.", sources=src)
         return R("partial", data={"overlays": overlays, "needs_research": True},
                  note=" ".join(x for x in ("No open zoning layer covers this spot." if reg.get("zoning") else "No open zoning layer is registered for this spot.",
                                            reg.get("zoning_note"), "Claude looks it up in the research step.") if x), sources=src)
