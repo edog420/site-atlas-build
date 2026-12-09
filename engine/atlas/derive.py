@@ -261,9 +261,16 @@ def land_budget(rep: dict) -> dict | None:
             "acres": acres, "home_price": price, "home_price_source": price_src, "rent": rent, "rent_source": rent_src, "vacancy_pct": vac,
             "unit_value": round(unit_value) if unit_value else None, "cap_rate": CAP, "opex": OPEX, "products": out}
     view = {"metrics": [{"label": f"Land price, {name.lower()}", "value": _usd(total)}] if total else [], "charts": [], "tables": [], "points": []}
-    for k, v in out.items():
-        if k != "building_sqft" and v.get("per_unit"):
-            view["metrics"].append({"label": f"Land per {'lot' if k == 'sf' else 'unit'}, {v['short']}", "value": _usd(v["per_unit"]), "tone": v["tone"] or ""})
+    per_rows = [(k, v) for k, v in out.items() if k != "building_sqft" and v.get("per_unit")]
+    # green only when clearly favorable (well under the comfortable line); amber and red always show
+    mtone = lambda v: ("good" if v.get("share_pct") is not None and v["share_pct"] <= (4 if (v.get("benchmark_label") or "").startswith("finished") else 6) else "") if v["tone"] == "good" else (v["tone"] or "")
+    same = len(per_rows) > 1 and len({v["per_unit"] for _, v in per_rows}) == 1
+    if same:   # zoning caps every product at the same count: one figure, not a repeat
+        worst = next((t for t in ("bad", "watch") if any(v["tone"] == t for _, v in per_rows)), "")
+        view["metrics"].append({"label": "Land per unit", "value": _usd(per_rows[0][1]["per_unit"]), "tone": worst})
+    else:
+        for k, v in per_rows:
+            view["metrics"].append({"label": f"Land per {'lot' if k == 'sf' else 'unit'}, {v['short']}", "value": _usd(v["per_unit"]), "tone": mtone(v)})
     best_sup = max(sup, key=lambda v: v["supportable_total"], default=None)
     if best_sup:
         view["metrics"].append({"label": f"Land the {best_sup['short']} can carry", "value": _usd(best_sup["supportable_total"])})
@@ -287,7 +294,7 @@ def land_budget(rep: dict) -> dict | None:
     if bases:
         view["tables"].append({"title": "Land price, every basis", "columns": ["Basis", "Total", "Per acre", "How"], "numeric": [1, 2],
                                "rows": [[b[0], _usd(b[1]), _usd(b[1] / acres) if acres else "–", b[2]] for b in bases]})
-    if len(items) >= 2:
+    if len(items) >= 2 and len({i["value"] for i in items}) > 1:
         view["charts"].append({"type": "bars", "label": "Land per unit", "unit": "$", "items": items})
     if price and any(k in out for k in ("sf", "th")):
         view["points"].append(f"NAHB's 2024 builder survey puts the finished lot at 13.7% of the sales price, about {_usd(price * NAHB_LOT_SHARE)} on a {_usd(price)} home ({price_src}). "
