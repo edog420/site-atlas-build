@@ -64,6 +64,22 @@
    "url": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/FeatureServer/13",
    "field": "ZONING",
    "code": "https://greenvillecountysc.gov/Zoning"
+  },
+  {
+   "name": "City of Greer",
+   "url": "https://services1.arcgis.com/bskBH6JV42oEWJvZ/arcgis/rest/services/Greer_UDO_ZoningMap/FeatureServer/0",
+   "field": "Pro_Zoning",
+   "where": "Pro_Zoning IS NOT NULL AND Pro_Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "as_of": "2026-11",
+   "note": "Found by the county search on 2026-12-09; confirm the district with the jurisdiction before relying on it."
+  },
+  {
+   "name": "City of Fountain Inn",
+   "url": "https://services7.arcgis.com/zHNS16tz3znqN3gM/arcgis/rest/services/New_FI_Zoning_Swipe_Map_gdb/FeatureServer/0",
+   "field": "ZONING",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "as_of": "2025-11",
+   "note": "Found by the county search on 2026-12-09; confirm the district with the jurisdiction before relying on it."
   }
  ],
  "overlays": [

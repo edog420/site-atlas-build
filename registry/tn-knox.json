@@ -5,6 +5,14 @@
  "parcels_note": "Knox is not in the TN Comptroller statewide layer and KGIS parcels need a subscription, so parcels are not available; the site resolves to the geocoded point.",
  "zoning": [
   {
+   "name": "Town of Farragut",
+   "url": "https://services6.arcgis.com/Ff4u1o0TAdiPJay7/arcgis/rest/services/Farragut_Zoning/FeatureServer/1",
+   "field": "ZONE",
+   "where": "ZONE IS NOT NULL AND ZONE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "as_of": "2025-05",
+   "note": "Found by the county search on 2026-12-09; confirm the district with the jurisdiction before relying on it."
+  },
+  {
    "name": "Knoxville-Knox County",
    "url": "https://services1.arcgis.com/QWaOgwdmpqI9HUzf/arcgis/rest/services/KnoxvilleKnoxCountyZoning/FeatureServer/2",
    "field": "ZONE1",

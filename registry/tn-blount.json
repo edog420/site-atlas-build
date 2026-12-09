@@ -40,6 +40,15 @@
    "note": "City zoning districts; ZONEDESC has the name."
   },
   {
+   "name": "Blount County and towns",
+   "url": "https://services3.arcgis.com/NIOS5f3vobGvnGtD/arcgis/rest/services/Zoning/FeatureServer/2",
+   "field": "ZONECLASS",
+   "where": "ZONECLASS IS NOT NULL AND ZONECLASS NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "as_of": "2026-09",
+   "note": "Found by the county search on 2026-12-09; confirm the district with the jurisdiction before relying on it.",
+   "name_field": "ADMINNAME"
+  },
+  {
    "name": "Blount County (zoning on assessor record)",
    "url": "https://services3.arcgis.com/NIOS5f3vobGvnGtD/arcgis/rest/services/BlountParcels/FeatureServer/0",
    "field": "ZONING",

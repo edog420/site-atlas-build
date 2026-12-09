@@ -38,6 +38,22 @@
    "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata/MapServer/5",
    "field": "ZoningCode",
    "code": "https://library.municode.com/nc/buncombe_county/codes/code_of_ordinances?nodeId=PTIICOOR_CH78ZO"
+  },
+  {
+   "name": "Town of Black Mountain",
+   "url": "https://gis.buncombecounty.org/arcgis/rest/services/bcmapimage2_A/MapServer/31",
+   "field": "ZoneCode",
+   "where": "ZoneCode IS NOT NULL AND ZoneCode NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "as_of": "2026",
+   "note": "Found by the county search on 2026-12-09; confirm the district with the jurisdiction before relying on it."
+  },
+  {
+   "name": "Town of Montreat",
+   "url": "https://gis.buncombecounty.org/arcgis/rest/services/bcmapimage2_A/MapServer/19",
+   "field": "Zoning",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "as_of": "2026",
+   "note": "Found by the county search on 2026-12-09; confirm the district with the jurisdiction before relying on it."
   }
  ],
  "overlays": [

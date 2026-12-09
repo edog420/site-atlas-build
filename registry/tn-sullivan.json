@@ -9,6 +9,14 @@
    "field": "DIST",
    "as_of": "2025-03",
    "note": "Kingsport's public GIS data; ORDIN holds the rezoning ordinance where filled."
+  },
+  {
+   "name": "Sullivan County",
+   "url": "https://services5.arcgis.com/nnPdUHKQP39nTRCn/arcgis/rest/services/Community_Development_Map_April_2025_WFL1/FeatureServer/7",
+   "field": "zoning",
+   "where": "zoning IS NOT NULL AND zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "as_of": "2025-04",
+   "note": "Found by the county search on 2026-12-09; confirm the district with the jurisdiction before relying on it."
   }
  ],
  "overlays": [

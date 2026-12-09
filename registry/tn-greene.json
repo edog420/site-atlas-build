@@ -33,6 +33,38 @@
  },
  "zoning": [
   {
+   "name": "Greene County official zoning map",
+   "url": "https://services8.arcgis.com/wJODWgtP5NZSwn3k/arcgis/rest/services/Greene_County_Official_Zoning_Map_WFL1/FeatureServer/2",
+   "field": "Zoning",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "as_of": "2026-11",
+   "note": "Found by the county search on 2026-12-09; confirm the district with the jurisdiction before relying on it."
+  },
+  {
+   "name": "Town of Baileyton",
+   "url": "https://services3.arcgis.com/duOXQT76rrwCBokY/arcgis/rest/services/August_2017_Baileyton_Zoning/FeatureServer/0",
+   "field": "Zone_Curre",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "as_of": "2023-03",
+   "note": "Found by the county search on 2026-12-09; confirm the district with the jurisdiction before relying on it."
+  },
+  {
+   "name": "Town of Tusculum",
+   "url": "https://services3.arcgis.com/duOXQT76rrwCBokY/arcgis/rest/services/July_2017_Tusculum_Zoning/FeatureServer/0",
+   "field": "Zone_Curre",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "as_of": "2024-04",
+   "note": "Found by the county search on 2026-12-09; confirm the district with the jurisdiction before relying on it."
+  },
+  {
+   "name": "Town of Mosheim",
+   "url": "https://services3.arcgis.com/duOXQT76rrwCBokY/arcgis/rest/services/Mosheim_July_2017_Zoning/FeatureServer/0",
+   "field": "Zone_Curre",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "as_of": "2025-06",
+   "note": "Found by the county search on 2026-12-09; confirm the district with the jurisdiction before relying on it."
+  },
+  {
    "name": "Greene County (zoning on assessor record)",
    "url": "https://services8.arcgis.com/vvyxpgJWEnRl6LgB/arcgis/rest/services/Greeneville_Parcels/FeatureServer/1",
    "field": "ZONING",

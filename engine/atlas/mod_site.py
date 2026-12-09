@@ -684,6 +684,7 @@ def zoning(ctx):
     rings = site_rings(ctx)
     hits, src = [], []
     down = []
+    place = re.sub(r"\s+(city|town|village|CDP)$", "", str(((ctx["site"].get("census") or {}).get("place") or {}).get("name") or ""), flags=re.I).strip().lower()
     for z in reg.get("zoning", []):
         try:
             f = arc_query(z["url"], where=z.get("where", "1=1"), point=(c["lon"], c["lat"]), fields="*")
@@ -695,7 +696,7 @@ def zoning(ctx):
         a = f[0]["attributes"]
         fld = z.get("field") or next((k for k in a if k.upper() in ("ZONING", "ZONE", "ZONE_CODE", "CLASSIFICA", "DISTRICT", "DISTRICTS", "ZONINGCODE")), None)
         code = a.get(fld) if fld else None
-        if not code or _not_district(code):
+        if not code or _not_district(code) or (place and str(code).strip().lower() == place):  # "Bristol": the town zones it
             continue
         # how much of the site does it cover?
         share = None
