@@ -34,7 +34,7 @@
  "hydrants": [],
  "parcels": {
   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Polk_Parcels_424/FeatureServer/0",
-  "source": "Polk County parcels (found automatically, services8.arcgis.com)",
+  "source": "Polk County parcels (found automatically, services8.arcgis.com; last updated 2024-05, so owners and sales may be out of date)",
   "pin": [
    "PARCELID"
   ],
@@ -48,6 +48,7 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2024-05"
  }
 }

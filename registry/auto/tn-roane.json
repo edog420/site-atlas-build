@@ -22,7 +22,7 @@
  ],
  "parcels": {
   "url": "https://services5.arcgis.com/SUeybBEm1HHE5R6V/arcgis/rest/services/BaseLayersPublic/FeatureServer/0",
-  "source": "Roane County parcels (found automatically, services5.arcgis.com)",
+  "source": "Roane County parcels (found automatically, services5.arcgis.com; last updated 2020-06, so owners and sales may be out of date)",
   "pin": [
    "PARCELID"
   ],
@@ -35,7 +35,8 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2020-06"
  },
  "municipal": {
   "url": "https://services5.arcgis.com/SUeybBEm1HHE5R6V/arcgis/rest/services/BaseLayersPublic/FeatureServer/3",

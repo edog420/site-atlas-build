@@ -64,6 +64,7 @@
    "land_value": "LAND_FMV_CUR",
    "sale_price": "SALES_AMOUNT"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2026-08"
  }
 }

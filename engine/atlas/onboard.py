@@ -375,7 +375,10 @@ def discover(st: str, county: str, *, budget: float = 150, log=lambda *_: None) 
     if found.get("parcels"):  # the county's own tax parcels: owners, values and outlines where the state has none
         top = max(ok["count"] for _, ok in found["parcels"])  # among layers covering (nearly) the whole county, the one with the most fields mapped
         lyr, ok = max(found["parcels"], key=lambda x: (x[1]["count"] >= 0.9 * top, len(x[0]["_meta"]["map"]), x[1]["count"], x[1]["as_of"] or ""))
-        reg["parcels"] = {"url": lyr["_url"], "source": f"{reg['county']} County parcels (found automatically, {host(lyr['_url'])})", **lyr["_meta"], "auto": True}
+        old = ok["as_of"] and ok["as_of"] < time.strftime("%Y-%m", time.gmtime(time.time() - 365 * 86400))
+        reg["parcels"] = {"url": lyr["_url"], "source": f"{reg['county']} County parcels (found automatically, {host(lyr['_url'])}"
+                                                        + (f"; last updated {ok['as_of']}, so owners and sales may be out of date)" if old else ")"),
+                          **lyr["_meta"], "as_of": ok["as_of"], "auto": True}
     if found.get("municipal"):
         lyr, _ = max(found["municipal"], key=lambda x: x[1]["count"])
         reg["municipal"] = {"url": lyr["_url"], "field": lyr["_meta"]["field"]}

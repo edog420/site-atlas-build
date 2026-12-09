@@ -25,7 +25,7 @@
  "hydrants": [],
  "parcels": {
   "url": "https://services1.arcgis.com/EMZFDxQzNQloLbAf/arcgis/rest/services/Overton_Parcels/FeatureServer/0",
-  "source": "Overton County parcels (found automatically, services1.arcgis.com)",
+  "source": "Overton County parcels (found automatically, services1.arcgis.com; last updated 2023-03, so owners and sales may be out of date)",
   "pin": [
    "PARCELID"
   ],
@@ -38,6 +38,7 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2023-03"
  }
 }

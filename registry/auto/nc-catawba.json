@@ -4,10 +4,82 @@
  "fips": "37035",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 302,
-  "layers_checked": 253
+  "services_checked": 306,
+  "layers_checked": 567
  },
  "zoning": [
+  {
+   "name": "Brookford Zoning",
+   "url": "https://utility.arcgis.com/usrsvcs/servers/edf889f6dbe14a5bac3f54998230ffcf/rest/services/public_access/PZ/MapServer/13",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from utility.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Catawba Zoning",
+   "url": "https://utility.arcgis.com/usrsvcs/servers/edf889f6dbe14a5bac3f54998230ffcf/rest/services/public_access/PZ/MapServer/14",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from utility.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Claremont Zoning",
+   "url": "https://utility.arcgis.com/usrsvcs/servers/edf889f6dbe14a5bac3f54998230ffcf/rest/services/public_access/PZ/MapServer/15",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from utility.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Longview Zoning",
+   "url": "https://utility.arcgis.com/usrsvcs/servers/edf889f6dbe14a5bac3f54998230ffcf/rest/services/public_access/PZ/MapServer/18",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from utility.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Maiden Zoning",
+   "url": "https://utility.arcgis.com/usrsvcs/servers/edf889f6dbe14a5bac3f54998230ffcf/rest/services/public_access/PZ/MapServer/19",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from utility.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Conover Zoning",
+   "url": "https://utility.arcgis.com/usrsvcs/servers/edf889f6dbe14a5bac3f54998230ffcf/rest/services/public_access/PZ/MapServer/16",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from utility.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Newton Zoning",
+   "url": "https://utility.arcgis.com/usrsvcs/servers/edf889f6dbe14a5bac3f54998230ffcf/rest/services/public_access/PZ/MapServer/20",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from utility.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "County Zoning",
+   "url": "https://services9.arcgis.com/sSHIWkBP8RrUT9zA/arcgis/rest/services/ZoningLyr/FeatureServer/0",
+   "field": "ZONING",
+   "as_of": "2024-02",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services9.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
   {
    "name": "Hickory Zoning",
    "url": "https://services3.arcgis.com/axQ4OCSpcxALIQsV/arcgis/rest/services/Municipal_Zoning_FS/FeatureServer/73",
@@ -15,6 +87,15 @@
    "as_of": "2023-10",
    "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "County Zoning",
+   "url": "https://utility.arcgis.com/usrsvcs/servers/edf889f6dbe14a5bac3f54998230ffcf/rest/services/public_access/PZ/MapServer/12",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from utility.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }
  ],
@@ -71,6 +152,22 @@
    "auto": true
   }
  ],
+ "parcels": {
+  "url": "https://services9.arcgis.com/sSHIWkBP8RrUT9zA/arcgis/rest/services/ParcelData_9_2025/FeatureServer/0",
+  "source": "Catawba County parcels (found automatically, services9.arcgis.com; last updated 2025-10, so owners and sales may be out of date)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "Owner_DisplayName",
+   "address": "Address",
+   "city": "City",
+   "acres": "Acreage",
+   "sale_date": "Deed_Date"
+  },
+  "auto": true,
+  "as_of": "2025-10"
+ },
  "municipal": {
   "url": "https://services6.arcgis.com/ypDgb6uhGtJ8MYK9/arcgis/rest/services/HKY_CityLimit_ETE/FeatureServer/0",
   "field": "CITY_NAME"

@@ -58,7 +58,7 @@
  },
  "parcels": {
   "url": "https://services8.arcgis.com/zy33d4XAzkBSw7Ve/arcgis/rest/services/Coffee_County_Parcels/FeatureServer/0",
-  "source": "Coffee County parcels (found automatically, services8.arcgis.com)",
+  "source": "Coffee County parcels (found automatically, services8.arcgis.com; last updated 2025-02, so owners and sales may be out of date)",
   "pin": [
    "GISLINK"
   ],
@@ -72,6 +72,7 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2025-02"
  }
 }

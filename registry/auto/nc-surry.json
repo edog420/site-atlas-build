@@ -4,8 +4,8 @@
  "fips": "37171",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 21,
-  "layers_checked": 35
+  "services_checked": 40,
+  "layers_checked": 36
  },
  "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
  "zoning": [],
@@ -16,7 +16,7 @@
  "hydrants": [],
  "parcels": {
   "url": "https://services.arcgis.com/yJw0QBrxA9TD7hLs/arcgis/rest/services/Parcels/FeatureServer/0",
-  "source": "Surry County parcels (found automatically, services.arcgis.com)",
+  "source": "Surry County parcels (found automatically, services.arcgis.com; last updated 2023-08, so owners and sales may be out of date)",
   "pin": [
    "ParcelID"
   ],
@@ -25,6 +25,7 @@
    "city": "City",
    "sale_price": "SalePrice"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2023-08"
  }
 }

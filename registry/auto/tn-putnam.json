@@ -52,7 +52,7 @@
  "hydrants": [],
  "parcels": {
   "url": "https://services8.arcgis.com/qJpn8feEWHB40aWm/arcgis/rest/services/Cookeville_VPA_WFL1/FeatureServer/5",
-  "source": "Putnam County parcels (found automatically, services8.arcgis.com)",
+  "source": "Putnam County parcels (found automatically, services8.arcgis.com; last updated 2020-08, so owners and sales may be out of date)",
   "pin": [
    "PARCELID"
   ],
@@ -62,7 +62,8 @@
    "acres": "CALC_ACRE",
    "land_value": "LANDVAL"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2020-08"
  },
  "municipal": {
   "url": "https://services1.arcgis.com/bnkHG6EjYZUDa3UU/arcgis/rest/services/Monterey_Zoning_Map_2025_WFL1/FeatureServer/5",

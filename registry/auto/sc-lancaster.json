@@ -105,7 +105,8 @@
    "sale_price": "SALE_PRICE",
    "use": "CLASS"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2026-11"
  },
  "municipal": {
   "url": "https://services8.arcgis.com/h9JHFVWvWofKfQhH/arcgis/rest/services/Lancaster_LMI/FeatureServer/7",

@@ -4,11 +4,92 @@
  "fips": "37027",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 180,
-  "layers_checked": 249
+  "services_checked": 183,
+  "layers_checked": 435
  },
- "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
- "zoning": [],
+ "zoning": [
+  {
+   "name": "Hickory Zoning",
+   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/SmartGov/SmartGovParcels/MapServer/7",
+   "field": "ZONE_ID",
+   "as_of": null,
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.caldwellcountync.org; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Cedar Rock Zoning",
+   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/SmartGov/SmartGovParcels/MapServer/5",
+   "field": "ZONE_ID",
+   "as_of": null,
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.caldwellcountync.org; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Cajahs Mountain Zoning",
+   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/SmartGov/SmartGovParcels/MapServer/4",
+   "field": "ZONE_ID",
+   "as_of": null,
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.caldwellcountync.org; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Sawmills Zoning",
+   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/SmartGov/SmartGovParcels/MapServer/2",
+   "field": "ZONE_ID",
+   "as_of": null,
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.caldwellcountync.org; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Granite Falls Zoning",
+   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/SmartGov/SmartGovParcels/MapServer/6",
+   "field": "ZONE_ID",
+   "as_of": null,
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.caldwellcountync.org; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "County Zoning",
+   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/WarehouseServices/Planning/MapServer/2",
+   "field": "ZONE_ID",
+   "as_of": null,
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.caldwellcountync.org; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Lenoir Zoning",
+   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/SmartGov/SmartGovParcels/MapServer/9",
+   "field": "ZONE_ID",
+   "as_of": null,
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.caldwellcountync.org; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Gamewell Zoning",
+   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/SmartGov/SmartGovParcels/MapServer/10",
+   "field": "ZONE_ID",
+   "as_of": null,
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.caldwellcountync.org; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Hudson Zoning",
+   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/SmartGov/SmartGovParcels/MapServer/11",
+   "field": "ZONE_ID",
+   "as_of": null,
+   "where": "ZONE_ID IS NOT NULL AND ZONE_ID NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.caldwellcountync.org; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
  "overlays": [],
  "sewer_lines": [
   {
@@ -36,7 +117,25 @@
   }
  ],
  "manholes": [],
- "hydrants": [],
+ "hydrants": [
+  {
+   "name": "Hydrants (gis.caldwellcountync.org)",
+   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/WarehouseServices/Utilities/MapServer/0",
+   "auto": true
+  }
+ ],
+ "parcels": {
+  "url": "https://services1.arcgis.com/HFXT3ZVvUhhNGNnw/arcgis/rest/services/Caldwell_Housing_Project_Parcels/FeatureServer/40",
+  "source": "Caldwell County parcels (found automatically, services1.arcgis.com; last updated 2024-12, so owners and sales may be out of date)",
+  "pin": [
+   "Parcel_Num"
+  ],
+  "map": {
+   "owner": "Owner"
+  },
+  "as_of": "2024-12",
+  "auto": true
+ },
  "municipal": {
   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/Public_Access2/MapServer/32",
   "field": "CITY_NAME"

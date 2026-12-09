@@ -43,7 +43,7 @@
  "hydrants": [],
  "parcels": {
   "url": "https://services3.arcgis.com/duOXQT76rrwCBokY/arcgis/rest/services/Rogersville_April_2017_Parcels/FeatureServer/0",
-  "source": "Hawkins County parcels (found automatically, services3.arcgis.com)",
+  "source": "Hawkins County parcels (found automatically, services3.arcgis.com; last updated 2017-04, so owners and sales may be out of date)",
   "pin": [
    "PARCELID"
   ],
@@ -57,7 +57,8 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2017-04"
  },
  "municipal": {
   "url": "https://services1.arcgis.com/zH77CQArAPDz2Bv4/arcgis/rest/services/ArcGISProPublicData/FeatureServer/5",

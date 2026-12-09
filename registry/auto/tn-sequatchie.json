@@ -43,7 +43,7 @@
  },
  "parcels": {
   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Parcels_Joined_1625/FeatureServer/0",
-  "source": "Sequatchie County parcels (found automatically, services8.arcgis.com)",
+  "source": "Sequatchie County parcels (found automatically, services8.arcgis.com; last updated 2025-01, so owners and sales may be out of date)",
   "pin": [
    "PARCELID"
   ],
@@ -57,7 +57,8 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2025-01"
  },
  "municipal": {
   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Signal_Mountain_Corporate_Limits_04272023/FeatureServer/0",

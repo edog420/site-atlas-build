@@ -22,7 +22,7 @@
  ],
  "parcels": {
   "url": "https://services6.arcgis.com/QEyiCvfuRZ3ukz4g/arcgis/rest/services/Cocke_County_CWPP_Response_Resource_Map_WFL1/FeatureServer/52",
-  "source": "Cocke County parcels (found automatically, services6.arcgis.com)",
+  "source": "Cocke County parcels (found automatically, services6.arcgis.com; last updated 2024-09, so owners and sales may be out of date)",
   "pin": [
    "PARCELID"
   ],
@@ -36,6 +36,7 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2024-09"
  }
 }

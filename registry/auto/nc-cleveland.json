@@ -4,10 +4,19 @@
  "fips": "37045",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 48,
-  "layers_checked": 141
+  "services_checked": 94,
+  "layers_checked": 188
  },
  "zoning": [
+  {
+   "name": "New Zoning District Areas",
+   "url": "https://services5.arcgis.com/e0FcENYfYZslNJVM/arcgis/rest/services/NewZoningDistrictAreas/FeatureServer/0",
+   "field": "ZoneType",
+   "as_of": "2025-01",
+   "where": "ZoneType IS NOT NULL AND ZoneType NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
   {
    "name": "ZONING DISTRCTS",
    "url": "https://services6.arcgis.com/2mzSgEVuNJwBvEDM/arcgis/rest/services/ZONING_DISTRCTS/FeatureServer/0",
@@ -47,13 +56,39 @@
   }
  ],
  "overlays": [],
- "sewer_lines": [],
- "water_lines": [],
+ "sewer_lines": [
+  {
+   "name": "KM SanitarySewer Gravity (KM SanitarySewer Gravity)",
+   "url": "https://services6.arcgis.com/2mzSgEVuNJwBvEDM/arcgis/rest/services/KM_SanitarySewer_Gravity/FeatureServer/0",
+   "auto": true,
+   "size_field": "DIAMETER"
+  },
+  {
+   "name": "KM SanitarySewer ForceMain (KM SanitarySewer ForceMain)",
+   "url": "https://services6.arcgis.com/2mzSgEVuNJwBvEDM/arcgis/rest/services/KM_SanitarySewer_ForceMain/FeatureServer/0",
+   "auto": true,
+   "size_field": "DIAMETER"
+  }
+ ],
+ "water_lines": [
+  {
+   "name": "KM Waterline (KM Waterline)",
+   "url": "https://services6.arcgis.com/2mzSgEVuNJwBvEDM/arcgis/rest/services/KM_Waterline/FeatureServer/0",
+   "auto": true,
+   "size_field": "DIAMETER"
+  }
+ ],
  "manholes": [],
- "hydrants": [],
+ "hydrants": [
+  {
+   "name": "Hydrant (KM Hydrant)",
+   "url": "https://services6.arcgis.com/2mzSgEVuNJwBvEDM/arcgis/rest/services/KM_Hydrant/FeatureServer/1",
+   "auto": true
+  }
+ ],
  "parcels": {
-  "url": "https://services1.arcgis.com/uCzmkROI93nvI5HX/arcgis/rest/services/Cleveland_FoodMap_WFL1/FeatureServer/28",
-  "source": "Cleveland County parcels (found automatically, services1.arcgis.com)",
+  "url": "https://services3.arcgis.com/u6Nvh8zpOQRNNRJi/arcgis/rest/services/Cleveland_County_Parcels/FeatureServer/0",
+  "source": "Cleveland County parcels (found automatically, services3.arcgis.com; last updated 2018-10, so owners and sales may be out of date)",
   "pin": [
    "PIN"
   ],
@@ -62,7 +97,8 @@
    "land_value": "LandValue",
    "use": "Use_Code"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2018-10"
  },
  "municipal": {
   "url": "https://services2.arcgis.com/ZkOsbg84o8DsPPaP/arcgis/rest/services/Boiling_Springs_5_year_Vehicle_Crash/FeatureServer/4",

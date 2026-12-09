@@ -4,18 +4,37 @@
  "fips": "37057",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 221,
-  "layers_checked": 219
+  "services_checked": 238,
+  "layers_checked": 273
  },
- "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
- "zoning": [],
+ "zoning": [
+  {
+   "name": "Planning Zones for Open Gov",
+   "url": "https://webgis.co.davidson.nc.us/arcgis/rest/services/OpenGov/OpenGov/MapServer/10",
+   "field": "ZONE_CODE",
+   "as_of": null,
+   "where": "ZONE_CODE IS NOT NULL AND ZONE_CODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from webgis.co.davidson.nc.us; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "CITY ZONING DISTRICTS (Davidson County area)",
+   "url": "https://services3.arcgis.com/Z7ioXMhIaRIEQx1O/arcgis/rest/services/CITY_ZONING_DISTRICTS_view/FeatureServer/0",
+   "field": "ZoningDistrict",
+   "as_of": "2024-05",
+   "where": "ZoningDistrict IS NOT NULL AND ZoningDistrict NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
  "overlays": [],
  "sewer_lines": [],
  "water_lines": [],
  "manholes": [],
  "hydrants": [],
  "parcels": {
-  "url": "https://webgis.co.davidson.nc.us/arcgis/rest/services/FrameworkData/FrameworkLayers/MapServer/3",
+  "url": "https://webgis.co.davidson.nc.us/arcgis/rest/services/OpenGov/OpenGov/MapServer/12",
   "source": "Davidson County parcels (found automatically, webgis.co.davidson.nc.us)",
   "pin": [
    "PIN"

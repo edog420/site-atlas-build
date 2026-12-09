@@ -91,7 +91,7 @@
  },
  "parcels": {
   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Parcels_Joined_372025/FeatureServer/0",
-  "source": "Marion County parcels (found automatically, services8.arcgis.com)",
+  "source": "Marion County parcels (found automatically, services8.arcgis.com; last updated 2025-03, so owners and sales may be out of date)",
   "pin": [
    "PARCELID"
   ],
@@ -105,7 +105,8 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2025-03"
  },
  "municipal": {
   "url": "https://services9.arcgis.com/p32OFU0tOg1QpCBl/arcgis/rest/services/City_of_Chattanooga_Public_Assets_11_WFL1/FeatureServer/1",

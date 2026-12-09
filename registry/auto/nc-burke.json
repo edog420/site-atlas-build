@@ -126,7 +126,7 @@
  ],
  "parcels": {
   "url": "https://services1.arcgis.com/HFXT3ZVvUhhNGNnw/arcgis/rest/services/parcel_pwa/FeatureServer/0",
-  "source": "Burke County parcels (found automatically, services1.arcgis.com)",
+  "source": "Burke County parcels (found automatically, services1.arcgis.com; last updated 2018-04, so owners and sales may be out of date)",
   "pin": [
    "PIN"
   ],
@@ -135,7 +135,8 @@
    "acres": "ACREAGE",
    "sale_date": "DEED_DATE"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2018-04"
  },
  "municipal": {
   "url": "https://gis.burkenc.org/arcgis/rest/services/BurkeMapMetricsSP/MapServer/20",

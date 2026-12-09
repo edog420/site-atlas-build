@@ -114,7 +114,7 @@
  ],
  "parcels": {
   "url": "https://services6.arcgis.com/W6O50Z96zQI72BXH/arcgis/rest/services/240808_Rock_Hill_SC___Owned_Property_Map_WFL1/FeatureServer/3",
-  "source": "York County parcels (found automatically, services6.arcgis.com)",
+  "source": "York County parcels (found automatically, services6.arcgis.com; last updated 2024-08, so owners and sales may be out of date)",
   "pin": [
    "ParcelID"
   ],
@@ -125,7 +125,8 @@
    "sale_price": "SalePrice",
    "use": "LandUse"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2024-08"
  },
  "municipal": {
   "url": "https://services6.arcgis.com/6ESUmZSBswsZLmEN/arcgis/rest/services/Municipalities/FeatureServer/0",

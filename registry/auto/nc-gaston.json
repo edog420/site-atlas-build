@@ -4,16 +4,25 @@
  "fips": "37071",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 324,
-  "layers_checked": 387
+  "services_checked": 376,
+  "layers_checked": 373
  },
- "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
- "zoning": [],
+ "zoning": [
+  {
+   "name": "Zoning Code and Definition",
+   "url": "https://cogserver.gastonianc.gov/serverweb/rest/services/Planning/Zoning_UDO/MapServer/0",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from cogserver.gastonianc.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
  "overlays": [],
  "sewer_lines": [
   {
-   "name": "Force Main (2025 08 19   Belmont  NC CLUP Sewer 5yr LOS WFL1)",
-   "url": "https://services2.arcgis.com/Hf3qZTqMAN4Emj4f/arcgis/rest/services/2025_08_19___Belmont__NC_CLUP_Sewer_5yr_LOS_WFL1/FeatureServer/5",
+   "name": "Force Main (Belmont  NC CLUP Sewer 5yr LOS WFL1)",
+   "url": "https://services2.arcgis.com/Hf3qZTqMAN4Emj4f/arcgis/rest/services/Belmont__NC_CLUP_Sewer_5yr_LOS_WFL1/FeatureServer/3",
    "auto": true,
    "size_field": "DIAMETER"
   }
@@ -29,7 +38,7 @@
  "hydrants": [],
  "parcels": {
   "url": "https://services7.arcgis.com/33Tmvrm3G2UZLFK9/arcgis/rest/services/GastonParcels/FeatureServer/0",
-  "source": "Gaston County parcels (found automatically, services7.arcgis.com)",
+  "source": "Gaston County parcels (found automatically, services7.arcgis.com; last updated 2022-04, so owners and sales may be out of date)",
   "pin": [
    "PIN"
   ],
@@ -40,7 +49,8 @@
    "sale_date": "SALEDATE",
    "use": "PropClass"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2022-04"
  },
  "municipal": {
   "url": "https://services2.arcgis.com/tUcNZGjl0sYxJaxf/arcgis/rest/services/Current_Conditions/FeatureServer/30",

@@ -48,7 +48,8 @@
    "sale_date": "SALE1DATE",
    "use": "LUCODE"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2026-09"
  },
  "municipal": {
   "url": "https://services9.arcgis.com/p32OFU0tOg1QpCBl/arcgis/rest/services/City_of_Chattanooga_Public_Assets_11_WFL1/FeatureServer/1",

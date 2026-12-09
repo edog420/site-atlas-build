@@ -4,13 +4,13 @@
  "fips": "37097",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 296,
-  "layers_checked": 561
+  "services_checked": 405,
+  "layers_checked": 572
  },
  "zoning": [
   {
-   "name": "Davidson Zoning",
-   "url": "https://maps.iredellcountync.gov/server/rest/services/Data/Zoning/MapServer/6",
+   "name": "Love Valley Zoning",
+   "url": "https://maps.iredellcountync.gov/server/rest/services/Data/Zoning/MapServer/5",
    "field": "ZONING",
    "as_of": null,
    "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
@@ -18,8 +18,8 @@
    "auto": true
   },
   {
-   "name": "Love Valley Zoning",
-   "url": "https://maps.iredellcountync.gov/server/rest/services/Data/Zoning/MapServer/5",
+   "name": "Davidson Zoning",
+   "url": "https://maps.iredellcountync.gov/server/rest/services/Data/Zoning/MapServer/6",
    "field": "ZONING",
    "as_of": null,
    "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
@@ -45,12 +45,30 @@
    "auto": true
   },
   {
+   "name": "Troutman Zoning",
+   "url": "https://services3.arcgis.com/2qTNxluxGznla4ky/arcgis/rest/services/Troutman_Zoning_06_24_25/FeatureServer/0",
+   "field": "ZONING",
+   "as_of": "2025-12",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
    "name": "Statesville Zoning",
    "url": "https://maps.iredellcountync.gov/server/rest/services/Data/Zoning/MapServer/1",
    "field": "ZONING",
    "as_of": null,
    "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from maps.iredellcountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Statesville Zoning July",
+   "url": "https://services2.arcgis.com/WbGEgSzGTEPg4fr6/arcgis/rest/services/Zoning_Statesville/FeatureServer/0",
+   "field": "ZONING",
+   "as_of": "2026-07",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services2.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },
   {
@@ -70,16 +88,48 @@
    "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from maps.iredellcountync.gov; confirm the district with the jurisdiction before relying on it.",
    "auto": true
+  },
+  {
+   "name": "Zoning Iredell shp",
+   "url": "https://services2.arcgis.com/WbGEgSzGTEPg4fr6/arcgis/rest/services/Zoning_Iredell_shp/FeatureServer/0",
+   "field": "ZONING",
+   "as_of": "2024-05",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services2.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
   }
  ],
  "overlays": [],
- "sewer_lines": [],
+ "sewer_lines": [
+  {
+   "name": "Sewer Lines (Sewer Lines)",
+   "url": "https://services2.arcgis.com/WbGEgSzGTEPg4fr6/arcgis/rest/services/Sewer_Lines/FeatureServer/0",
+   "auto": true,
+   "size_field": "diameter"
+  },
+  {
+   "name": "sde.SDE.TRC Sewer (TRC Water and Sewer Lines)",
+   "url": "https://services2.arcgis.com/WbGEgSzGTEPg4fr6/arcgis/rest/services/TRC_Water_and_Sewer_Lines/FeatureServer/0",
+   "auto": true,
+   "size_field": "DIAMETER"
+  },
+  {
+   "name": "Bell Farms Sanitary Sewer Mains (Sewer Added developments)",
+   "url": "https://services2.arcgis.com/WbGEgSzGTEPg4fr6/arcgis/rest/services/Sewer_Added_developments/FeatureServer/7",
+   "auto": true
+  }
+ ],
  "water_lines": [],
  "manholes": [],
  "hydrants": [
   {
    "name": "Fire Hydrants (Iredell County Fire Districts)",
    "url": "https://maps.iredellcountync.gov/server/rest/services/Data/FireData/MapServer/2",
+   "auto": true
+  },
+  {
+   "name": "Hydrants All (SFD Hydrants)",
+   "url": "https://services2.arcgis.com/WbGEgSzGTEPg4fr6/arcgis/rest/services/SFD_Hydrants/FeatureServer/0",
    "auto": true
   }
  ],

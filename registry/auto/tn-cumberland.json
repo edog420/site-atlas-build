@@ -4,8 +4,8 @@
  "fips": "47035",
  "auto": {
   "generated": "2026-12-09",
-  "services_checked": 26,
-  "layers_checked": 96
+  "services_checked": 28,
+  "layers_checked": 98
  },
  "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
  "zoning": [],
@@ -16,7 +16,7 @@
  "hydrants": [],
  "parcels": {
   "url": "https://services1.arcgis.com/EMZFDxQzNQloLbAf/arcgis/rest/services/Parcels_CAMA/FeatureServer/0",
-  "source": "Cumberland County parcels (found automatically, services1.arcgis.com)",
+  "source": "Cumberland County parcels (found automatically, services1.arcgis.com; last updated 2023-02, so owners and sales may be out of date)",
   "pin": [
    "PARCELID"
   ],
@@ -30,7 +30,8 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2023-02"
  },
  "municipal": {
   "url": "https://services1.arcgis.com/x5wCko8UnSi4h0CB/arcgis/rest/services/Suitable_area__DT_SR_P_CL__WFL1/FeatureServer/2",

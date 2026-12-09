@@ -28,7 +28,7 @@
  "hydrants": [],
  "parcels": {
   "url": "https://services8.arcgis.com/7uCc8YS9s04rg0sr/arcgis/rest/services/Parcels_10_7_24/FeatureServer/0",
-  "source": "Chester County parcels (found automatically, services8.arcgis.com)",
+  "source": "Chester County parcels (found automatically, services8.arcgis.com; last updated 2024-10, so owners and sales may be out of date)",
   "pin": [
    "TAXMAP_NO"
   ],
@@ -36,7 +36,8 @@
    "owner": "Name_1",
    "acres": "GIS_ACRES"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2024-10"
  },
  "municipal": {
   "url": "https://services8.arcgis.com/h9JHFVWvWofKfQhH/arcgis/rest/services/Chester_LMI/FeatureServer/8",

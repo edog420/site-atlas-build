@@ -34,7 +34,7 @@
  "hydrants": [],
  "parcels": {
   "url": "https://services3.arcgis.com/duOXQT76rrwCBokY/arcgis/rest/services/June_2017_Erwin_TN_Parcels/FeatureServer/0",
-  "source": "Unicoi County parcels (found automatically, services3.arcgis.com)",
+  "source": "Unicoi County parcels (found automatically, services3.arcgis.com; last updated 2017-08, so owners and sales may be out of date)",
   "pin": [
    "PARCELID"
   ],
@@ -48,6 +48,7 @@
    "sale_date": "SALEDATE",
    "use": "LANDUSE"
   },
-  "auto": true
+  "auto": true,
+  "as_of": "2017-08"
  }
 }
