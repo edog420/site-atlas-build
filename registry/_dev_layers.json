@@ -506,6 +506,33 @@
     -84.943,
     35.444
    ]
+  },
+  {
+   "kind": "cases",
+   "label": "Henderson County rezonings",
+   "juris": "Henderson County",
+   "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/Planning/Rezonings/MapServer/0",
+   "page": "https://www.hendersoncountync.gov/planning",
+   "where": "Number LIKE 'R-%'",
+   "fields": {
+    "id": "Number",
+    "name": "Name",
+    "from": "CurrentZoning",
+    "to": "RequestedZoning",
+    "acres": "Acreage",
+    "filed": "ApplicationSubmittalDate",
+    "hearing": "BOCDate",
+    "decision": "Status",
+    "type": "DevelopmentType"
+   },
+   "note": "County jurisdiction only (towns such as Mills River and Fletcher keep their own). The layer also maps subdivisions, so only R- case numbers are read. Zoning districts are coded values, decoded from the layer's domains. BOC date is the deciding hearing.",
+   "bbox": [
+    -82.631,
+    35.207,
+    -82.321,
+    35.443
+   ],
+   "covers": "unincorporated Henderson County"
   }
  ]
 }

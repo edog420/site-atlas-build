@@ -47,6 +47,7 @@ HOSTS = [
 KEYS = [("CENSUS_API_KEY", "block-group demographics (tract-level without it)"), ("FRED_API_KEY", "economy section"),
         ("HUD_API_TOKEN", "HUD rents and income limits"), ("BLS_API_KEY", "higher BLS limits"),
         ("RPR_EMAIL", "RPR market data (owner's project only)"),
+        ("GITHUB_SYNC_TOKEN", "keeps this install in sync with every other (atlas sync)"),
         ("CLOUDFLARE_API_TOKEN", "reports website (WEBSITE-SETUP.md)"), ("CLOUDFLARE_ACCOUNT_ID", "reports website")]
 
 
@@ -91,6 +92,10 @@ def main(argv=None) -> int:
     kf = next((p for p in KEY_FILES if p and os.path.isfile(p)), None)
     line(True if kf else None, f"keys file: {kf or 'none found'}",
          "Optional. Put NAME=value lines in /mnt/project-files/.private/site-atlas-keys.env (see SETUP.md).")
+    from .sync import state as sync_state
+    ss = sync_state()
+    line(True if ss.get("last") else False, f"sync: {'install ' + ss['install'] + ', last ' + ss['last'] if ss.get('last') else 'never synced'}",
+         "Run `python3 -m atlas sync --name <owner>` and add the hourly sync task (PLAYBOOK, Every install stays connected).")
     for k, what in KEYS:
         line(True if key(k) else None, f"{k} {'set' if key(k) else 'not set'}: {what}")
     try:

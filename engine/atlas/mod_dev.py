@@ -480,6 +480,16 @@ def permits(ctx):
 UPZONE = r"\b(R-?[3-9]\d|RM|MF|M-?F|R-?[4-9]|R-?1[0-9]|UR|TOD|MX|MU|NC|CAC|RAC|CC|C-|B-|GB|HB|HC|GC|I-|LI|HI|IND|PUD|PD|CD|TND|RN-?3|R-?4|R-?5)"
 
 
+def _domains(url: str) -> dict:
+    """{field: {code: name}} for fields with coded-value domains (zoning districts stored as numbers, for one)."""
+    try:
+        j = get_json(url + "?f=json", ttl=7 * 86400, timeout=30)
+    except Exception:
+        return {}
+    return {f["name"]: {str(c["code"]): c["name"] for c in (f.get("domain") or {}).get("codedValues") or []}
+            for f in (j.get("fields") or []) if (f.get("domain") or {}).get("type") == "codedValue"}
+
+
 def _status(L, a, F) -> str:
     st = _txt(a.get(F.get("status")))
     st = (L.get("status_map") or {}).get(st, st)
@@ -512,14 +522,17 @@ def rezonings(ctx):
         w = "1=1"
         if L.get("since_field"):
             w = _date_sql(url, L["since_field"], types.get(L["since_field"]), since) or "1=1"
+        if L.get("where"):   # e.g. only the rezonings in a layer that also maps subdivisions
+            w = f"({L['where']})" if w == "1=1" else f"({w}) AND ({L['where']})"
         try:
             feats = _query_all(url, where=w, lon=lon, lat=lat, miles=miles, cap=3000)
         except FetchError:
             errs.append(L["label"])
             continue
         used.append(L)
+        coded = _domains(url)
         for f in feats:
-            a = f["attributes"]
+            a = {k: coded.get(k, {}).get(str(v), v) if v is not None else v for k, v in f["attributes"].items()}
             g = lambda r: a.get(F[r]) if F.get(r) else None
             cid = _txt(g("id"))
             filed, hearing, decided = _date(g("filed")), _date(g("hearing")) or _date(g("hearing_text")), _date(g("decided"))
@@ -584,7 +597,8 @@ def rezonings(ctx):
             "cases": [{k2: v for k2, v in k.items() if k2 != "geom"} for k in cases[:60]]}
     nh = len(upcoming)
     first = upcoming[0] if upcoming else None
-    view = {"headline": (f"{len(cases)} zoning case{'s' if len(cases) != 1 else ''} within {miles:g} miles in three years"
+    view = {"headline": (f"No zoning cases on file within {miles:g} miles in three years" if not cases else
+                         f"{len(cases)} zoning case{'s' if len(cases) != 1 else ''} within {miles:g} miles in three years"
                          + (f", {nh} with a hearing coming up" if nh else f", {len(pending)} still pending" if pending else "")),
             "lede": (("This parcel itself has a case on file: " + ", ".join(data["on_site"]) + ". ") if on_site else "")
             + (f"Next hearing: {first['id'] or first['name']} on {date.fromisoformat(first['hearing']).strftime('%B %-d, %Y')}"
@@ -620,6 +634,9 @@ def rezonings(ctx):
                               "a sign the area is being entitled for more housing.")
     if errs:
         view["points"].append("Not reached when this report ran: " + ", ".join(errs) + ".")
+    for L in used:
+        if L.get("covers"):
+            view["points"].append(f"{L['label']} covers {L['covers']} only. A site inside a town is decided by that town's own planning board; check its agenda too.")
     view["points"].append("Hearing dates come from the planning department's own case map; confirm the date on the agenda before attending.")
     # map
     ms = ctx["maps"]

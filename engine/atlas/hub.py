@@ -36,6 +36,15 @@ def _find(h, rid):
     return next((r for r in h["reports"] if r["id"] == rid), None)
 
 
+def _urls(card: dict, url: str | None) -> dict:
+    """Each install (Claude account) keeps its own artifact link for a report; see sync.py."""
+    urls = dict(card.get("urls") or {})
+    if url:
+        from .sync import install
+        urls[install()] = url
+    return urls
+
+
 def add(dirp: str, url: str | None, slug: str | None = None):
     rep = json.load(open(os.path.join(dirp, "report.json")))
     h = _load()
@@ -55,7 +64,7 @@ def add(dirp: str, url: str | None, slug: str | None = None):
     done = story.get("status") == "done"
     card.update({"title": rep["meta"]["title"], "subtitle": rep["meta"].get("subtitle", ""), "type": rep["meta"].get("project_type", ""),
                  "created": rep["meta"]["created"], "updated": rep["meta"].get("updated") or rep["meta"]["created"],
-                 "url": url or card.get("url"), "slug": slug or card.get("slug"), "facts": facts,
+                 "url": url or card.get("url"), "urls": _urls(card, url), "slug": slug or card.get("slug"), "facts": facts,
                  "headline": story.get("headline") if story.get("status") == "done" else None,
                  "checks": (rep.get("checks") or {}).get("passed"),
                  "center": rep["site"]["center"],

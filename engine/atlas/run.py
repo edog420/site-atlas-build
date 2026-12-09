@@ -367,6 +367,8 @@ def main(argv=None):
     x = hs.add_parser("views"); x.add_argument("id"); x.add_argument("file"); x.add_argument("--copy", help="client name of the locked copy these reads came from")
     hs.add_parser("sync-list", help="list every report and client copy artifact to read views from")
     x = hs.add_parser("matches"); x.add_argument("id"); x.add_argument("file"); x.add_argument("--picks")
+    x = sub.add_parser("sync", help="keep every install a one-to-one copy through the shared private repo (see engine/atlas/sync.py)")
+    x.add_argument("--name", help="name this install once, e.g. ethan or client"); x.add_argument("--status", action="store_true", help="merge and report, push nothing")
     st = sub.add_parser("site", help="the reports website: one link per client, every visit counted (see engine/atlas/site.py)")
     ss = st.add_subparsers(dest="site_cmd", required=True)
     x = ss.add_parser("setup"); x.add_argument("--domain"); x.add_argument("--project", default="impact-site-reports")
@@ -406,6 +408,9 @@ def main(argv=None):
     if a.cmd == "hub":
         from .hub import cli as hub_cli
         return hub_cli(a)
+    if a.cmd == "sync":
+        from .sync import cli as sync_cli
+        return sync_cli(a)
     if a.cmd == "site":
         from .site import cli as site_cli
         return site_cli(a)
