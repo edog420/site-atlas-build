@@ -1,0 +1,66 @@
+{
+ "county": "Sequatchie",
+ "state": "TN",
+ "fips": "47153",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 155,
+  "layers_checked": 379
+ },
+ "zoning": [
+  {
+   "name": "Dunlap Zoning",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Dunlap_Zoning_12032026/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2026-12",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [
+  {
+   "name": "Water Mains (City of Dunlap WFL1)",
+   "url": "https://services3.arcgis.com/WwjcRygrMGh0mE0Y/arcgis/rest/services/City_of_Dunlap_WFL1/FeatureServer/1",
+   "auto": true
+  }
+ ],
+ "manholes": [],
+ "hydrants": [],
+ "sales": {
+  "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Parcels_Joined_1625/FeatureServer/0",
+  "price": "PRICE",
+  "date": "SALEDATE",
+  "acres": "CALC_ACRE",
+  "address": "ADDRESS",
+  "year_built": "YRBLT",
+  "size": "SFLA",
+  "months": 36,
+  "min_price": 20000,
+  "note": "Found automatically (services8.arcgis.com, edited 2025-01)."
+ },
+ "parcels": {
+  "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Parcels_Joined_1625/FeatureServer/0",
+  "source": "Sequatchie County parcels (found automatically, services8.arcgis.com)",
+  "pin": [
+   "PARCELID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "city": "CITY",
+   "acres": "CALC_ACRE",
+   "land_value": "LANDMKTVAL",
+   "sale_price": "PRICE",
+   "sale_date": "SALEDATE",
+   "use": "LANDUSE"
+  },
+  "auto": true
+ },
+ "municipal": {
+  "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Signal_Mountain_Corporate_Limits_04272023/FeatureServer/0",
+  "field": "Name"
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "county": "Grundy",
+ "state": "TN",
+ "fips": "47061",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 94,
+  "layers_checked": 99
+ },
+ "zoning": [
+  {
+   "name": "Monteagle Zoning Master",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Monteagle_Zoning_Master_02062026/FeatureServer/0",
+   "field": "Zone_Curre",
+   "as_of": "2026-02",
+   "where": "Zone_Curre IS NOT NULL AND Zone_Curre NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}

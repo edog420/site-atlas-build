@@ -1,0 +1,65 @@
+{
+ "county": "Forsyth",
+ "state": "NC",
+ "fips": "37067",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 245,
+  "layers_checked": 293
+ },
+ "zoning": [
+  {
+   "name": "Corporate Limits Zoning",
+   "url": "https://maps.co.forsyth.nc.us/arcgis/rest/services/Planning_Inspection/Planning_Inspection/MapServer/1",
+   "field": "ZONING_DISTRICT",
+   "as_of": null,
+   "where": "ZONING_DISTRICT IS NOT NULL AND ZONING_DISTRICT NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from maps.co.forsyth.nc.us; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Parcels Zoning",
+   "url": "https://services9.arcgis.com/hTTDqC2FkdvdXUhC/arcgis/rest/services/Clemmons_Zoning_Transition_WFL1/FeatureServer/0",
+   "field": "ZONING_DIS",
+   "as_of": "2025-08",
+   "where": "ZONING_DIS IS NOT NULL AND ZONING_DIS NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
+   "caveat": "Found automatically from services9.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [
+  {
+   "name": "Hydrants Comprehensive Clemmons August11 2017 (Missing Hydrant Map data)",
+   "url": "https://services6.arcgis.com/V6sNeGaYTKvIBXue/arcgis/rest/services/Missing_Hydrant_Map_data/FeatureServer/0",
+   "auto": true
+  },
+  {
+   "name": "Hydrant Layer Revised051717 (Missing Hydrant Map data)",
+   "url": "https://services6.arcgis.com/V6sNeGaYTKvIBXue/arcgis/rest/services/Missing_Hydrant_Map_data/FeatureServer/1",
+   "auto": true
+  }
+ ],
+ "parcels": {
+  "url": "https://maps.co.forsyth.nc.us/arcgis/rest/services/Fire/Fire/MapServer/3",
+  "source": "Forsyth County parcels (found automatically, maps.co.forsyth.nc.us)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "CURRENTOWNERNAME1",
+   "address": "PROPERTYADDRESS",
+   "acres": "ACREAGE",
+   "total_value": "TOTALVALUE"
+  },
+  "auto": true
+ },
+ "municipal": {
+  "url": "https://maps.co.forsyth.nc.us/arcgis/rest/services/Planning_Inspection/Planning_Inspection/MapServer/0",
+  "field": "MUNICIPALITY"
+ }
+}

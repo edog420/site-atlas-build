@@ -1,0 +1,56 @@
+{
+ "county": "Ashe",
+ "state": "NC",
+ "fips": "37009",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 69,
+  "layers_checked": 180
+ },
+ "zoning": [
+  {
+   "name": "Town of Jefferson Zoning",
+   "url": "https://services1.arcgis.com/vj28eVZMB2OMIUh5/arcgis/rest/services/AsheED_Zoning/FeatureServer/0",
+   "field": "Zoning_Lab",
+   "as_of": "2026-06",
+   "where": "Zoning_Lab IS NOT NULL AND Zoning_Lab NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services1.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Town of West Jefferson-Town Limits Zoning",
+   "url": "https://services1.arcgis.com/vj28eVZMB2OMIUh5/arcgis/rest/services/AsheED_Zoning/FeatureServer/1",
+   "field": "Zone_Code",
+   "as_of": "2026-06",
+   "where": "Zone_Code IS NOT NULL AND Zone_Code NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services1.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Town of West Jefferson-ETJ Zoning",
+   "url": "https://services1.arcgis.com/vj28eVZMB2OMIUh5/arcgis/rest/services/AsheED_Zoning/FeatureServer/2",
+   "field": "ZoneCode",
+   "as_of": "2026-06",
+   "where": "ZoneCode IS NOT NULL AND ZoneCode NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services1.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "sales": {
+  "url": "https://services1.arcgis.com/vj28eVZMB2OMIUh5/arcgis/rest/services/AsheCountyParcels_201706/FeatureServer/0",
+  "price": "SalePrice",
+  "date": "DeedDate",
+  "months": 36,
+  "min_price": 20000,
+  "note": "Found automatically (services1.arcgis.com, edited 2026-03)."
+ },
+ "municipal": {
+  "url": "https://services1.arcgis.com/vj28eVZMB2OMIUh5/arcgis/rest/services/ArtCultRecApp/FeatureServer/13",
+  "field": "NAME"
+ }
+}

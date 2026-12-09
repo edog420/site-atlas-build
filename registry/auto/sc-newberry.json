@@ -1,0 +1,56 @@
+{
+ "county": "Newberry",
+ "state": "SC",
+ "fips": "45071",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 52,
+  "layers_checked": 171
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [
+  {
+   "name": "Sewer Gravity Mains (Public Viewable Assets)",
+   "url": "https://services.arcgis.com/79iRfY7qdh2smreu/arcgis/rest/services/Public_Viewable_Assets/FeatureServer/4",
+   "auto": true,
+   "size_field": "DIAMETER"
+  },
+  {
+   "name": "ssGravityMain (CON Sewer)",
+   "url": "https://services.arcgis.com/79iRfY7qdh2smreu/arcgis/rest/services/CON_Sewer/FeatureServer/1",
+   "auto": true
+  },
+  {
+   "name": "City of Newberry Sanitary Landfill DWP (Points) Trace (City of Newberry Sanitary Landfill DWP (Points) Trace)",
+   "url": "https://services4.arcgis.com/GtJG8crLf0cm8pr6/arcgis/rest/services/City_of_Newberry_Sanitary_Landfill_DWP_(Points)_Trace/FeatureServer/0",
+   "auto": true
+  }
+ ],
+ "water_lines": [
+  {
+   "name": "Water Line (CAD) (Public Viewable Assets)",
+   "url": "https://services.arcgis.com/79iRfY7qdh2smreu/arcgis/rest/services/Public_Viewable_Assets/FeatureServer/6",
+   "auto": true
+  }
+ ],
+ "manholes": [
+  {
+   "name": "ssManhole (CON Sewer)",
+   "url": "https://services.arcgis.com/79iRfY7qdh2smreu/arcgis/rest/services/CON_Sewer/FeatureServer/0",
+   "auto": true
+  }
+ ],
+ "hydrants": [
+  {
+   "name": "Water Hydrants (Public Viewable Assets)",
+   "url": "https://services.arcgis.com/79iRfY7qdh2smreu/arcgis/rest/services/Public_Viewable_Assets/FeatureServer/5",
+   "auto": true
+  }
+ ],
+ "municipal": {
+  "url": "https://services.arcgis.com/79iRfY7qdh2smreu/arcgis/rest/services/Newberry_Parcels/FeatureServer/0",
+  "field": "NAME"
+ }
+}

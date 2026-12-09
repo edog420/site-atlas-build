@@ -1,0 +1,117 @@
+{
+ "county": "Cabarrus",
+ "state": "NC",
+ "fips": "37025",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 348,
+  "layers_checked": 535
+ },
+ "zoning": [
+  {
+   "name": "Locust Zoning",
+   "url": "https://location.cabarruscounty.us/arcgisservices/rest/services/opendata/MapServer/39",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from location.cabarruscounty.us; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Zoning ETJ",
+   "url": "https://services2.arcgis.com/0esqB0FgvL32hAbY/arcgis/rest/services/GeocortexZoningStaff_WFL1/FeatureServer/59",
+   "field": "ZONINGCODE",
+   "as_of": "2026-02",
+   "where": "ZONINGCODE IS NOT NULL AND ZONINGCODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services2.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Midland Zoning",
+   "url": "https://location.cabarruscounty.us/arcgisservices/rest/services/opendata/MapServer/40",
+   "field": "ZONINGCODE",
+   "as_of": null,
+   "where": "ZONINGCODE IS NOT NULL AND ZONINGCODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from location.cabarruscounty.us; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Mt Pleasant Zoning",
+   "url": "https://location.cabarruscounty.us/arcgisservices/rest/services/opendata/MapServer/41",
+   "field": "ZONINGCODE",
+   "as_of": null,
+   "where": "ZONINGCODE IS NOT NULL AND ZONINGCODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from location.cabarruscounty.us; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Harrisburg Zoning",
+   "url": "https://location.cabarruscounty.us/arcgisservices/rest/services/opendata/MapServer/37",
+   "field": "ZONINGCODE",
+   "as_of": null,
+   "where": "ZONINGCODE IS NOT NULL AND ZONINGCODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from location.cabarruscounty.us; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "County Zoning",
+   "url": "https://services2.arcgis.com/0esqB0FgvL32hAbY/arcgis/rest/services/GeocortexZoningStaff_WFL1/FeatureServer/61",
+   "field": "ZONINGCODE",
+   "as_of": "2026-02",
+   "where": "ZONINGCODE IS NOT NULL AND ZONINGCODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services2.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Cabarrus County Zoning",
+   "url": "https://location.cabarruscounty.us/arcgisservices/rest/services/opendata/MapServer/35",
+   "field": "ZONINGCODE",
+   "as_of": null,
+   "where": "ZONINGCODE IS NOT NULL AND ZONINGCODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from location.cabarruscounty.us; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Concord Zoning",
+   "url": "https://location.cabarruscounty.us/arcgisservices/rest/services/opendata/MapServer/36",
+   "field": "ZONINGCODE",
+   "as_of": null,
+   "where": "ZONINGCODE IS NOT NULL AND ZONINGCODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from location.cabarruscounty.us; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Geocortex Zoning Staff",
+   "url": "https://services2.arcgis.com/0esqB0FgvL32hAbY/arcgis/rest/services/GeocortexZoningStaff_WFL1/FeatureServer/60",
+   "field": "ZONINGCODE",
+   "as_of": "2026-02",
+   "where": "ZONINGCODE IS NOT NULL AND ZONINGCODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services2.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Kannapolis Zoning",
+   "url": "https://location.cabarruscounty.us/arcgisservices/rest/services/opendata/MapServer/38",
+   "field": "BASE_DISTR",
+   "as_of": null,
+   "where": "BASE_DISTR IS NOT NULL AND BASE_DISTR NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from location.cabarruscounty.us; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [
+  {
+   "name": "WSACC Manholes (GeocortexZoningStaff WFL1)",
+   "url": "https://services2.arcgis.com/0esqB0FgvL32hAbY/arcgis/rest/services/GeocortexZoningStaff_WFL1/FeatureServer/14",
+   "auto": true
+  }
+ ],
+ "hydrants": [],
+ "municipal": {
+  "url": "https://services2.arcgis.com/0esqB0FgvL32hAbY/arcgis/rest/services/GeocortexZoningStaff_WFL1/FeatureServer/82",
+  "field": "Municipality"
+ }
+}
