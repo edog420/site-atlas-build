@@ -346,16 +346,27 @@ tbody tr{transition:background .2s}
 .zctl button svg{position:static;inset:auto;width:14px;height:14px;overflow:visible}
 .zctl button+button{box-shadow:inset 0 .5px 0 var(--hair-2)}
 .zctl button:hover:not(:disabled){background:var(--fill-2)}.zctl button:disabled{opacity:.3;cursor:default}
-.mpop{position:absolute;z-index:4;min-width:180px;max-width:260px;padding:12px 14px 12px;border-radius:14px;background:light-dark(rgba(255,255,255,.97),rgba(44,44,46,.97));color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.1);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font-size:12.5px;line-height:1.35;animation:pop .18s var(--ease)}
-@keyframes pop{from{opacity:0;transform:scale(.96)}}
-.mpop b{display:block;font:600 14px var(--display);letter-spacing:-.01em;padding-right:22px}
-.mpop .k{display:flex;align-items:center;gap:6px;color:var(--ink-2);margin-top:3px}.mpop .k i{width:8px;height:8px;border-radius:2px}
-.mpop dl{margin:10px 0 0;display:grid;gap:5px}.mpop dl div{display:flex;justify-content:space-between;gap:14px}
-.mpop .lk{margin:10px 0 0;font-size:12.5px}.mpop .lk a+a{margin-left:16px}.mpop .lk a{color:var(--blue);text-decoration:none;font-weight:500}
-.mpop dt{color:var(--ink-2)}.mpop dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
-.mpop.dock{position:relative;max-width:none;margin-top:10px;box-shadow:none;background:var(--fill);backdrop-filter:none}
+/* Close button for every popup: a filled gray circle with a small bold xmark, as in iOS and macOS sheets */
+.xb{width:30px;height:30px;padding:0;border:0;border-radius:50%;flex:none;display:grid;place-items:center;cursor:pointer;background:var(--fill-2);color:var(--ink-2);transition:background .15s,color .15s,transform .15s var(--ease)}
+.xb:hover{background:light-dark(rgba(0,0,0,.12),rgba(255,255,255,.2));color:var(--ink)}.xb:active{transform:scale(.92)}
+.xb svg{width:11px;height:11px;display:block}.xb:focus:not(:focus-visible){outline:none}
+/* Map card: a place card like Apple Maps. Title, kind, a grouped list of facts, then action buttons. */
+.mpop{position:absolute;z-index:4;width:max-content;min-width:250px;max-width:300px;padding:16px 16px 16px;border-radius:20px;background:light-dark(rgba(255,255,255,.9),rgba(38,38,40,.9));color:var(--ink);backdrop-filter:saturate(180%) blur(30px);-webkit-backdrop-filter:saturate(180%) blur(30px);box-shadow:0 0 0 .5px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12)),0 2px 6px rgba(0,0,0,.08),0 16px 44px light-dark(rgba(0,0,0,.18),rgba(0,0,0,.5));font-size:13px;line-height:1.35;animation:pop .22s cubic-bezier(.32,.72,0,1);transform-origin:left center}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
+.mpop svg{position:static;inset:auto;width:auto;height:auto;overflow:visible;pointer-events:none}
+.mpop .x{position:absolute;right:12px;top:12px;width:26px;height:26px}.mpop .x svg{width:10px;height:10px}
+.mpop b{display:block;font:600 17px/1.22 var(--display);letter-spacing:-.022em;padding-right:34px;text-wrap:balance}
+.mpop .k{display:flex;align-items:center;gap:6px;color:var(--ink-2);margin-top:4px;font-size:13px}.mpop .k i{width:8px;height:8px;border-radius:50%;flex:none}
+.mpop dl{margin:14px 0 0;padding:0 12px;border-radius:12px;background:light-dark(rgba(0,0,0,.04),rgba(255,255,255,.06))}
+.mpop dl div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:8px 0}
+.mpop dl div+div{box-shadow:inset 0 .5px 0 var(--hair-2)}
+.mpop dt{color:var(--ink-2);white-space:nowrap}.mpop dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:500;min-width:0;overflow-wrap:anywhere}
 .mpop dl div.long{display:block}.mpop dl div.long dd{text-align:left;font-weight:400;margin-top:2px}
-.mpop .x{position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:50%;border:0;background:var(--fill);color:var(--ink-2);font-size:11px;cursor:pointer;display:grid;place-items:center}
+.mpop .lk{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:12px 0 0}
+.mpop .lk a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;padding:0 4px;border-radius:12px;background:color-mix(in srgb,var(--blue) 11%,transparent);color:var(--blue);font-size:11.5px;font-weight:600;letter-spacing:-.005em;text-decoration:none;white-space:nowrap;transition:background .15s}
+.mpop .lk a:hover{background:color-mix(in srgb,var(--blue) 17%,transparent)}.mpop .lk a svg{width:18px;height:18px}
+.mpop.dock{position:relative;width:auto;max-width:none;min-width:0;margin-top:12px;box-shadow:none;background:var(--fill);backdrop-filter:none;-webkit-backdrop-filter:none;animation:none}
+.mpop.dock dl{background:light-dark(#fff,rgba(255,255,255,.06))}
 @media print{.zctl,.mpop{display:none!important}}
 /* Back to where you were: appears after a jump link takes the reader far down the page */
 .backto{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:7px;padding:10px 16px 10px 13px;border:0;border-radius:99px;font:500 14px/1 var(--text,inherit);color:var(--ink);
@@ -381,14 +392,14 @@ footer .flogo{height:22px;margin-bottom:14px;display:block}
 .hov{transition:filter .2s}.hov:hover{filter:brightness(1.2)}
 .sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;place-items:center;padding:3vw;opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
 .sheet.on{opacity:1;pointer-events:auto}
-.sheet .inner{width:fit-content;max-width:100%;max-height:100%;overflow:auto;background:var(--bg);border-radius:var(--r-xl);padding:20px 24px 24px;transform:scale(.96);transition:transform .35s var(--ease)}
+.sheet .inner{width:fit-content;max-width:100%;max-height:100%;overflow:auto;background:light-dark(var(--bg),#1c1c1e);box-shadow:0 0 0 .5px light-dark(transparent,rgba(255,255,255,.1)),0 30px 80px rgba(0,0,0,.35);border-radius:var(--r-xl);padding:20px 24px 24px;transform:scale(.96);transition:transform .35s var(--ease)}
 .sheet.on .inner{transform:none}
-.sheet .top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}
+.sheet .top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 -6px 16px 0}
 .sheet h4{margin:0;font:600 21px var(--display);letter-spacing:-.02em}
 .sheet .mapwrap{width:min(calc(94vw - 48px),1392px,calc((94vh - 190px) * 1.5));margin:0}
 .sheet .inner{overflow-x:hidden}
 @media(max-width:700px){.sheet{padding:12px}.sheet .inner{width:100%;padding:16px 16px 18px;border-radius:24px}.sheet .mapwrap{width:100%}}
-.sheet .x{width:32px;height:32px;padding:0;border-radius:50%;font-size:17px;line-height:1}
+.sheet .x{width:30px;height:30px}
 .sheet .x:focus:not(:focus-visible){outline:none;box-shadow:none}
 .sheet .stage{aspect-ratio:3/2}
 /* insight cards */
@@ -412,7 +423,7 @@ footer{padding:48px 0 72px;color:var(--ink-3);font-size:12px;line-height:1.5;bor
 /* owner insights drawer */
 .ins{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);z-index:65;background:light-dark(rgba(255,255,255,.9),rgba(28,28,30,.9));backdrop-filter:saturate(180%) blur(24px);border-left:1px solid var(--hair-2);transform:translateX(102%);transition:transform .35s var(--ease);overflow:auto;padding:22px}
 .ins.on{transform:none}
-.ins h4{font:600 28px var(--display);letter-spacing:-.03em;margin:0}
+.ins h4{font:600 24px var(--display);letter-spacing:-.03em;margin:0}
 .vw{padding:14px 0;border-top:1px solid var(--hair-2)}
 .vw .nm{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
 .vlist{margin-top:10px;display:grid;gap:4px;font-size:12px;color:var(--ink-2)}.vlist div{display:grid;grid-template-columns:1fr 60px 44px;gap:8px}.vlist div span:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
@@ -509,6 +520,7 @@ body.cusing #app .sec:hover>.cq,body.cusing #app .mini:hover>.cq,.cq:focus-withi
 .pdfsheet .pc{display:grid;justify-items:center;gap:10px;text-align:center;width:min(320px,80vw)}
 .pdfsheet .pc svg{color:var(--blue)}.pdfsheet b{font:600 21px var(--display);letter-spacing:-.02em}
 .pdfsheet .pm{font-size:14px;opacity:.6;min-height:1.4em}
+.pdfsheet .cx{margin-top:18px;height:34px;padding:0 20px;border:0;border-radius:99px;background:var(--fill-2);color:var(--ink);font:500 14px/1 var(--sans);cursor:pointer;transition:background .15s,opacity .2s}.pdfsheet .cx:hover{background:light-dark(rgba(0,0,0,.12),rgba(255,255,255,.2))}.pdfsheet .cx:disabled{opacity:.5;cursor:default}
 .pdfsheet .pb{width:100%;height:4px;border-radius:2px;background:rgba(128,128,128,.22);overflow:hidden;margin-top:6px}.pdfsheet .pb i{display:block;height:100%;width:4%;background:var(--blue);border-radius:2px;transition:width .3s var(--ease)}
 /* PDF capture and print */
 body.pdf{width:1040px}
@@ -876,6 +888,8 @@ function recordAt(f) {
 }
 const SKIP_REC = /^(lon|lat|id|year|geoid|fips|key|url|website|src|source|osm|raw|dpi|geom|c|s|k)$/i;
 function fmtProp(k, v) {
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?$/.test(v)) return fmtDate(v);
+  if (typeof v === "string" && /^[a-z][a-z ]*$/.test(v)) return v[0].toUpperCase() + v.slice(1);  // "retail" reads as "Retail"
   if (typeof v === "boolean") return v ? "Yes" : "No";
   if (typeof v === "number") { if (/miles|_mi$/.test(k)) return v < 0.1 ? Math.round(v * 5280).toLocaleString("en-US") + " ft" : (v < 10 ? v.toFixed(1) : Math.round(v)) + " mi"; if (k === "drive_min") return Math.round(v) + " min"; if (/price|per_acre|rent/.test(k)) return "$" + Math.round(v).toLocaleString("en-US");
     if (k === "used_pct") return Math.round(v) + "%"; if (/year/.test(k)) return String(v); return v.toLocaleString("en-US"); }
@@ -904,9 +918,9 @@ document.addEventListener("click", e => {
   if (at && ctr && !/^(site|parcel|ring-|contour)/.test(f.s) && !props.some(([k]) => /miles|crow_mi/.test(k))) props.push(["miles", miles(ctr, at)]);
   const rows = props.map(([k, v]) => k ? `<div${fmtProp(k, v).length > 36 ? ' class="long"' : ""}><dt>${esc(PROP_NAMES[k] || k.replace(/_/g, " ").replace(/^./, c => c.toUpperCase()))}</dt><dd>${esc(fmtProp(k, v))}</dd></div>` : `<div><dd style="text-align:left">${esc(String(v))}</dd></div>`).join("");
   const web = [rec.url, rec.website].find(u => typeof u === "string" && /^https:\/\//.test(u));
-  const links = at && (f.k === "point" || /^parcel/.test(f.s)) ? `<p class="lk"><a href="https://maps.apple.com/?ll=${at[1].toFixed(6)},${at[0].toFixed(6)}&amp;q=${encodeURIComponent(title)}" target="_blank" rel="noopener">Open in Maps</a>${f.s === "site-pin" || /^parcel/.test(f.s) ? `<a href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=${at[1].toFixed(6)},${at[0].toFixed(6)}" target="_blank" rel="noopener">Street View</a><a href="https://maps.apple.com/?daddr=${at[1].toFixed(6)},${at[0].toFixed(6)}" target="_blank" rel="noopener">Directions</a>` : ""}${web ? `<a href="${esc(web)}" target="_blank" rel="noopener">${/wikipedia/.test(web) ? "Wikipedia" : "Website"}</a>` : ""}</p>` : "";
+  const links = at && (f.k === "point" || /^parcel/.test(f.s)) ? `<p class="lk"><a href="https://maps.apple.com/?ll=${at[1].toFixed(6)},${at[0].toFixed(6)}&amp;q=${encodeURIComponent(title)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>Maps</a>${f.s === "site-pin" || /^parcel/.test(f.s) ? `<a href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=${at[1].toFixed(6)},${at[0].toFixed(6)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5.5" r="2"/><path d="M12 9v6M9 21l3-6 3 6M8.5 12h7"/></svg>Street View</a><a href="https://maps.apple.com/?daddr=${at[1].toFixed(6)},${at[0].toFixed(6)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 21.2 12 12 21.2 2.8 12z"/><path d="M9.5 14v-2.5h5M12.5 9.5l2 2-2 2"/></svg>Directions</a>` : ""}${web ? `<a href="${esc(web)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5z"/></svg>${/wikipedia/.test(web) ? "Wikipedia" : "Website"}</a>` : ""}</p>` : "";
   const pop = document.createElement("div"); pop.className = "mpop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", title);
-  pop.innerHTML = `<button class="x" aria-label="Close"><svg data-sf="xmark" data-sf-size="20" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>${esc(title)}</b>${kind && kind !== title ? `<span class="k"><i style="background:${swatch(f.s)}"></i>${esc(kind)}</span>` : ""}${rows ? `<dl>${rows}</dl>` : ""}${links}`;
+  pop.innerHTML = `<button class="xb x" aria-label="Close"><svg data-sf="xmark" data-sf-weight="700" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>${esc(title)}</b>${kind && kind !== title ? `<span class="k"><i style="background:${swatch(f.s)}"></i>${esc(kind)}</span>` : ""}${rows ? `<dl>${rows}</dl>` : ""}${links}`;
   if (st.clientWidth < 520) { pop.classList.add("dock"); st.after(pop); track("feature"); return; } // phones: a card under the map
   st.appendChild(pop);
   const r = st.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
@@ -919,7 +933,7 @@ const sheet = $("#sheet");
 function openSheet(id, from) {
   const m = R.maps[id]; const r = from.getBoundingClientRect();
   $("#sheetIn").style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
-  $("#sheetIn").innerHTML = `<div class="top"><h4>${esc(m.title)}</h4><button class="btn x" data-close aria-label="Close"><svg data-sf="xmark" data-sf-size="20" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>${mapHTML(id)}`;
+  $("#sheetIn").innerHTML = `<div class="top"><h4>${esc(m.title)}</h4><button class="xb x" data-close aria-label="Close"><svg data-sf="xmark" data-sf-weight="700" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>${mapHTML(id)}`;
   $("#sheetIn .expand")?.remove(); mountMaps($("#sheetIn"));
   sheet.classList.add("on"); track("map:" + id);
   $("#sheetIn [data-close]").focus({focusVisible: false});
@@ -1757,7 +1771,7 @@ async function setupTracking() {
 }
 $("#insBtn").addEventListener("click", async () => {
   const p = $("#ins"); p.classList.add("on");
-  p.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h4>Readers</h4><button class="btn" id="insX">Close</button></div><p class="note">Who opened this report and where they spent time.</p><div id="insL" class="note">Loading</div>`;
+  p.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px"><h4>Readers</h4><button class="xb" id="insX" aria-label="Close"><svg data-sf="xmark" data-sf-weight="700" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p class="note">Who opened this report and where they spent time.</p><div id="insL" class="note">Loading</div>`;
   $("#insX").onclick = () => p.classList.remove("on");
   if (!db) { $("#insL").textContent = "Tracking is not available here."; return; }
   let rows = [];
@@ -1994,19 +2008,25 @@ const norm = o => JSON.stringify({...o, hidden: [...(o.hidden || [])].sort()});
 const BASE = () => ({...CFG0, ...(R.meta.custom || {})});
 const pdfMode = () => norm(CFG) === norm(BASE()) ? "shipped" : norm(pick(CFG, BRAND_KEYS)) === norm(pick(BASE(), BRAND_KEYS)) ? "brand" : "build";
 const pdfName = () => (CFG.title || R.meta.title || "site-report").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + ".pdf";
-let pdfSheet = null;
+let pdfSheet = null, pdfCancel = false;
 function pdfProgress(on, pct, msg) {
+  if (on && pdfCancel && (pct || 0) < 100) throw Object.assign(new Error("cancelled"), {name: "AbortError"});  // stops the build at its next step
   if (!on) { if (pdfSheet) { const s = pdfSheet; pdfSheet = null; s.classList.remove("on"); setTimeout(() => s.remove(), 350); } return; }
   if (!pdfSheet) {
     pdfSheet = document.createElement("div"); pdfSheet.className = "pdfsheet";
     pdfSheet.style.background = getComputedStyle(document.body).backgroundColor;  // fixed, so the theme swap underneath never shows
     pdfSheet.style.color = getComputedStyle(document.body).color;
-    pdfSheet.innerHTML = `<div class="pc"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.8 3.5H7.4a1.9 1.9 0 0 0-1.9 1.9v13.2c0 1 .9 1.9 1.9 1.9h9.2c1 0 1.9-.9 1.9-1.9V8.2z"/><path d="M13.8 3.5v4.7h4.7"/><path d="M12 10.6v6.6M9.3 14.5 12 17.2l2.7-2.7"/></svg><b>Preparing your PDF</b><span class="pm"></span><div class="pb"><i></i></div></div>`;
+    pdfSheet.innerHTML = `<div class="pc"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.8 3.5H7.4a1.9 1.9 0 0 0-1.9 1.9v13.2c0 1 .9 1.9 1.9 1.9h9.2c1 0 1.9-.9 1.9-1.9V8.2z"/><path d="M13.8 3.5v4.7h4.7"/><path d="M12 10.6v6.6M9.3 14.5 12 17.2l2.7-2.7"/></svg><b>Preparing your PDF</b><span class="pm"></span><div class="pb"><i></i></div><button class="cx" type="button">Cancel</button></div>`;
+    pdfSheet.querySelector(".cx").onclick = cancelPDF;
     document.body.appendChild(pdfSheet); requestAnimationFrame(() => pdfSheet?.classList.add("on"));
   }
   pdfSheet.querySelector(".pm").textContent = msg || "";
+  pdfSheet.querySelector(".cx").hidden = (pct || 0) >= 100 && !pdfCancel;
   pdfSheet.querySelector(".pb i").style.width = Math.max(4, Math.min(100, pct || 0)) + "%";
 }
+// Cancel: the build stops at its next step (well under a second), puts the page back as it was, and saves nothing.
+function cancelPDF() { if (!pdfSheet || pdfCancel) return; pdfCancel = true; const b = pdfSheet.querySelector(".cx"); b.disabled = true; b.textContent = "Canceling"; pdfSheet.querySelector(".pm").textContent = "Stopping"; }
+addEventListener("keydown", e => { if (e.key === "Escape" && pdfSheet) cancelPDF(); });
 const canvasJPG = (c, q = .9) => new Promise(ok => c.toBlob(b => b.arrayBuffer().then(ok), "image/jpeg", q));
 async function coverCanvas() {
   await loadJS("lib/html2canvas.min.js");
@@ -2115,7 +2135,7 @@ async function buildPDF() {
     const bytes = await getShipped();
     if (bytes) {
       if (mode === "shipped") return new Blob([bytes], {type: "application/pdf"});
-      try { return await brandedPDF(bytes); } catch (e) { console.warn("branded PDF failed, building in the page", e); }
+      try { return await brandedPDF(bytes); } catch (e) { if (e?.name === "AbortError") throw e; console.warn("branded PDF failed, building in the page", e); }
     }
   }
   return makePDF();
@@ -2131,8 +2151,10 @@ async function setupPDF() {
       const a = document.createElement("a"); a.href = "report.pdf"; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); return; }
     if (busy) return; busy = true;
     document.querySelectorAll("[data-pdf]").forEach(x => x.disabled = true);
+    pdfCancel = false;
     try {
       const blob = await buildPDF();
+      if (pdfCancel) throw Object.assign(new Error("cancelled"), {name: "AbortError"});
       pdfProgress(true, 100, "Saving");
       pdfProgress(false);
       await dl.save({filename: pdfName(), data: blob});
@@ -2141,7 +2163,7 @@ async function setupPDF() {
       console.warn(err);
       if (err?.code !== "declined" && !/declin|cancel|abort/i.test(String(err?.message || err))) {
         pdfProgress(true, 100, "Something went wrong. Please try again."); await new Promise(r => setTimeout(r, 2200)); }
-    } finally { pdfProgress(false); busy = false; document.querySelectorAll("[data-pdf]").forEach(x => x.disabled = false); }
+    } finally { pdfProgress(false); pdfCancel = false; busy = false; document.querySelectorAll("[data-pdf]").forEach(x => x.disabled = false); }
   });
   document.querySelectorAll("[data-pdf]").forEach(b => { b.hidden = false; });
   // Warm the engine's PDF in the background so the first click is instant.

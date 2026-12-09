@@ -642,7 +642,7 @@ def rezonings(ctx):
 
 
 # ---------------------------------------------------------------- apartment vacancy and absorption over time
-ACS_VARS = ["B25004_002E", "B25004_002M", "B25004_003E", "B25003_003E", "B25032_018E", "B25032_019E", "B25032_020E", "B25032_021E", "B25064_001E"]
+ACS_VARS = ["B25004_002E", "B25004_002M", "B25004_003E", "B25004_006E", "B25003_003E", "B25032_018E", "B25032_019E", "B25032_020E", "B25032_021E", "B25064_001E"]
 
 
 def _acs(year: int, ds: str, geo: str, within: str | None = None) -> dict | None:
@@ -667,7 +667,7 @@ def _acs(year: int, ds: str, geo: str, within: str | None = None) -> dict | None
     moe = v("B25004_002M")
     stock = ro + rno + fr
     return {"year": year, "name": row.get("NAME"), "vacancy_pct": round(fr * 100 / stock, 1), "vacancy_moe_pct": round(abs(moe) * 100 / stock, 1) if moe and moe > 0 else None,
-            "for_rent": int(fr), "renters": int(ro), "renters_5plus": int(big), "rent": int(v("B25064_001E")) if (v("B25064_001E") or 0) > 0 else None}
+            "for_rent": int(fr), "seasonal": int(v("B25004_006E") or 0), "renters": int(ro), "renters_5plus": int(big), "rent": int(v("B25064_001E")) if (v("B25064_001E") or 0) > 0 else None}
 
 
 def _series(geo: str, within: str | None, last: int) -> tuple[list, str]:
@@ -750,11 +750,21 @@ def apt_trends(ctx):
     noisy = bool(vm and vm >= 1.5)
     lead = round(v3, 1) if noisy else v
     tone = "good" if lead < 5 else "watch" if lead < 8 else "bad"
+    # Vacation rentals: when "vacant, for rent" jumps while "seasonal" homes fall by a like number, the survey is mostly
+    # recounting short-term rentals (and, after a storm, damaged units), not empty apartments.
+    shift = None
+    pre_rows = [r for r in main if 2015 <= r["year"] <= 2019 and r.get("seasonal") is not None]
+    if pre_v and lead > pre_v + 2 and len(pre_rows) >= 3:
+        fr0 = sum(r["for_rent"] for r in pre_rows) / len(pre_rows); se0 = sum(r["seasonal"] for r in pre_rows) / len(pre_rows)
+        d_fr, d_se = m_last["for_rent"] - fr0, se0 - m_last.get("seasonal", se0)
+        if d_fr > 0 and d_se >= 0.5 * d_fr:
+            shift = {"for_rent_added": round(d_fr), "seasonal_lost": round(d_se)}
+            tone = "watch"
     data = {"dataset": ds, "area": area, "area_name": m_last["name"], "cbsa": cb[0] if cb else None, "cbsa_name": cb[1] if cb else None,
             "county": county, "metro": metro, "state": state[-14:], "supply_metro": sup_metro, "supply_county": sup_county,
             "span": [base["year"], m_last["year"]], "absorbed_per_year": round(absorb) if absorb is not None else None,
             "permitted_per_year": round(supply) if supply is not None else None, "supply_to_absorption": round(ratio, 2) if ratio else None,
-            "vacancy_latest": v, "vacancy_moe": vm, "vacancy_3yr": round(v3, 1), "prepandemic_vacancy": round(pre_v, 1) if pre_v else None, "tone": tone}
+            "vacancy_latest": v, "vacancy_moe": vm, "vacancy_3yr": round(v3, 1), "prepandemic_vacancy": round(pre_v, 1) if pre_v else None, "tone": tone, "seasonal_shift": shift}
     head = (f"Rental vacancy in {the} averaged {v3:.1f}% over the last three surveys" if noisy else
             f"Rental vacancy in {the} was {v}% in {m_last['year']}")
     if pre_v:
@@ -768,6 +778,12 @@ def apt_trends(ctx):
                         {"label": "Apartment units permitted a year, same years", "value": f"{supply:,.0f}" if supply is not None else "–"},
                         {"label": f"Median gross rent, {m_last['year']}", "value": f"${m_last['rent']:,}" if m_last.get("rent") else "–"}],
             "charts": [], "tables": [], "points": []}
+    if shift:
+        view["headline"] = f"Rental vacancy in {the} reads {lead}%, but most of the rise since 2019 tracks vacation homes now counted as for rent"
+        view["points"].append(f"Read the vacancy rate with care: compared with 2015 to 2019, the survey's vacant for-rent units rose by about {shift['for_rent_added']:,} "
+                              f"while seasonal and vacation homes fell by about {shift['seasonal_lost']:,}. That pattern usually means short-term rentals "
+                              "(and storm-damaged units) being counted as for rent, so empty long-term apartments are far fewer than the rate suggests. "
+                              "Check current leasing at nearby communities before relying on it.")
     stv = {r["year"]: r["vacancy_pct"] for r in state}
     view["charts"].append({"type": "line", "label": "Rental vacancy", "unit": "%", "note": f"{area}, state dashed",
                            "items": [{"x": str(r["year"]), "v": r["vacancy_pct"]} for r in main],
