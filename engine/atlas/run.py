@@ -334,6 +334,8 @@ def main(argv=None):
     ed.add_argument("--pdf", action="store_true", help="also render report.pdf from the locked layout")
     ob = sub.add_parser("onboard", help="find a new county's open GIS layers (zoning, sales, utilities) and write registry/auto/<st>-<county>.json")
     ob.add_argument("--county", required=True); ob.add_argument("--state", required=True); ob.add_argument("--budget", type=float, default=150)
+    pc = sub.add_parser("parcels-cache", help="save a local copy of the statewide parcel layer for our counties (used when the state host is down); refresh monthly")
+    pc.add_argument("state"); pc.add_argument("counties", nargs="*", help="default: every county with a registry file")
     dr = sub.add_parser("doctor", help="check this project's setup: Python, packages, keys, network access")
     dr.add_argument("--quick", action="store_true", help="skip the network test")
     br = sub.add_parser("brand", help="set the firm branding every open report and the hub follow live (hub/brand.json)")
@@ -356,6 +358,17 @@ def main(argv=None):
     for f in (getattr(a, "file", None), getattr(a, "obs", None)):
         if f and f != "live" and not os.path.exists(f):
             raise SystemExit(f"atlas {a.cmd}: file not found: {f}")
+    if a.cmd == "parcels-cache":
+        from . import parcel_cache
+        from .locate import REG_DIR, load_state
+        st = a.state.upper()
+        names = a.counties or sorted({f[len(st) + 1:-5].replace("-", " ").title() for f in os.listdir(REG_DIR) if f.startswith(st.lower() + "-") and f.endswith(".json")})
+        sp = load_state(st).get("parcels")
+        if not sp:
+            sys.exit(f"No statewide parcel layer for {st}")
+        print(json.dumps(parcel_cache.build(st, names, sp), indent=1))
+        print(f"Saved to {parcel_cache.db_path(st)}")
+        return
     if a.cmd == "onboard":
         from .locate import REG_DIR
         from .onboard import onboard

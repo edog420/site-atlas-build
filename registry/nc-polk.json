@@ -36,5 +36,27 @@
   "url": "https://services1.arcgis.com/23uf7jKvz6SRPFWJ/arcgis/rest/services/ContourData/FeatureServer/1",
   "field": "Elevation",
   "interval_ft": 20
+ },
+ "parcels": {
+  "url": "https://services1.arcgis.com/23uf7jKvz6SRPFWJ/arcgis/rest/services/Parcels/FeatureServer/0",
+  "source": "Polk County parcels",
+  "pin": [
+   "TMS"
+  ],
+  "map": {
+   "owner": "OWNAM1",
+   "address": "PHYSICAL_STREET_ADDRESS",
+   "acres": "TOTAL_CALCULATED_ACRES",
+   "deed_acres": "DEEDED_ACRES",
+   "land_value": "LAND_VALUE",
+   "total_value": "TOTAL_TAX_VALUE",
+   "mail": [
+    "OWADR1",
+    "OWCITY",
+    "OWSTA",
+    "OWZIPA"
+   ],
+   "card": "PropertyRecordCard"
+  }
  }
 }

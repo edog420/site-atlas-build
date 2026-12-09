@@ -7,6 +7,9 @@ import sys
 import re
 import time
 
+from concurrent.futures import ThreadPoolExecutor
+
+from . import parcel_cache
 from .core import FetchError, arc_query, centroid, get_json, qs, rings_area_acres
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -165,9 +168,70 @@ def _parcel_layers(st: str, county: str) -> list[tuple[dict, str]]:
         out.append((cp, cp.get("source") or f"{county.replace(' County', '').title()} County parcels"))
     sp = load_state(st).get("parcels")
     if sp:
-        out.insert(len(out) if not (cp or {}).get("auto") else 0,  # a layer found automatically only fills in where the state's has nothing
-                   (sp, sp.get("source") or ("NC OneMap statewide parcels" if st.upper() == "NC" else "Tennessee Comptroller parcels")))
+        label = sp.get("source") or ("NC OneMap statewide parcels" if st.upper() == "NC" else "Tennessee Comptroller parcels")
+        at = len(out) if not (cp or {}).get("auto") else 0  # a layer found automatically only fills in where the state's has nothing
+        out.insert(at, (sp, label))
+        # The saved copy of the statewide layer, right after the live one: used only when the live host is down.
+        have = parcel_cache.info(st)
+        cn = county.replace(" County", "").title() if county else ""
+        if have and (not cn or cn in have):
+            when = (have.get(cn) or max(have.values(), key=lambda v: v["fetched"]))["fetched"]
+            out.insert(at + 1, ({**sp, "cache": st.upper()}, f"{label} (saved copy from {when})"))
     return out
+
+
+def _query(pm: dict, st: str, *, point: tuple | None = None, miles: float | None = None, count: int = 1) -> list[dict]:
+    """A point query against a live layer, or against the saved copy when the layer is the cache."""
+    if pm.get("cache"):
+        return parcel_cache.at_point(pm["cache"], point[0], point[1], miles or 0, count)
+    return arc_query(pm["url"], point=point, miles=miles, geometry=True, count=count)
+
+
+def _county_layers(st: str) -> list[tuple[str, dict]]:
+    """(county, parcel layer) for every county in the registry for this state, hand-made files first."""
+    seen, out = set(), []
+    for d in (REG_DIR, os.path.join(REG_DIR, "auto")):
+        if not os.path.isdir(d):
+            continue
+        for fn in sorted(os.listdir(d)):
+            if not fn.startswith(st.lower() + "-") or not fn.endswith(".json"):
+                continue
+            try:
+                with open(os.path.join(d, fn)) as f:
+                    reg = json.load(f)
+            except (OSError, ValueError):
+                continue
+            pm = reg.get("parcels") or {}
+            cn = reg.get("county") or fn[len(st) + 1:-5].replace("-", " ").title()
+            if pm.get("url") and pm.get("pin") and cn not in seen:
+                seen.add(cn)
+                out.append((cn, pm))
+    return out
+
+
+def _pin_everywhere(raw: str, st: str, skip: set[str]) -> tuple[dict, dict, str, str] | None:
+    """Ask every county parcel layer in the registry for this exact parcel number at once.
+    Used when the statewide layer is down or the county given was wrong. Only a single county's match is taken."""
+    forms = _pin_forms(raw)
+    layers = [(cn, pm) for cn, pm in _county_layers(st) if pm["url"] not in skip]
+    if not layers:
+        return None
+
+    def ask(item):
+        cn, pm = item
+        exact = " OR ".join(f"{f} = '{p}'" for f in pm["pin"] for p in forms)
+        try:
+            feats = arc_query(pm["url"], where=f"({exact})", geometry=True, count=2, timeout=30)
+        except FetchError:
+            return None
+        return (cn, pm, feats) if feats else None
+
+    with ThreadPoolExecutor(max_workers=min(12, len(layers))) as ex:
+        hits = [h for h in ex.map(ask, layers) if h]
+    if len(hits) != 1 or len(hits[0][2]) != 1:
+        return None  # nowhere, or in more than one county: never guess
+    cn, pm, feats = hits[0]
+    return feats[0], pm, pm.get("source") or f"{cn} County parcels", cn
 
 
 def parcels_by_pin(pins: list[str], county: str, st: str) -> list[dict]:
@@ -179,6 +243,12 @@ def parcels_by_pin(pins: list[str], county: str, st: str) -> list[dict]:
         forms = _pin_forms(raw)
         hit = None
         for pm, label in layers:
+            if pm.get("cache"):
+                feats = parcel_cache.by_pin(pm["cache"], forms, county)  # exact numbers only
+                if feats:
+                    hit = (feats[0], pm, label)
+                    break
+                continue
             ors = " OR ".join(f"{f} = '{p}' OR {f} LIKE '{p}%'" for f in pm["pin"] for p in forms)
             if st.upper() == "TN" and "CMAP" not in str(pm.get("pin")) and _tn_where(raw) and "Tennessee" in pm.get("url", "") + label:
                 ors += f" OR ({_tn_where(raw)})"
@@ -192,6 +262,8 @@ def parcels_by_pin(pins: list[str], county: str, st: str) -> list[dict]:
                 if not feats:  # no county field, or its spelling differs: only an exact PIN match counts, never a prefix
                     feats = arc_query(pm["url"], where=f"({exact})", geometry=True, count=5)
             except FetchError:
+                if label not in DOWN:
+                    DOWN.append(label)
                 continue  # host down or blocked: fall back to the next layer
             if feats:
                 pinv = lambda ft: {str(ft["attributes"].get(f) or "").upper() for f in pm["pin"]}
@@ -201,6 +273,13 @@ def parcels_by_pin(pins: list[str], county: str, st: str) -> list[dict]:
                     raise FetchError(f"Parcel {raw} matches more than one parcel ({', '.join(cands)}). Give the full parcel number.")
                 hit = ((same or feats)[0], pm, label)
                 break
+        if not hit:
+            far = _pin_everywhere(raw, st, {pm["url"] for pm, _ in layers if not pm.get("cache")})
+            if far:
+                f, pm, label, cn = far
+                found.append(_parcel_from(f["attributes"], f.get("geometry"), pm, cn, st.upper(), label))
+                found[-1]["matched_by"] = f"parcel number found in the {cn} County layer"
+                continue
         if hit:
             f, pm, label = hit
             a = f["attributes"]
@@ -250,7 +329,7 @@ def parcel_near(lon: float, lat: float, st: str, county: str, address: str, feet
         return None
     for pm, label in _parcel_layers(st, county):
         try:
-            feats = arc_query(pm["url"], point=(lon, lat), miles=feet / 5280, geometry=True, count=60)
+            feats = _query(pm, st, point=(lon, lat), miles=feet / 5280, count=60)
         except FetchError:
             continue
         hits = []
@@ -288,7 +367,7 @@ DOWN: list[str] = []  # parcel sources that errored during this run (shown in th
 def parcel_at(lon: float, lat: float, st: str, county: str) -> dict | None:
     for pm, label in _parcel_layers(st, county):
         try:
-            feats = arc_query(pm["url"], point=(lon, lat), geometry=True, count=1)
+            feats = _query(pm, st, point=(lon, lat), count=1)
         except FetchError:
             if label not in DOWN:
                 DOWN.append(label)
@@ -313,11 +392,11 @@ def _fill_from_state(parcels: list[dict], st: str) -> None:
         blanks = [k for k in sp.get("map", {}) if p.get(k) in (None, "", 0, 0.0, "0")]
         if not blanks or not p.get("rings"):
             continue
+        x, y = centroid(p["rings"][:1])
         try:
-            x, y = centroid(p["rings"][:1])
             f = arc_query(sp["url"], point=(x, y), count=1)
         except Exception:
-            continue
+            f = parcel_cache.at_point(st, x, y)[:1]  # statewide host down: the saved copy
         if not f:
             continue
         q = _parcel_from(f[0]["attributes"], None, sp, p.get("county") or "", st.upper(), "state")

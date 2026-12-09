@@ -134,5 +134,32 @@
   "price_source": "SALE_PRICE_SOURCE",
   "pin": "REID",
   "note": "Sales 2023 to now. Price from revenue stamps (REV) or MLS."
+ },
+ "parcels": {
+  "url": "https://gisweb.hendersoncountync.gov/arcgis/rest/services/GISWeb/Primary_GISWeb_Layers/MapServer/19",
+  "source": "Henderson County parcels",
+  "pin": [
+   "PIN",
+   "REID"
+  ],
+  "map": {
+   "owner": "PROPERTY_OWNER",
+   "address": "LOCATION_ADDR",
+   "city": "CITY",
+   "acres": "ACREAGE",
+   "deed_acres": "DEEDED_ACRES",
+   "land_value": "TOTAL_LAND_VALUE_ASSESSED",
+   "total_value": "TOTAL_PROP_VALUE",
+   "sale_date": "DEED_DATE",
+   "mail": [
+    "OWNER_MAIL_1",
+    "OWNER_MAIL_2",
+    "OWNER_MAIL_CITY",
+    "OWNER_MAIL_STATE",
+    "OWNER_MAIL_ZIP"
+   ],
+   "updated": "LAST_EDITED_DATE",
+   "deed": "DEED_URL"
+  }
  }
 }

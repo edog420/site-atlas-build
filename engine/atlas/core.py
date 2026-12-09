@@ -103,6 +103,13 @@ def fetch(url: str, *, data: bytes | None = None, headers: dict | None = None, t
             last = e
             if e.code in (400, 401, 403, 404):
                 break
+            if e.code == 429 and i < retries:  # rate limited (Wikipedia, Overpass): wait as long as the server asks, up to 20 s
+                try:
+                    wait = float(e.headers.get("Retry-After") or 0)
+                except (TypeError, ValueError):
+                    wait = 0
+                time.sleep(min(20.0, max(wait, 2.0 * (2 ** i))))
+                continue
         except Exception as e:  # timeouts, resets
             last = e
         if i < retries:
