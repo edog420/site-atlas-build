@@ -151,7 +151,7 @@ def overview_map(h):
         print(f"hub: overview map skipped ({e})", file=sys.stderr)
 
 
-def edition(rid: str, client: str, url: str, slug: str | None = None):
+def edition(rid: str, client: str, url: str, slug: str | None = None, web: bool = False):
     """Record a locked client copy on its report's card (one per client; a rebuilt copy keeps its first sent date)."""
     h = _load()
     card = _find(h, rid)
@@ -159,7 +159,11 @@ def edition(rid: str, client: str, url: str, slug: str | None = None):
         raise SystemExit(f"No report {rid} in the hub. Add it first.")
     old = next((e for e in card.get("editions") or [] if e.get("client") == client), {})
     eds = [e for e in card.get("editions") or [] if e.get("client") != client]
-    eds.insert(0, {"client": client, "url": url, "slug": slug or old.get("slug"), "made": old.get("made") or now_iso(), "updated": now_iso()})
+    e = {"client": client, "url": url, "slug": slug or old.get("slug"), "made": old.get("made") or now_iso(), "updated": now_iso()}
+    if web:  # a link on the reports website (atlas site): reads come from `atlas site views`, not an artifact db
+        e["web"] = True
+        e.pop("slug")
+    eds.insert(0, e)
     card["editions"] = eds
     _save(h)
 
@@ -210,6 +214,8 @@ def sync_list():
     for r in h["reports"]:
         out.append({"report": r["id"], "copy": "", "slug": r.get("slug"), "url": r.get("url")})
         for e in r.get("editions") or []:
+            if e.get("web"):
+                continue  # website links: `atlas site views` collects their reads
             out.append({"report": r["id"], "copy": e["client"], "slug": e.get("slug"), "url": e.get("url")})
     for o in out:
         if not o["slug"]:

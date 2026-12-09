@@ -21,7 +21,7 @@ TYPE    San Francisco (the system font on Apple devices). Display sizes tight, f
  --fill:light-dark(rgba(0,0,0,.035),rgba(255,255,255,.06));--fill-2:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.12));
  --blue:light-dark(#007aff,#0a84ff);--action:light-dark(#007aff,#0a84ff);--brand-navy:#2e3860;--brand-peri:#7c8eb8;--brand-slate:#647883;--green:light-dark(#34c759,#30d158);--orange:light-dark(#ff9500,#ff9f0a);--amber:light-dark(#ff9500,#ff9f0a);--red:light-dark(#ff3b30,#ff453a);
  --indigo:light-dark(#5856d6,#5e5ce6);--teal:light-dark(#30b0c7,#40c8e0);--yellow:light-dark(#ffcc00,#ffd60a);
- --r-xl:28px;--r-lg:22px;--r-md:16px;--r-sm:12px;--r-xs:8px;--ease:cubic-bezier(.28,.11,.32,1);
+ --r-xl:28px;--r-lg:22px;--r-md:16px;--r-sm:12px;--r-xs:8px;--ease:cubic-bezier(.28,.11,.32,1);--spring:cubic-bezier(.22,1,.36,1);
  --shadow:light-dark(0 2px 12px rgba(0,0,0,.06),0 0 0 1px rgba(255,255,255,.06));
  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif}
@@ -54,7 +54,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .chapters.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 .chapters.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 15px;border-radius:999px;border:0;background:var(--fill-2);font-size:12px;font-weight:400;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;transition:background .2s,transform .2s var(--ease),opacity .2s}
-.btn:hover{background:light-dark(rgba(0,0,0,.11),rgba(255,255,255,.18));text-decoration:none}.btn:active{transform:scale(.97)}
+.btn:hover{background:light-dark(rgba(0,0,0,.11),rgba(255,255,255,.18));text-decoration:none}.btn:active{transform:scale(.97)}.btn{transition:background .25s var(--spring),transform .4s var(--spring),opacity .2s}
 .btn.blue{background:var(--action);color:#fff}.btn.blue:hover{filter:brightness(1.1)}
 .btn.lg{height:44px;padding:0 22px;font-size:17px}
 .btn[hidden]{display:none}
@@ -87,10 +87,11 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 @media(max-width:1000px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.bento{grid-template-columns:minmax(0,1fr)}}
-.tile{position:relative;display:flex;flex-direction:column;background:var(--tile);border-radius:var(--r-lg);padding:24px 24px 20px;color:var(--ink);overflow:hidden;min-height:240px;box-shadow:var(--shadow);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.tile{position:relative;display:flex;flex-direction:column;background:var(--tile);border-radius:var(--r-lg);padding:24px 24px 20px;color:var(--ink);overflow:hidden;min-height:240px;box-shadow:var(--shadow);transition:transform .6s var(--spring),box-shadow .6s var(--spring);will-change:transform;backface-visibility:hidden;transform:translateZ(0)}
 .band:not(.alt) .tile{background:var(--tile-alt);box-shadow:none}
 .tile:not(.map):not(:has(.viz)){min-height:0}
-a.tile:hover{text-decoration:none;transform:translateY(-3px) scale(1.005);box-shadow:light-dark(0 14px 36px rgba(0,0,0,.1),0 0 0 1px rgba(255,255,255,.12))}
+/* Hover: cards rise and grow a touch on a soft spring, and settle back the same way */
+a.tile:hover{text-decoration:none;transform:translateY(-4px) scale(1.012);box-shadow:light-dark(0 14px 36px rgba(0,0,0,.1),0 0 0 1px rgba(255,255,255,.12))}
 .tile.w2{grid-column:span 2}
 @media(max-width:560px){.tile.w2{grid-column:auto}}
 .tile .tl{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink-2)}
@@ -99,7 +100,7 @@ a.tile:hover{text-decoration:none;transform:translateY(-3px) scale(1.005);box-sh
 .tile .tv small{font-size:.42em;font-weight:500;letter-spacing:-.01em;color:var(--ink-2);margin-left:4px}
 .tile .tr{font-size:14px;line-height:1.38;color:var(--ink-2);letter-spacing:-.01em;margin:0;text-wrap:pretty}
 .tile .viz{margin-top:auto;padding-top:16px}
-.tile .go{position:absolute;right:18px;bottom:16px;width:28px;height:28px;border-radius:50%;background:var(--fill-2);display:grid;place-items:center;opacity:0;transform:scale(.8);transition:opacity .25s,transform .25s var(--ease)}
+.tile .go{position:absolute;right:18px;bottom:16px;width:28px;height:28px;border-radius:50%;background:var(--fill-2);display:grid;place-items:center;opacity:0;transform:scale(.8);transition:opacity .35s var(--spring),transform .5s var(--spring)}
 a.tile:hover .go{opacity:1;transform:none}
 .tile.map{padding:0;min-height:300px;color:#fff}
 .tile.map .stage{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
@@ -141,9 +142,9 @@ a.tile:hover .go{opacity:1;transform:none}
 .minibars i{flex:1;background:var(--blue);border-radius:3px 3px 1px 1px;min-height:2px;opacity:.85}
 /* also checked */
 .also{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:16px}
-.chk{display:flex;flex-direction:column;gap:4px;background:var(--tile);border-radius:var(--r-md);padding:16px 18px;color:var(--ink);transition:background .2s,transform .3s var(--ease);box-shadow:var(--shadow)}
+.chk{display:flex;flex-direction:column;gap:4px;background:var(--tile);border-radius:var(--r-md);padding:16px 18px;color:var(--ink);transition:background .3s var(--spring),transform .6s var(--spring),box-shadow .6s var(--spring);box-shadow:var(--shadow);will-change:transform;backface-visibility:hidden}
 .band:not(.alt) .chk{background:var(--tile-alt);box-shadow:none}
-a.chk:hover{text-decoration:none;transform:translateY(-2px)}
+a.chk:hover{text-decoration:none;transform:translateY(-3px) scale(1.012);box-shadow:light-dark(0 12px 30px rgba(0,0,0,.09),0 0 0 1px rgba(255,255,255,.12))}
 .chk .cl{font-size:12px;color:var(--ink-2);display:flex;justify-content:space-between;gap:8px;align-items:center}
 .chk b{font:600 22px/1.15 var(--display);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
 .chk span.r{font-size:12px;color:var(--ink-2);line-height:1.35}
@@ -404,7 +405,8 @@ footer .flogo{height:22px;margin-bottom:14px;display:block}
 .sheet .stage{aspect-ratio:3/2}
 /* insight cards */
 .ins-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.card-i{background:var(--tile);border-radius:var(--r-lg);padding:22px;box-shadow:var(--shadow)}
+.card-i{background:var(--tile);border-radius:var(--r-lg);padding:22px;box-shadow:var(--shadow);transition:transform .6s var(--spring),box-shadow .6s var(--spring);will-change:transform;backface-visibility:hidden}
+@media(hover:hover){.card-i:not([open]):hover{transform:translateY(-3px) scale(1.012);box-shadow:light-dark(0 12px 30px rgba(0,0,0,.09),0 0 0 1px rgba(255,255,255,.12))}}
 .band:not(.alt) .card-i{background:var(--tile-alt);box-shadow:none}
 .card-i summary{list-style:none;cursor:pointer}.card-i summary::-webkit-details-marker{display:none}
 .card-i .l2{font-size:13px;font-weight:600;color:var(--ink-2)}
@@ -429,7 +431,7 @@ footer{padding:48px 0 72px;color:var(--ink-3);font-size:12px;line-height:1.5;bor
 .vlist{margin-top:10px;display:grid;gap:4px;font-size:12px;color:var(--ink-2)}.vlist div{display:grid;grid-template-columns:1fr 60px 44px;gap:8px}.vlist div span:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 .vw .meta{font-size:12px;color:var(--ink-2);margin:2px 0 10px}
 .loading{display:grid;place-items:center;height:70vh;color:var(--ink-3);font-size:15px}
-.reveal{opacity:0;transition:opacity .6s var(--ease)}
+.reveal{opacity:0;transition:opacity .6s var(--ease),transform .6s var(--spring),box-shadow .6s var(--spring)}  /* keeps the hover spring on cards that fade in */
 .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
 /* customization */
@@ -1739,11 +1741,20 @@ async function setupTracking() {
   try { db = await claude.use("db"); } catch {}
   const owner = user ? ((await user.isOwner().catch(() => false)) ?? false) : false;
   if (owner) { OWNER = true; $("#insBtn").hidden = false; if ($("#cusBtn") && !LOCKED()) $("#cusBtn").hidden = false; return; }
-  if (!db || !user) return;
-  try { me = await user.id(); } catch { return; }
-  if (!me) return;
+  // On the reports website (reports.<firm domain>), the page is served under the reader's own link,
+  // which sets window.ATLAS_WEB = {t: <link token>, api: "/api/v/"}: reads go to the site, keyed by that link.
+  const W = window.ATLAS_WEB; let ref = null;
+  if (W && W.t && W.api) {
+    me = W.t; const u = W.api + encodeURIComponent(me);
+    ref = {get: () => fetch(u, {cache: "no-store"}).then(r => r.ok ? r.json() : null),
+      set: d => fetch(u, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(d), keepalive: true}).then(r => { if (!r.ok) throw new Error(r.status); })};
+  } else {
+    if (!db || !user) return;
+    try { me = await user.id(); } catch { return; }
+    if (!me) return;
+    ref = db.doc("views/" + me);
+  }
   $("#trackNote").textContent = "Your visits to this report are shared with the person who sent it.";
-  const ref = db.doc("views/" + me);
   let prev = null; try { prev = await ref.get(); } catch {}
   const p = docData(prev);
   const now = new Date().toISOString(), ua = /Mobi/.test(navigator.userAgent) ? "Phone" : "Computer";
@@ -2154,6 +2165,7 @@ async function setupPDF() {
     const b = e.target.closest("[data-pdf]"); if (!b) return;
     e.preventDefault();
     if (!dl) {  // a shared link opened outside Claude: hand over the engine's PDF as a plain link, which every browser opens
+      if (view) { view.pdf = (view.pdf || 0) + 1; dirty = true; }
       const a = document.createElement("a"); a.href = "report.pdf"; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); return; }
     if (busy) return; busy = true;
     document.querySelectorAll("[data-pdf]").forEach(x => x.disabled = true);

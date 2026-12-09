@@ -1,0 +1,253 @@
+"""The reports website: each client gets their own link at reports.<firm domain>, opens with no sign-in, and every visit counts.
+
+  python3 -m atlas site setup --domain reports.example.com     once: Cloudflare project, visit store, admin key, custom domain
+  python3 -m atlas site add <report dir> --client "Mike Ross" [--custom custom.json]   a client copy and its link (republish: same link)
+  python3 -m atlas site off <link or client>                    turn a link off (the copy stays on disk; `add` turns it back on)
+  python3 -m atlas site deploy                                  publish the site (run after add / off)
+  python3 -m atlas site views                                   copy every reader's visits into the hub
+  python3 -m atlas site list                                    every link
+
+The site is static files on Cloudflare Pages plus three small functions (web/site/functions): /r/<link>/ serves the
+client's copy and tells the page who it is for, /api/v/<link> stores that reader's visits in D1, /api/views hands
+them all to the hub with the admin key. Report files are reachable only through a link.
+
+Data (never in git): <root>/site/config.json, links.json and public/e/<copy id>/. Keys (in the private keys file):
+CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, SITE_ADMIN_KEY.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import secrets
+import shutil
+import string
+import subprocess
+import sys
+import tempfile
+import urllib.request
+
+from . import edition as ed
+from . import hub
+from .core import KEY_FILES, key, now_iso
+
+ROOT = ed.ROOT
+CODE = os.path.join(ROOT, "web", "site")
+DATA = os.environ.get("ATLAS_SITE", os.path.join(ROOT, "site"))
+WRANGLER = ["npx", "-y", "wrangler@4"]
+ABC = string.ascii_lowercase + string.digits
+
+
+def _rand(n: int) -> str:
+    return "".join(secrets.choice(ABC) for _ in range(n))
+
+
+def _load(name: str, default):
+    p = os.path.join(DATA, name)
+    return json.load(open(p)) if os.path.exists(p) else default
+
+
+def _save(name: str, d) -> None:
+    os.makedirs(DATA, exist_ok=True)
+    p = os.path.join(DATA, name)
+    with open(p + ".tmp", "w") as f:
+        json.dump(d, f, indent=1)
+    os.replace(p + ".tmp", p)
+
+
+def config() -> dict:
+    return _load("config.json", {})
+
+
+def base_url() -> str:
+    c = config()
+    if c.get("domain"):
+        return "https://" + c["domain"]
+    if c.get("pages_url"):
+        return c["pages_url"].rstrip("/")
+    raise SystemExit("The reports site is not set up yet: run `atlas site setup` first.")
+
+
+def _env() -> dict:
+    tok, acct = key("CLOUDFLARE_API_TOKEN"), key("CLOUDFLARE_ACCOUNT_ID") or config().get("account_id")
+    if not tok or not acct:
+        raise SystemExit("Missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID in the private keys file.")
+    return {**os.environ, "CLOUDFLARE_API_TOKEN": tok, "CLOUDFLARE_ACCOUNT_ID": acct, "WRANGLER_SEND_METRICS": "false", "CI": "1"}
+
+
+def _wr(args: list[str], cwd: str | None = None, inp: str | None = None, check: bool = True) -> str:
+    r = subprocess.run(WRANGLER + args, cwd=cwd, env=_env(), input=inp, text=True, capture_output=True)
+    if check and r.returncode:
+        raise SystemExit(f"wrangler {' '.join(args)} failed:\n{r.stdout}\n{r.stderr}")
+    return r.stdout + r.stderr
+
+
+def _cf(method: str, path: str, body: dict | None = None) -> dict:
+    env = _env()
+    req = urllib.request.Request("https://api.cloudflare.com/client/v4/accounts/" + env["CLOUDFLARE_ACCOUNT_ID"] + path, method=method,
+                                 data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"authorization": "Bearer " + env["CLOUDFLARE_API_TOKEN"], "content-type": "application/json"})
+    try:
+        return json.load(urllib.request.urlopen(req, timeout=60))
+    except urllib.error.HTTPError as e:
+        return json.loads(e.read() or b"{}")
+
+
+def _save_key(name: str, value: str) -> None:
+    path = next((p for p in KEY_FILES if p and os.path.isfile(p)), None) or KEY_FILES[1]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    lines = open(path).read().splitlines() if os.path.exists(path) else []
+    lines = [x for x in lines if not x.startswith(name + "=")] + [f"{name}={value}"]
+    with open(path, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    os.environ[name] = value
+
+
+def setup(domain: str | None, project: str) -> None:
+    c = config()
+    c.setdefault("project", project)
+    c["account_id"] = _env()["CLOUDFLARE_ACCOUNT_ID"]
+    if not _cf("GET", f"/pages/projects/{c['project']}").get("success"):
+        _wr(["pages", "project", "create", c["project"], "--production-branch", "main"])
+    c["pages_url"] = f"https://{c['project']}.pages.dev"
+    if not c.get("d1_id"):
+        dbs = _cf("GET", "/d1/database?name=atlas-views").get("result") or []
+        db = next((d for d in dbs if d.get("name") == "atlas-views"), None) or _cf("POST", "/d1/database", {"name": "atlas-views"}).get("result")
+        if not db:
+            raise SystemExit("Could not create the visit store (D1). Check the token has D1 edit rights.")
+        c["d1_id"] = db.get("uuid") or db.get("id")
+    _wr(["d1", "execute", "atlas-views", "--remote", "--file", os.path.join(CODE, "schema.sql"), "-y"], cwd=_build_dir(c, links={}))
+    if not key("SITE_ADMIN_KEY"):
+        _save_key("SITE_ADMIN_KEY", secrets.token_urlsafe(32))
+    _save("config.json", c)
+    deploy()  # the project needs a first deployment before it takes secrets and a domain
+    _wr(["pages", "secret", "put", "ADMIN_KEY", "--project-name", c["project"]], inp=key("SITE_ADMIN_KEY"))
+    if domain:
+        r = _cf("POST", f"/pages/projects/{c['project']}/domains", {"name": domain})
+        if not r.get("success") and "already" not in json.dumps(r.get("errors")):
+            print("Custom domain not added yet:", r.get("errors"), file=sys.stderr)
+        c["domain"] = domain
+        _save("config.json", c)
+        print(f"Add this DNS record where the domain is managed: CNAME  {domain.split('.')[0]}  →  {c['project']}.pages.dev")
+    deploy()
+    print(json.dumps(c, indent=1))
+
+
+def add(dirp: str, client: str, custom: str | None) -> str:
+    rep = json.load(open(os.path.join(dirp, "report.json")))
+    rid = rep["meta"]["id"]
+    links = _load("links.json", {})
+    t = next((k for k, v in links.items() if v["report"] == rid and v["client"] == client), None)
+    l = links.get(t) or {"report": rid, "client": client, "e": _rand(20), "made": now_iso()}
+    t = t or _rand(10)
+    out = ed.make(dirp, client, custom, pdf=True, name=ed.slug(client))
+    if not os.path.exists(os.path.join(out, "report.pdf")) and os.path.exists(os.path.join(dirp, "report.pdf")):
+        shutil.copy(os.path.join(dirp, "report.pdf"), os.path.join(out, "report.pdf"))
+    dst = os.path.join(DATA, "public", "e", l["e"])
+    if os.path.exists(dst):
+        shutil.rmtree(dst)
+    shutil.copytree(out, dst)
+    l.update({"title": rep["meta"].get("title", rid), "updated": now_iso()})
+    l.pop("off", None)
+    links[t] = l
+    _save("links.json", links)
+    try:
+        url = f"{base_url()}/r/{t}/"
+    except SystemExit:
+        url = f"/r/{t}/"  # before setup: the path only
+    try:
+        hub.edition(rid, client, url, web=True)
+    except SystemExit as e:
+        print(f"hub: {e}", file=sys.stderr)
+    print(json.dumps({"link": url, "client": client, "report": rid, "token": t}, indent=1))
+    return url
+
+
+def off(which: str) -> None:
+    links = _load("links.json", {})
+    hits = [k for k, v in links.items() if k == which or v["client"].lower() == which.lower()]
+    if not hits:
+        raise SystemExit(f"No link {which}.")
+    for k in hits:
+        links[k]["off"] = now_iso()
+        print(f"off: {links[k]['client']} · {links[k]['title']}")
+    _save("links.json", links)
+
+
+def _build_dir(c: dict, links: dict | None = None) -> str:
+    """The deployable site: the code from web/site, the client copies, the link table and the bindings."""
+    b = tempfile.mkdtemp(prefix="atlas-site-")
+    shutil.copytree(CODE, b, dirs_exist_ok=True)
+    links = _load("links.json", {}) if links is None else links
+    live = {k: v for k, v in links.items() if not v.get("off")}
+    pub = os.path.join(DATA, "public", "e")
+    for v in live.values():
+        src = os.path.join(pub, v["e"])
+        if os.path.isdir(src):
+            shutil.copytree(src, os.path.join(b, "public", "e", v["e"]))
+    with open(os.path.join(b, "functions", "_links.js"), "w") as f:
+        f.write("export default " + json.dumps({k: {"e": v["e"], "report": v["report"], "client": v["client"]} for k, v in live.items()}) + ";\n")
+    with open(os.path.join(b, "wrangler.toml"), "w") as f:
+        f.write(f'name = "{c["project"]}"\npages_build_output_dir = "public"\ncompatibility_date = "2026-11-01"\n\n'
+                f'[[d1_databases]]\nbinding = "DB"\ndatabase_name = "atlas-views"\ndatabase_id = "{c.get("d1_id", "local")}"\n')
+    return b
+
+
+def deploy() -> None:
+    c = config()
+    if not c.get("project"):
+        raise SystemExit("Run `atlas site setup` first.")
+    b = _build_dir(c)
+    out = _wr(["pages", "deploy", "public", "--project-name", c["project"], "--branch", "main", "--commit-dirty=true"], cwd=b)
+    shutil.rmtree(b, ignore_errors=True)
+    m = re.findall(r"https://[\w.-]+\.pages\.dev\S*", out)
+    print(f"deployed: {base_url()}" + (f" (build {m[-1]})" if m else ""))
+
+
+def views() -> None:
+    k = key("SITE_ADMIN_KEY")
+    if not k:
+        raise SystemExit("Missing SITE_ADMIN_KEY.")
+    req = urllib.request.Request(base_url() + "/api/views", headers={"authorization": "Bearer " + k, "user-agent": "SiteAtlas/1.0"})
+    d = json.load(urllib.request.urlopen(req, timeout=60))
+    links = _load("links.json", {})
+    by = {}
+    for v in d.get("views") or []:
+        l = links.get(v["token"]) or (d.get("links") or {}).get(v["token"])
+        if not l:
+            continue
+        v = {**v, "id": "web:" + v.pop("token"), "name": l["client"]}
+        by.setdefault((l["report"], l["client"]), []).append(v)
+    for (rid, client), vs in by.items():
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump(vs, f)
+        try:
+            hub.views(rid, f.name, copy=client)
+        except SystemExit as e:
+            print(f"hub: {e}", file=sys.stderr)
+        os.unlink(f.name)
+    print(f"site: {sum(len(x) for x in by.values())} readers across {len(by)} links")
+
+
+def list_links() -> None:
+    links = _load("links.json", {})
+    try:
+        b = base_url()
+    except SystemExit:
+        b = ""
+    print(json.dumps([{"link": f"{b}/r/{k}/", "client": v["client"], "report": v["report"], "off": bool(v.get("off"))} for k, v in links.items()], indent=1))
+
+
+def cli(a):
+    if a.site_cmd == "setup":
+        return setup(a.domain, a.project)
+    if a.site_cmd == "add":
+        return add(a.dir, a.client, a.custom)
+    if a.site_cmd == "off":
+        return off(a.which)
+    if a.site_cmd == "deploy":
+        return deploy()
+    if a.site_cmd == "views":
+        return views()
+    if a.site_cmd == "list":
+        return list_links()
