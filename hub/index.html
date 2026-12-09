@@ -265,6 +265,7 @@ button.lrow.sel{background:var(--accent-soft)}
 .askpage .chat{margin:8px 0 16px}
 .live{display:inline-flex;align-items:center;gap:6px}
 .live i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
+.install.done{background:none;height:auto;font-weight:400;font-size:12px;color:var(--ink-2);text-align:left;justify-content:flex-start;align-items:flex-start;line-height:1.35}.install.done svg{flex:none;color:var(--green,#34c759)}
 .install{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:var(--ctl);padding:0 12px;border-radius:10px;background:var(--fill-2);font-size:13px;font-weight:500;margin-bottom:8px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:rgba(30,30,32,.92);color:#fff;font-size:14px;font-weight:500;padding:10px 18px;border-radius:99px;opacity:0;transition:.3s var(--ease);pointer-events:none;z-index:50;backdrop-filter:blur(12px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -1179,7 +1180,10 @@ async function caps() {
   setTimeout(() => { try { if (db && typeof SF_WHY === "object") db.doc("diag/sf").set({...SF_WHY, ok: !!SF_OK, at: new Date().toISOString()}).catch(() => {}); } catch {} }, 2000);
   loadFits(); loadJobs(); loadBrand();
   if (desktop?.window) desk(desktop);
-  else if (desktop?.install) { try { const st = await desktop.install.state(); if (st === "available" || (st === "installed" && desktop.install.open))
+  else if (desktop?.install) { try { const st = await desktop.install.state();
+    // Installed but this view cannot open it: still say so, so the app never seems to vanish
+    if (st === "installed" && !desktop.install.open) $(".side .spacer").insertAdjacentHTML("afterend", `<p class="install done">${ic("check")}Installed on this Mac. Press Command-Space and type Impact.</p>`);
+    else if (st === "available" || st === "installed")
     $(".side .spacer").insertAdjacentHTML("afterend", `<button class="install" data-install="${st}">${ic(st === "installed" ? "open" : "down")}${st === "installed" ? "Open the desktop app" : "Install as a desktop app"}</button>`); } catch {} }
   if (H) { render(false); if (sel != null) inspector(sel); }
   goLive();
