@@ -46,6 +46,11 @@ def _owner_key(o) -> str:
     return re.sub(r"\s+(LLC|INC|LP|LLP|CORP|CO)$", "", re.sub(r"\s+", " ", k)).strip()
 
 
+def _group_key(r: dict) -> str:
+    """One owner can be recorded two ways ("DIXON, DEANA C" and "DIXON, DEANA CAMP"): the same mailing address joins them."""
+    return ("@" + _owner_key(r["mail"])) if r.get("mail") else (_owner_key(str(r.get("owner") or "").split(";")[0]) or "Owner not listed")
+
+
 def neighbors(ctx):
     site, ms = ctx["site"], ctx["maps"]
     rings = site_rings(ctx)
@@ -72,9 +77,8 @@ def neighbors(ctx):
     # Owners around the site, largest holding first: who to call to grow the site
     by_owner: dict[str, dict] = {}
     for r in rows:
-        # one owner can be recorded two ways ("DIXON, DEANA C" and "DIXON, DEANA CAMP"): the same mailing address joins them
-        k = ("@" + _owner_key(r["mail"])) if r["mail"] else (_owner_key(str(r["owner"] or "").split(";")[0]) or "Owner not listed")
-        o = by_owner.setdefault(k, {"owner": r["owner"] or "Owner not listed", "parcels": 0, "acres": 0.0, "total_value": 0.0, "mail": r["mail"], "same_owner": r["same_owner"]})
+        k = _group_key(r)
+        o = by_owner.setdefault(k, {"_key": k, "owner": r["owner"] or "Owner not listed", "parcels": 0, "acres": 0.0, "total_value": 0.0, "mail": r["mail"], "same_owner": r["same_owner"]})
         o["parcels"] += 1
         o["acres"] += r["acres"] or 0
         o["total_value"] += r["total_value"] or 0
@@ -84,7 +88,11 @@ def neighbors(ctx):
         o["total_value"] = round(o["total_value"]) or None
     site_acres = site.get("acres_recorded") or site.get("acres_gis") or 0
     adj_acres = round(sum(r["acres"] or 0 for r in rows), 2)
-    # Map: the site plus every adjoining parcel, labeled by owner
+    # Map: the site plus every adjoining parcel, one colour per owner (the six largest), the rest grey
+    style_of = {}
+    for i, o in enumerate(owners):
+        o["style"] = f"neighbor-{i}" if i < 6 else "neighbor-x"
+        style_of[o["_key"]] = o["style"]
     all_rings = rings + [rr for p in adj for rr in p["_rings"]]
     if all_rings:
         ms.new("neighbors", "Adjoining owners", frame_for_rings(all_rings, pad=0.12), "imagery")
@@ -93,9 +101,10 @@ def neighbors(ctx):
             props = {"n": r["owner"] or "Owner not listed", "Parcel": r["pin"], "Acres": r["acres"], "Use": r["use"]}
             if r["total_value"]:
                 props["Tax value"] = f"${r['total_value']:,.0f}"
-            ms.add("neighbors", "polygon", p["_rings"], style="neighbor", props={k: v for k, v in props.items() if v not in (None, "")})
+            ms.add("neighbors", "polygon", p["_rings"], style=style_of.get(_group_key(r), "neighbor-x"), props={k: v for k, v in props.items() if v not in (None, "")})
         add_parcel(ms, "neighbors", ctx)
-        ms.legend("neighbors", "Adjoining parcel", "neighbor")
+    for o in owners:
+        o.pop("_key", None)
     data = {"count": len(rows), "acres": adj_acres, "owners_count": len(owners),
             "assemblage_acres": round(site_acres + adj_acres, 2) if site_acres else None,
             "parcels": rows[:40], "owners": owners[:15],

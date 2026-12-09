@@ -195,7 +195,7 @@ a.chk:hover{text-decoration:none;transform:translateY(-2px)}
 .sec-head .lab{grid-column:1/-1;font:600 14px var(--sans);letter-spacing:-.01em;color:var(--ink-2);margin:0}
 .sec-head h3{font:600 clamp(26px,3.2vw,40px)/1.1 var(--display);letter-spacing:-.03em;margin:0;max-width:30ch;text-wrap:balance}
 .sec-head .lede{grid-column:1/-1;font-size:17px;color:var(--ink-2);max-width:62ch;margin:6px 0 0;text-wrap:pretty}
-.vis{display:grid;gap:16px}
+.vis{display:grid;gap:16px}.vis+.vis{margin-top:20px}
 .vis.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 .panel.prof{display:flex;flex-direction:column}.panel.prof .pfacts{margin:auto 0 0;padding-top:14px;display:grid;gap:0}.pfacts div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:.5px solid var(--hair);font-size:14px}.pfacts dt{color:var(--ink-2)}.pfacts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
 /* a side panel taller than its map: the map grows to match instead of leaving a hole under it */
@@ -671,6 +671,11 @@ const STY = {
   "z-ag": {s: "#30d158", w: 1.5, f: "rgba(48,209,88,.14)"}, "z-other": {s: "#98989d", w: 1.5, f: "rgba(152,152,157,.14)"},
   "ring-2": {s: "#0a84ff", w: 2, d: "6 5"}, "ring-5": {s: "#5e5ce6", w: 2, d: "6 5"}, "ring-10": {s: "#bf5af2", w: 2, d: "6 5"}, "ring-thin": {s: "rgba(255,255,255,.7)", w: 1, d: "3 4"},
   "neighbor": {s: "#ffffff", w: 1.6, f: "rgba(255,255,255,.14)"},
+  // Adjoining owners: one colour per owner, a white edge with a dark halo so each line reads on aerial photos
+  "neighbor-0": {s: "#ffffff", w: 2, f: "rgba(10,132,255,.42)", halo: "dark"}, "neighbor-1": {s: "#ffffff", w: 2, f: "rgba(255,55,95,.42)", halo: "dark"},
+  "neighbor-2": {s: "#ffffff", w: 2, f: "rgba(48,209,88,.42)", halo: "dark"}, "neighbor-3": {s: "#ffffff", w: 2, f: "rgba(191,90,242,.42)", halo: "dark"},
+  "neighbor-4": {s: "#ffffff", w: 2, f: "rgba(255,159,10,.42)", halo: "dark"}, "neighbor-5": {s: "#ffffff", w: 2, f: "rgba(100,210,255,.42)", halo: "dark"},
+  "neighbor-x": {s: "#ffffff", w: 2, f: "rgba(229,229,234,.45)", halo: "dark"},
   "oz": {s: "#30d158", w: 1.5, f: "rgba(48,209,88,.25)"}, "qct": {s: "#ff9f0a", w: 1.5, f: "rgba(255,159,10,.25)"}, "dda": {s: "#bf5af2", w: 1.5, f: "rgba(191,90,242,.2)"},
   "sewer": {s: "#ffb340", w: 3.5}, "sewer-force": {s: "#ff6b3d", w: 3, d: "7 5"}, "water-line": {s: "#40a9ff", w: 3.5},
   "manhole": {p: "#ffb340", r: 2.6}, "hydrant": {p: "#ff453a", r: 4.5},
@@ -743,7 +748,7 @@ function mapHTML(id, opts = {}) {
     const g = `data-g="${esc(f.s)}"${info}`, tp = f.l || f.p?.n ? ` data-tip="${esc(f.l || f.p.n)}"` : "";
     if (f.k === "polygon" || f.k === "line") {
       const rings = f.c, d = path(rings) + (f.k === "polygon" ? "Z" : "");
-      if (t.halo) halos += `<path ${g} d="${d}" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="${((t.w || 1) + 3) * sc}" stroke-linejoin="round" stroke-linecap="round" style="pointer-events:none;--sw:${((t.w || 1) + 3) * sc}"/>`;
+      if (t.halo) halos += `<path ${g} d="${d}" fill="none" stroke="${t.halo === "dark" ? "rgba(0,0,0,.55)" : "rgba(255,255,255,.9)"}" stroke-width="${((t.w || 1) + 3) * sc}" stroke-linejoin="round" stroke-linecap="round" style="pointer-events:none;--sw:${((t.w || 1) + 3) * sc}"/>`;
       shapes += `<path class="fx hov" ${g}${tp} d="${d}" fill="${f.k === "polygon" ? (t.f || "none") : "none"}" fill-rule="evenodd" stroke="${t.s}" stroke-width="${(t.w || 1) * sc}" style="--sw:${(t.w || 1) * sc}"${t.d ? ` stroke-dasharray="${t.d}"` : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
       if (f.k === "line" && info) hits += `<path class="hit" ${g}${tp} d="${d}" fill="none" stroke="transparent" stroke-width="16" style="--sw:16" stroke-linecap="round" pointer-events="stroke"/>`;
       if (f.k === "polygon" && f.l && /^(z-|ring-)/.test(f.s)) {
@@ -1115,10 +1120,9 @@ function research(k, lab, {vis = ""} = {}) {
    scaled to its true height, so straight lines stay straight while you drag. */
 function streetView360(host, V) {
   const cv = host.querySelector("canvas"), g = cv.getContext("2d"), P = V.pano360, img = new Image();
-  const f = P.width / (2 * Math.PI), start = P.start_heading || 0;
+  const f = P.width / (2 * Math.PI);
   let yaw = Math.PI / 4, fov = 90 * Math.PI / 180, W = 0, H = 0, dpr = 1, dirty = true, ready = false;
   const size = () => { const r = host.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = Math.round(r.width * dpr); H = Math.round(r.height * dpr); cv.width = W; cv.height = H; dirty = true; };
-  const dir = $(".svdir", host), names = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
   function draw() {
     if (!ready || !W) return;
     let F = (W / 2) / Math.tan(fov / 2); F = Math.max(F, (H / 2) * f / (P.height / 2)); // never past the strip's top and bottom
@@ -1129,7 +1133,6 @@ function streetView360(host, V) {
       const sh = H * f * c / F, sw = Math.max(1, st * f * c * c / F); if (u + sw > P.width) u = P.width - sw;
       g.drawImage(img, u, P.height / 2 - sh / 2, sw, sh, sx, 0, st, H);
     }
-    const hd = ((start + yaw * 180 / Math.PI) % 360 + 360) % 360; if (dir) dir.textContent = "Looking " + names[Math.round(hd / 45) % 8];
   }
   const loop = () => { if (dirty) { dirty = false; draw(); } requestAnimationFrame(loop); };
   img.onload = () => { ready = true; dirty = true; }; img.src = P.file;
@@ -1142,11 +1145,11 @@ function streetView360(host, V) {
   const up = e => { pts.delete(e.pointerId); if (!pts.size) { drag = null; host.classList.remove("drag"); } };
   host.addEventListener("pointerup", up); host.addEventListener("pointercancel", up);
   const zoom = k => { fov = Math.min(100, Math.max(35, fov * 180 / Math.PI * k)) * Math.PI / 180; dirty = true; };
-  host.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0015)); }, {passive: false});
+  // The wheel scrolls the page as usual; only a trackpad pinch (sent as ctrl + wheel) zooms the view.
+  host.addEventListener("wheel", e => { if (!e.ctrlKey) return; e.preventDefault(); zoom(Math.exp(e.deltaY * 0.01)); }, {passive: false});
   host.tabIndex = 0; host.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { yaw += (e.key === "ArrowLeft" ? -1 : 1) * 0.15; dirty = true; e.preventDefault(); } });
   const face = i => { const to = Math.PI / 4 + i * Math.PI / 2; let d = ((to - yaw) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI; const y0 = yaw, t0 = performance.now();
     const step = t => { const k = Math.min(1, (t - t0) / 450), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; yaw = y0 + d * (matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : e); dirty = true; if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
-  host.querySelector("[data-sv=site]")?.addEventListener("click", () => face(0));
   host.parentElement.querySelectorAll(".svph figure").forEach(fg => fg.addEventListener("click", () => { face(+fg.dataset.h); host.scrollIntoView({behavior: "smooth", block: "center"}); }));
 }
 
@@ -1164,13 +1167,17 @@ function engView(k, lab) {
     if (c.type === "col") return `<div class="panel">${h4}${fig(id, colChart(c.items, {fmt: f, stack: c.stack ? 1 : null}), 200)}${c.stack ? leg(c.legend, ["var(--blue)", "light-dark(rgba(0,113,227,.38),rgba(41,151,255,.45))"]) : ""}</div>`;
     return `<div class="panel">${h4}${c.items.length >= 3 ? rankBars(c.items.map(p => ({l: p.label, v: p.value})), f) : bars(c.items.map(p => ({l: p.label, v: p.value})), f)}</div>`;
   });
-  const cell = x => typeof x === "object" && x ? (safeUrl(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.text)}</a>` : esc(x.text)) : esc(x);
+  // short tokens (case numbers, dates, distances) never break mid-token in a narrow column
+  const nw = t => String(t ?? "").length <= 14 ? `<span class="nw">${esc(t)}</span>` : esc(t);
+  const cell = x => typeof x === "object" && x ? (safeUrl(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${nw(x.text)}</a>` : nw(x.text)) : nw(x);
   const tabs = (v.tables || []).filter(t => (t.rows || []).length).map(t => table(t.columns.map((c, i) => ({l: c, n: (t.numeric || []).includes(i)})), t.rows.map(r => r.map(cell)), {title: t.title}));
   const pts = (v.points || []).length ? `<div class="panel"><ul style="margin:0;padding-left:18px;display:grid;gap:8px">${v.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>` : "";
   const map = R.maps?.[k] ? mapHTML(k) : "";
   // a map sits beside the first chart (or the first table); everything else goes under Details
+  const tblLead = !panels.length && tabs.length;
   const lead = panels.shift() || (tabs.length ? `<div class="panel">${tabs.shift()}</div>` : "");
-  const vis = map ? `<div class="vis two">${map}${lead || pts}</div>` : panels.length ? `<div class="vis two">${lead}${panels.shift()}</div>` : lead ? `<div class="vis">${lead}</div>` : "";
+  // a table is too wide to sit beside a map: the map spans the row and the table sits under it
+  const vis = map && tblLead ? `<div class="vis">${map}</div><div class="vis">${lead}</div>` : map ? `<div class="vis two">${map}${lead || pts}</div>` : panels.length ? `<div class="vis two">${lead}${panels.shift()}</div>` : lead ? `<div class="vis">${lead}</div>` : "";
   const rest = panels.join("") + tabs.join("") + (map && !lead ? "" : pts);
   const tone = (v.metrics || []).map(m => m.tone).find(t => t === "bad") || (v.metrics || []).map(m => m.tone).find(t => t === "watch") || "";
   return sec(k, lab, esc(v.headline), {lede: esc(v.lede || ""), vis, stats: (v.metrics || []).slice(0, 4).map(m => [esc(m.value), m.label, m.tone || ""]),
@@ -1354,16 +1361,15 @@ function build() {
     ok("streetview") ? (() => { const v = D("streetview"), ph = v.photos || [], live = safeUrl(v.live_url);
       if (!ph.length) return live ? mini("streetview", "Street view", `<a href="${esc(live)}" target="_blank" rel="noopener">Open live Street View</a>`, "At the road in front of the site.", {sources: S("streetview").sources}) : "";
       return sec("streetview", "Street view", `From ${esc(roadName(v.road))}, looking ${esc(v.facing)} at the site`, {
-        lede: `<span class="noprint">Drag to look around. </span>Google Street View photos taken ${esc(fmtDate(v.captured))}.`,
+        lede: `Photos by Google Street View, ${esc(fmtDate(v.captured))}.`,
         vis: `<div class="sv360" id="sv360"><canvas aria-label="Street view from ${esc(roadName(v.road))}, drag to look around"></canvas><span class="hint">Drag to look around</span>
-          <div class="ui"><button data-sv="site">Face the site</button><span class="svdir">Looking ${esc(v.facing)}</span>${live ? `<a href="${esc(live)}" target="_blank" rel="noopener">Open live Street View</a>` : ""}</div><span class="cr">${esc(v.copyright || "© Google")}</span></div>
-          <div class="svph">${ph.map((p, i) => `<figure data-h="${i}"><img src="${esc(p.file)}" alt="${esc(p.label)}, looking ${esc(p.facing)}" loading="eager"><figcaption>${esc(p.label)}, ${esc(p.facing)}</figcaption></figure>`).join("")}</div>`,
-        stats: [[esc(fmtDate(v.captured)), "Photos taken"], [esc(roadName(v.road)), "Seen from"], [esc(title(v.facing)), "Looking"]].filter(Boolean),
+          ${live ? `<div class="ui"><a href="${esc(live)}" target="_blank" rel="noopener">Open in Google Maps</a></div>` : ""}<span class="cr">${esc(v.copyright || "© Google")}</span></div>
+          <div class="svph">${ph.map((p, i) => `<figure data-h="${i}"><img src="${esc(p.file)}" alt="${esc(p.label)}, looking ${esc(p.facing)}" loading="eager"><figcaption>${esc(p.label)}</figcaption></figure>`).join("")}</div>`,
         sources: S("streetview").sources}); })() : "",
     ok("neighbors") && D("neighbors").count ? (() => { const nb = D("neighbors"), ho = ok("holdings") ? D("holdings") : {}, nm = o => esc(title(o || "Owner not listed").split(";")[0]);
       return sec("neighbors", "Neighbors", `${fi(nb.count)} adjoining parcels, ${f1(nb.acres)} acres`, {
         lede: nb.assemblage_acres ? `With every neighbor, the site could grow to ${f1(nb.assemblage_acres)} acres.` : "",
-        vis: `<div class="vis two">${mapHTML("neighbors")}<div class="panel"><h4>Who owns the land around it</h4>${table([{l: "Owner"}, {l: "Acres", n: 1}, {l: "Assessed", n: 1}], (nb.owners || []).slice(0, 6).map(o => [nm(o.owner) + (o.parcels > 1 ? ` <small style="color:var(--ink-2)">${fi(o.parcels)} parcels</small>` : ""), f1(o.acres), money(o.total_value)]), {stack: false})}</div></div>`,
+        vis: `<div class="vis two">${mapHTML("neighbors")}<div class="panel"><h4>Who owns the land around it</h4>${table([{l: "Owner"}, {l: "Acres", n: 1}, {l: "Assessed", n: 1}], (nb.owners || []).slice(0, 6).map(o => [(STY[o.style] ? `<i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:baseline;background:${STY[o.style].f.replace(/,[.\d]+\)$/, ",.9)")}"></i>` : "") + nm(o.owner) + (o.parcels > 1 ? ` <small style="color:var(--ink-2)">${fi(o.parcels)} parcels</small>` : ""), f1(o.acres), money(o.total_value)]), {stack: false})}</div></div>`,
         stats: [[fi(nb.count), "Adjoining parcels"], [fi(nb.owners_count), "Owners"], [f1(nb.assemblage_acres), "Acres with all neighbors"], ho.count ? [fi(ho.count), "Other parcels the owner holds"] : null].filter(Boolean),
         details: table([{l: "Parcel"}, {l: "Owner"}, {l: "Use"}, {l: "Acres", n: 1}, {l: "Assessed", n: 1}, {l: "Mailing address"}], (nb.parcels || []).map(r => [esc(r.pin || ""), nm(r.owner), esc(title(r.use || "")), f1(r.acres), money(r.total_value), esc(title(r.mail || ""))]), {title: "Adjoining parcels"})
           + ((ho.parcels || []).length ? table([{l: "Parcel"}, {l: "Owner"}, {l: "Address"}, {l: "Acres", n: 1}, {l: "Assessed", n: 1}, {l: "Found by"}], ho.parcels.map(r => [esc(r.pin || ""), nm(r.owner), esc(title(r.address || "")), f1(r.acres), money(r.total_value), esc(r.matched_by || "")]), {title: `Other land held by ${title(ho.owner || "")}`}) : "")

@@ -16,7 +16,7 @@ import shutil
 import subprocess
 import tempfile
 
-MARK = "Google Street View photos taken"  # the street view section's lede, printed on its page only
+MARK = "Photos by Google Street View"  # the street view section's lede, printed on its page only
 
 
 def _pages(pdf: str) -> int:

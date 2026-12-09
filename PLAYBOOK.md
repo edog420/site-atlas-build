@@ -196,9 +196,11 @@ When `hub views` prints `NEW READER`, `CAME BACK` or `READING` lines, quote them
 
 ## Design
 
-Reports and the hub follow one design language: calm, dark glass, the Impact Real Estate Group navy as the one accent (periwinkle in dark mode), the Impact logo in the nav, hero, footer and PDF cover, SF Pro, Title Case for names only, short plain words. Data first, then words. Do not restyle the pages per report; consistency signals quality. If something looks wrong, fix `web/report/index.html` once, for every report.
+Reports and the hub follow one design language: calm, dark glass, the Impact Real Estate Group navy as the one accent (periwinkle in dark mode), the Impact logo in the nav, hero, footer and PDF cover, SF Pro, Title Case for names only, short plain words. Data first, then words. Do not restyle the pages per report; consistency signals quality. If something looks wrong, fix `web/report/index.html` once, for every report. **Owner's rule:** whenever Ethan comments on the design of any report, make the change in the template and apply it to every current report (re-print and republish each one) and so to all future ones; never to one report alone.
 
 Never join two phrases with a middle dot (·) or a bullet: it reads as lazy AI design. Write it as a sentence or a comma list instead ("Multifamily site in Greenville County, SC", "Elementary, 2.6 mi"). No outlines around cards or fields either: cards sit on a soft shadow, fields use a light gray fill.
+
+Every design comment the owner leaves on any report applies to every report: fix it in the shared template (`web/report/index.html`) or the engine, never in one report alone, then republish every current report. Future reports inherit it from the template. The same goes for the hub. The one exception: a comment that asks for something specific to that report only (a custom touch for that site or client) stays in that report, through its Customize settings.
 
 ## Updating an existing report
 
