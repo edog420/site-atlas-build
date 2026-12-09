@@ -4,7 +4,7 @@
  "fips": "45007",
  "gis_home": "https://propertyviewer.andersoncountysc.org/",
  "parcels": {
-  "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer_2026/MapServer/36",
+  "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer/MapServer/36",
   "source": "Anderson County GIS tax parcels",
   "pin": [
    "TMS",
@@ -41,16 +41,16 @@
  "overlays": [
   {
    "name": "East-West Parkway overlay",
-   "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer_2026/MapServer/28",
+   "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer/MapServer/28",
    "label": "{NAME}"
   },
   {
    "name": "Royal American overlay",
-   "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer_2026/MapServer/27"
+   "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer/MapServer/27"
   },
   {
    "name": "Gateway to Anderson",
-   "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer_2026/MapServer/15"
+   "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer/MapServer/15"
   },
   {
    "name": "Airport height safety area",
@@ -62,7 +62,7 @@
   "field": "CITY_"
  },
  "contours": {
-  "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer_2026/MapServer/42",
+  "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer/MapServer/42",
   "field": "CONTOUR_FT",
   "interval_ft": 2
  },
@@ -117,7 +117,7 @@
  "hydrants": [
   {
    "name": "Fire hydrant",
-   "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer_2026/MapServer/29"
+   "url": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer/MapServer/29"
   }
  ],
  "utility_notes": "Anderson County Wastewater owns the county sewer shown here; cities (Anderson, Belton, Williamston and others) run their own. Water comes from the district on the Water Service Areas layer."
