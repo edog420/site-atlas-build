@@ -398,27 +398,68 @@ footer{padding:48px 0 72px;color:var(--ink-3);font-size:12px;line-height:1.5;bor
 .cnote{max-width:640px;margin:22px auto 0;text-align:center;padding:16px 20px;border-radius:18px;background:var(--fill-2);font-size:15px;line-height:1.5}.cnote p{margin:0;white-space:pre-wrap}.cnote span{display:block;margin-top:8px;font-size:12px;color:var(--ink-2)}
 .onote{margin:0 0 22px;padding:14px 18px;border-radius:16px;border-left:3px solid var(--blue);background:var(--fill-2);max-width:760px}.onote span{font-size:13px;font-weight:600;color:var(--blue)}.onote p{margin:4px 0 0;font-size:15px;line-height:1.5;white-space:pre-wrap}
 .onote-s{border-left:2px solid var(--blue);padding-left:10px;font-style:italic}
-.cus{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);z-index:66;background:light-dark(rgba(255,255,255,.94),rgba(28,28,30,.94));backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-left:1px solid var(--hair-2);transform:translateX(102%);transition:transform .4s var(--ease);display:flex;flex-direction:column}
+.cus{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);z-index:66;background:light-dark(rgba(255,255,255,.96),rgba(28,28,30,.96));backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-left:1px solid var(--hair-2);transform:translateX(102%);transition:transform .4s var(--ease);display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.08)}
 .cus.on{transform:none}
-.cus .ch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 22px 12px;border-bottom:1px solid var(--hair-2)}
-.cus .ch h4{font:600 24px var(--display);letter-spacing:-.03em;margin:0}
-.cus .cb{flex:1;overflow:auto;padding:6px 22px 30px}
-.cus .cf{padding:12px 22px;border-top:1px solid var(--hair-2);display:flex;gap:8px;align-items:center}.cus .cf .st{flex:1;font-size:12px;color:var(--ink-2)}
-.cus h5{font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin:26px 0 10px}
-.cus label.f{display:block;font-size:12px;color:var(--ink-2);margin:0 0 10px}
-.cus input[type=text],.cus textarea{display:block;width:100%;margin-top:4px;padding:9px 12px;border-radius:10px;border:1px solid var(--hair-2);background:light-dark(#fff,rgba(255,255,255,.06));color:var(--ink);font:inherit;font-size:14px}
+@media(min-width:1100px){body{transition:margin-right .4s var(--ease)}body.cusing{margin-right:460px}}
+.cus .ch{display:flex;align-items:center;gap:8px;padding:16px 18px 10px 22px}
+.cus .ch .tt{flex:1;min-width:0}.cus .ch h4{font:600 24px var(--display);letter-spacing:-.03em;margin:0}.cus .ch .cs{margin:2px 0 0;font-size:12px;color:var(--ink-2)}
+.cus .ic{width:32px;height:32px;border-radius:50%;border:0;background:var(--fill-2);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:opacity .2s}.cus .ic:disabled{opacity:.35;cursor:default}
+.cus .tabs{display:flex;margin:4px 22px 0;padding:2px;border-radius:10px;background:var(--fill-2)}
+.cus .tabs button{flex:1;height:30px;border:0;border-radius:8px;background:none;color:var(--ink);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:background .2s,box-shadow .2s}
+.cus .tabs button.on{background:light-dark(#fff,rgba(255,255,255,.2));box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.cus .cb{flex:1;overflow:auto;padding:4px 22px 30px;border-top:1px solid var(--hair-2);margin-top:12px}
+.cus .cf{padding:12px 22px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--hair-2);display:flex;gap:8px;align-items:center}.cus .cf .st{flex:1;font-size:12px;color:var(--ink-2)}
+.cus .cf .btn.warn{background:var(--red);color:#fff}
+.cus h5{font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin:22px 0 10px}
+.cus h5 small{font-weight:400;color:var(--ink-2);font-size:12px;margin-left:6px}
+.cus label.f{display:block;font-size:12px;color:var(--ink-2);margin:0 0 12px}
+.cus input[type=text],.cus input[type=search],.cus textarea{display:block;width:100%;margin-top:4px;padding:9px 12px;border-radius:10px;border:1px solid var(--hair-2);background:light-dark(#fff,rgba(255,255,255,.06));color:var(--ink);font:inherit;font-size:14px}
+.cus input:focus-visible,.cus textarea:focus-visible{outline:2px solid var(--blue);outline-offset:-1px}
 .cus textarea{min-height:70px;resize:vertical}
-.cus .pre{display:flex;flex-wrap:wrap;gap:6px}.cus .pre .btn.on{background:var(--action);color:#fff}
-.cus .sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cus .sw button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer}.cus .sw button.on{border-color:var(--ink)}
-.cus .logo{display:flex;align-items:center;gap:10px}.cus .logo img{height:34px;max-width:140px;object-fit:contain;border-radius:6px;background:var(--fill-2);padding:4px}
+.cus .pre{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cus .pre button{position:relative;text-align:left;padding:9px 12px;border-radius:12px;border:1px solid var(--hair-2);background:none;color:var(--ink);cursor:pointer;font-family:inherit;font-size:13px;font-weight:500;transition:border-color .2s,background .2s}
+.cus .pre button small{display:block;font-weight:400;font-size:11px;color:var(--ink-2);margin-top:2px}
+.cus .pre button.on{border-color:var(--action);background:color-mix(in srgb,var(--action) 10%,transparent)}
+.cus .pre button .fit{position:absolute;top:8px;right:9px;font-size:10px;font-weight:600;color:var(--green)}
+.cus .pwhy{font-size:12px;color:var(--ink-2);margin:8px 0 0;line-height:1.45}
+.cus .find{position:relative;margin:18px 0 8px}.cus .find svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink-3);pointer-events:none}.cus .find input{padding-left:34px;margin:0}
+.cus .bulk{display:flex;gap:14px;margin:0 0 12px}.cus .lk{border:0;background:none;padding:0;color:var(--blue);font-size:12px;cursor:pointer}
+.cus .sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cus .sw button{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 2px light-dark(#fff,#1c1c1e)}.cus .sw button.on{border-color:var(--ink)}
+.cus .sw input[type=color]{width:34px;height:28px;border:0;padding:0;background:none;cursor:pointer}
+.cus .drop{display:flex;align-items:center;gap:12px;padding:14px;border:1.5px dashed var(--hair-2);border-radius:14px;transition:border-color .2s,background .2s}.cus .drop.over{border-color:var(--action);background:color-mix(in srgb,var(--action) 8%,transparent)}
+.cus .drop img{height:40px;max-width:150px;object-fit:contain;border-radius:6px;background:var(--fill-2);padding:4px}.cus .drop p{flex:1;margin:0;font-size:12px;color:var(--ink-2)}
 .cus .chr{border:1px solid var(--hair-2);border-radius:14px;margin:0 0 8px;overflow:hidden;transition:opacity .2s}
-.cus .chr.off{opacity:.5}
-.cus .chh{display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:600;font-size:14px}.cus .chh .nm{flex:1;cursor:pointer}
-.cus .mv{width:26px;height:26px;border-radius:8px;border:0;background:var(--fill-2);cursor:pointer;color:var(--ink);font-size:13px}
-.cus .secs{padding:0 12px 8px 12px;display:none}.cus .chr.open .secs{display:block}
-.cus .sr{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;border-top:1px solid var(--hair-2)}.cus .sr span{flex:1}
-.cus .sr .nb{font-size:11px;border:0;background:none;color:var(--blue);cursor:pointer}
-.cus .sn{margin:0 0 8px}
+.cus .chh{display:flex;align-items:center;gap:6px;padding:8px 10px 8px 6px;font-weight:600;font-size:14px;cursor:pointer;user-select:none}
+.cus .chh .ex{width:24px;height:24px;border:0;background:none;color:var(--ink-3);display:grid;place-items:center;cursor:pointer;transition:transform .2s var(--ease)}.cus .chr.open .chh .ex{transform:rotate(90deg)}
+.cus .chh .nm{flex:1;min-width:0}.cus .chh .nm small{font-weight:400;color:var(--ink-2);font-size:12px;margin-left:6px}
+.cus .chr.off .chh .nm{color:var(--ink-3)}
+.cus .mv{width:24px;height:24px;border-radius:7px;border:0;background:var(--fill-2);cursor:pointer;color:var(--ink);display:grid;place-items:center}.cus .mv:disabled{opacity:.3;cursor:default}
+.cus .mvs{display:flex;gap:4px}
+.cus .secs{padding:0 12px 6px 36px;display:none}.cus .chr.open .secs{display:block}
+.cus .sub{font-size:11px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;padding:10px 0 4px;border-top:1px solid var(--hair-2)}
+.cus .sr{display:flex;align-items:center;gap:6px;padding:5px 0;font-size:13px;border-top:1px solid var(--hair-2)}
+.cus .sub+.sr{border-top:0}
+.cus .sr .go{flex:1;min-width:0;text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:3px 0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(hover:hover){.cus .sr .go:hover{color:var(--blue)}}
+.cus .sr.off .go{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--hair-2)}
+.cus .sr .mvs{opacity:0;transition:opacity .15s}.cus .sr:hover .mvs,.cus .sr:focus-within .mvs{opacity:1}
+@media(hover:none){.cus .sr .mvs{opacity:1}}
+.cus .nb{width:26px;height:26px;border:0;border-radius:7px;background:none;color:var(--ink-3);display:grid;place-items:center;cursor:pointer}.cus .nb:hover{background:var(--fill-2)}.cus .nb.has{color:var(--blue)}
+.cus .grp .sr{padding-left:4px}
+.cus .sn{margin:2px 0 8px}
+.cus .nl{border:1px solid var(--hair-2);border-radius:12px;padding:10px 12px;margin:0 0 8px}.cus .nl .nh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:6px}.cus .nl .nh span{flex:1}
+.cus .nl textarea{margin:0}
+.cus .hint{font-size:12px;color:var(--ink-2);line-height:1.45;margin:16px 0 0;padding:10px 12px;border-radius:12px;background:var(--fill)}
+.cus .empty{font-size:13px;color:var(--ink-2);padding:12px 0}
+.cus [hidden]{display:none!important}
+/* in-report quick edit while Customize is open */
+body.cusing #app .sec,body.cusing #app .mini{position:relative}
+.cq{position:absolute;top:10px;right:10px;z-index:5;display:flex;gap:6px;opacity:0;transform:translateY(-4px);transition:opacity .15s,transform .15s;pointer-events:none}
+body.cusing #app .sec:hover>.cq,body.cusing #app .mini:hover>.cq,.cq:focus-within{opacity:1;transform:none;pointer-events:auto}
+.cq button{height:28px;padding:0 12px;border-radius:99px;border:0;font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;background:light-dark(rgba(255,255,255,.95),rgba(44,44,46,.95));color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.15),0 0 0 .5px rgba(0,0,0,.1)}
+.cq button.h{color:var(--red)}
+@media(hover:none){body.cusing #app .sec>.cq,body.cusing #app .mini>.cq{opacity:1;pointer-events:auto;transform:none}}
+@media print{.cq{display:none!important}}
+.flash{animation:flash 1.4s var(--ease)}@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--action);border-radius:18px}100%{box-shadow:0 0 0 3px transparent}}
 .tg{appearance:none;width:34px;height:20px;border-radius:10px;background:var(--fill-2);position:relative;cursor:pointer;transition:background .2s;flex:none;margin:0}
 .tg::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s var(--ease)}
 .tg:checked{background:var(--green)}.tg:checked::after{transform:translateX(14px)}
@@ -959,13 +1000,25 @@ let CUR = "";
 const HOUSE = {firm: "Impact Real Estate Group", logo: "brand/logo.png", logoDark: "brand/logo-dark.png"};
 const houseLogo = () => !safeLogo(CFG.logo) && (!CFG.firm || CFG.firm === HOUSE.firm);
 const logoPair = cls => `<span class="${cls}"><img class="lgo l" src="${HOUSE.logo}" alt="${HOUSE.firm}"><img class="lgo d" src="${HOUSE.logoDark}" alt=""></span>`;
-const CFG0 = {hidden: [], order: [], notes: {}, client: "", firm: HOUSE.firm, logo: "", accent: "", title: "", headline: "", cover_note: "", preset: ""};
+const CFG0 = {hidden: [], order: [], sorder: {}, notes: {}, client: "", firm: HOUSE.firm, logo: "", accent: "", title: "", headline: "", cover_note: "", preset: ""};
 let CFG = {...CFG0};
 let CHAPS = [];     // chapters as built: {id, name}
 const ALL = [];     // every section that could show: {chapter, id, lab}
 // The question index is off unless the owner turns it on (the top nav already does its job): stored as "show:atlas".
 const OPT_IN = new Set(["atlas"]);
 const hid = id => OPT_IN.has(id) ? !CFG.hidden.includes("show:" + id) : CFG.hidden.includes(id);
+// Section order inside a chapter (CFG.sorder[chapter] = [ids]). Ids the saved order does not know (a section added later) keep their place after the section they followed.
+function arrangeIds(ids, ord) {
+  if (!ord?.length) return [...ids];
+  const out = ord.filter(i => ids.includes(i));
+  ids.forEach((id, k) => { if (out.includes(id)) return; const prev = ids.slice(0, k).reverse().find(p => out.includes(p)); out.splice(prev ? out.indexOf(prev) + 1 : 0, 0, id); });
+  return out;
+}
+function arrangeHTML(list, ord) {
+  list = list.filter(Boolean); if (!ord?.length) return list;
+  const keys = list.map((h, k) => (/data-sec="([^"]+)"/.exec(h) || [])[1] || "#" + k);
+  return arrangeIds(keys, ord).map(key => list[keys.indexOf(key)]);
+}
 const gone = id => hid(id) || ALL.some(x => x.id === id && hid("ch:" + x.chapter));
 const safeLogo = u => typeof u === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : "";
 const brandLine = () => { const logo = safeLogo(CFG.logo) ? `<img src="${safeLogo(CFG.logo)}" alt="${esc(CFG.firm || "Logo")}">` : houseLogo() ? logoPair("lgw") : "";
@@ -1163,7 +1216,7 @@ function build() {
 
   /* ---------- chapters (built first so the glance and index can point into them) ---------- */
   const chapters = [];
-  const chap = (id, k, name, intro, parts, minis = []) => { const body = parts.filter(Boolean).join(""), mm = minis.filter(Boolean).join("");
+  const chap = (id, k, name, intro, parts, minis = []) => { parts = arrangeHTML(parts, CFG.sorder[id]); minis = arrangeHTML(minis, CFG.sorder[id]); const body = parts.join(""), mm = minis.join("");
     if (!body && !mm) return;
     if (hid("ch:" + id)) return;
     const mapM = minis.filter(m => m && m.includes('class="mapwrap"')), plainM = minis.filter(m => m && !m.includes('class="mapwrap"'));
@@ -1227,7 +1280,7 @@ function build() {
           const rate = v => `<span class="pill ${/very/i.test(v || "") ? "bad" : /somewhat/i.test(v || "") ? "watch" : v ? "good" : ""}">${esc(v || "–")}</span>`;
           return [`<b>${esc(u.symbol)}</b> ${esc(u.name)}`, pct(u.pct), rate(c.septic), rate(c.commercial)]; })), sources: S("soils").sources}); })() : "",
   ];
-  chap("land", "01", "The land.", "What is there, what it's zoned for, and how the ground lies.", [...land, research("zoning_rules", "Zoning rules") && !ok("zoning") ? research("zoning_rules", "Zoning rules") : ""], landMinis);
+  chap("land", "01", "The land.", "What is there, what it's zoned for, and how the ground lies.", [...land, !ok("zoning") ? research("zoning_rules", "Zoning rules") : ""], landMinis);
 
   // 02 Risk
   CUR = "risk";
@@ -1612,98 +1665,200 @@ $("#insBtn").addEventListener("click", async () => {
 });
 
 
-/* ---------- customize (owner only) ---------- */
+/* ---------- customize (owner only) ----------
+   One panel, three tabs: Sections (report type, what shows and in what order), Branding, Words.
+   Every change previews at once, saves for every reader, and can be undone. While the panel is open,
+   pointing at any section in the report offers Hide and Note right there. */
 const PRESETS = {
-  "Full report": [],
-  "Apartments": ["grid_capacity", "rail", "r-home_comps", "r-land_comps"],
-  "Homes": ["hud_rents", "grid_capacity", "rail", "r-apartment_comps"],
-  "Commercial": ["schools", "hud_rents", "grid_capacity", "r-apartment_comps", "r-home_comps"],
-  "Industrial": ["schools", "hud_rents", "housing", "outdoors", "walk", "retail", "r-apartment_comps", "r-home_comps"],
-  "Quick look": ["ch:market", "ch:people", "ch:location", "ch:more", "atlas", "numbers"],
+  "Full report": {hide: [], why: "Everything the report found."},
+  "Apartments": {hide: ["grid_capacity", "rail", "r-home_comps", "r-land_comps"], why: "A rental community: rents, vacancy, absorption and yield.", fit: /multi|apart|rental|build.to.rent|btr/i},
+  "Homes": {hide: ["hud_rents", "grid_capacity", "rail", "r-apartment_comps", "apt_trends"], why: "For-sale homes or townhomes: home comps, schools and buyers.", fit: /single|subdiv|home|town|lot|residential/i},
+  "Commercial": {hide: ["schools", "hud_rents", "grid_capacity", "r-apartment_comps", "r-home_comps", "apt_trends", "yield"], why: "Retail or office: traffic, retail, people and spending.", fit: /commerc|retail|office|mixed/i},
+  "Industrial": {hide: ["schools", "hud_rents", "housing", "outdoors", "walk", "retail", "r-apartment_comps", "r-home_comps", "apt_trends", "yield"], why: "Warehouse or plant: power, rail, roads and labor.", fit: /industr|warehouse|logist|flex|manufact/i},
+  "Quick look": {hide: ["ch:market", "ch:people", "ch:location", "ch:more", "atlas", "numbers"], why: "The short version: answers, verdict, land, risk and utilities."},
 };
-const SPECIAL = [["glance", "Answers"], ["story", "Verdict"], ["numbers", "By the numbers"], ["atlas", "Index"], ["sources", "Sources"]];
+const presetHide = k => PRESETS[k]?.hide || (Array.isArray(PRESETS[k]) ? PRESETS[k] : []);
+const SPECIAL = [["glance", "Answers", "glance"], ["story", "Verdict", "verdict"], ["numbers", "By the numbers", "numbers"], ["atlas", "Index", "atlas"], ["sources", "Sources", "sources"]];
 const SWATCH = ["#007aff", "#2e3860", "#af52de", "#ff2d55", "#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#8e8e93"];
-let cusRef = null, saveT = 0, previewT = 0;
+const SVG = (d, w = 15) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I_UP = SVG('<path d="M12 19V5M6 11l6-6 6 6"/>', 13), I_DN = SVG('<path d="M12 5v14M6 13l6 6 6-6"/>', 13), I_CHEV = SVG('<path d="m9 6 6 6-6 6"/>', 14),
+  I_NOTE = SVG('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', 14), I_UNDO = SVG('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', 16),
+  I_FIND = SVG('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', 14);
+let cusRef = null, saveT = 0, previewT = 0, cusTab = "secs", cusQ = "", resetArm = 0;
+const HIST = [];  // undo stack of earlier settings, newest last
 async function loadCustom() {
   if (LOCKED()) return null;
   try { db = db || await claude.use("db"); if (!db) return null; return docData(await db.doc("custom/report").get()); } catch { return null; }
 }
-function setCFG(x) { CFG = {...CFG0, ...(R.meta.custom || {}), ...(x || {})}; CFG.hidden = [...(CFG.hidden || [])]; CFG.order = [...(CFG.order || [])]; CFG.notes = {...(CFG.notes || {})}; }
+function setCFG(x) { CFG = {...CFG0, ...(R.meta.custom || {}), ...(x || {})}; CFG.hidden = [...(CFG.hidden || [])]; CFG.order = [...(CFG.order || [])]; CFG.sorder = Object.fromEntries(Object.entries(CFG.sorder || {}).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, [...v]])); CFG.notes = {...(CFG.notes || {})}; }
 function rebuild() {
   const anchor = [...document.querySelectorAll("[data-sec]")].find(e => e.getBoundingClientRect().bottom > 80), id = anchor?.id, off = anchor ? anchor.getBoundingClientRect().top : 0;
-  build(); observeSecs();
+  build(); observeSecs(); decorate();
   const el = id && document.getElementById(id); if (el) scrollTo({top: scrollY + el.getBoundingClientRect().top - off, behavior: "instant"});
   document.querySelectorAll(".reveal").forEach(e => e.classList.add("in"));
   document.querySelectorAll("[data-pdf]").forEach(b => { if (PDFREADY) b.hidden = false; });
 }
-function changed(redraw = true) {
+// Remember the settings as they are now, so the next change can be undone.
+function snap() { const j = JSON.stringify(CFG); if (HIST[HIST.length - 1] !== j) HIST.push(j); if (HIST.length > 60) HIST.shift(); }
+function undo() { if (!HIST.length) return; setCFG(JSON.parse(HIST.pop())); changed(true, "Undone."); }
+function status(msg) { const st = $("#cusSt"); if (st) st.textContent = msg; }
+function changed(redraw = true, msg = "") {
   if (LOCKED()) return;
-  if (redraw) { clearTimeout(previewT); previewT = setTimeout(() => { rebuild(); drawCus(); }, 180); }
+  if (redraw) { clearTimeout(previewT); previewT = setTimeout(() => { rebuild(); drawCus(); }, 120); }
   CFG.brand_updated = new Date().toISOString();  // the newest change wins over older firm branding
-  clearTimeout(saveT); $("#cusSt") && ($("#cusSt").textContent = "Saving");
-  saveT = setTimeout(async () => { try { if (!db) throw 0; await db.doc("custom/report").set(JSON.parse(JSON.stringify(CFG))); $("#cusSt").textContent = "Saved for everyone who opens this report"; }
-    catch { $("#cusSt").textContent = "Could not save. Changes show only here."; } }, 700);
+  clearTimeout(saveT); status(msg ? msg + " Saving" : "Saving");
+  saveT = setTimeout(async () => { saveT = 0; try { if (!db) throw 0; await db.doc("custom/report").set(JSON.parse(JSON.stringify(CFG))); status((msg ? msg + " " : "") + "Saved for everyone who opens this report."); }
+    catch { status("Could not save. Changes show only here."); } }, 700);
 }
+const uniq = a => a.filter((x, i) => a.findIndex(y => y.id === x.id) === i);
 function chapterList() {
   const ids = [...new Set(ALL.map(x => x.chapter).filter(Boolean))];
   const nm = Object.fromEntries(CHAPS.map(c => [c.id, c.name]));
   const fallback = {land: "The land", risk: "Risk", utilities: "Utilities", market: "Market", people: "People", location: "Location", more: "Incentives"};
   const ord = CFG.order.length ? [...CFG.order.filter(i => ids.includes(i)), ...ids.filter(i => !CFG.order.includes(i))] : ids;
-  return ord.map(id => ({id, name: nm[id] || fallback[id] || id, secs: ALL.filter(x => x.chapter === id)}));
+  return ord.map(id => { const secs = uniq(ALL.filter(x => x.chapter === id)), main = secs.filter(x => !x.mini), minis = secs.filter(x => x.mini);
+    const o = arrangeIds(secs.map(x => x.id), CFG.sorder[id]), by = x => o.indexOf(x.id);
+    return {id, name: String(nm[id] || fallback[id] || id).replace(/\.$/, ""), main: main.sort((a, b) => by(a) - by(b)), minis: minis.sort((a, b) => by(a) - by(b))}; });
 }
+const secCount = () => { const all = uniq(ALL); return {all: all.length, on: all.filter(x => !gone(x.id)).length}; };
+const presetFits = () => Object.keys(PRESETS).find(k => PRESETS[k].fit?.test(R.meta.project_type || ""));
 function drawCus() {
   const p = $("#cus"); if (!p.classList.contains("on")) return;
-  const open = new Set([...p.querySelectorAll(".chr.open")].map(e => e.dataset.ch)), st = p.querySelector(".cb")?.scrollTop || 0;
-  const tg = (key, on) => `<input type="checkbox" class="tg" data-tg="${esc(key)}" ${on ? "checked" : ""} aria-label="Show">`;
-  const chs = chapterList();
-  p.innerHTML = `<div class="ch"><h4>Customize</h4><button class="btn" id="cusX">Done</button></div><div class="cb">
-    <h5>Start from</h5><div class="pre">${Object.keys(PRESETS).map(k => `<button class="btn${CFG.preset === k ? " on" : ""}" data-pre="${esc(k)}">${esc(k)}</button>`).join("")}</div>
-    <h5>Branding</h5>
-    <label class="f">Client<input type="text" data-f="client" value="${esc(CFG.client)}" placeholder="Who this report is for"></label>
-    <label class="f">Prepared by<input type="text" data-f="firm" value="${esc(CFG.firm)}" placeholder="Your company"></label>
-    <div class="f logo">${safeLogo(CFG.logo) ? `<img src="${safeLogo(CFG.logo)}" alt="Logo">` : ""}<button class="btn" id="logoB">${CFG.logo ? "Change logo" : "Add logo"}</button>${CFG.logo ? `<button class="btn" id="logoX">Remove</button>` : ""}<input type="file" id="logoF" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></div>
-    <label class="f" style="margin-top:14px">Accent color</label><div class="sw">${SWATCH.map(c => `<button data-ac="${c}" class="${(CFG.accent || "#007aff").toLowerCase() === c ? "on" : ""}" style="background:${c}" aria-label="Color ${c}"></button>`).join("")}<input type="color" id="acC" value="${/^#[0-9a-f]{6}$/i.test(CFG.accent) ? CFG.accent : "#007aff"}" aria-label="Custom color"></div>
-    <h5>Words</h5>
-    <label class="f">Title<input type="text" data-f="title" value="${esc(CFG.title)}" placeholder="${esc(R.meta.title)}"></label>
-    <label class="f">Headline<input type="text" data-f="headline" value="${esc(CFG.headline)}" placeholder="${esc(RS("story").headline || "One line under the title")}"></label>
-    <label class="f">Note to the reader<textarea data-f="cover_note" placeholder="Shows on the cover and in the PDF">${esc(CFG.cover_note)}</textarea></label>
-    <h5>Opening pages</h5>${SPECIAL.map(([k, n]) => `<div class="sr"><span>${esc(n)}</span>${tg(k, !hid(k))}</div>`).join("")}
-    <h5>Chapters <small style="text-transform:none;letter-spacing:0;font-weight:400">tap a name for its sections</small></h5>
-    ${chs.map((c, i) => `<div class="chr${hid("ch:" + c.id) ? " off" : ""}${open.has(c.id) ? " open" : ""}" data-ch="${esc(c.id)}"><div class="chh"><span class="nm">${esc(c.name)}</span>
-      <button class="mv" data-mv="-1" ${i ? "" : "disabled"} aria-label="Move up"><svg data-sf="arrow.up" data-sf-size="19" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button class="mv" data-mv="1" ${i < chs.length - 1 ? "" : "disabled"} aria-label="Move down"><svg data-sf="arrow.down" data-sf-size="19" data-sf-weight="500" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>${tg("ch:" + c.id, !hid("ch:" + c.id))}</div>
-      <div class="secs">${c.secs.map(x => `<div class="sr"><span>${esc(x.lab)}</span><button class="nb" data-nt="${esc(x.id)}">${CFG.notes[x.id] ? "Edit note" : "Add note"}</button>${tg(x.id, !hid(x.id))}</div>${CFG.notes[x.id] !== undefined ? `<textarea class="sn" data-note="${esc(x.id)}" placeholder="Your note on this section">${esc(CFG.notes[x.id])}</textarea>` : ""}`).join("")}</div></div>`).join("")}
-    </div><div class="cf"><span class="st" id="cusSt">Changes save as you go.</span><button class="btn" id="cusR">Reset</button></div>`;
+  const open = new Set([...p.querySelectorAll(".chr.open")].map(e => e.dataset.ch)), st = p.querySelector(".cb")?.scrollTop || 0, focusId = document.activeElement?.id;
+  const tg = (key, on, lab) => `<input type="checkbox" class="tg" data-tg="${esc(key)}" ${on ? "checked" : ""} aria-label="Show ${esc(lab)}">`;
+  const chs = chapterList(), n = secCount(), fits = presetFits();
+  const row = (x, list, i, chId) => `<div class="sr${gone(x.id) ? " off" : ""}" data-id="${esc(x.id)}" data-q="${esc(x.lab.toLowerCase())}"><button class="go" data-go="${esc(x.id)}" title="${hid("ch:" + chId) ? "This chapter is hidden" : hid(x.id) ? "Hidden" : "Show it in the report"}">${esc(x.lab)}</button>
+      <span class="mvs"><button class="mv" data-smv="-1" ${i ? "" : "disabled"} aria-label="Move ${esc(x.lab)} up">${I_UP}</button><button class="mv" data-smv="1" ${i < list.length - 1 ? "" : "disabled"} aria-label="Move ${esc(x.lab)} down">${I_DN}</button></span>
+      <button class="nb${CFG.notes[x.id] ? " has" : ""}" data-nt="${esc(x.id)}" aria-label="${CFG.notes[x.id] ? "Edit" : "Add"} a note on ${esc(x.lab)}" title="${CFG.notes[x.id] ? "Edit note" : "Add a note"}">${I_NOTE}</button>${tg(x.id, !hid(x.id), x.lab)}</div>
+      ${CFG.notes[x.id] !== undefined ? `<textarea class="sn" data-note="${esc(x.id)}" placeholder="Your note on ${esc(x.lab)}, shown above it in the report">${esc(CFG.notes[x.id])}</textarea>` : ""}`;
+  const secsTab = `<h5>Report type</h5><div class="pre">${Object.keys(PRESETS).map(k => `<button class="${CFG.preset === k ? "on" : ""}" data-pre="${esc(k)}" aria-pressed="${CFG.preset === k}">${esc(k)}${fits === k ? `<span class="fit">Fits</span>` : ""}<small>${esc(PRESETS[k].why.split(":")[0].replace(/\.$/, ""))}</small></button>`).join("")}</div>
+    <p class="pwhy">${CFG.preset && PRESETS[CFG.preset] ? esc(PRESETS[CFG.preset].why) + (presetHide(CFG.preset).length ? ` Leaves out ${esc(presetHide(CFG.preset).map(id => id.startsWith("ch:") ? (chs.find(c => "ch:" + c.id === id)?.name || "") : (SPECIAL.find(s => s[0] === id)?.[1] || ALL.find(x => x.id === id)?.lab || "")).filter(Boolean).join(", ") || "nothing this report has")}.` : "") : CFG.hidden.length ? "Your own mix. Pick a type to start again from it." : "Pick the kind of project and the report drops what does not matter to it. You can still turn any section back on."}</p>
+    <div class="find">${I_FIND}<input type="search" id="cusQ" placeholder="Find a section" value="${esc(cusQ)}" aria-label="Find a section"></div>
+    <div class="bulk"><button class="lk" id="cusAll">Show everything</button><button class="lk" id="cusExp">${open.size >= chs.length ? "Close all chapters" : "Open all chapters"}</button></div>
+    <div class="chr open grp" data-ch="_open"><div class="chh"><span class="ex" style="visibility:hidden">${I_CHEV}</span><span class="nm">Opening pages</span></div><div class="secs" style="padding-left:12px">${SPECIAL.map(([k, nm, el]) => `<div class="sr${hid(k) ? " off" : ""}" data-q="${esc(nm.toLowerCase())}"><button class="go" data-go="${el}">${esc(nm)}</button>${tg(k, !hid(k), nm)}</div>`).join("")}</div></div>
+    ${chs.map((c, i) => { const all = [...c.main, ...c.minis], on = all.filter(x => !hid(x.id)).length;
+      return `<div class="chr${hid("ch:" + c.id) ? " off" : ""}${open.has(c.id) ? " open" : ""}" data-ch="${esc(c.id)}"><div class="chh" data-exp><button class="ex" aria-expanded="${open.has(c.id)}" aria-label="Show the sections of ${esc(c.name)}">${I_CHEV}</button><span class="nm">${esc(c.name)}<small>${hid("ch:" + c.id) ? "Hidden" : on === all.length ? `${fi(all.length)} sections` : `${fi(on)} of ${fi(all.length)}`}</small></span>
+        <span class="mvs"><button class="mv" data-mv="-1" ${i ? "" : "disabled"} aria-label="Move ${esc(c.name)} up">${I_UP}</button><button class="mv" data-mv="1" ${i < chs.length - 1 ? "" : "disabled"} aria-label="Move ${esc(c.name)} down">${I_DN}</button></span>${tg("ch:" + c.id, !hid("ch:" + c.id), c.name)}</div>
+        <div class="secs">${c.main.map((x, j) => row(x, c.main, j, c.id)).join("")}${c.minis.length ? `<div class="sub">Also checked</div>${c.minis.map((x, j) => row(x, c.minis, j, c.id)).join("")}` : ""}</div></div>`; }).join("")}
+    <p class="empty" id="cusNone" hidden>No section by that name.</p>
+    <p class="hint">Tip: while this panel is open, point at any section in the report to hide it or add a note right there. Tap a section's name here to jump to it.</p>`;
+  const brandTab = `<h5>Who it's for</h5>
+    <label class="f">Client<input type="text" data-f="client" value="${esc(CFG.client)}" placeholder="Who this report is for" maxlength="160"></label>
+    <label class="f">Prepared by<input type="text" data-f="firm" value="${esc(CFG.firm)}" placeholder="Your company" maxlength="160"></label>
+    <h5>Logo</h5><div class="drop" id="logoD">${safeLogo(CFG.logo) ? `<img src="${safeLogo(CFG.logo)}" alt="Logo">` : houseLogo() ? `<img src="${HOUSE.logo}" alt="${esc(HOUSE.firm)}">` : ""}<p>${safeLogo(CFG.logo) ? "Your logo shows on the cover, the nav and the PDF." : houseLogo() ? "The house logo shows until you add another. Drop an image here." : "Drop a PNG, JPG or WebP here, or choose one."}</p><button class="btn" id="logoB">${CFG.logo ? "Change" : "Choose"}</button>${CFG.logo ? `<button class="btn" id="logoX">Remove</button>` : ""}<input type="file" id="logoF" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></div>
+    <h5>Accent color</h5><div class="sw">${SWATCH.map(c => `<button data-ac="${c}" class="${(CFG.accent || "#007aff").toLowerCase() === c ? "on" : ""}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${(CFG.accent || "#007aff").toLowerCase() === c}"></button>`).join("")}<input type="color" id="acC" value="${/^#[0-9a-f]{6}$/i.test(CFG.accent) ? CFG.accent : "#007aff"}" aria-label="Pick any color" title="Pick any color"></div>
+    <p class="hint">New reports start with the branding on the hub's Branding page. Changes here apply to this report only.</p>`;
+  const notes = Object.keys(CFG.notes).map(id => ({id, x: ALL.find(a => a.id === id)})).filter(o => o.x);
+  const wordsTab = `<h5>Cover</h5>
+    <label class="f">Title<input type="text" data-f="title" value="${esc(CFG.title)}" placeholder="${esc(R.meta.title)}" maxlength="160"></label>
+    <label class="f">Headline<input type="text" data-f="headline" value="${esc(CFG.headline)}" placeholder="${esc(RS("story").headline || "One line under the title")}" maxlength="160"></label>
+    <label class="f">Note to the reader<textarea data-f="cover_note" placeholder="A few lines for your client. Shows on the cover and in the PDF." maxlength="1200">${esc(CFG.cover_note)}</textarea></label>
+    <h5>Notes on sections<small>${notes.length ? fi(notes.length) : ""}</small></h5>
+    ${notes.length ? notes.map(({id, x}) => `<div class="nl"><div class="nh"><span>${esc(x.lab)}</span><button class="lk" data-go="${esc(id)}">Show</button><button class="lk" data-nx="${esc(id)}">Remove</button></div><textarea class="sn" data-note="${esc(id)}">${esc(CFG.notes[id])}</textarea></div>`).join("")
+      : `<p class="empty">No notes yet. Add one with the pencil next to any section on the Sections tab, or point at a section in the report and press Note.</p>`}`;
+  p.innerHTML = `<div class="ch"><div class="tt"><h4>Customize</h4><p class="cs">${fi(n.on)} of ${fi(n.all)} sections showing</p></div><button class="ic" id="cusU" ${HIST.length ? "" : "disabled"} aria-label="Undo" title="Undo">${I_UNDO}</button><button class="btn blue" id="cusX">Done</button></div>
+    <div class="tabs" role="tablist">${[["secs", "Sections"], ["brand", "Branding"], ["words", "Words"]].map(([k, l]) => `<button role="tab" data-tab="${k}" class="${cusTab === k ? "on" : ""}" aria-selected="${cusTab === k}">${l}</button>`).join("")}</div>
+    <div class="cb">${cusTab === "brand" ? brandTab : cusTab === "words" ? wordsTab : secsTab}</div>
+    <div class="cf"><span class="st" id="cusSt">${saveT ? "Saving" : "Changes save as you go."}</span><button class="btn${resetArm ? " warn" : ""}" id="cusR">${resetArm ? "Reset everything?" : "Reset"}</button></div>`;
   p.querySelector(".cb").scrollTop = st;
+  filterCus();
+  if (focusId) document.getElementById(focusId)?.focus();
+}
+// Search: show only matching sections and open their chapters, without redrawing (keeps the cursor in the box).
+function filterCus() {
+  const p = $("#cus"), q = cusQ.trim().toLowerCase(); let any = false;
+  p.querySelectorAll(".chr").forEach(c => { let hit = 0;
+    c.querySelectorAll(".sr[data-q]").forEach(r => { const m = !q || r.dataset.q.includes(q) || c.querySelector(".nm")?.textContent.toLowerCase().includes(q); r.hidden = !m; if (r.nextElementSibling?.matches("textarea")) r.nextElementSibling.hidden = !m; if (m) hit++; });
+    c.querySelectorAll(".sub").forEach(s => { s.hidden = !!q; });
+    c.hidden = !!q && !hit; if (q && hit) c.classList.add("q"); else c.classList.remove("q");
+    if (hit) any = true; });
+  p.querySelectorAll(".chr.q").forEach(c => c.classList.add("open"));
+  const none = p.querySelector("#cusNone"); if (none) none.hidden = !q || any;
+}
+// Hide and Note buttons on each section in the report, while the panel is open.
+function decorate() {
+  document.querySelectorAll("#app .cq").forEach(e => e.remove());
+  if (!document.body.classList.contains("cusing")) return;
+  const ids = new Set(ALL.map(x => x.id));
+  document.querySelectorAll("#app .sec[data-sec], #app .mini[data-sec]").forEach(el => { if (!ids.has(el.dataset.sec)) return;
+    const d = document.createElement("div"); d.className = "cq";
+    d.innerHTML = `<button data-cq="note">${CFG.notes[el.dataset.sec] ? "Edit note" : "Note"}</button><button class="h" data-cq="hide">Hide</button>`; el.appendChild(d); });
+}
+function openNote(id) {
+  const x = ALL.find(a => a.id === id); if (!x) return;
+  snap(); if (CFG.notes[id] === undefined) CFG.notes[id] = "";
+  cusTab = "secs"; cusQ = ""; drawCus();
+  const c = $("#cus").querySelector(`.chr[data-ch="${CSS.escape(x.chapter)}"]`); c?.classList.add("open");
+  const t = $("#cus").querySelector(`[data-note="${CSS.escape(id)}"]`); if (t) { t.scrollIntoView({block: "center"}); t.focus(); }
+}
+function goTo(id) {
+  const el = document.getElementById(id);
+  if (!el) return status(hid(id) || ALL.some(x => x.id === id && hid("ch:" + x.chapter)) ? "That section is hidden. Turn it on to see it." : "That section is not in this report.");
+  el.scrollIntoView({behavior: "smooth", block: "start"}); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+function openCus(on) {
+  const p = $("#cus"); p.classList.toggle("on", on); document.body.classList.toggle("cusing", on); $("#cusBtn")?.setAttribute("aria-expanded", on);
+  if (on) { $("#ins")?.classList.remove("on"); resetArm = 0; drawCus(); } decorate();
 }
 function setupCustomize() {
   if (LOCKED()) { $("#cusBtn").remove(); $("#cus").remove(); return; }
   const p = $("#cus");
-  $("#cusBtn").addEventListener("click", () => { $("#ins").classList.remove("on"); p.classList.add("on"); drawCus(); });
+  $("#cusBtn").addEventListener("click", () => openCus(!p.classList.contains("on")));
+  document.addEventListener("keydown", e => { if (!p.classList.contains("on")) return;
+    if (e.key === "Escape" && !e.target.closest?.("input,textarea")) { openCus(false); $("#cusBtn")?.focus(); }
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "z" && !e.target.closest?.("input[type=text],input[type=search],textarea")) { e.preventDefault(); undo(); } });
+  // Quick edit from the report itself.
+  $("#app").addEventListener("click", e => { const b = e.target.closest("[data-cq]"); if (!b) return; e.preventDefault(); e.stopPropagation();
+    const id = b.closest("[data-sec]").dataset.sec, lab = ALL.find(x => x.id === id)?.lab || "Section";
+    if (b.dataset.cq === "hide") { snap(); CFG.hidden = CFG.hidden.filter(x => x !== id); CFG.hidden.push(id); CFG.preset = ""; changed(true, `${lab} hidden. Undo brings it back.`); }
+    else openNote(id); });
+  // Drop a logo anywhere on the Branding tab's drop area.
+  p.addEventListener("dragover", e => { const d = e.target.closest?.("#logoD"); if (!d) return; e.preventDefault(); d.classList.add("over"); });
+  p.addEventListener("dragleave", e => e.target.closest?.("#logoD")?.classList.remove("over"));
+  p.addEventListener("drop", e => { const d = e.target.closest?.("#logoD"); if (!d) return; e.preventDefault(); d.classList.remove("over"); const f = e.dataTransfer.files?.[0]; if (f) useLogo(f); });
   p.addEventListener("click", e => {
-    const t = e.target;
-    if (t.id === "cusX") return p.classList.remove("on");
-    if (t.id === "cusR") { setCFG({}); return changed(); }
+    if (e.target.closest("input,textarea,label")) return;
+    const t = e.target.closest("button,[data-exp]"); if (!t) return;
+    if (t.id !== "cusR" && resetArm) { resetArm = 0; const r = $("#cusR"); if (r) { r.classList.remove("warn"); r.textContent = "Reset"; } }
+    if (t.id === "cusX") return openCus(false);
+    if (t.id === "cusU") return undo();
+    if (t.id === "cusR") { if (!resetArm) { resetArm = 1; t.classList.add("warn"); t.textContent = "Reset everything?"; return; }
+      resetArm = 0; snap(); setCFG({}); return changed(true, "Back to the report as built. Undo brings your changes back."); }
+    if (t.dataset.tab) { cusTab = t.dataset.tab; p.querySelector(".cb").scrollTop = 0; return drawCus(); }
+    if (t.id === "cusAll") { snap(); CFG.hidden = CFG.hidden.filter(x => x.startsWith("show:")); CFG.preset = ""; return changed(true, "Every section is on."); }
+    if (t.id === "cusExp") { const all = [...p.querySelectorAll(".chr[data-ch]:not(.grp)")], openAll = all.some(c => !c.classList.contains("open")); all.forEach(c => c.classList.toggle("open", openAll)); t.textContent = openAll ? "Close all chapters" : "Open all chapters"; return; }
     if (t.id === "logoB") return $("#logoF").click();
-    if (t.id === "logoX") { CFG.logo = ""; return changed(); }
-    if (t.dataset.pre) { CFG.preset = t.dataset.pre; CFG.hidden = [...PRESETS[t.dataset.pre]]; return changed(); }
-    if (t.dataset.ac) { CFG.accent = t.dataset.ac === "#007aff" ? "" : t.dataset.ac; return changed(); }
-    if (t.dataset.nt) { if (CFG.notes[t.dataset.nt] === undefined) CFG.notes[t.dataset.nt] = ""; drawCus(); p.querySelector(`[data-note="${CSS.escape(t.dataset.nt)}"]`)?.focus(); return; }
-    const mv = t.closest("[data-mv]"); if (mv) { const ids = chapterList().map(c => c.id), id = mv.closest("[data-ch]").dataset.ch, i = ids.indexOf(id), j = i + +mv.dataset.mv;
-      if (j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; CFG.order = ids; return changed(); }
-    if (t.classList.contains("nm")) { t.closest(".chr").classList.toggle("open"); return; }
+    if (t.id === "logoX") { snap(); CFG.logo = ""; return changed(); }
+    if (t.dataset.pre) { snap(); const k = t.dataset.pre; CFG.preset = k; CFG.hidden = [...presetHide(k), ...CFG.hidden.filter(x => x.startsWith("show:") && !presetHide(k).includes(x.slice(5)))]; return changed(true, `${k} layout.`); }
+    if (t.dataset.ac) { snap(); CFG.accent = t.dataset.ac === "#007aff" ? "" : t.dataset.ac; return changed(); }
+    if (t.dataset.nt) return openNote(t.dataset.nt);
+    if (t.dataset.nx) { snap(); delete CFG.notes[t.dataset.nx]; return changed(true, "Note removed."); }
+    if (t.dataset.go) return goTo(t.dataset.go);
+    if (t.dataset.mv) { const ids = chapterList().map(c => c.id), id = t.closest("[data-ch]").dataset.ch, i = ids.indexOf(id), j = i + +t.dataset.mv;
+      if (j < 0 || j >= ids.length) return; snap(); [ids[i], ids[j]] = [ids[j], ids[i]]; CFG.order = ids; return changed(); }
+    if (t.dataset.smv) { const chId = t.closest("[data-ch]").dataset.ch, c = chapterList().find(x => x.id === chId), id = t.closest("[data-id]").dataset.id;
+      const grp = c.main.some(x => x.id === id) ? c.main : c.minis, ids = grp.map(x => x.id), i = ids.indexOf(id), j = i + +t.dataset.smv;
+      if (j < 0 || j >= ids.length) return; snap(); [ids[i], ids[j]] = [ids[j], ids[i]];
+      CFG.sorder = {...CFG.sorder, [chId]: c.main === grp ? [...ids, ...c.minis.map(x => x.id)] : [...c.main.map(x => x.id), ...ids]}; return changed(); }
+    if (t.dataset.exp !== undefined || t.classList.contains("ex")) { const c = t.closest(".chr"); c.classList.toggle("open"); c.querySelector(".ex")?.setAttribute("aria-expanded", c.classList.contains("open")); }
   });
   p.addEventListener("change", e => { const t = e.target;
-    if (t.dataset.tg && OPT_IN.has(t.dataset.tg)) { const k = "show:" + t.dataset.tg; CFG.hidden = CFG.hidden.filter(x => x !== k); if (t.checked) CFG.hidden.push(k); CFG.preset = ""; return changed(); }
-    if (t.dataset.tg) { const k = t.dataset.tg; CFG.hidden = CFG.hidden.filter(x => x !== k); if (!t.checked) CFG.hidden.push(k); CFG.preset = ""; t.closest(".chr")?.classList.toggle("off", k.startsWith("ch:") && !t.checked); return changed(); }
-    if (t.id === "acC") { CFG.accent = t.value; return changed(); }
-    if (t.id === "logoF" && t.files[0]) readLogo(t.files[0]).then(u => { if (u) { CFG.logo = u; changed(); } else $("#cusSt").textContent = "That image could not be used."; });
+    if (t.dataset.tg && OPT_IN.has(t.dataset.tg)) { snap(); const k = "show:" + t.dataset.tg; CFG.hidden = CFG.hidden.filter(x => x !== k); if (t.checked) CFG.hidden.push(k); CFG.preset = ""; return changed(); }
+    if (t.dataset.tg) { snap(); const k = t.dataset.tg; CFG.hidden = CFG.hidden.filter(x => x !== k); if (!t.checked) CFG.hidden.push(k); CFG.preset = "";
+      t.closest(".sr")?.classList.toggle("off", !t.checked); t.closest(".chr")?.classList.toggle("off", k.startsWith("ch:") && !t.checked); return changed(); }
+    if (t.id === "acC") { snap(); CFG.accent = t.value; return changed(); }
+    if (t.id === "logoF" && t.files[0]) useLogo(t.files[0]);
   });
+  // One undo step per field edit, not per keystroke.
+  p.addEventListener("focusin", e => { if (e.target.dataset?.f || e.target.dataset?.note) snap(); });
   p.addEventListener("input", e => { const t = e.target;
-    if (t.dataset.f) { CFG[t.dataset.f] = t.value.slice(0, t.dataset.f === "cover_note" ? 1200 : 160); return changed(false), clearTimeout(previewT), previewT = setTimeout(rebuild, 400); }
-    if (t.dataset.note) { CFG.notes[t.dataset.note] = t.value.slice(0, 1200); changed(false); clearTimeout(previewT); previewT = setTimeout(rebuild, 400); }
+    if (t.id === "cusQ") { cusQ = t.value; return filterCus(); }
+    if (t.dataset.f) { CFG[t.dataset.f] = t.value.slice(0, t.dataset.f === "cover_note" ? 1200 : 160); changed(false); clearTimeout(previewT); previewT = setTimeout(rebuild, 350); return; }
+    if (t.dataset.note) { CFG.notes[t.dataset.note] = t.value.slice(0, 1200); changed(false); clearTimeout(previewT); previewT = setTimeout(rebuild, 350); }
   });
-  p.addEventListener("focusout", e => { const t = e.target; if (t.dataset.note && !t.value.trim()) { delete CFG.notes[t.dataset.note]; changed(); } });
+  p.addEventListener("focusout", e => { const t = e.target; if (t.dataset.note && !t.value.trim() && !e.relatedTarget?.closest?.(`[data-nt="${CSS.escape(t.dataset.note)}"]`)) { delete CFG.notes[t.dataset.note]; changed(); } });
 }
+function useLogo(f) { readLogo(f).then(u => { if (u) { snap(); CFG.logo = u; changed(true, "Logo added."); } else status("That image could not be used. Try a PNG or JPG."); }); }
 function readLogo(file) {
   return new Promise(ok => { const url = URL.createObjectURL(file), img = new Image();
     img.onload = () => { const k = Math.min(1, 480 / img.naturalWidth, 160 / img.naturalHeight), c = document.createElement("canvas");
@@ -1887,7 +2042,7 @@ let liveSig = "", brandSeen = "";
 function applyRemote(c) {
   if (!c || typeof c !== "object") return;
   const sig = JSON.stringify(c); if (sig === liveSig) return; liveSig = sig;
-  if (saveT && $("#cusSt")?.textContent === "Saving") return;  // our own edit is on its way out; don't fight it
+  if (saveT) return;  // our own edit is on its way out; don't fight it
   const next = {...CFG0, ...(R.meta.custom || {}), ...c};
   if (JSON.stringify({...next, hidden: [...(next.hidden || [])]}) === JSON.stringify(CFG)) return;
   setCFG(c); rebuild(); if (typeof drawCus === "function" && $("#cus")?.classList.contains("on")) drawCus();
