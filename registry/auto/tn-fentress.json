@@ -1,0 +1,17 @@
+{
+ "county": "Fentress",
+ "state": "TN",
+ "fips": "47049",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 2,
+  "layers_checked": 49
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}

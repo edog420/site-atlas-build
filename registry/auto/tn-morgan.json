@@ -1,0 +1,21 @@
+{
+ "county": "Morgan",
+ "state": "TN",
+ "fips": "47129",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 41,
+  "layers_checked": 169
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "municipal": {
+  "url": "https://services5.arcgis.com/SUeybBEm1HHE5R6V/arcgis/rest/services/BaseLayersPublic/FeatureServer/3",
+  "field": "NAME"
+ }
+}

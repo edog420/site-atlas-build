@@ -1,0 +1,36 @@
+{
+ "county": "Davidson",
+ "state": "NC",
+ "fips": "37057",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 221,
+  "layers_checked": 219
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "parcels": {
+  "url": "https://webgis.co.davidson.nc.us/arcgis/rest/services/FrameworkData/FrameworkLayers/MapServer/3",
+  "source": "Davidson County parcels (found automatically, webgis.co.davidson.nc.us)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "Name1",
+   "address": "PropertyAddress",
+   "city": "City",
+   "total_value": "TotalMarketValue",
+   "sale_date": "DeedDate"
+  },
+  "auto": true
+ },
+ "municipal": {
+  "url": "https://webgis.co.davidson.nc.us/arcgis/rest/services/FrameworkData/FrameworkLayers/MapServer/4",
+  "field": "CITY_NAME"
+ }
+}

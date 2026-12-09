@@ -1,0 +1,43 @@
+{
+ "county": "Overton",
+ "state": "TN",
+ "fips": "47133",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 50,
+  "layers_checked": 127
+ },
+ "zoning": [
+  {
+   "name": "Livingston Zoning",
+   "url": "https://services1.arcgis.com/EMZFDxQzNQloLbAf/arcgis/rest/services/Livingston_Zoning/FeatureServer/0",
+   "field": "Zone",
+   "as_of": "2023-09",
+   "where": "Zone IS NOT NULL AND Zone NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services1.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "parcels": {
+  "url": "https://services1.arcgis.com/EMZFDxQzNQloLbAf/arcgis/rest/services/Overton_Parcels/FeatureServer/0",
+  "source": "Overton County parcels (found automatically, services1.arcgis.com)",
+  "pin": [
+   "PARCELID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "acres": "CALC_ACRE",
+   "land_value": "LANDVAL",
+   "sale_price": "PRICE",
+   "sale_date": "SALEDATE",
+   "use": "LANDUSE"
+  },
+  "auto": true
+ }
+}

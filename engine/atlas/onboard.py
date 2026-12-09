@@ -23,7 +23,7 @@ AGOL = "https://www.arcgis.com/sharing/rest/search"
 STATES = {"NC": ("37", "North Carolina"), "SC": ("45", "South Carolina"), "TN": ("47", "Tennessee"), "GA": ("13", "Georgia"),
           "VA": ("51", "Virginia"), "KY": ("21", "Kentucky"), "AL": ("01", "Alabama"), "WV": ("54", "West Virginia")}
 STALE_YEARS = 6  # zoning or sales layers not edited in this long are skipped
-SKIP_NAME = re.compile(r"storm|drain|overlay|parking|rezon|ems|police|sheriff|asset|priority|water|sewer|snow|trash|garbage|hunt|school|flood|fire|request|case|change|histor|propos|future|draft|old|archive|"
+SKIP_NAME = re.compile(r"storm|drain|overlay|moratori|parking|rezon|ems|police|sheriff|asset|priority|water|sewer|snow|trash|garbage|hunt|school|flood|fire|request|case|change|histor|propos|future|draft|old|archive|"
                        r"vote|elect|census|test|buffer|notif|permit|complaint|survey|_form|fieldworker|equival|conflict|working|assignment|scratch|backup|temp\b|copy", re.I)
 
 
@@ -264,14 +264,18 @@ def _check(kind: str, lyr: dict, env: list, rings: list) -> dict | None:
 
 def _nice(name: str) -> str:
     """'SC_GaffneyCity_01 Zoning Districts' -> 'Gaffney City Zoning Districts'."""
+    name = re.sub(r"(?i)\b(sde|dbo|gisadmin)[._ ]|(?<![A-Za-z])zd(?![A-Za-z])", " ", name)  # database schema prefixes: SDE.zd Zoning District
+    name = re.sub(r"(?<=[A-Za-z])(\d{3,8}[A-Z]?)\b", "", name)  # date stamps glued on: City Zoning623, Zoning82426
     name = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", name.replace("_", " "))
+    name = re.sub(r"\b(Mc|Mac|La) (?=[A-Z])", r"\1", name)  # McMinnville, not Mc Minnville
+    name = re.sub(r"\b\d{6,8}[A-Z]?\b", "", name)
     words = [w for w in name.split() if not re.fullmatch(r"\d+|NC|SC|TN|GA|VA|FS|WFL\d*|View|Layer|Public|Publish", w)]
     return re.sub(r"\s+", " ", " ".join(words)).strip() or name
 
 
 def _label(name: str, county: str) -> str:
     n = _nice(name)
-    return f"{n} ({county} County area)" if re.fullmatch(r"(existing |municipal |current |official )?zoning( districts?)?", n, re.I) else n
+    return f"{n} ({county} County area)" if re.fullmatch(r"(existing |municipal |current |official |city |town )?zoning( districts?)?", n, re.I) else n
 
 
 def discover(st: str, county: str, *, budget: float = 150, log=lambda *_: None) -> dict:

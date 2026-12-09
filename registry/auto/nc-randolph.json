@@ -1,0 +1,123 @@
+{
+ "county": "Randolph",
+ "state": "NC",
+ "fips": "37151",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 154,
+  "layers_checked": 637
+ },
+ "zoning": [
+  {
+   "name": "Zoning District (Randolph County area)",
+   "url": "https://services1.arcgis.com/WNjnNBUGE2GvnLVk/arcgis/rest/services/SDE_zd_ZoningDistrict_20260129/FeatureServer/0",
+   "field": "ZONING_CURRENT",
+   "as_of": "2026-01",
+   "where": "ZONING_CURRENT IS NOT NULL AND ZONING_CURRENT NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services1.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Zoning Districts (Archdale DB Source)",
+   "url": "https://services1.arcgis.com/WNjnNBUGE2GvnLVk/arcgis/rest/services/Zoning_Districts__07242025/FeatureServer/5",
+   "field": "ZONING_CURRENT",
+   "as_of": "2025-07",
+   "where": "ZONING_CURRENT IS NOT NULL AND ZONING_CURRENT NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services1.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "City Zoning (Randolph County area)",
+   "url": "https://services8.arcgis.com/9QE58QTmzLaWSc9H/arcgis/rest/services/Planning_Zoning_WFL1/FeatureServer/13",
+   "field": "ZONE_CODE",
+   "as_of": "2026-10",
+   "where": "ZONE_CODE IS NOT NULL AND ZONE_CODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Randolph County Roads Zoning Districts",
+   "url": "https://gis.randolphcountync.gov/arcgis/rest/services/PW/PW_ParcelMap/MapServer/31",
+   "field": "ZONE_CODE",
+   "as_of": null,
+   "where": "ZONE_CODE IS NOT NULL AND ZONE_CODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.randolphcountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "ZONING (Randolph County area)",
+   "url": "https://gis.randolphcountync.gov/server/rest/services/Tax/MapMetrics/MapServer/12",
+   "field": "ZONE_CODE",
+   "as_of": null,
+   "where": "ZONE_CODE IS NOT NULL AND ZONE_CODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis.randolphcountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [
+  {
+   "name": "PublicSewer (gis.randolphcountync.gov)",
+   "url": "https://gis.randolphcountync.gov/server/rest/services/Tax/MapMetrics/MapServer/4",
+   "auto": true
+  },
+  {
+   "name": "Sewer Lines (Sewer Lines)",
+   "url": "https://services3.arcgis.com/P4svYWrn4xHobm3O/arcgis/rest/services/Sewer_Lines/FeatureServer/0",
+   "auto": true
+  },
+  {
+   "name": " Public Sewer (Randolph County Roads)",
+   "url": "https://gis.randolphcountync.gov/arcgis/rest/services/PW/PW_ParcelMap/MapServer/3",
+   "auto": true
+  }
+ ],
+ "water_lines": [
+  {
+   "name": "PublicWaterLines (gis.randolphcountync.gov)",
+   "url": "https://gis.randolphcountync.gov/server/rest/services/Tax/MapMetrics/MapServer/3",
+   "auto": true,
+   "size_field": "DIAMETER"
+  },
+  {
+   "name": "Water Lines (Water Utilities Map 2026 WFL1)",
+   "url": "https://services1.arcgis.com/WNjnNBUGE2GvnLVk/arcgis/rest/services/Water_Utilities_Map_2026_WFL1/FeatureServer/4",
+   "auto": true,
+   "size_field": "PIPE_DIAMETER"
+  },
+  {
+   "name": "Water Lines (Water Utilities FALL26  Aerial Photo WFL1)",
+   "url": "https://services1.arcgis.com/WNjnNBUGE2GvnLVk/arcgis/rest/services/Water_Utilities_FALL26__Aerial_Photo_WFL1/FeatureServer/5",
+   "auto": true,
+   "size_field": "PIPE_DIAMETER"
+  }
+ ],
+ "manholes": [
+  {
+   "name": "Manholes (Asheboro AGOL Utilities)",
+   "url": "https://services8.arcgis.com/9QE58QTmzLaWSc9H/arcgis/rest/services/Asheboro_AGOL_Utilities/FeatureServer/10",
+   "auto": true
+  }
+ ],
+ "hydrants": [
+  {
+   "name": "Fire Hydrants (Asheboro AGOL Utilities)",
+   "url": "https://services8.arcgis.com/9QE58QTmzLaWSc9H/arcgis/rest/services/Asheboro_AGOL_Utilities/FeatureServer/3",
+   "auto": true
+  },
+  {
+   "name": "Water Hydrant (Water Utilities FALL26  Aerial Photo WFL1)",
+   "url": "https://services1.arcgis.com/WNjnNBUGE2GvnLVk/arcgis/rest/services/Water_Utilities_FALL26__Aerial_Photo_WFL1/FeatureServer/2",
+   "auto": true
+  },
+  {
+   "name": "Water Hydrant (Water Utilities Map 2026 WFL1)",
+   "url": "https://services1.arcgis.com/WNjnNBUGE2GvnLVk/arcgis/rest/services/Water_Utilities_Map_2026_WFL1/FeatureServer/1",
+   "auto": true
+  }
+ ],
+ "municipal": {
+  "url": "https://services3.arcgis.com/P4svYWrn4xHobm3O/arcgis/rest/services/Watersheds_in_Randolph_County__North_Carolina_WFL1/FeatureServer/5",
+  "field": "CITY_NAME"
+ }
+}

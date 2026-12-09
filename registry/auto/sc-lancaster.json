@@ -1,0 +1,114 @@
+{
+ "county": "Lancaster",
+ "state": "SC",
+ "fips": "45057",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 232,
+  "layers_checked": 207
+ },
+ "zoning": [
+  {
+   "name": "Van Wyck Zoning",
+   "url": "https://services8.arcgis.com/h9JHFVWvWofKfQhH/arcgis/rest/services/Van_Wyck_Zoning/FeatureServer/0",
+   "field": "Zoning",
+   "as_of": "2026-03",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Van Wyck Zoning",
+   "url": "https://services3.arcgis.com/rJcpRneDUBgTeCT3/arcgis/rest/services/Van_Wyck_Zoning_3_1_2023_1/FeatureServer/0",
+   "field": "Zoning",
+   "as_of": "2023-03",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "City Zoning (Lancaster County area)",
+   "url": "https://services3.arcgis.com/rJcpRneDUBgTeCT3/arcgis/rest/services/City_Zoning6_23/FeatureServer/0",
+   "field": "DIST",
+   "as_of": "2023-06",
+   "where": "DIST IS NOT NULL AND DIST NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Heath Springs Zoning",
+   "url": "https://services3.arcgis.com/rJcpRneDUBgTeCT3/arcgis/rest/services/Heath_Springs_Zoning_1_18_2023/FeatureServer/0",
+   "field": "Zoning",
+   "as_of": "2026-10",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
+   "caveat": "Found automatically from services3.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [
+  {
+   "name": "Sewer Lines (Heath Springs Water and Sewer Map WFL1)",
+   "url": "https://services6.arcgis.com/4NXi6wiw68f67QoA/arcgis/rest/services/Heath_Springs_Water_and_Sewer_Map_WFL1/FeatureServer/12",
+   "auto": true
+  },
+  {
+   "name": "Force Mains (Heath Springs Water and Sewer Map WFL1)",
+   "url": "https://services6.arcgis.com/4NXi6wiw68f67QoA/arcgis/rest/services/Heath_Springs_Water_and_Sewer_Map_WFL1/FeatureServer/14",
+   "auto": true
+  },
+  {
+   "name": "Sanitary Sewer Easement (Heath Springs Water and Sewer Map WFL1)",
+   "url": "https://services6.arcgis.com/4NXi6wiw68f67QoA/arcgis/rest/services/Heath_Springs_Water_and_Sewer_Map_WFL1/FeatureServer/13",
+   "auto": true
+  }
+ ],
+ "water_lines": [
+  {
+   "name": "Waterlines (Heath Springs Water and Sewer Map WFL1)",
+   "url": "https://services6.arcgis.com/4NXi6wiw68f67QoA/arcgis/rest/services/Heath_Springs_Water_and_Sewer_Map_WFL1/FeatureServer/4",
+   "auto": true,
+   "size_field": "Diameter"
+  }
+ ],
+ "manholes": [
+  {
+   "name": "Manholes (Heath Springs Water and Sewer Map WFL1)",
+   "url": "https://services6.arcgis.com/4NXi6wiw68f67QoA/arcgis/rest/services/Heath_Springs_Water_and_Sewer_Map_WFL1/FeatureServer/10",
+   "auto": true
+  },
+  {
+   "name": "Missing Manholes (Heath Springs Water and Sewer Map WFL1)",
+   "url": "https://services6.arcgis.com/4NXi6wiw68f67QoA/arcgis/rest/services/Heath_Springs_Water_and_Sewer_Map_WFL1/FeatureServer/11",
+   "auto": true
+  }
+ ],
+ "hydrants": [
+  {
+   "name": "Fire Hydrants (Heath Springs Water and Sewer Map WFL1)",
+   "url": "https://services6.arcgis.com/4NXi6wiw68f67QoA/arcgis/rest/services/Heath_Springs_Water_and_Sewer_Map_WFL1/FeatureServer/1",
+   "auto": true
+  }
+ ],
+ "parcels": {
+  "url": "https://services3.arcgis.com/rJcpRneDUBgTeCT3/arcgis/rest/services/LC_Parcels/FeatureServer/0",
+  "source": "Lancaster County parcels (found automatically, services3.arcgis.com)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "OWNER_NAME",
+   "acres": "GIS_Acres",
+   "sale_price": "SALE_PRICE",
+   "use": "CLASS"
+  },
+  "auto": true
+ },
+ "municipal": {
+  "url": "https://services8.arcgis.com/h9JHFVWvWofKfQhH/arcgis/rest/services/Lancaster_LMI/FeatureServer/7",
+  "field": "CITY_NAME"
+ }
+}
