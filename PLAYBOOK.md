@@ -159,7 +159,7 @@ The working report is the owner's: its Customize button saves to the db doc `cus
 
 Reads: `python3 -m atlas site views` copies every website reader into the hub (run it in every sync, below). Visits record opens, return visits, seconds per chapter, depth, device, PDF downloads, links clicked, and city. A forwarded link counts under the client it was sent to.
 
-Setup (once, already done for Impact): `python3 -m atlas site setup --domain reports.<domain>` with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the private keys file; it creates the Cloudflare Pages project, the visit store (D1) and `SITE_ADMIN_KEY`, and prints the one DNS record to add where the domain is managed. The site code is `web/site/`; the links and copies are in `site/` (project files, never git). Free plan: unlimited page views, 100,000 tracked requests a day.
+Setup (once; steps in `WEBSITE-SETUP.md`): `python3 -m atlas site setup --domain reports.<domain>` with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the private keys file; it creates the Cloudflare Pages project, the visit store (D1) and `SITE_ADMIN_KEY`, and prints the one DNS record to add where the domain is managed. The site code is `web/site/`; the links and copies are in `site/` (project files, never git). Free plan: unlimited page views, 100,000 tracked requests a day.
 
 **Fallback: a Claude artifact** (when the site is not set up, or the owner asks for a Claude link):
 
