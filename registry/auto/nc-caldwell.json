@@ -3,7 +3,7 @@
  "state": "NC",
  "fips": "37027",
  "auto": {
-  "generated": "2026-12-08",
+  "generated": "2026-12-09",
   "services_checked": 180,
   "layers_checked": 249
  },
@@ -19,14 +19,14 @@
   },
   {
    "name": "Sewer Lines (gis.caldwellcountync.org)",
-   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/Public_Access/MapServer/43",
+   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/Public_Access2/MapServer/6",
    "auto": true
   }
  ],
  "water_lines": [
   {
    "name": "Water Lines (gis.caldwellcountync.org)",
-   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/Public_Access2/MapServer/5",
+   "url": "https://gis.caldwellcountync.org/arcgis/rest/services/Public_Access/MapServer/42",
    "auto": true
   },
   {

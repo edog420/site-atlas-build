@@ -1,0 +1,56 @@
+{
+ "county": "Bradley",
+ "state": "TN",
+ "fips": "47011",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 49,
+  "layers_checked": 58
+ },
+ "zoning": [
+  {
+   "name": "Charleston Zoning",
+   "url": "https://services8.arcgis.com/wdIYdjK0MpdHUMcM/arcgis/rest/services/Charleston_Zoning_21926/FeatureServer/0",
+   "field": "ZONING",
+   "as_of": "2026-03",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Bradley Zoning District",
+   "url": "https://services1.arcgis.com/Ev0M319ggvf3XvKr/arcgis/rest/services/Bradley_Zoning_District/FeatureServer/0",
+   "field": "ZoneClass",
+   "as_of": "2026-04",
+   "where": "ZoneClass IS NOT NULL AND ZoneClass NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services1.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "parcels": {
+  "url": "https://gis.clevelandtn.gov/arcgis/rest/services/Floodplain/Floodplain/MapServer/4",
+  "source": "Bradley County parcels (found automatically, gis.clevelandtn.gov)",
+  "pin": [
+   "PARCELID"
+  ],
+  "map": {
+   "owner": "OWNER",
+   "address": "ADDRESS",
+   "acres": "CALC_ACRE",
+   "land_value": "LANDVAL",
+   "sale_price": "PRICE",
+   "sale_date": "SALEDATE",
+   "use": "LANDUSE"
+  },
+  "auto": true
+ },
+ "municipal": {
+  "url": "https://services1.arcgis.com/Ev0M319ggvf3XvKr/arcgis/rest/services/Municipal_Boundary/FeatureServer/0",
+  "field": "NAME"
+ }
+}

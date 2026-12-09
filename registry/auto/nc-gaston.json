@@ -1,0 +1,49 @@
+{
+ "county": "Gaston",
+ "state": "NC",
+ "fips": "37071",
+ "auto": {
+  "generated": "2026-12-09",
+  "services_checked": 324,
+  "layers_checked": 387
+ },
+ "zoning_note": "No zoning layer was found automatically; Claude looks it up in research.",
+ "zoning": [],
+ "overlays": [],
+ "sewer_lines": [
+  {
+   "name": "Force Main (2025 08 25 FINAL Belmont LUCID Model WFL1)",
+   "url": "https://services2.arcgis.com/Hf3qZTqMAN4Emj4f/arcgis/rest/services/2025_08_25_FINAL_Belmont_LUCID_Model_WFL1/FeatureServer/5",
+   "auto": true,
+   "size_field": "DIAMETER"
+  }
+ ],
+ "water_lines": [],
+ "manholes": [
+  {
+   "name": "Manholes (2025 08 25 FINAL Belmont LUCID Model WFL1)",
+   "url": "https://services2.arcgis.com/Hf3qZTqMAN4Emj4f/arcgis/rest/services/2025_08_25_FINAL_Belmont_LUCID_Model_WFL1/FeatureServer/4",
+   "auto": true
+  }
+ ],
+ "hydrants": [],
+ "parcels": {
+  "url": "https://services7.arcgis.com/33Tmvrm3G2UZLFK9/arcgis/rest/services/GastonParcels/FeatureServer/0",
+  "source": "Gaston County parcels (found automatically, services7.arcgis.com)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "NAME1",
+   "city": "CITY",
+   "total_value": "TOTVAL",
+   "sale_date": "SALEDATE",
+   "use": "PropClass"
+  },
+  "auto": true
+ },
+ "municipal": {
+  "url": "https://services2.arcgis.com/tUcNZGjl0sYxJaxf/arcgis/rest/services/Current_Conditions/FeatureServer/30",
+  "field": "NAME"
+ }
+}

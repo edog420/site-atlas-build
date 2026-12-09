@@ -3,7 +3,7 @@
  "state": "NC",
  "fips": "37045",
  "auto": {
-  "generated": "2026-12-08",
+  "generated": "2026-12-09",
   "services_checked": 48,
   "layers_checked": 141
  },
@@ -13,7 +13,8 @@
    "url": "https://services6.arcgis.com/2mzSgEVuNJwBvEDM/arcgis/rest/services/ZONING_DISTRCTS/FeatureServer/0",
    "field": "Zoning",
    "as_of": "2021-08",
-   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None')",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "parcel_based": true,
    "caveat": "Found automatically from services6.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },
@@ -22,7 +23,7 @@
    "url": "https://services6.arcgis.com/2mzSgEVuNJwBvEDM/arcgis/rest/services/KM_Zoning/FeatureServer/58",
    "field": "Zoning",
    "as_of": "2026-12",
-   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None')",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services6.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },
@@ -31,7 +32,7 @@
    "url": "https://services5.arcgis.com/e0FcENYfYZslNJVM/arcgis/rest/services/CC_Zoning/FeatureServer/0",
    "field": "ZoneType_Code",
    "as_of": "2024-08",
-   "where": "ZoneType_Code IS NOT NULL AND ZoneType_Code NOT IN ('', ' ', 'None')",
+   "where": "ZoneType_Code IS NOT NULL AND ZoneType_Code NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   },
@@ -40,7 +41,7 @@
    "url": "https://services5.arcgis.com/e0FcENYfYZslNJVM/arcgis/rest/services/CC_Zoning/FeatureServer/1",
    "field": "ZoneType",
    "as_of": "2024-08",
-   "where": "ZoneType IS NOT NULL AND ZoneType NOT IN ('', ' ', 'None')",
+   "where": "ZoneType IS NOT NULL AND ZoneType NOT IN ('', ' ', 'None', 'CITY', 'City')",
    "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
   }
@@ -50,10 +51,6 @@
  "water_lines": [],
  "manholes": [],
  "hydrants": [],
- "municipal": {
-  "url": "https://services2.arcgis.com/ZkOsbg84o8DsPPaP/arcgis/rest/services/Boiling_Springs_5_year_Vehicle_Crash/FeatureServer/4",
-  "field": "NAME"
- },
  "parcels": {
   "url": "https://services1.arcgis.com/uCzmkROI93nvI5HX/arcgis/rest/services/Cleveland_FoodMap_WFL1/FeatureServer/28",
   "source": "Cleveland County parcels (found automatically, services1.arcgis.com)",
@@ -66,5 +63,9 @@
    "use": "Use_Code"
   },
   "auto": true
+ },
+ "municipal": {
+  "url": "https://services2.arcgis.com/ZkOsbg84o8DsPPaP/arcgis/rest/services/Boiling_Springs_5_year_Vehicle_Crash/FeatureServer/4",
+  "field": "NAME"
  }
 }

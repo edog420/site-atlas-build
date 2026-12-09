@@ -57,14 +57,29 @@ def _agol_services(st: str, county: str, info: dict) -> dict[str, str]:
     terms = [f'"{county} County" {sname}', f'"{county} County" {st}'] + [f'"{t}" {sname}' for t in info["towns"][:15]] \
         + [f'"{t}"' for t in info["towns"][:15]] + ["zoning", "zoning districts", "parcels sales", "sewer", "water mains", "hydrants", "city limits"]
     urls: dict[str, str] = {}
-    for t in terms:
-        q = f'({t}) AND (type:"Feature Service" OR type:"Map Service")'
+    owners: list[str] = []  # the county's own AGOL accounts: everything they publish is a candidate, found or not by keyword
+    cname = re.sub(r"[^a-z]", "", county.lower())
+    queries = [f'({t}) AND (type:"Feature Service" OR type:"Map Service")' for t in terms]
+    i = 0
+    while i < len(queries):
+        q = queries[i]
+        i += 1
         try:
-            res = get_json(AGOL + "?" + qs({"q": q, "bbox": ",".join(map(str, e)), "num": 50, "f": "json"}), ttl=7 * 86400, timeout=30)
+            res = get_json(AGOL + "?" + qs({"q": q, "num": 100, "f": "json"} if q.startswith(("owner:", "orgid:")) else
+                                           {"q": q, "bbox": ",".join(map(str, e)), "num": 50, "f": "json"}), ttl=7 * 86400, timeout=30)
         except FetchError:
             continue
         for r in res.get("results", []):
             u = (r.get("url") or "").rstrip("/")
+            ow = r.get("owner") or ""
+            org = re.search(r"//services\d*\.arcgis\.com/(\w+)/", u)
+            title = r.get("title") or ""
+            for key, qq, ok in ((ow, f'owner:"{ow}"', cname in re.sub(r"[^a-z]", "", ow.lower())),
+                                (org and org[1], f'orgid:{org and org[1]}',
+                                 cname in re.sub(r"[^a-z]", "", title.lower()) and re.search(r"parcel|zoning|tax", title, re.I))):
+                if ok and key and key not in owners and len(owners) < 4:
+                    owners.append(key)
+                    queries.append(qq + ' AND (type:"Feature Service" OR type:"Map Service")')
             if not u or not re.search(r"/(Feature|Map)Server(/\d+)?$", u):
                 continue
             ex = r.get("extent") or []
