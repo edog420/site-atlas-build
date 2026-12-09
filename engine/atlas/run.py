@@ -11,7 +11,8 @@ import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout, as_completed
 
-from . import mod_area, mod_econ, mod_extra, mod_more, mod_owners, mod_site, mod_terrain
+from . import mod_area, mod_dev, mod_econ, mod_extra, mod_more, mod_owners, mod_site, mod_streetview, mod_terrain
+from .derive import DERIVED, derive
 from .check import main as check_main, run_checks
 from .core import FetchError, now_iso, save_json
 from .insights import build as build_insights
@@ -28,6 +29,7 @@ CATALOG = {
     "jurisdiction": ("Site", "Jurisdiction", mod_site.jurisdiction, ALL),
     "zoning":       ("Site", "Zoning and overlays", mod_site.zoning, ALL),
     "topography":   ("Site", "Topography and slope", mod_site.topography, ALL),
+    "streetview":   ("Site", "Street view", mod_streetview.streetview, ALL),
     "terrain":      ("Site", "3D terrain", mod_terrain.terrain, ALL),
     "flood":        ("Site", "Flood zones", mod_site.flood, ALL),
     "water":        ("Site", "Streams and wetlands", mod_site.water, ALL),
@@ -63,6 +65,9 @@ CATALOG = {
     "grid_capacity": ("Site", "Grid capacity for new generation", mod_extra.grid_capacity, ALL),
     "rail":         ("Location", "Rail lines", mod_extra.rail, ALL),
     "road_projects": ("Location", "Planned road projects (state DOT)", mod_extra.road_projects, ALL),
+    "rezonings":    ("Site", "Rezonings and hearings nearby", mod_dev.rezonings, ALL),
+    "permits":      ("Market", "Building permits nearby", mod_dev.permits, ALL),
+    "apt_trends":   ("Market", "Apartment vacancy and absorption", mod_dev.apt_trends, ["multifamily", "mixed-use", "land"]),
 }
 
 # Research sections Claude completes with the web (see PLAYBOOK.md). Listed here so the page knows the order.
@@ -186,6 +191,7 @@ def run(args) -> str:
         "maps": ctx["maps"].maps,
         "registry": {"county_known": bool(ctx["reg"]) and not ctx["reg"].get("auto"), "auto": ctx["reg"].get("auto"), "county": site["county"], "state": site["state"]},
     }
+    derive(report)  # yield and land budget, from the sections above
     if "site" in ctx["maps"].maps:
         make_thumb(out, ctx["maps"].maps["site"], site.get("rings"))
     report["insights"] = build_insights(report)
@@ -214,6 +220,7 @@ def merge(args):
         elif k == "meta":
             rep["meta"].update(v)
     rep["meta"]["updated"] = now_iso()
+    derive(rep)
     rep["insights"] = build_insights(rep)
     annotate(rep)
     rep["checks"] = run_checks(rep)
@@ -244,7 +251,7 @@ def refresh(args):
         except Exception as e:
             r = {"status": "error", "data": {}, "sources": [], "note": f"{type(e).__name__}: {e}"}
         r["ms"] = round((time.time() - s) * 1000)
-        if r["status"] == "error" and rep["sections"].get(m, {}).get("status") == "done":
+        if (r["status"] == "error" or (m == "streetview" and r["status"] != "done")) and rep["sections"].get(m, {}).get("status") == "done":
             print(f"  kept old   {m:<13} ({r['note']})", file=sys.stderr)
             continue
         rep["sections"][m] = r
@@ -256,6 +263,7 @@ def refresh(args):
         print(f"  {r['status']:<11} {m:<13} {r['ms'] / 1000:5.1f}s  {r.get('note') or ''}", file=sys.stderr)
     rep["maps"] = ms.maps
     rep["meta"]["updated"] = now_iso()
+    derive(rep)
     rep["insights"] = build_insights(rep)
     annotate(rep)
     rep["checks"] = run_checks(rep)
@@ -275,11 +283,17 @@ def render_pdf(d):
     if os.path.exists(tpl):
         shutil.copy(tpl, os.path.join(d, "index.html"))  # print from the current template
     js = os.path.join(os.path.dirname(tpl), "..", "..", "scripts", "render_pdf.js")
-    return subprocess.call(["node", os.path.normpath(js), d])
+    code = subprocess.call(["node", os.path.normpath(js), d])
+    if code:
+        return code
+    from .pdfqa import report as pdf_qa  # look at the printed street view page and match every photo
+    print("pdf check:", file=sys.stderr)
+    return pdf_qa(d)
 
 
 def catalog(_args):
     print(json.dumps({"engine": {k: {"group": g, "title": t, "default_for": d} for k, (g, t, _, d) in CATALOG.items()},
+                      "derived": {k: {"group": g, "title": t} for k, (g, t, _) in DERIVED.items()},
                       "research": {k: {"group": g, "title": t, "default_for": d} for k, (g, t, d) in RESEARCH.items()}}, indent=1))
 
 
@@ -325,8 +339,13 @@ def main(argv=None):
     cl.add_argument("--out", help="where to write matches.json (default: next to the clients file)")
     sl = sub.add_parser("slim", help="re-encode a report's large map overlays as WebP and update report.json")
     sl.add_argument("dir")
-    pd = sub.add_parser("pdf", help="render the report to a vector PDF (report.pdf) from its print styles")
+    pd = sub.add_parser("pdf", help="render the report to a vector PDF (report.pdf) from its print styles, then check the street view page by eye")
     pd.add_argument("dir")
+    sv = sub.add_parser("streetview", help="capture Google Street View in the Claude app's browser: plan, faces, import (see PLAYBOOK.md)")
+    sv.add_argument("step", choices=["plan", "faces", "import"]); sv.add_argument("dir")
+    sv.add_argument("--pano"); sv.add_argument("--at", help="LAT,LON of the panorama (from the Google Maps address bar)")
+    sv.add_argument("--road"); sv.add_argument("--captured", default="", help="capture date as Google shows it, like Feb 2026")
+    sv.add_argument("files", nargs="*", help="import: the four screenshots, in the order faces printed")
     ed = sub.add_parser("edition", help="make a locked client copy of a report, with the owner's customization baked in")
     ed.add_argument("dir"); ed.add_argument("--client", required=True)
     ed.add_argument("--custom", help="the working report's custom/report db doc, saved as JSON")
@@ -412,6 +431,17 @@ def main(argv=None):
         sys.exit(render_pdf(a.dir))
     if a.cmd == "check":
         sys.exit(check_main(a.dir))
+    if a.cmd == "streetview":
+        from . import mod_streetview as msv
+        if a.step == "plan":
+            msv.cli_plan(a.dir); sys.exit(0)
+        if not a.pano or not a.at:
+            raise SystemExit("atlas streetview: --pano and --at are needed")
+        if a.step == "faces":
+            msv.cli_faces(a.dir, a.pano, a.at); sys.exit(0)
+        if len(a.files) != 4 or not a.road:
+            raise SystemExit("atlas streetview import: give --road and the four screenshots")
+        sys.exit(msv.cli_import(a.dir, a.pano, a.at, a.road, a.captured, a.files))
     if a.cmd == "rpr":
         from .rpr import cli as rpr_cli
         return rpr_cli(a)

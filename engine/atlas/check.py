@@ -147,6 +147,14 @@ def run_checks(rep: dict) -> dict:
         else:
             warnings.append({"where": "market_now", "issue": "No RPR market data (this project has no RPR account set up). The report goes out "
                              "without the \"Housing market now\" section. To add it, see PLAYBOOK.md, RPR."})
+    # Street view photos go in every report (the owner's rule). "partial" means not captured yet; "unavailable" means Google
+    # has no imagery on the roads by the site, which is a fine answer.
+    sv = (rep.get("sections") or {}).get("streetview")
+    if "overview" in (rep.get("sections") or {}) and (sv is None or sv.get("status") in ("partial", "error")):
+        errors.append({"where": "streetview", "issue": "Street view photos are missing. Capture them in the Claude app's browser "
+                       "(`atlas streetview plan`, then `faces` and `import`). See PLAYBOOK.md, Street view."})
+    elif sv and sv.get("status") == "done" and not ((sv.get("data") or {}).get("qa") or {}).get("ok"):
+        errors.append({"where": "streetview", "issue": "Street view photos did not pass the visual check. Capture them again."})
     return {"errors": errors, "warnings": warnings, "checked": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "passed": not errors}
 

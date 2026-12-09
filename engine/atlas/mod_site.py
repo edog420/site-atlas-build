@@ -216,6 +216,7 @@ def topography(ctx):
         "slope_median_pct": round(slopes[len(slopes) // 2], 1) if slopes else None,
         "slope_p90_pct": round(slopes[int(len(slopes) * .9)], 1) if slopes else None,
         "gentle_share_pct": gentle,
+        "steep_share_pct": round(100 * sum(1 for s in slopes if s > 25) / len(slopes)) if slopes else None,
         "buildable_acres_est": round((ctx["site"].get("acres_gis") or 0) * (gentle or 0) / 100, 1) if gentle is not None else None,
         "profile": profile, "profile_axis": "west to east" if horiz else "south to north",
         "high": {"lon": hi[0][0], "lat": hi[0][1], "ft": round(hi[1])}, "low": {"lon": lo[0][0], "lat": lo[0][1], "ft": round(lo[1])},

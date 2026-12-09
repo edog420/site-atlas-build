@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from .core import FetchError, arc_query
+from .core import FetchError, arc_query, get_json
 from .locate import _parcel_from, _parcel_layers
 from .maps import frame_for_rings
 from .mod_site import R, S, add_parcel, site_rings
@@ -16,6 +16,12 @@ def _layer(ctx):
     """The parcel layer the site came from (county first, statewide fallback), minus the per-parcel address lookup."""
     for pm, label in _parcel_layers(ctx["site"]["state"], ctx["site"]["county"]):
         if pm.get("url") and (pm.get("map") or {}).get("owner"):
+            try:  # a layer that now wants a login (NC OneMap since late 2026) or is down falls through to the next
+                j = get_json(pm["url"] + "?f=json", ttl=3600, timeout=20)
+                if isinstance(j, dict) and j.get("error"):
+                    continue
+            except FetchError:
+                continue
             return {k: v for k, v in pm.items() if k != "site_address"}, label
     return None, None
 

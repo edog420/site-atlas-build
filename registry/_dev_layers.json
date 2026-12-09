@@ -1,0 +1,511 @@
+{
+ "_about": "Local building permit and rezoning case layers. The permits and rezonings sections use every entry whose bbox holds the site. Run scripts/dev_layers.py after editing: it checks the fields, fills bbox and reports the newest record. Field roles: id, name, applicant, desc, from, to, acres, units, status, filed, hearing, decided, decision, link, year, juris, kind (permits: type text used to classify), value, address, sqft. A string date role may name a field holding text dates. 'search' finds the newest copy of a layer that is republished under a new name each month.",
+ "layers": [
+  {
+   "kind": "cases",
+   "label": "Charlotte rezoning petitions (pending)",
+   "juris": "City of Charlotte",
+   "url": "https://gis.charlottenc.gov/arcgis/rest/services/PLN/Rezonings/MapServer/0",
+   "page": "https://www.charlottenc.gov/Growth-and-Development/Planning-and-Development/Rezoning",
+   "fields": {
+    "id": "Petition",
+    "applicant": "Petitioner",
+    "from": "ExistZone",
+    "to": "ReqZone",
+    "acres": "PetAcres",
+    "status": "Status",
+    "filed": "Received",
+    "decided": "Approved",
+    "link": "Hyperlink",
+    "use": "Propluse"
+   },
+   "status_map": {
+    "Pen": "Pending",
+    "App": "Approved",
+    "Den": "Denied",
+    "Wd": "Withdrawn",
+    "WD": "Withdrawn"
+   },
+   "bbox": [
+    -81.031,
+    35.05,
+    -80.677,
+    35.386
+   ]
+  },
+  {
+   "kind": "cases",
+   "label": "Charlotte rezoning history",
+   "juris": "City of Charlotte",
+   "url": "https://gis.charlottenc.gov/arcgis/rest/services/PLN/RezoningHistory/MapServer/0",
+   "page": "https://www.charlottenc.gov/Growth-and-Development/Planning-and-Development/Rezoning",
+   "fields": {
+    "id": "Petition",
+    "applicant": "Petitioner",
+    "from": "ExistingZoning",
+    "to": "RequestedZoning",
+    "acres": "PetAcres",
+    "status": "Status",
+    "filed": "Received",
+    "decided": "Approved",
+    "link": "Hyperlink",
+    "use": "Propluse"
+   },
+   "status_map": {
+    "Pen": "Pending",
+    "App": "Approved",
+    "Den": "Denied",
+    "Wd": "Withdrawn",
+    "WD": "Withdrawn"
+   },
+   "since_field": "Received",
+   "bbox": [
+    -81.065,
+    35.007,
+    -80.607,
+    35.397
+   ]
+  },
+  {
+   "kind": "cases",
+   "label": "Greenville County rezoning docket",
+   "juris": "Greenville County",
+   "url": "https://services3.arcgis.com/bjOyhhlaaCIcmO3H/arcgis/rest/services/Rezoning_Active_Docket/FeatureServer/1",
+   "page": "https://greenvillecounty.org/apps/zoningpublichearing/default.aspx",
+   "fields": {
+    "id": "DOCKET",
+    "applicant": "APPNAME",
+    "desc": "LOCATION",
+    "from": "EXISTZONING",
+    "to": "REQUESTZONING",
+    "acres": "ACRES",
+    "hearing": "PUBHEARINGDATE",
+    "decision": "Decision",
+    "link": "PUBHEARINGLINK"
+   },
+   "bbox": [
+    -82.483,
+    34.632,
+    -82.178,
+    34.982
+   ]
+  },
+  {
+   "kind": "cases",
+   "label": "Greenville County rezoning cases",
+   "juris": "Greenville County",
+   "url": "https://services3.arcgis.com/bjOyhhlaaCIcmO3H/arcgis/rest/services/Rezoning_Case_WFL_view/FeatureServer/1",
+   "page": "https://greenvillecounty.org/apps/zoningpublichearing/default.aspx",
+   "fields": {
+    "id": "DOCKET",
+    "applicant": "APPNAME",
+    "desc": "LOCATION",
+    "from": "EXISTZONING",
+    "to": "REQUESTZONING",
+    "acres": "ACRES",
+    "hearing": "PUBHEARINGDATE",
+    "link": "PUBHEARINGLINK"
+   },
+   "bbox": [
+    -82.51,
+    34.608,
+    -82.178,
+    34.999
+   ]
+  },
+  {
+   "kind": "cases",
+   "label": "Chattanooga-Hamilton County Planning Commission agenda",
+   "juris": "Chattanooga-Hamilton County Regional Planning Agency",
+   "search": {
+    "q": "owner:lbissinger title:PC_Cases",
+    "layer": "zoning_cases$"
+   },
+   "url": "https://services2.arcgis.com/cclAu9OKhOfjeUdr/arcgis/rest/services/PC_Cases_12_14_2026_WFL1/FeatureServer/71",
+   "page": "https://chcrpa.org/",
+   "fields": {
+    "id": "CASE_NUM",
+    "name": "CASE_NAME",
+    "desc": "CASE_ADDRESS",
+    "from": "ZONE_FROM",
+    "to": "Requested_Zone",
+    "units": "UNITS_LOTS",
+    "use": "PROP_USE",
+    "filed": "APP_DATE",
+    "hearing": "PC_DATE",
+    "decision": "PC_REC",
+    "link": "DocumentLink",
+    "juris": "Jurisdiction",
+    "staff": "STAFF_REC"
+   },
+   "bbox": [
+    -85.47,
+    34.98,
+    -84.94,
+    35.46
+   ],
+   "bbox_note": "republished monthly; set by hand to the RPA area"
+  },
+  {
+   "kind": "cases",
+   "label": "Chattanooga-Hamilton County zoning cases",
+   "juris": "Chattanooga-Hamilton County Regional Planning Agency",
+   "url": "https://pwgis.chattanooga.gov/server/rest/services/CHCRPA/Zoning_Cases/FeatureServer/0",
+   "page": "https://chcrpa.org/",
+   "fields": {
+    "id": "CASE_NUM",
+    "to": "ZONE",
+    "link": "DocumentLink"
+   },
+   "year_from_id": true,
+   "status_default": "Approved",
+   "bbox": [
+    -85.468,
+    34.983,
+    -85.052,
+    35.19
+   ]
+  },
+  {
+   "kind": "cases",
+   "label": "Union County rezonings",
+   "juris": "Union County",
+   "url": "https://services2.arcgis.com/Z7YhSKLuj0a3XHN6/arcgis/rest/services/Union_County_Rezonings_2017_to_Present/FeatureServer/0",
+   "page": "https://www.unioncountync.gov/departments/planning",
+   "fields": {
+    "id": "Rezoning_Name",
+    "from": "Existing_LU",
+    "to": "Proposed_LU",
+    "acres": "Acres",
+    "units": "Proposed_Units",
+    "use": "Description_of_Use",
+    "year": "Year_Proposed",
+    "decision": "County_Commission_Decision",
+    "staff": "Staff_Recommendation"
+   },
+   "bbox": [
+    -80.813,
+    34.827,
+    -80.319,
+    35.155
+   ]
+  },
+  {
+   "kind": "cases",
+   "label": "Indian Trail rezoning cases",
+   "juris": "Town of Indian Trail",
+   "url": "https://services8.arcgis.com/7YUdLQ8pDBKU1XYI/arcgis/rest/services/ActiveRezoningCases/FeatureServer/55",
+   "page": "https://www.indiantrail.org/",
+   "fields": {
+    "id": "CaseNo",
+    "name": "ProjName",
+    "applicant": "Applicant",
+    "from": "ExistZone",
+    "to": "PropZone",
+    "acres": "Acreage",
+    "status": "Status",
+    "hearing": "PZB_Date",
+    "decided": "TC_Date"
+   },
+   "bbox": [
+    -80.682,
+    35.045,
+    -80.6,
+    35.084
+   ]
+  },
+  {
+   "kind": "cases",
+   "label": "Matthews rezoning and board cases",
+   "juris": "Town of Matthews",
+   "url": "https://services5.arcgis.com/Ueg5beFsCRb0dUTQ/arcgis/rest/services/Proposed_Rezoning/FeatureServer/0",
+   "page": "https://www.matthewsnc.gov/",
+   "fields": {
+    "id": "rezoningNumber",
+    "name": "projectName",
+    "from": "existingZoning",
+    "to": "proposedZoning",
+    "units": "resUnits",
+    "status": "status",
+    "hearing_text": "nextMeeting",
+    "link": "application",
+    "year": "yearApp"
+   },
+   "bbox": [
+    -80.747,
+    35.093,
+    -80.66,
+    35.137
+   ]
+  },
+  {
+   "kind": "cases",
+   "label": "Huntersville rezonings",
+   "juris": "Town of Huntersville",
+   "url": "https://services7.arcgis.com/CADYoH7VVBN3BQHU/arcgis/rest/services/Archived_Rezonings_v2/FeatureServer/0",
+   "page": "https://www.huntersville.org/",
+   "fields": {
+    "id": "CaseNumber",
+    "name": "RezoningNa",
+    "applicant": "Name",
+    "from": "OldZoning",
+    "to": "NewZoning",
+    "desc": "Notes",
+    "decision": "Result",
+    "year": "Year"
+   },
+   "bbox": [
+    -80.949,
+    35.345,
+    -80.753,
+    35.456
+   ]
+  },
+  {
+   "kind": "cases",
+   "label": "Lincoln County zoning case log",
+   "juris": "Lincoln County",
+   "url": "https://services8.arcgis.com/TaX0xkzgvxdv4n56/arcgis/rest/services/ZoningCaseLog_AllCases_Feb2018/FeatureServer/0",
+   "page": "https://www.lincolncountync.gov/",
+   "fields": {
+    "id": "CASEID",
+    "desc": "CASENAME",
+    "applicant": "APPLICANT",
+    "status": "CASESTATUS",
+    "filed": "SUBMITDT",
+    "hearing": "HEARINGDT",
+    "decided": "APPROVEDT",
+    "link": "CASEDESC",
+    "type": "CASETYPE"
+   },
+   "types": {
+    "ZMA": "Rezoning",
+    "CUP": "Conditional use",
+    "CZ": "Conditional rezoning",
+    "PCUR": "Conditional rezoning",
+    "VAR": "Variance",
+    "SUP": "Special use"
+   },
+   "bbox": [
+    -81.514,
+    35.391,
+    -80.954,
+    35.578
+   ]
+  },
+  {
+   "kind": "cases",
+   "label": "Lincoln County pending cases",
+   "juris": "Lincoln County",
+   "url": "https://services8.arcgis.com/TaX0xkzgvxdv4n56/arcgis/rest/services/ZoningCaseLog_AllCases_Feb2018/FeatureServer/4",
+   "page": "https://www.lincolncountync.gov/",
+   "fields": {
+    "id": "CASEID",
+    "desc": "CASENAME",
+    "applicant": "APPLICANT",
+    "status": "CASESTATUS",
+    "filed": "SUBMITDT",
+    "hearing": "HEARINGDT",
+    "decided": "APPROVEDT",
+    "link": "CASEDESC",
+    "type": "CASETYPE"
+   },
+   "types": {
+    "ZMA": "Rezoning",
+    "CUP": "Conditional use",
+    "CZ": "Conditional rezoning",
+    "PCUR": "Conditional rezoning",
+    "VAR": "Variance",
+    "SUP": "Special use"
+   },
+   "bbox": [
+    -81.289,
+    35.491,
+    -80.986,
+    35.544
+   ]
+  },
+  {
+   "kind": "cases",
+   "label": "Hamblen County rezonings",
+   "juris": "Hamblen County",
+   "url": "https://services.arcgis.com/xhDV83hFoiDFnMbw/arcgis/rest/services/HamblenCounty_RezoningRequests/FeatureServer/0",
+   "fields": {
+    "from": "Zone_From",
+    "to": "Zone_To",
+    "decided": "Rezone_Date",
+    "id": "Resolution",
+    "desc": "Comments"
+   },
+   "status_default": "Approved",
+   "bbox": [
+    -83.456,
+    36.132,
+    -83.121,
+    36.292
+   ]
+  },
+  {
+   "kind": "cases",
+   "label": "Catawba County city rezonings",
+   "juris": "Catawba County area",
+   "url": "https://services7.arcgis.com/IRmbH2Cd8d7phPxp/arcgis/rest/services/Rezoning_View/FeatureServer/0",
+   "fields": {
+    "id": "ZoningFile",
+    "name": "Name",
+    "from": "Current_Zoning",
+    "to": "Proposed_Zoning",
+    "status": "Status",
+    "filed": "Date_Submitted",
+    "decided": "Action_Date",
+    "decision": "ActionTaken",
+    "link": "More_Info"
+   },
+   "bbox": [
+    -81.233,
+    35.685,
+    -81.161,
+    35.751
+   ]
+  },
+  {
+   "kind": "cases",
+   "label": "Winston-Salem and Forsyth County rezonings",
+   "juris": "City-County Planning Board",
+   "url": "https://services.arcgis.com/XAnuVx6VEMybNvyd/arcgis/rest/services/Development/FeatureServer/6",
+   "page": "https://www.cityofws.org/",
+   "fields": {
+    "id": "Docket",
+    "applicant": "Petitioner",
+    "desc": "Location",
+    "from": "ExistingZoning",
+    "to": "ProposedZoning",
+    "acres": "ShownAcres",
+    "hearing": "Planning_Board_Date",
+    "decided": "Elected_Body_Date",
+    "decision": "Elected_Body_Action",
+    "staff": "Planning_Board_Recommendation",
+    "link": "Documentation"
+   },
+   "bbox": [
+    -80.408,
+    35.983,
+    -80.08,
+    36.246
+   ]
+  },
+  {
+   "kind": "permits",
+   "label": "Mecklenburg County building permits",
+   "juris": "Mecklenburg County",
+   "url": "https://meckgis.mecklenburgcountync.gov/server/rest/services/BuildingPermits/FeatureServer/0",
+   "page": "https://www.mecknc.gov/LUESA/CodeEnforcement",
+   "fields": {
+    "id": "permitnum",
+    "name": "projname",
+    "kind": [
+     "usdcdesc",
+     "typeofbldg",
+     "occupancy"
+    ],
+    "desc": "permitdesc",
+    "date": "issuedate",
+    "value": "bldgcost",
+    "units": "numunits",
+    "address": "projadd",
+    "sqft": "totalsqft",
+    "juris": "taxjuris"
+   },
+   "new_where": "usdcdesc LIKE '1%' OR usdcdesc LIKE '2%' OR usdcdesc LIKE '3%'",
+   "bbox": [
+    -81.06,
+    35.0,
+    -80.55,
+    35.52
+   ],
+   "bbox_note": "extent has stray points; set by hand to the county"
+  },
+  {
+   "kind": "permits",
+   "label": "City of Asheville permits",
+   "juris": "City of Asheville",
+   "url": "https://gis.ashevillenc.gov/server/rest/services/Permits/AccelaPermitsView/MapServer/2",
+   "page": "https://www.ashevillenc.gov/department/development-services/",
+   "fields": {
+    "id": "record_id",
+    "name": "record_name",
+    "kind": [
+     "record_type",
+     "record_type_type",
+     "record_type_category",
+     "record_type_subtype"
+    ],
+    "desc": "description",
+    "date": "date_opened",
+    "value": "job_value",
+    "address": "address",
+    "status": "record_status"
+   },
+   "new_where": "record_type_subtype = 'New Building' OR record_type LIKE '%New%'",
+   "bbox": [
+    -82.676,
+    35.419,
+    -82.337,
+    35.7
+   ]
+  },
+  {
+   "kind": "permits",
+   "label": "City of Greenville building permits",
+   "juris": "City of Greenville",
+   "url": "https://citygis.greenvillesc.gov/arcgis/rest/services/InfoHUB/BuildingPermits_PriorTwoYears/MapServer/0",
+   "page": "https://www.greenvillesc.gov/",
+   "fields": {
+    "id": "PERMIT_NUM",
+    "kind": [
+     "APPLIC_DESCRIPTION"
+    ],
+    "desc": "PERMIT_COMMENTS",
+    "date": "NewIssueDate",
+    "value": "PERMIT_VALUATION",
+    "address": "STREETADDRESS",
+    "status": "BP_STATUS"
+   },
+   "new_where": "APPLIC_DESCRIPTION LIKE '%NEW%'",
+   "bbox": [
+    -82.434,
+    34.787,
+    -82.288,
+    34.891
+   ]
+  },
+  {
+   "kind": "permits",
+   "label": "Chattanooga region building permits",
+   "juris": "Chattanooga-Hamilton County Regional Planning Agency",
+   "url": "https://services2.arcgis.com/cclAu9OKhOfjeUdr/arcgis/rest/services/Building_Permits_to_April_2021/FeatureServer/0",
+   "page": "https://chcrpa.org/",
+   "fields": {
+    "id": "PERMIT_NUM",
+    "kind": [
+     "DEV_TYPE_C",
+     "CATEGORY",
+     "P_TYPE"
+    ],
+    "desc": "P_DESC",
+    "date": "PERMIT_DAT",
+    "value": "VALUATION",
+    "units": "HOUSING_UN",
+    "address": "ADDRESS",
+    "juris": "CITY"
+   },
+   "new_where": "DEV_TYPE_C LIKE '1%' OR DEV_TYPE_C LIKE '2%' OR DEV_TYPE_C LIKE '3%'",
+   "bbox": [
+    -85.423,
+    34.98,
+    -84.943,
+    35.444
+   ]
+  }
+ ]
+}

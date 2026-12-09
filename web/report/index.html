@@ -219,6 +219,24 @@ a.chk:hover{text-decoration:none;transform:translateY(-2px)}
 .t3d .north i{position:absolute;top:4px;left:50%;width:0;height:0;border:4px solid transparent;border-bottom:7px solid #ff3b30;transform:translateX(-50%)}
 @media(max-width:600px){.t3d{aspect-ratio:4/5}}
 body.pdf .t3d .ui,body.pdf .t3d .hint,body.pdf .t3d .ctl{display:none}
+/* Street view: a 360° strip turned on a 2D canvas, four photos under it (the PDF shows the photos large). */
+.sv360{position:relative;border-radius:var(--r-lg);overflow:hidden;background:light-dark(#e8e8ed,#1c1c1e);aspect-ratio:16/8;touch-action:none;cursor:grab;user-select:none}
+.sv360.drag{cursor:grabbing}.sv360 canvas{position:absolute;inset:0;width:100%;height:100%}
+.sv360 .hint{position:absolute;right:14px;top:14px;font:500 12px/1 var(--sans);color:#fff;padding:7px 11px;border-radius:99px;background:rgba(0,0,0,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .4s}
+.sv360 .ui{position:absolute;left:14px;bottom:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sv360 .ui button,.sv360 .ui span,.sv360 .ui a{text-decoration:none;font:500 13px/1 var(--sans);padding:8px 12px;border-radius:99px;border:0;color:#fff;background:rgba(0,0,0,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.sv360 .ui button{cursor:pointer}.sv360 .ui button:active{transform:scale(.96)}
+.sv360 .cr{position:absolute;right:12px;bottom:10px;font:500 11px/1 var(--sans);color:rgba(255,255,255,.9);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.svph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.svph figure{margin:0;position:relative;border-radius:12px;overflow:hidden;cursor:pointer;background:var(--fill-2)}
+.svph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.svph figcaption{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;font:500 11px/1.2 var(--sans);color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+@media(max-width:600px){.sv360{aspect-ratio:4/3}.svph{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.pdf .sv360{display:none}
+body.pdf .svph{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:0}
+body.pdf .svph figure:first-child{grid-column:1/-1}
+body.pdf .noprint{display:none}
+@media print{.sv360,.noprint{display:none!important}.svph{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin-top:0!important;break-inside:avoid}.svph figure:first-child{grid-column:1/-1}.svph figure{break-inside:avoid}}
 .panel{background:var(--tile-alt);border-radius:var(--r-lg);padding:22px 24px}
 .band.alt .panel{background:var(--tile)}
 .panel h4,.ph{font:600 15px var(--sans);letter-spacing:-.01em;margin:0 0 14px;color:var(--ink)}
@@ -657,7 +675,10 @@ const STY = {
   "aadt": {pill: "#0a84ff"}, "aadt-front": {pill: "#1d1d1f"}, "aadt-seg": {s: "#1d1d1f", w: 5, halo: 1}, "city": {p: "#ffffff", r: 5, lab: 1}, "airport": {p: "#64d2ff", r: 6, lab: 1, sq: 1}, "hospital": {p: "#ff453a", r: 5, sq: 1}, "interchange": {p: "#30d158", r: 6},
   "school-pub": {p: "#0a84ff", r: 6, lab: 1}, "school-pvt": {p: "#5e5ce6", r: 6, lab: 1}, "park": {p: "#30d158", r: 4}, "place": {p: "#ff9f0a", r: 4},
   "poi-grocery": {p: "#30d158", r: 4.5}, "poi-restaurant": {p: "#ff9f0a", r: 3.5}, "poi-retail": {p: "#bf5af2", r: 3.5}, "poi-fuel": {p: "#98989d", r: 3.5},
-  "poi-health": {p: "#ff453a", r: 3.5}, "poi-fitness": {p: "#64d2ff", r: 3.5}, "sale-land": {p: "#ff9f0a", r: 5}, "sale-home": {p: "#64d2ff", r: 4.5}, "comp": {p: "#ff9f0a", r: 6, lab: 1}, "dev-apt": {p: "#bf5af2", r: 7, lab: 1}, "dev-home": {p: "#30d158", r: 6, lab: 1}
+  "poi-health": {p: "#ff453a", r: 3.5}, "poi-fitness": {p: "#64d2ff", r: 3.5}, "sale-land": {p: "#ff9f0a", r: 5}, "sale-home": {p: "#64d2ff", r: 4.5}, "comp": {p: "#ff9f0a", r: 6, lab: 1}, "dev-apt": {p: "#bf5af2", r: 7, lab: 1}, "dev-home": {p: "#30d158", r: 6, lab: 1},
+  "permit-sf": {p: "#30d158", r: 3.5}, "permit-mf": {p: "#bf5af2", r: 5}, "permit-com": {p: "#ff9f0a", r: 4.5},
+  "case-open": {s: "#ff9f0a", w: 2, f: "rgba(255,159,10,.28)"}, "case-done": {s: "#8e8e93", w: 1, f: "rgba(142,142,147,.16)"},
+  "case-open-pt": {p: "#ff9f0a", r: 6}, "case-done-pt": {p: "#8e8e93", r: 4}
 };
 const NLCD = {};
 const swatch = s => { if (s.startsWith("nlcd-")) return NLCD[s] || "#999"; const t = STY[s] || {}; return t.p || t.pill || t.s || "#888"; };
@@ -1076,6 +1097,73 @@ function research(k, lab, {vis = ""} = {}) {
 }
 
 
+/* Street view: turn a cylindrical 360° strip on a 2D canvas. Column by column, each screen column is one strip column
+   scaled to its true height, so straight lines stay straight while you drag. */
+function streetView360(host, V) {
+  const cv = host.querySelector("canvas"), g = cv.getContext("2d"), P = V.pano360, img = new Image();
+  const f = P.width / (2 * Math.PI), start = P.start_heading || 0;
+  let yaw = Math.PI / 4, fov = 90 * Math.PI / 180, W = 0, H = 0, dpr = 1, dirty = true, ready = false;
+  const size = () => { const r = host.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = Math.round(r.width * dpr); H = Math.round(r.height * dpr); cv.width = W; cv.height = H; dirty = true; };
+  const dir = $(".svdir", host), names = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
+  function draw() {
+    if (!ready || !W) return;
+    let F = (W / 2) / Math.tan(fov / 2); F = Math.max(F, (H / 2) * f / (P.height / 2)); // never past the strip's top and bottom
+    g.clearRect(0, 0, W, H); const st = Math.max(1, Math.round(dpr));
+    for (let sx = 0; sx < W; sx += st) {
+      const ph = Math.atan((sx + st / 2 - W / 2) / F), c = Math.cos(ph);
+      let u = (((yaw + ph) * f) % P.width + P.width) % P.width;
+      const sh = H * f * c / F, sw = Math.max(1, st * f * c * c / F); if (u + sw > P.width) u = P.width - sw;
+      g.drawImage(img, u, P.height / 2 - sh / 2, sw, sh, sx, 0, st, H);
+    }
+    const hd = ((start + yaw * 180 / Math.PI) % 360 + 360) % 360; if (dir) dir.textContent = "Looking " + names[Math.round(hd / 45) % 8];
+  }
+  const loop = () => { if (dirty) { dirty = false; draw(); } requestAnimationFrame(loop); };
+  img.onload = () => { ready = true; dirty = true; }; img.src = P.file;
+  new ResizeObserver(size).observe(host); size(); loop();
+  let drag = null; const pts = new Map();
+  host.addEventListener("pointerdown", e => { if (e.target.closest("button,a")) return; host.setPointerCapture(e.pointerId); pts.set(e.pointerId, e); drag = {x: e.clientX, d: null}; host.classList.add("drag"); $(".hint", host).style.opacity = 0; });
+  host.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return;
+    if (pts.size === 2) { const [a, b] = [...pts.values()], d0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); pts.set(e.pointerId, e); const [c, d] = [...pts.values()], d1 = Math.hypot(c.clientX - d.clientX, c.clientY - d.clientY); if (d0) zoom(d0 / d1); return; }
+    pts.set(e.pointerId, e); const F = (W / 2) / Math.tan(fov / 2) / dpr; yaw -= (e.clientX - drag.x) / F; drag.x = e.clientX; dirty = true; });
+  const up = e => { pts.delete(e.pointerId); if (!pts.size) { drag = null; host.classList.remove("drag"); } };
+  host.addEventListener("pointerup", up); host.addEventListener("pointercancel", up);
+  const zoom = k => { fov = Math.min(100, Math.max(35, fov * 180 / Math.PI * k)) * Math.PI / 180; dirty = true; };
+  host.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0015)); }, {passive: false});
+  host.tabIndex = 0; host.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { yaw += (e.key === "ArrowLeft" ? -1 : 1) * 0.15; dirty = true; e.preventDefault(); } });
+  const face = i => { const to = Math.PI / 4 + i * Math.PI / 2; let d = ((to - yaw) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI; const y0 = yaw, t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / 450), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; yaw = y0 + d * (matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : e); dirty = true; if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  host.querySelector("[data-sv=site]")?.addEventListener("click", () => face(0));
+  host.parentElement.querySelectorAll(".svph figure").forEach(fg => fg.addEventListener("click", () => { face(+fg.dataset.h); host.scrollIntoView({behavior: "smooth", block: "center"}); }));
+}
+
+/* Engine sections that carry a ready view (yield, land budget, rezonings, permits, apartment trends): one renderer, the research look.
+   view = {headline, lede, metrics[{label, value, tone}], charts[{type: line|col|pair|bars, label, note, unit, items, ref, legend}], tables[], points[]} */
+function engView(k, lab) {
+  if (!ok(k)) return "";
+  const v = D(k).view; if (!v || !v.headline) return "";
+  const fmtU = u => u === "$" ? usd : u === "%" ? (x => f1(x) + "%") : fi;
+  const leg = (names, kinds) => names?.length ? `<div class="legend">${names.map((n, i) => `<span><i style="background:${kinds[i]}"></i>${esc(n)}</span>`).join("")}</div>` : "";
+  const panels = (v.charts || []).filter(c => (c.items || []).length).map((c, i) => {
+    const f = fmtU(c.unit), id = `f-${k}-${i}`, h4 = `<h4>${esc(c.label || "")}${c.note ? ` <small>${esc(c.note)}</small>` : ""}</h4>`;
+    if (c.type === "line") return `<div class="panel">${h4}${fig(id, lineChart(c.items.map(p => ({x: p.x, v: p.v})), {fmt: f, ref: (c.ref || []).length ? c.ref : null}), 200)}${(c.ref || []).length ? leg([c.note?.split(",")[0] || "Here", "State"], ["var(--blue)", "var(--ink-3)"]) : ""}</div>`;
+    if (c.type === "pair") return `<div class="panel">${h4}${fig(id, lineChart(c.items.map(p => ({x: p.x, v: p.v})), {fmt: f, ref: c.items.filter(p => num(p.v2) !== null).map(p => ({x: p.x, v: p.v2}))}), 200)}${leg(c.legend, ["var(--blue)", "var(--ink-3)"])}</div>`;
+    if (c.type === "col") return `<div class="panel">${h4}${fig(id, colChart(c.items, {fmt: f, stack: c.stack ? 1 : null}), 200)}${c.stack ? leg(c.legend, ["var(--blue)", "light-dark(rgba(0,113,227,.38),rgba(41,151,255,.45))"]) : ""}</div>`;
+    return `<div class="panel">${h4}${c.items.length >= 3 ? rankBars(c.items.map(p => ({l: p.label, v: p.value})), f) : bars(c.items.map(p => ({l: p.label, v: p.value})), f)}</div>`;
+  });
+  const cell = x => typeof x === "object" && x ? (safeUrl(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.text)}</a>` : esc(x.text)) : esc(x);
+  const tabs = (v.tables || []).filter(t => (t.rows || []).length).map(t => table(t.columns.map((c, i) => ({l: c, n: (t.numeric || []).includes(i)})), t.rows.map(r => r.map(cell)), {title: t.title}));
+  const pts = (v.points || []).length ? `<div class="panel"><ul style="margin:0;padding-left:18px;display:grid;gap:8px">${v.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>` : "";
+  const map = R.maps?.[k] ? mapHTML(k) : "";
+  // a map sits beside the first chart (or the first table); everything else goes under Details
+  const lead = panels.shift() || (tabs.length ? `<div class="panel">${tabs.shift()}</div>` : "");
+  const vis = map ? `<div class="vis two">${map}${lead || pts}</div>` : panels.length ? `<div class="vis two">${lead}${panels.shift()}</div>` : lead ? `<div class="vis">${lead}</div>` : "";
+  const rest = panels.join("") + tabs.join("") + (map && !lead ? "" : pts);
+  const tone = (v.metrics || []).map(m => m.tone).find(t => t === "bad") || (v.metrics || []).map(m => m.tone).find(t => t === "watch") || "";
+  return sec(k, lab, esc(v.headline), {lede: esc(v.lede || ""), vis, stats: (v.metrics || []).slice(0, 4).map(m => [esc(m.value), m.label, m.tone || ""]),
+    details: rest, sources: S(k).sources, tone});
+}
+
+
 /* 3D terrain: a textured height field drawn on a 2D canvas (no WebGL needed), turnable by drag, zoom by wheel or pinch. */
 function terrain3D(host, T, imgSrc) {
   const cv = host.querySelector("canvas"), ctx = cv.getContext("2d"), N = T.n, Z = T.z, relief = Math.max(1, T.relief_ft);
@@ -1249,6 +1337,15 @@ function build() {
         ["Assessed", `${usd(ov.total_value)} total, ${usd(ov.land_value)} land`], ["Jurisdiction", esc(title(D("jurisdiction").municipality || "Unincorporated")) + ", " + esc(D("jurisdiction").county || "")],
         ["Census tract", esc(ov.census?.tract?.name || "")]].filter(r => r[1] && r[1] !== "–"), {stack: false, head: false}),
       sources: S("overview").sources}) : "",
+    ok("streetview") ? (() => { const v = D("streetview"), ph = v.photos || [], live = safeUrl(v.live_url);
+      if (!ph.length) return live ? mini("streetview", "Street view", `<a href="${esc(live)}" target="_blank" rel="noopener">Open live Street View</a>`, "At the road in front of the site.", {sources: S("streetview").sources}) : "";
+      return sec("streetview", "Street view", `From ${esc(roadName(v.road))}, looking ${esc(v.facing)} at the site`, {
+        lede: `<span class="noprint">Drag to look around. </span>Google Street View photos taken ${esc(fmtDate(v.captured))}.`,
+        vis: `<div class="sv360" id="sv360"><canvas aria-label="Street view from ${esc(roadName(v.road))}, drag to look around"></canvas><span class="hint">Drag to look around</span>
+          <div class="ui"><button data-sv="site">Face the site</button><span class="svdir">Looking ${esc(v.facing)}</span>${live ? `<a href="${esc(live)}" target="_blank" rel="noopener">Open live Street View</a>` : ""}</div><span class="cr">${esc(v.copyright || "© Google")}</span></div>
+          <div class="svph">${ph.map((p, i) => `<figure data-h="${i}"><img src="${esc(p.file)}" alt="${esc(p.label)}, looking ${esc(p.facing)}" loading="eager"><figcaption>${esc(p.label)}, ${esc(p.facing)}</figcaption></figure>`).join("")}</div>`,
+        stats: [[esc(fmtDate(v.captured)), "Photos taken"], [esc(roadName(v.road)), "Seen from"], [esc(title(v.facing)), "Looking"]].filter(Boolean),
+        sources: S("streetview").sources}); })() : "",
     ok("neighbors") && D("neighbors").count ? (() => { const nb = D("neighbors"), ho = ok("holdings") ? D("holdings") : {}, nm = o => esc(title(o || "Owner not listed").split(";")[0]);
       return sec("neighbors", "Neighbors", `${fi(nb.count)} adjoining parcels, ${f1(nb.acres)} acres`, {
         lede: nb.assemblage_acres ? `With every neighbor, the site could grow to ${f1(nb.assemblage_acres)} acres.` : "",
@@ -1266,6 +1363,9 @@ function build() {
       stats: (zr.metrics || []).slice(0, 4).map(m => [esc(m.value), m.label]),
       details: (zr.tables || []).map(t => table(t.columns.map((c, i) => ({l: c, n: (t.numeric || []).includes(i)})), t.rows.map(r => r.map(v => typeof v === "object" && v ? (safeUrl(v.url) ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.text)}</a>` : esc(v.text)) : esc(v))), {title: t.title})).join("") + ((zr.points || []).length ? `<ul class="note" style="margin:0;padding-left:18px;font-size:14px">${zr.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""),
       sources: [...(S("zoning").sources || []), ...(zr.sources || [])], tone: density && density < 6 ? "watch" : ""}) : "",
+    engView("yield", "Units that fit"),
+    engView("land_budget", "Land budget per unit"),
+    engView("rezonings", "Rezonings and hearings"),
     ok("topography") ? sec("topography", "Topography", `${fi(tp.relief_ft)} feet of fall, ${gentle >= 80 ? "mostly gentle ground" : gentle >= 50 ? "some steeper ground" : "steep ground"}`, {
       vis: `<div class="vis two">${mapHTML("topo")}<div class="grid" style="display:grid;gap:16px">${(tp.profile || []).length ? `<div class="panel prof"><h4>Cross section${tp.profile_axis ? ` <small>${esc(tp.profile_axis)}</small>` : ""}</h4>${fig("f-prof", lineChart((tp.profile || []).map(p => ({x: fi(p.d) + " ft", v: p.z})), {fmt: v => fi(v) + "′"}), 210)}${topoFacts(tp)}</div>` : ""}
         </div></div>`,
@@ -1360,6 +1460,8 @@ function build() {
         <div class="panel"><h4>Homes permitted a year</h4>${fig("f-perm", colChart((hs.permits || []).map(p => ({x: String(p.year), v: p.single_family, v2: (p.two_units || 0) + (p.three_four || 0) + (p.five_plus || 0), tip: `${fi(p.single_family)} single family, ${fi((p.two_units || 0) + (p.three_four || 0) + (p.five_plus || 0))} multifamily`})), {stack: true}), 190)}<div class="legend"><span><i style="background:var(--blue)"></i>Single family</span><span><i style="background:light-dark(rgba(0,113,227,.38),rgba(41,151,255,.45))"></i>Multifamily</span></div></div></div>`,
       stats: [[usd(lastv(rn)), "Typical rent"], [money(lastv(hv)), "Typical home value"], rc ? [usd(rc.value), "Rent households here can carry", rc.tone === "good" ? "good" : ""] : null, hs.rental_vacancy?.county ? [pct(hs.rental_vacancy.county.pct), `Rental vacancy, county${hs.rental_vacancy.tract && hs.rental_vacancy.tract.renters >= 100 ? ` (${pct(hs.rental_vacancy.tract.pct)} in this tract)` : ""}${hs.rental_vacancy.state ? `, state ${pct(hs.rental_vacancy.state.pct)}` : ""}`, hs.rental_vacancy.county.pct < 5 ? "good" : hs.rental_vacancy.county.pct > 9 ? "watch" : ""] : null, (hs.permits || []).length ? [fi(hs.permits[hs.permits.length - 1].five_plus), `Units in 5+ unit buildings, ${hs.permits[hs.permits.length - 1].year}`] : null],
       sources: S("housing").sources}) : "",
+    engView("apt_trends", "Apartment vacancy and absorption"),
+    engView("permits", "Building permits nearby"),
     ok("economy") && Object.keys(ec.series || {}).length ? sec("economy", "For-sale market", (() => { const lp = es.list_price, dm = es.days_on_market;
         return lp ? `Homes list near ${money(lp.latest.v)}${lp.yoy_pct != null ? `, ${lp.yoy_pct >= 0 ? "up" : "down"} ${pct(Math.abs(lp.yoy_pct))} in a year` : ""}${dm ? `, and sell in about ${fi(dm.latest.v)} days` : ""}` : "County income and output"; })(), {
       vis: `<div class="vis three">${es.list_price ? `<div class="panel"><h4>Median listing price <small>county</small></h4>${fig("f-lp", lineChart(es.list_price.points.map(p => ({x: p.d.slice(0, 4), v: p.v})), {fmt: money}), 190)}</div>` : ""}
@@ -1576,6 +1678,7 @@ function build() {
   $("#app").innerHTML = h;
   // A two- or three-up row with one thing left in it shows that thing full width, not beside a hole.
   document.querySelectorAll("#app .vis.half, #app .vis.two, #app .vis.three").forEach(v => { if (v.children.length === 1) v.classList.remove("half", "two", "three"); });
+  if ($("#sv360") && D("streetview").pano360) try { streetView360($("#sv360"), D("streetview")); } catch (e) { console.error(e); }
   if (ok("terrain") && $("#t3d")) try { window.__t3d = terrain3D($("#t3d"), D("terrain"), D("terrain").image); } catch (e) { console.error(e); }
   const navItems = [["glance", "Answers"], ["verdict", "Verdict"], ...chapters.map(c => ["c-" + c.id, names[c.id].replace(/ and news$/, "")]), ["sources", "Sources"]].filter(([id]) => document.getElementById(id));
   $("#chapters").innerHTML = navItems.map(([id, n]) => `<a href="#${id}" data-nav="${id}">${esc(n)}</a>`).join("");
