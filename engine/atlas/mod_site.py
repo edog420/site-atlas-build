@@ -67,6 +67,11 @@ def overview(ctx):
     }
     src = parcels[0].get("source") if parcels else "Parcels"
     src_url = (parcels[0].get("source_url") if parcels else None) or ctx["st"].get("parcels", {}).get("url")
+    down = next((p.get("unavailable") for p in parcels if p.get("unavailable")), None)
+    if down:  # the county's parcel server failed: say so, so a missing owner and outline read as an outage, not as "no parcel here"
+        return R("partial", data=data, sources=[S(src, src_url), S("Esri World Imagery"), S("US Census TIGERweb")],
+                 note=f"The parcel source ({', '.join(down)}) did not respond when this report ran, so the owner, outline and values are missing. "
+                      "Re-run the report later to fill them in.")
     return R(data=data, sources=[S(src, src_url), S("Esri World Imagery"), S("US Census TIGERweb")])
 
 
@@ -678,10 +683,12 @@ def zoning(ctx):
     c = ctx["site"]["center"]
     rings = site_rings(ctx)
     hits, src = [], []
+    down = []
     for z in reg.get("zoning", []):
         try:
             f = arc_query(z["url"], where=z.get("where", "1=1"), point=(c["lon"], c["lat"]), fields="*")
         except Exception:
+            down.append(z["name"])
             continue
         if not f:
             continue
@@ -775,6 +782,10 @@ def zoning(ctx):
             drawn += 1
     ms.raster("zoning", "Road names", BASES["light_ref"], opacity=1)
     add_parcel(ms, "zoning", ctx)
+    if not hits and down:
+        return R("partial", data={"overlays": overlays, "needs_research": True, "unavailable": down},
+                 note=f"The zoning map{'s' if len(down) > 1 else ''} ({', '.join(down)}) did not respond when this report ran. "
+                      "Re-run the zoning section later; meanwhile Claude looks up the district in the research step.", sources=src)
     if not hits:
         town = (ctx["site"].get("census") or {}).get("place") or {}
         tn_ = str(town.get("name") or "").strip()

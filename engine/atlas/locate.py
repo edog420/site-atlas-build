@@ -282,11 +282,16 @@ def parcel_near(lon: float, lat: float, st: str, county: str, address: str, feet
     return None
 
 
+DOWN: list[str] = []  # parcel sources that errored during this run (shown in the report, so a gap is not mistaken for "no parcel")
+
+
 def parcel_at(lon: float, lat: float, st: str, county: str) -> dict | None:
     for pm, label in _parcel_layers(st, county):
         try:
             feats = arc_query(pm["url"], point=(lon, lat), geometry=True, count=1)
         except FetchError:
+            if label not in DOWN:
+                DOWN.append(label)
             continue  # host down or blocked: fall back to the next layer
         if not feats:
             continue
@@ -354,7 +359,8 @@ def resolve(*, pins: list[str] | None, address: str | None, county: str, state: 
             p = parcel_near(g["lon"], g["lat"], st, county, address) or p  # the point fell on a neighbor; prefer the exact address
         elif not p:
             p = parcel_near(g["lon"], g["lat"], st, county, address) or parcel_near(g["lon"], g["lat"], st, county, address, approx=True)
-        parcels = [p] if p else [{"pin": None, "county": county, "state": st, "point": [g["lon"], g["lat"]]}]
+        parcels = [p] if p else [{"pin": None, "county": county, "state": st, "point": [g["lon"], g["lat"]],
+                                  **({"unavailable": list(DOWN)} if DOWN else {})}]
     good = [p for p in parcels if p.get("rings")]
     _fill_from_state(good, st)
     if not good and not any(p.get("point") for p in parcels):
