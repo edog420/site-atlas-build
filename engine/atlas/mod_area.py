@@ -1147,7 +1147,7 @@ out center tags;""")
     wiki = []
     try:
         j = get_json("https://en.wikipedia.org/w/api.php?" + qs({"action": "query", "list": "geosearch", "gscoord": f"{c['lat']}|{c['lon']}",
-                                                                 "gsradius": 10000, "gslimit": 40, "format": "json"}), ttl=7 * 86400, retries=3)
+                                                                 "gsradius": 10000, "gslimit": 40, "format": "json"}), ttl=7 * 86400, retries=0, timeout=8)
         for g in j.get("query", {}).get("geosearch", []):
             wiki.append({"title": g["title"], "miles": round(g["dist"] / 1609.344, 1), "url": "https://en.wikipedia.org/wiki/" + g["title"].replace(" ", "_")})
         src.append(S("Wikipedia nearby articles"))

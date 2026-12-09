@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 import math
 import re
 import time
@@ -255,6 +256,13 @@ def flood_zone_at(x: float, y: float, feats: list) -> str:
 def flood(ctx):
     rings, ms = site_rings(ctx), ctx["maps"]
     c = ctx["site"]["center"]
+    # FEMA answers slowly (5-12 s a call): start the lookups that don't depend on each other now, so the calls below hit the cache
+    PPx = "https://hazards.fema.gov/arcgis/rest/services/PrelimPending"
+    _pre = ThreadPoolExecutor(3)
+    _pre.submit(arc_query, f"{NFHL}/3", point=(c["lon"], c["lat"]), fields="FIRM_PAN,EFF_DATE,PANEL_TYP")
+    for _u in (f"{PPx}/Pending_NFHL/MapServer/0", f"{PPx}/Prelim_NFHL/MapServer/0"):
+        _pre.submit(arc_query, _u, point=(c["lon"], c["lat"]), fields="*", timeout=40, ttl=7 * 86400)
+    _pre.shutdown(wait=False)
     feats, src_name, layer, err = None, "FEMA National Flood Hazard Layer", f"{NFHL}/28", None
     for attempt in range(3):
         try:

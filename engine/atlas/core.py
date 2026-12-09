@@ -7,6 +7,7 @@ import io
 import json
 import math
 import os
+import sys
 import threading
 import time
 import urllib.error
@@ -95,6 +96,17 @@ def fetch(url: str, *, data: bytes | None = None, headers: dict | None = None, t
     h = {"User-Agent": UA, "Accept-Encoding": "gzip"}
     if headers:
         h.update(headers)
+    if os.environ.get("ATLAS_TRACE"):  # ATLAS_TRACE=1: log every network call that takes over 3 s, to find slow sources
+        t0 = time.time()
+        try:
+            return _fetch_net(url, host, data, h, timeout, retries, ttl, binary, path)
+        finally:
+            if time.time() - t0 > 3:
+                print(f"[trace] {time.time() - t0:5.1f}s {url[:140]}", file=sys.stderr, flush=True)
+    return _fetch_net(url, host, data, h, timeout, retries, ttl, binary, path)
+
+
+def _fetch_net(url, host, data, h, timeout, retries, ttl, binary, path):
     last: Exception | None = None
     for i in range(retries + 1):
         try:
@@ -371,23 +383,26 @@ def overpass(q: str, timeout: int = 90) -> list[dict]:
             raise FetchError("mirror error")
         return json.loads(t).get("elements", [])
 
+    # Hedged: ask two mirrors; if neither has answered in 12 s, ask the other two as well; take the first good answer.
+    from concurrent.futures import FIRST_COMPLETED, wait
+    ex = ThreadPoolExecutor(max_workers=len(OVERPASS))
     last: Exception | None = None
-    from concurrent.futures import as_completed
-    for i in range(0, len(OVERPASS), 2):
-        pair = OVERPASS[i:i + 2]
-        ex = ThreadPoolExecutor(max_workers=len(pair))
-        futs = [ex.submit(one, m) for m in pair]
-        try:
-            for f in as_completed(futs):
+    try:
+        pending = {ex.submit(one, m) for m in OVERPASS[:2]}
+        queued = list(OVERPASS[2:])
+        deadline = time.time() + 12
+        while pending:
+            done, pending = wait(pending, timeout=max(0.1, deadline - time.time()) if queued else None, return_when=FIRST_COMPLETED)
+            for f in done:
                 try:
-                    r = f.result()
-                    for o in futs:
-                        o.cancel()
-                    return r
+                    return f.result()
                 except Exception as e:
                     last = e
-        finally:
-            ex.shutdown(wait=False, cancel_futures=True)
+            if queued and (not pending or time.time() >= deadline):  # slow or failed: bring in the other mirrors
+                pending |= {ex.submit(one, m) for m in queued}
+                queued = []
+    finally:
+        ex.shutdown(wait=False, cancel_futures=True)
     raise FetchError(f"OpenStreetMap: {last}")
 
 
