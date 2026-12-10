@@ -39,6 +39,8 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .gnav a.brand{margin-right:auto;padding-right:20px}
 .gnav .chapters{flex:0 1 auto;min-width:0;justify-content:safe flex-end;margin-right:10px}
 .gnav .btn{flex:none}
+/* Desktop: logo, every chapter and the button sit at one even spacing across the bar, the way Apple's global nav does. Each link grows by the same share of the spare room, and the two end spacers take half a share each, so the gap from the logo and to the button matches the gap between links. */
+@media(min-width:901px){.gnav a.brand{margin-right:0;padding-right:0}.gnav .chapters{flex:1 1 auto;margin-right:0;justify-content:flex-start}.gnav .chapters a{flex:1 0 auto}.gnav .chapters::before,.gnav .chapters::after{content:"";flex:.5 0 10px}}
 @media(max-width:700px){.gnav .btn.blue.ib{width:32px;height:32px;margin-left:4px}}
 @media(max-width:900px){html{scroll-padding-top:100px}.gnav{height:auto}.gnav .wrap{flex-wrap:wrap;height:auto;row-gap:0;padding-top:8px}.gnav .chapters{order:5;flex:1 0 100%;justify-content:flex-start;margin:0 0 4px -10px;padding-bottom:4px}}
 .gnav .btn.ib:not(.blue){width:32px;height:32px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:none;color:var(--ink-2)}.gnav .btn.ib:not(.blue):hover{background:var(--fill-2);color:var(--ink)}.gnav .btn.ib:not(.blue)[hidden]{display:none}.gnav .btn.ib:not(.blue) svg{display:block}.gnav .btn.ib:not(.blue) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -48,8 +50,8 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 #chapters{position:relative}
 .brand{font:600 19px/1 var(--display);letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
 .chapters{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:safe center;scroll-behavior:smooth}.chapters::-webkit-scrollbar{display:none}
-.chapters a{flex:none;color:var(--ink-2);font-size:12px;letter-spacing:-.01em;padding:6px 10px;border-radius:999px;transition:color .2s,background .2s}
-.chapters a:hover{color:var(--ink);text-decoration:none}.chapters a.on{color:var(--ink);background:var(--fill-2)}
+.chapters a{flex:none;display:flex;justify-content:center;color:var(--ink-2);font-size:12px;letter-spacing:-.01em;transition:color .2s}.chapters a span{padding:6px 10px;border-radius:999px;transition:background .2s}
+.chapters a:hover{color:var(--ink);text-decoration:none}.chapters a.on{color:var(--ink)}.chapters a.on span{background:var(--fill-2)}
 .chapters.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
 .chapters.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 .chapters.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
@@ -696,8 +698,8 @@ const STY = {
   "poi-grocery": {p: "#30d158", r: 4.5}, "poi-restaurant": {p: "#ff9f0a", r: 3.5}, "poi-retail": {p: "#bf5af2", r: 3.5}, "poi-fuel": {p: "#98989d", r: 3.5},
   "poi-health": {p: "#ff453a", r: 3.5}, "poi-fitness": {p: "#64d2ff", r: 3.5}, "sale-land": {p: "#ff9f0a", r: 5}, "sale-home": {p: "#64d2ff", r: 4.5}, "comp": {p: "#ff9f0a", r: 6, lab: 1}, "dev-apt": {p: "#bf5af2", r: 7, lab: 1}, "dev-home": {p: "#30d158", r: 6, lab: 1},
   "permit-sf": {p: "#30d158", r: 3.5}, "permit-mf": {p: "#bf5af2", r: 5}, "permit-com": {p: "#ff9f0a", r: 4.5},
-  "case-open": {s: "#ff9f0a", w: 2, f: "rgba(255,159,10,.28)"}, "case-done": {s: "#8e8e93", w: 1, f: "rgba(142,142,147,.16)"},
-  "case-open-pt": {p: "#ff9f0a", r: 6}, "case-done-pt": {p: "#8e8e93", r: 4}
+  "case-open": {s: "#ff9f0a", w: 2.5, f: "rgba(255,159,10,.32)"}, "case-done": {s: "#636366", w: 2, f: "rgba(99,99,102,.22)"},
+  "case-open-pt": {p: "#ff9f0a", r: 9, ring: 1}, "case-done-pt": {p: "#636366", r: 8, ring: 1}
 };
 const NLCD = {};
 const swatch = s => { if (s.startsWith("nlcd-")) return NLCD[s] || "#999"; const t = STY[s] || {}; return t.p || t.pill || t.s || "#888"; };
@@ -778,7 +780,7 @@ function mapHTML(id, opts = {}) {
       } else {
         const r = (t.r || 4) * (opts.hero ? 1.2 : 1);
         pts += `<g class="pt hov" ${g}${tp} data-x="${x}" data-y="${y}"><circle r="${Math.max(r + 6, 12)}" fill="transparent"/>${t.sq ? `<rect x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" rx="2" fill="${t.p}" stroke="#fff" stroke-width="1.5"/>`
-          : `<circle r="${r}" fill="${t.p}" stroke="rgba(255,255,255,.9)" stroke-width="1.2"/>`}${t.lab && f.l ? `<text class="k-label" x="${r + 5}" y="4">${esc(f.l)}</text>` : ""}</g>`;
+          : `<circle r="${r}" fill="${t.p}" stroke="${t.ring ? "#fff" : "rgba(255,255,255,.9)"}" stroke-width="${t.ring ? 2.5 : 1.2}"${t.ring ? ` style="filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))"` : ""}/>`}${t.lab && f.l ? `<text class="k-label" x="${r + 5}" y="4">${esc(f.l)}</text>` : ""}</g>`;
       }
     }
   }
@@ -1703,7 +1705,7 @@ function build() {
   if ($("#sv360") && D("streetview").pano360) try { streetView360($("#sv360"), D("streetview")); } catch (e) { console.error(e); }
   if (ok("terrain") && $("#t3d")) try { window.__t3d = terrain3D($("#t3d"), D("terrain"), D("terrain").image); } catch (e) { console.error(e); }
   const navItems = [["glance", "Answers"], ["verdict", "Verdict"], ...chapters.map(c => ["c-" + c.id, names[c.id].replace(/ and news$/, "")]), ["sources", "Sources"]].filter(([id]) => document.getElementById(id));
-  $("#chapters").innerHTML = navItems.map(([id, n]) => `<a href="#${id}" data-nav="${id}">${esc(n)}</a>`).join("");
+  $("#chapters").innerHTML = navItems.map(([id, n]) => `<a href="#${id}" data-nav="${id}"><span>${esc(n)}</span></a>`).join("");
   // Fade whichever edge has more links past it, instead of cutting a word off hard.
   { const n = $("#chapters"), edge = () => { n.classList.toggle("fl", n.scrollLeft > 2); n.classList.toggle("fr", n.scrollLeft + n.clientWidth < n.scrollWidth - 2); };
     if (!n._edge) { n._edge = 1; n.addEventListener("scroll", edge, {passive: true}); new ResizeObserver(edge).observe(n); } edge(); }

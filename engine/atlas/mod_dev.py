@@ -19,6 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from .core import FetchError, fetch, get_json, hav_mi, key, qs
 from .maps import BASES, frame
+from .maps import H as MH, W as MW
 from .mod_site import R, S, add_parcel
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -675,7 +676,13 @@ def rezonings(ctx):
     view["points"].append("Hearing dates come from the planning department's own case map; confirm the date on the agenda before attending.")
     # map
     ms = ctx["maps"]
-    ms.new("rezonings", "Zoning cases", frame(lon, lat, miles * 2.1), "light")
+    # Frame the site and every case, so the markers read at a glance instead of as specks on a wide map.
+    reach = 0.6
+    for k in cases:
+        pts = [p for r in ((k["geom"] or {}).get("rings") or []) for p in r] or ([[k["lon"], k["lat"]]] if k["lon"] is not None else [])
+        for x, y in pts:
+            reach = max(reach, hav_mi(lat, lon, y, lon), hav_mi(lat, lon, lat, x) / (MW / MH))
+    ms.new("rezonings", "Zoning cases", frame(lon, lat, min(reach * 1.2, miles * 2.1)), "light")
     for k in cases:
         open_ = k["status"] == "Pending" or (k["hearing"] or "") >= TODAY.isoformat()
         g = k["geom"] or {}
