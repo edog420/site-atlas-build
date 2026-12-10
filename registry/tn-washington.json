@@ -53,7 +53,7 @@
   "field": "NAME"
  },
  "sales": {
-  "url": "https://services3.arcgis.com/nLnrKGwI08veJ5uu/arcgis/rest/services/Washington_County_Parcels_view/FeatureServer/0",
+  "url": "https://services3.arcgis.com/nLnrKGwI08veJ5uu/arcgis/rest/services/Parcels/FeatureServer/0",
   "price": "PRICE",
   "date": "SALEDATE",
   "acres": "CALC_ACRE",
@@ -64,6 +64,6 @@
   "months": 36,
   "where": "PRICE >= 20000 AND SALEYEAR >= '{since_year}'",
   "improved_type": "I",
-  "note": "Washington County assessor snapshot (January 2025); latest sale per parcel. Sales after that are found in research."
+  "note": "Washington County assessor parcels, kept current by the county (sales through fall 2026 as of December 2026); latest sale per parcel. The older Washington_County_Parcels_view is a January 2025 snapshot."
  }
 }
