@@ -9,9 +9,11 @@ Each feature comes back as {"attributes": ..., "geometry": {"rings": ...}}, so _
 """
 from __future__ import annotations
 
+import gzip
 import json
 import math
 import os
+import shutil
 import sqlite3
 import sys
 import time
@@ -19,11 +21,13 @@ import time
 from .core import FetchError, arc_query, get_json
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# The shared project folder is a network mount: SQLite cannot work on it and it refuses files over 1 GB. So the database
+# lives on local disk, and the share keeps one gzip copy per state that every session unpacks on first use.
 SHARED = "/mnt/project-files/site-atlas/cache/parcels"
 
 
 def cache_dir() -> str:
-    d = os.environ.get("ATLAS_PARCEL_CACHE") or (SHARED if os.path.isdir(os.path.dirname(SHARED)) else os.path.join(HERE, ".cache", "parcels"))
+    d = os.environ.get("ATLAS_PARCEL_CACHE") or os.path.join(os.path.expanduser("~"), ".cache", "site-atlas", "parcels")
     os.makedirs(d, exist_ok=True)
     return d
 
@@ -32,7 +36,41 @@ def db_path(st: str) -> str:
     return os.path.join(cache_dir(), f"{st.lower()}.sqlite")
 
 
+def shared_path(st: str) -> str:
+    return os.path.join(SHARED, f"{st.lower()}.sqlite.gz")
+
+
+def _unpack(st: str) -> None:
+    """Copy the shared gzip to local disk when there is no local copy or the shared one is newer."""
+    src, dst = shared_path(st), db_path(st)
+    try:
+        if not os.path.exists(src) or (os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src)):
+            return
+        tmp = f"{dst}.{os.getpid()}.part"
+        with gzip.open(src, "rb") as fi, open(tmp, "wb") as fo:
+            shutil.copyfileobj(fi, fo, 1 << 22)
+        os.replace(tmp, dst)
+        os.utime(dst, (time.time(), os.path.getmtime(src) + 1))
+    except (OSError, EOFError) as e:
+        print(f"Saved parcel copy could not be unpacked ({e}); continuing without it.", file=sys.stderr)
+
+
+def share(st: str) -> str | None:
+    """gzip the local database to the project share (written aside, then renamed). Returns the shared path."""
+    src = db_path(st)
+    if not os.path.exists(src) or not os.path.isdir(os.path.dirname(SHARED)):
+        return None
+    os.makedirs(SHARED, exist_ok=True)
+    dst = shared_path(st)
+    tmp = f"{dst}.{os.getpid()}.part"
+    with open(src, "rb") as fi, gzip.open(tmp, "wb", compresslevel=6) as fo:
+        shutil.copyfileobj(fi, fo, 1 << 22)
+    os.replace(tmp, dst)
+    return dst
+
+
 def _open(st: str, create: bool = False) -> sqlite3.Connection | None:
+    _unpack(st)
     p = db_path(st)
     if not create and not os.path.exists(p):
         return None
@@ -66,15 +104,28 @@ def build(st: str, counties: list[str], layer: dict, log=lambda m: print(m, file
     meta = get_json(url.rstrip("/") + "?f=json", ttl=0, timeout=60)
     oid = meta.get("objectIdField") or next((f["name"] for f in meta.get("fields", []) if f.get("type") == "esriFieldTypeOID"), "OBJECTID")
     page = min(page, int(meta.get("maxRecordCount") or page))
+    # Only the fields the engine reads (the layer's map, parcel numbers, county): a third of the size of every field
+    names = {f["name"] for f in meta.get("fields", [])}
+    want = {oid, cf, *pins} | {f for v in layer.get("map", {}).values() for f in (v if isinstance(v, list) else [v])}
+    keep = ",".join(sorted(f for f in want if f in names)) or "*"
     c = _open(st, create=True)
     done = {}
     for county in counties:
         name = county.upper().replace(" COUNTY", "").strip()
-        rows, off = [], 0
+        rows, off, failed = [], 0, ""
         while True:
             # Page by OBJECTID rather than resultOffset: cheaper on large layers and stable if the server reorders.
-            feats = arc_query(url, where=f"UPPER({cf}) = '{name}' AND {oid} > {off}", geometry=True, order=oid,
-                              count=page, ttl=0, timeout=120, offset=0.000005)
+            for tries in range(4):  # one 504 from the state server should not end the run
+                try:
+                    feats = arc_query(url, where=f"UPPER({cf}) = '{name}' AND {oid} > {off}", geometry=True, order=oid,
+                                      count=page, ttl=0, timeout=120, offset=0.000005, fields=keep)
+                    break
+                except FetchError as e:
+                    if tries == 3:
+                        feats, failed = None, str(e)
+                        break
+                    log(f"  {name.title()}: {e}; retrying")
+                    time.sleep(10 * (tries + 1))
             if not feats:
                 break
             for f in feats:
@@ -90,8 +141,8 @@ def build(st: str, counties: list[str], layer: dict, log=lambda m: print(m, file
             log(f"  {name.title()}: {len(rows):,} parcels")
             if len(feats) < page:
                 break
-        if not rows:
-            log(f"  {name.title()}: nothing returned, kept the old copy")
+        if failed or not rows:
+            log(f"  {name.title()}: {'state server failed (' + failed + ')' if failed else 'nothing returned'}, kept the old copy")
             continue
         with c:
             c.execute("DELETE FROM parcel WHERE county = ?", (name.title(),))
@@ -99,6 +150,8 @@ def build(st: str, counties: list[str], layer: dict, log=lambda m: print(m, file
             c.execute("INSERT OR REPLACE INTO meta VALUES (?,?,?,?)", (name.title(), time.strftime("%Y-%m-%d"), len(rows), url))
         done[name.title()] = len(rows)
     c.close()
+    if done:
+        share(st)
     return done
 
 
