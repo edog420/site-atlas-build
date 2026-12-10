@@ -87,6 +87,7 @@
   "size": "RESCOMSQFT",
   "months": 30,
   "where": "LASTQUALIFIEDSALEPRICE >= 20000 AND ABS(LASTQUALIFIEDSALEPRICE - CURRENTDEEDSTAMPS * 500) < 500 AND CURRENTDEEDDATE >= DATE '{since_year}-01-01'",
-  "note": "Forsyth parcels carry the last qualified sale price but only the current deed's date, so a sale is kept only when the current deed's excise stamps ($2 per $1,000) match that price. 11,456 such sales since 2025; newest November 2026."
+  "note": "Forsyth parcels carry the last qualified sale price but only the current deed's date, so a sale is kept only when the current deed's excise stamps ($2 per $1,000) match that price. 11,456 such sales since 2025; newest November 2026.",
+  "improved_if": "RESCOMSQFT"
  }
 }

@@ -106,6 +106,7 @@
   "size": "HEATED_AREA",
   "months": 30,
   "min_price": 20000,
-  "note": "Guilford parcels carry the last package sale (price and date, mostly from revenue stamps). A multi-parcel deed repeats its whole price on each parcel. Newest December 2026."
+  "note": "Guilford parcels carry the last package sale (price and date, mostly from revenue stamps). A multi-parcel deed repeats its whole price on each parcel. Newest December 2026.",
+  "improved_if": "TOTAL_BLDG_VALUE_ASSESSED"
  }
 }
