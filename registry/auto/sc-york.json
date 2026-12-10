@@ -104,7 +104,9 @@
    "sale_date": "DateSold",
    "use": "LandUseDesc",
    "total_value": "AprTotVal",
-   "land_value": "AprLandVal"
+   "land_value": "AprLandVal",
+   "year_built": "YearBuilt",
+   "subdivision": "subdivision"
   },
   "as_of": "2026-12"
  },
@@ -125,5 +127,33 @@
   "months": 30,
   "min_price": 20000,
   "note": "York County parcels carry the last deed (DateSold, SalePrice), current through December 2026. The earlier auto pick was Rock Hill's city-owned property map."
+ },
+ "apartments": {
+  "url": "https://services1.arcgis.com/2AGLxyiJoNiVHKwq/arcgis/rest/services/Parcels/FeatureServer/0",
+  "where": "BldgTypeDesc IN ('APARTMENTS/MULTI RESIDENCE','APARTMENTS(HIGH-RISE)','APARTMENT TOWNHOUSE','MULTI RESIDENCE - SENIOR CITIZEN') AND AprTotVal >= 1500000",
+  "map": {
+   "owner": "Owner1",
+   "address": "PropertyAddress",
+   "value": "AprTotVal",
+   "acres": "deededacres",
+   "pin": "ParcelID",
+   "year_built": "YearBuilt"
+  },
+  "geometry": true,
+  "note": "York County parcels whose main building is an apartment type (assessor BldgTypeDesc), $1.5M or more."
+ },
+ "comps_sales": {
+  "url": "https://services1.arcgis.com/2AGLxyiJoNiVHKwq/arcgis/rest/services/Parcels/FeatureServer/0",
+  "price": "SalePrice",
+  "date": "DateSold",
+  "acres": "deededacres",
+  "address": "PropertyAddress",
+  "owner": "Owner1",
+  "pin": "ParcelID",
+  "size": "FinishedSQFT",
+  "where": "SalePrice >= 20000",
+  "vacant_if_zero": "FinishedSQFT",
+  "land_value": "AprLandVal",
+  "note": "Last deed price and date on each York County parcel record."
  }
 }

@@ -653,20 +653,24 @@ def norm_sub(s: str) -> str:
     s = re.sub(r"\s+", " ", (s or "").upper()).strip()
     s = re.sub(r"^(MAJOR|MINOR)\s+SUBDIVISION\s+(OF\s+)?", "", s)
     s = re.sub(r"\s+[\d.]+\s+ACRES?$", "", s)
-    s = re.sub(r"\s+(PHASE|PH|SECTION|SEC)\.?\s*[\w-]+$", "", s)
-    s = re.sub(r"\s+(SUBDIVISION|S/D|SUB)$", "", s)
+    s = re.sub(r"\s+(SDV|SUBDIVISION|S/D|SUB)\b.*$", "", s)  # York SC: "WINDELL WOODS SDV PHASE 1, SECTION MAP 2"
+    s = re.sub(r"(\s+|,\s*)(PHASE|PH|SECTION|SEC|MAP)\.?\s*[\w-]+$", "", s)
+    s = re.sub(r"(\s+|,\s*)(PHASE|PH|SECTION|SEC|MAP)\.?\s*[\w-]+$", "", s)
     s = re.sub(r"\s+(LOTS?|LT)\s*[\d-]+.*$", "", s)
     return s.strip()
 
 
 def communities(sub: dict, miles: float, sales_rows: list[dict], obs: dict) -> dict:
     gaps = []
-    if sub["state"] != "NC":
-        listed = listed_communities(sub, miles, obs, set())
-        return {"picks": [], "all": [], "listed": listed, "sources": [],
-                "gaps": ["Recorded new-home closings by community use NC OneMap parcels (year built and subdivision), so this state shows asking prices only."]}
     since = YEAR - 6
-    if onemap_open():
+    if sub["state"] != "NC":  # no statewide layer with year built: county parcel layers that carry year built and subdivision (York SC)
+        feats, com_src = county_parcels_as_onemap(sub, "year_built", lambda f: f"{f} >= {since}", miles)
+        feats = [f for f in feats if f["attributes"].get("structyear") and f["attributes"].get("subdivisio")]
+        if not feats:
+            listed = listed_communities(sub, miles, obs, set())
+            return {"picks": [], "all": [], "listed": listed, "sources": [],
+                    "gaps": ["Recorded new-home closings by community need a parcel layer with year built and subdivision, which no county here publishes, so this area shows asking prices only."]}
+    elif onemap_open():
         feats = _arc_all(ONEMAP, f"structyear >= {since}", point=(sub["lon"], sub["lat"]), miles=miles,
                          fields="parno,subdivisio,structyear,cntyname,parval,parusedesc,gisacres,recareano,siteadd", centroid_=True, max_rows=20000)
         com_src = [_src("NC OneMap statewide parcels (year built, subdivision)", ONEMAP)]
@@ -679,7 +683,7 @@ def communities(sub: dict, miles: float, sales_rows: list[dict], obs: dict) -> d
     for f in feats:
         a = f["attributes"]
         u = (a.get("parusedesc") or "").upper()
-        if "APART" in u or "COMMERC" in u:
+        if "APART" in u or "COMMERC" in u or "EXEMPT" in u:  # exempt: schools, churches, government (York SC)
             continue
         name = norm_sub(a.get("subdivisio"))
         if JUNK_SUB.match(name):
