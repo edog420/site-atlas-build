@@ -1097,6 +1097,12 @@ def _sales_from_comps(ctx):
 def _sales_summary(ctx, rows, url):
     c, ms = ctx["site"]["center"], ctx["maps"]
     rows.sort(key=lambda r: r["date"], reverse=True)
+    # a county layer that stopped updating (Coffee TN: last sale January 2025) still answers; say how old it is
+    newest = rows[0]["date"][:10] if rows and rows[0].get("date") else None
+    stale = None
+    if newest and re.match(r"\d{4}-\d{2}", newest):
+        age = (int(time.strftime("%Y")) - int(newest[:4])) * 12 + int(time.strftime("%m")) - int(newest[5:7])
+        stale = age if age >= 9 else None
     land = [r for r in rows if not r.get("improved") and (r.get("acres") or 0) >= 1]
     for r in land:
         r["per_acre"] = round(r["price"] / r["acres"]) if r.get("acres") else None
@@ -1128,8 +1134,11 @@ def _sales_summary(ctx, rows, url):
                    "land_large_median_per_acre": med(r.get("per_acre") for r in large) if len(large) >= 3 else None,
                    "home_median": med(r["price"] for r in homes[:60]), "home_median_per_sqft": med(r.get("per_sqft") for r in homes[:60]),
                    "new_home_median": med(r["price"] for r in new_homes), "count": len(rows),
-                   "improved_recent": built[:15], "improved_median": med(r["price"] for r in built[:60])},
-             sources=[S(f"{ctx['site']['county']} County recorded sales", url)])
+                   "improved_recent": built[:15], "improved_median": med(r["price"] for r in built[:60]),
+                   "newest_sale": newest, "stale_months": stale},
+             sources=[S(f"{ctx['site']['county']} County recorded sales", url, newest)],
+             note=(f"The county's open sales layer runs only through {time.strftime('%B %Y', time.strptime(newest[:7], '%Y-%m'))}, so newer sales "
+                   "are missing; check recent deeds before leaning on these prices.") if stale else None)
 
 
 # ---------------------------------------------------------------- water supply watershed (NC DWR)
