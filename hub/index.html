@@ -32,7 +32,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 
 /* layout */
 .app{display:grid;grid-template-columns:var(--side-w) 1fr;height:100vh;height:100dvh}
-.side{background:light-dark(rgba(236,236,240,.82),rgba(38,38,40,.82));backdrop-filter:saturate(180%) blur(30px);-webkit-backdrop-filter:saturate(180%) blur(30px);border-right:1px solid var(--hair);display:flex;flex-direction:column;padding:14px 10px 12px;min-height:0}
+.side{background:light-dark(rgba(236,236,240,.82),rgba(38,38,40,.82));backdrop-filter:saturate(180%) blur(30px);-webkit-backdrop-filter:saturate(180%) blur(30px);border-right:1px solid var(--hair);display:flex;flex-direction:column;padding:16px 12px 14px;min-height:0}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 16px}
 .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(160deg,#2997ff,#0060c7);display:grid;place-items:center;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .logo svg{width:17px;height:17px;stroke-width:1.8}
@@ -41,14 +41,14 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .brand .hl2{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}.brand .lgs{height:52px;max-width:100%;display:flex;justify-content:center}.brand small{font-size:12px;font-weight:500;color:var(--ink-2);letter-spacing:0;text-align:center}
 .lgo{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}.lgo.d{display:none}
 @media(prefers-color-scheme:dark){.lgo.l{display:none}.lgo.d{display:block}}
-.search{position:relative;margin:0 0 8px}
+.search{position:relative;margin:0 0 6px}
 .search svg{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--ink-2)}
 .search input{width:100%;height:28px;font:inherit;font-size:13px;color:var(--ink);background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));border:0;border-radius:7px;padding:0 8px 0 27px;outline:none}
 .search input:focus{box-shadow:0 0 0 3px var(--accent-soft)}
 .search kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:500 12px/1 inherit;color:var(--ink-3);opacity:.8;transition:opacity .15s}.search input:focus~kbd,.search input:not(:placeholder-shown)~kbd{opacity:0}
-.grp{font-size:11px;font-weight:600;color:var(--ink-3);letter-spacing:0;padding:14px 10px 4px}
-.nav{display:flex;flex-direction:column;gap:0}
-.nav button{display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;border-radius:6px;font-size:13px;letter-spacing:0;color:var(--ink);transition:background .15s}
+.grp{font-size:11px;font-weight:600;color:var(--ink-3);letter-spacing:0;padding:18px 10px 6px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:10px;height:30px;padding:0 10px;border-radius:6px;font-size:13px;letter-spacing:0;color:var(--ink);transition:background .15s}
 .nav button svg{width:16px;height:16px;stroke-width:1.6}
 .nav button svg{color:var(--accent)}
 .nav button:hover{background:transparent}
@@ -365,7 +365,7 @@ body.desk .side button,body.desk .side input,body.desk .side label,body.desk .ba
 .card .ft .seen{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--ink-3)}.card .ft .seen svg.i{width:15px;height:15px}
 .quick .qa .qc{flex:1 1 0;min-width:0;max-width:220px;height:22px;padding:0 0 0 12px;border:0;border-left:1px solid var(--hair);border-radius:0;font:inherit;font-size:15px;color:var(--ink);background:none;outline:none}
 .brandg{max-width:620px}.gh{font-size:13px;font-weight:600;color:var(--ink-2);margin:0 0 8px 4px}.brandg .box+.gh{margin-top:28px}
-.grp{padding:0 16px}.gr{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;padding:8px 0;font-size:15px}.gr+.gr{border-top:.5px solid var(--hair)}.gr>span{flex:none;color:var(--ink)}
+.sgrp{padding:0 16px}.gr{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;padding:8px 0;font-size:15px}.gr+.gr{border-top:.5px solid var(--hair)}.gr>span{flex:none;color:var(--ink)}
 .gr input[data-br]{flex:1;min-width:0;height:36px;border:0;background:none;text-align:right;font:inherit;font-size:15px;color:var(--ink-2);outline:none}.gr input[data-br]:focus{color:var(--ink)}
 .gr .lk{border:0;background:none;padding:4px 2px;font:inherit;font-size:15px;color:var(--accent);cursor:pointer}.gr .lk:hover{opacity:.7}.gf{margin:8px 4px 0}
 @media(max-width:560px){.gr:has(.sws){flex-direction:column;align-items:flex-start}}
@@ -885,7 +885,7 @@ function brandView() {
     <h3 class="gh">Preview</h3>
     <div class="box bprev" style="--ac:${ac}"><div class="bp-img" style="${pv?.thumb ? `background-image:url('${esc(img(pv.thumb))}')` : ""}"></div><div class="bp-b">${okLogo(b.logo) ? `<img src="${okLogo(b.logo)}" alt="">` : `<img src="brand/logo.png" alt="">`}<span>${esc(title(pv?.type || "multifamily"))} site report</span><b>${esc((pv?.title || "Your next site").split(",")[0])}</b><em>Prepared for Your Client${b.firm ? " by " + esc(b.firm) : ""}</em></div></div>
     <h3 class="gh">Report style</h3>
-    <div class="box grp">
+    <div class="box sgrp">
       <label class="gr"><span>Company</span><input data-br="firm" value="${esc(b.firm || "")}" placeholder="Shown as Prepared by"></label>
       <div class="gr"><span>Logo</span><div class="logo-row">${okLogo(b.logo) ? `<img src="${okLogo(b.logo)}" alt="Logo">` : `<img class="lgo l" src="brand/logo.png" alt="Impact Real Estate Group"><img class="lgo d" src="brand/logo-dark.png" alt="">`}<button class="lk" data-brlogo>${b.logo ? "Change" : "Upload"}</button>${b.logo ? `<button class="lk" data-brlogox>Remove</button>` : ""}<input type="file" id="brfile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></div></div>
       <div class="gr"><span>Accent color</span><div class="sws">${SW.map(c => `<button data-brac="${c}" class="${ac === c ? "on" : ""}" style="background:${c}" aria-label="Color ${c}"></button>`).join("")}<label class="swc${SW.includes(ac) ? "" : " on"}" title="Custom color" style="${SW.includes(ac) ? "" : `--c:${ac}`}"><input type="color" id="bracc" value="${ac}" aria-label="Custom color"></label></div></div>
