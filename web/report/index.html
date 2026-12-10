@@ -35,12 +35,13 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .num{font-variant-numeric:tabular-nums}
 /* nav */
 .gnav{position:sticky;top:0;z-index:40;height:52px;background:light-dark(rgba(255,255,255,.72),rgba(22,22,23,.72));backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair-2)}
-.gnav .wrap{display:flex;align-items:center;gap:6px;height:52px}
+.gnav .wrap{display:flex;align-items:center;gap:6px;height:52px}@media(min-width:901px){.gnav .wrap{max-width:1280px}}
 .gnav a.brand{margin-right:auto;padding-right:20px}
 .gnav .chapters{flex:0 1 auto;min-width:0;justify-content:safe flex-end;margin-right:10px}
 .gnav .btn{flex:none}
-/* Desktop: logo, every chapter and the button sit at one even spacing across the bar, the way Apple's global nav does. Each link grows by the same share of the spare room, and the two end spacers take half a share each, so the gap from the logo and to the button matches the gap between links. */
-@media(min-width:901px){.gnav a.brand{margin-right:0;padding-right:0}.gnav .chapters{flex:1 1 auto;margin-right:0;justify-content:flex-start}.gnav .chapters a{flex:1 0 auto}.gnav .chapters::before,.gnav .chapters::after{content:"";flex:.5 0 10px}}
+.gnav .nact{display:flex;align-items:center;gap:6px;flex:none}
+/* Desktop: the chapter links are centered on the page, the logo pinned left and the buttons pinned right. The two sides share the spare room equally, so the links' center is the bar's center. */
+@media(min-width:901px){.gnav .wrap>a.brand{flex:1 1 0;min-width:var(--sl,max-content)}.gnav .wrap>.nact{flex:1 1 0;min-width:var(--sr,max-content)}.gnav .wrap>a.brand{margin-right:0;padding-right:16px}.gnav .nact{justify-content:flex-end;padding-left:16px}.gnav .chapters{flex:0 1 auto;margin-right:0;justify-content:safe center}}
 @media(max-width:700px){.gnav .btn.blue.ib{width:32px;height:32px;margin-left:4px}}
 @media(max-width:900px){html{scroll-padding-top:100px}.gnav{height:auto}.gnav .wrap{flex-wrap:wrap;height:auto;row-gap:0;padding-top:8px}.gnav .chapters{order:5;flex:1 0 100%;justify-content:flex-start;margin:0 0 4px -10px;padding-bottom:4px}}
 .gnav .btn.ib:not(.blue){width:32px;height:32px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:none;color:var(--ink-2)}.gnav .btn.ib:not(.blue):hover{background:var(--fill-2);color:var(--ink)}.gnav .btn.ib:not(.blue)[hidden]{display:none}.gnav .btn.ib:not(.blue) svg{display:block}.gnav .btn.ib:not(.blue) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -624,9 +625,11 @@ setTimeout(() => { if (!SF_OK) sfStart(); }, 1200);
 <header class="gnav"><div class="wrap">
  <a class="brand" href="#top" aria-label="Impact Real Estate Group, back to top"><img class="lgo l" src="brand/logo.png" alt="Impact Real Estate Group"><img class="lgo d" src="brand/logo-dark.png" alt=""></a>
  <nav class="chapters" id="chapters" aria-label="Chapters"></nav>
+ <div class="nact">
  <button class="btn ib" id="cusBtn" hidden aria-label="Customize" title="Customize"><svg data-sf="slider.horizontal.3" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6h8.8M17.7 6h2.8M3.5 12h2.8M11.7 12h8.8M3.5 18h6.8M15.7 18h4.8"/><circle cx="15" cy="6" r="2.4"/><circle cx="9" cy="12" r="2.4"/><circle cx="13" cy="18" r="2.4"/></svg><span>Customize</span></button>
  <button class="btn ib" id="insBtn" hidden aria-label="Readers" title="Readers"><svg data-sf="eye" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.8c-4.9 0-8.1 4-8.9 5.6-.2.4-.2.8 0 1.2.8 1.6 4 5.6 8.9 5.6s8.1-4 8.9-5.6c.2-.4.2-.8 0-1.2-.8-1.6-4-5.6-8.9-5.6z"/><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span>Readers</span></button>
  <button class="btn blue ib" data-pdf hidden aria-label="Download PDF"><svg data-sf="arrow.down.doc" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.8 3.5H7.4a1.9 1.9 0 0 0-1.9 1.9v13.2c0 1 .9 1.9 1.9 1.9h9.2c1 0 1.9-.9 1.9-1.9V8.2z"/><path d="M13.8 3.5v4.7h4.7"/><path d="M12 10.6v6.6M9.3 14.5 12 17.2l2.7-2.7"/></svg><span>Download PDF</span></button>
+ </div>
 </div></header>
 <main id="app"><div class="loading">Loading report</div></main>
 <div class="tip" id="tip" role="tooltip"></div>
@@ -1706,6 +1709,13 @@ function build() {
   if (ok("terrain") && $("#t3d")) try { window.__t3d = terrain3D($("#t3d"), D("terrain"), D("terrain").image); } catch (e) { console.error(e); }
   const navItems = [["glance", "Answers"], ["verdict", "Verdict"], ...chapters.map(c => ["c-" + c.id, names[c.id].replace(/ and news$/, "")]), ["sources", "Sources"]].filter(([id]) => document.getElementById(id));
   $("#chapters").innerHTML = navItems.map(([id, n]) => `<a href="#${id}" data-nav="${id}"><span>${esc(n)}</span></a>`).join("");
+  // Center the links on the page: both sides get the width of the wider one (logo or buttons), so the leftover room splits evenly.
+  { const w = $(".gnav .wrap"), sides = [$(".gnav .wrap>a.brand"), $(".gnav .nact")], fit = () => {
+      const px = sides.map(e => { e.style.flex = "none"; const v = e.offsetWidth; e.style.flex = ""; return v; }), cs = getComputedStyle(w), room = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 12;
+      // When the links don't fit between two equal sides, each side keeps only its own width and the links use all the room between.
+      const m = Math.max(...px), eq = room - 2 * m >= $("#chapters").scrollWidth;
+      w.style.setProperty("--sl", (eq ? m : px[0]) + "px"); w.style.setProperty("--sr", (eq ? m : px[1]) + "px"); };
+    if (!w._side) { w._side = 1; const ro = new ResizeObserver(() => requestAnimationFrame(fit)); [...$(".gnav .nact").children, ...sides[0].children].forEach(c => ro.observe(c)); addEventListener("resize", fit); } fit(); }
   // Fade whichever edge has more links past it, instead of cutting a word off hard.
   { const n = $("#chapters"), edge = () => { n.classList.toggle("fl", n.scrollLeft > 2); n.classList.toggle("fr", n.scrollLeft + n.clientWidth < n.scrollWidth - 2); };
     if (!n._edge) { n._edge = 1; n.addEventListener("scroll", edge, {passive: true}); new ResizeObserver(edge).observe(n); } edge(); }
