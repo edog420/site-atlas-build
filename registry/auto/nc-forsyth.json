@@ -76,5 +76,17 @@
  "municipal": {
   "url": "https://services.arcgis.com/XAnuVx6VEMybNvyd/arcgis/rest/services/Parcels_for_Mailing_Labels_in_Temp_Viewer/FeatureServer/18",
   "field": "MUNICIPALITY"
+ },
+ "sales": {
+  "url": "https://services1.arcgis.com/5Yf8nIJWE7cxpd3N/arcgis/rest/services/Parcels_Hosted/FeatureServer/0",
+  "price": "LASTQUALIFIEDSALEPRICE",
+  "date": "CURRENTDEEDDATE",
+  "acres": "ACREAGE",
+  "address": "PROPERTYADDRESS",
+  "year_built": "RESCOMYRBLT",
+  "size": "RESCOMSQFT",
+  "months": 30,
+  "where": "LASTQUALIFIEDSALEPRICE >= 20000 AND ABS(LASTQUALIFIEDSALEPRICE - CURRENTDEEDSTAMPS * 500) < 500 AND CURRENTDEEDDATE >= DATE '{since_year}-01-01'",
+  "note": "Forsyth parcels carry the last qualified sale price but only the current deed's date, so a sale is kept only when the current deed's excise stamps ($2 per $1,000) match that price. 11,456 such sales since 2025; newest November 2026."
  }
 }

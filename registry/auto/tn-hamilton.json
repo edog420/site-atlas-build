@@ -132,5 +132,16 @@
  "municipal": {
   "url": "https://services2.arcgis.com/cclAu9OKhOfjeUdr/arcgis/rest/services/SLRP_Staff_Review_of_Zoning_WFL1/FeatureServer/7",
   "field": "NAME"
+ },
+ "sales": {
+  "url": "https://gis.hamiltontn.gov/server/rest/services/Parcels/MapServer/0",
+  "price": "SALE1CONSD",
+  "date": "SALE1DATE",
+  "acres": "CALCACRES",
+  "address": "ADDRESS",
+  "months": 30,
+  "min_price": 20000,
+  "note": "Hamilton County parcels carry the most recent sale (SALE1DATE, SALE1CONSD). Newest December 2026.",
+  "improved_if": "BUILDVALUE"
  }
 }

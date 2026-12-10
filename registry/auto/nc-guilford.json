@@ -95,5 +95,17 @@
    "sale_date": "DEED_DATE"
   },
   "auto": true
+ },
+ "sales": {
+  "url": "https://gcgis.guilfordcountync.gov/arcgis/rest/services/GC_Cadastral_Current/GC_Parcels/FeatureServer/0",
+  "price": "PKG_SALE_PRICE",
+  "date": "PKG_SALE_DATE",
+  "acres": "DEEDED_ACRES",
+  "address": "LOCATION_ADDR",
+  "year_built": "YEAR_BUILT",
+  "size": "HEATED_AREA",
+  "months": 30,
+  "min_price": 20000,
+  "note": "Guilford parcels carry the last package sale (price and date, mostly from revenue stamps). A multi-parcel deed repeats its whole price on each parcel. Newest December 2026."
  }
 }

@@ -125,5 +125,16 @@
  "municipal": {
   "url": "https://services.arcgis.com/FKrJWv8CWiYT6Rsn/arcgis/rest/services/Rowan_County_Municipalities/FeatureServer/0",
   "field": "CITY_NAME"
+ },
+ "sales": {
+  "url": "https://gis.rowancountync.gov/arcgis/rest/services/Public/RowanTaxParcels/MapServer/0",
+  "price": "SALE_AMT",
+  "date": "DATESOLD",
+  "acres": "DEEDACRE",
+  "address": "PROP_ADDRESS",
+  "months": 30,
+  "min_price": 20000,
+  "note": "Rowan parcels carry the last deed (DATESOLD, SALE_AMT). Newest December 2026.",
+  "improved_if": "IMP_FMV"
  }
 }
