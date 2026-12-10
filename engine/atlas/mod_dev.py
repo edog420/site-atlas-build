@@ -239,8 +239,10 @@ def _units(r):
     return {"single_family": n(18), "two_four": n(21) + n(24), "five_plus": n(27), "value": n(19) + n(22) + n(25) + n(28)}
 
 
-def bps_series(st_fips: str, *, place: str | None = None, county: str | None = None, cbsa: str | None = None, years: int = 10) -> tuple[list, str | None]:
-    """Yearly permits for one place (FIPS place), a county's unincorporated area, or a whole metro (sum of its places)."""
+def bps_series(st_fips: str, *, place: str | None = None, county: str | None = None, cbsa: str | None = None, years: int = 10,
+               whole_county: bool = False) -> tuple[list, str | None]:
+    """Yearly permits for one place (FIPS place), a county's unincorporated area, a whole county (every office in it), or a
+    whole metro (sum of its places)."""
     out, name = [], None
     y0 = TODAY.year - 1
     for yr in range(y0 - years + 1, y0 + 1):
@@ -251,12 +253,14 @@ def bps_series(st_fips: str, *, place: str | None = None, county: str | None = N
             sel = [r for r in rows if r[9] == cbsa]
         elif place:
             sel = [r for r in rows if r[5].strip() == place]
+        elif whole_county:
+            sel = [r for r in rows if r[3] == county]
         else:
             # the county's unincorporated area (99990), or a county office that permits for every town in it (00000, Mecklenburg)
             sel = [r for r in rows if r[3] == county and r[5].strip() in ("99990", "00000")]
         if not sel:
             continue
-        name = name or _office(sel[0][16])
+        name = name or (None if whole_county else _office(sel[0][16]))
         tot = {"year": yr, "single_family": 0, "two_four": 0, "five_plus": 0, "value": 0}
         for r in sel:
             for k, v in _units(r).items():
@@ -370,6 +374,20 @@ def permits(ctx):
     # Census permits for the town (or the county's unincorporated area) and the county, always
     st, pl, co = _place_ids(ctx)
     town, town_name = bps_series(st, place=pl) if pl else ([], None)
+    stale_note = None
+    if town:
+        # a town that stopped reporting (Gastonia after 2022) shows a trailing zero or ends early: use the county instead
+        cty, _ = bps_series(st, county=co, whole_county=True)
+        cty_name = ((ctx["site"].get("census") or {}).get("county") or {}).get("name") or (str(ctx["site"].get("county") or "the county").replace(" County", "") + " County")
+        tot_ = lambda y: y["single_family"] + y["two_four"] + y["five_plus"]
+        prior = [tot_(y) for y in town[-4:-1]]
+        stopped = tot_(town[-1]) == 0 and prior and sum(prior) / len(prior) >= 10
+        behind = cty and town[-1]["year"] < cty[-1]["year"]
+        if cty and (stopped or behind):
+            last_ok = next((y["year"] for y in reversed(town) if tot_(y)), town[-1]["year"])
+            stale_note = (f"The Census has no recent permit count for {town_name} (last full year reported: {last_ok}), "
+                          f"so the figures are for all of {cty_name}.")
+            town, town_name = cty, cty_name
     if not town:
         town, town_name = bps_series(st, county=co)
     sources = [S(L["label"], L.get("page") or L["url"]) for L in used] + ([_bps_source()] if town else [])
@@ -469,7 +487,7 @@ def permits(ctx):
         tot = lambda y: y["single_family"] + y["two_four"] + y["five_plus"]
         avg5 = sum(tot(y) for y in town[-5:]) / len(town[-5:])
         if not rows or partial:
-            view["headline"] = (f"{town_name[0].upper() + town_name[1:]} permitted {tot(t):,} new homes in {t['year']}"
+            view["headline"] = (f"{town_name[0].upper() + town_name[1:]} permitted {tot(t):,} new home{'' if tot(t) == 1 else 's'} in {t['year']}"
                                 + (f", {t['five_plus']:,} of them in apartment buildings" if t["five_plus"] else ", all in smaller buildings" if tot(t) else ""))
             view["lede"] = (("Every local permit map for this area was down when the report ran, so" if errs and not partial else
                              "No local permit map covers this site's jurisdiction, so" if partial else "No local permit map covers this site, so")
@@ -482,6 +500,8 @@ def permits(ctx):
                                "items": [{"x": str(y["year"]), "v": y["single_family"], "v2": y["two_four"] + y["five_plus"],
                                           "tip": f"{y['single_family']:,} single-family, {y['two_four'] + y['five_plus']:,} in multi-unit buildings"} for y in town],
                                "legend": ["Single-family", "Multi-unit"]})
+    if stale_note:
+        view["points"].insert(0, stale_note)
     for a, b in lags:
         view["points"].append(f"{a} is missing many recent records ({b}), so the last few quarters are undercounted. "
                               "The Census count for the permit office is complete.")

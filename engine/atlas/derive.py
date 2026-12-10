@@ -211,6 +211,16 @@ def land_budget(rep: dict) -> dict | None:
     elif tv and vacant:
         bases.append(("Assessed value", tv, "county tax value (no buildings of note)", _src(rep, "overview")))
     improved = bool(tv and not lv and not vacant)
+    # a sales median that sits 20 times off every other basis (or past $25M an acre with nothing to check it against) is a
+    # data problem (bundled deeds, a tiny acreage field), not a price: leave it out and say so
+    dropped = None
+    sm = next((b for b in bases if b[0] == "Nearby land sales, median"), None)
+    if sm:
+        others = [b[1] for b in bases if b is not sm and b[1] > 0]
+        off = all(sm[1] / o > 20 or o / sm[1] > 20 for o in others) if others else (acres and sm[1] / acres > 25_000_000)
+        if off and sm[1] > 0:
+            dropped = sm
+            bases = [b for b in bases if b is not sm]
     name, total, how, bsrc = bases[0] if bases else (None, None, None, None)
     hs = _g(S, "housing", "data") or {}
     last = lambda a: (a or [{}])[-1].get("v") if a else None
@@ -303,6 +313,9 @@ def land_budget(rep: dict) -> dict | None:
         view["points"].append(f"A stabilized unit here is worth about {_usd(unit_value)}: {_usd(rent)} a month ({rent_src}), {vac:g}% vacancy, {OPEX:.0%} of rent to operating costs, "
                               f"capitalized at {CAP:.1%} (CBRE's 2026 survey has Class A suburban apartments in Southeast metros near 4.5% to 5.5%). "
                               f"Land under 10% of that value is typical for garden apartments (the 'can carry' figure); over 15% needs higher rents or density. At a {CAP - 0.005:.1%} cap the value is {_usd(unit_value * CAP / (CAP - 0.005))}, at {CAP + 0.005:.1%} it is {_usd(unit_value * CAP / (CAP + 0.005))}.")
+    if dropped:
+        view["points"].append(f"Nearby land sales ({dropped[2]}) were left out: about {_usd(dropped[1])} for this parcel is more than 20 times every other "
+                              "basis, which points to bundled or mis-sized deeds rather than a market price.")
     if len(bases) > 1 and bases[0][1] > 0:
         lo, hi = min(b[1] for b in bases), max(b[1] for b in bases)
         if hi / max(lo, 1) > 2:
