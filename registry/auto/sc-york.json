@@ -62,6 +62,14 @@
    "parcel_based": true,
    "caveat": "Found automatically from services8.arcgis.com; confirm the district with the jurisdiction before relying on it.",
    "auto": true
+  },
+  {
+   "name": "York County",
+   "url": "https://services1.arcgis.com/2AGLxyiJoNiVHKwq/arcgis/rest/services/York%20County%20Zoning%20(regions)/FeatureServer/0",
+   "field": "zone",
+   "as_of": "2026-12",
+   "where": "zone IS NOT NULL",
+   "caveat": "York County's own zoning map (unincorporated county). Towns such as Fort Mill, Tega Cay and Rock Hill zone their own land."
   }
  ],
  "overlays": [],
@@ -83,23 +91,39 @@
  ],
  "hydrants": [],
  "parcels": {
-  "url": "https://services6.arcgis.com/W6O50Z96zQI72BXH/arcgis/rest/services/240808_Rock_Hill_SC___Owned_Property_Map_WFL1/FeatureServer/3",
-  "source": "York County parcels (found automatically, services6.arcgis.com; last updated 2024-08, so owners and sales may be out of date)",
+  "url": "https://services1.arcgis.com/2AGLxyiJoNiVHKwq/arcgis/rest/services/Parcels/FeatureServer/0",
+  "source": "York County parcels (county GIS, services1.arcgis.com; edited 2026-12)",
   "pin": [
    "ParcelID"
   ],
   "map": {
    "owner": "Owner1",
    "address": "PropertyAddress",
-   "acres": "Acres",
+   "acres": "deededacres",
    "sale_price": "SalePrice",
-   "use": "LandUse"
+   "sale_date": "DateSold",
+   "use": "LandUseDesc",
+   "total_value": "AprTotVal",
+   "land_value": "AprLandVal"
   },
-  "as_of": "2024-08",
-  "auto": true
+  "as_of": "2026-12"
  },
  "municipal": {
   "url": "https://services6.arcgis.com/6ESUmZSBswsZLmEN/arcgis/rest/services/Municipalities/FeatureServer/0",
   "field": "NAME"
+ },
+ "sales": {
+  "url": "https://services1.arcgis.com/2AGLxyiJoNiVHKwq/arcgis/rest/services/Parcels/FeatureServer/0",
+  "price": "SalePrice",
+  "date": "DateSold",
+  "acres": "GISSizeAC",
+  "address": "PropertyAddress",
+  "year_built": "YearBuilt",
+  "size": "FinishedSQFT",
+  "type": "ImprovedStatus",
+  "improved_type": "Improved",
+  "months": 30,
+  "min_price": 20000,
+  "note": "York County parcels carry the last deed (DateSold, SalePrice), current through December 2026. The earlier auto pick was Rock Hill's city-owned property map."
  }
 }

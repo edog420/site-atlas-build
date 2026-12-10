@@ -35,5 +35,17 @@
  "municipal": {
   "url": "https://services2.arcgis.com/xPCLC1gCi03Ni6Q1/arcgis/rest/services/Sidewalk_EI_24_Project/FeatureServer/90",
   "field": "Label"
+ },
+ "parcels": {
+  "url": "https://arcserver2.oconeesc.com/arcgis/rest/services/Parcels_OpenData/MapServer/0",
+  "source": "Oconee County parcels (county open data; outlines and acreage, no owner names)",
+  "pin": [
+   "TMS_NUMBER"
+  ],
+  "map": {
+   "acres": "TMS_ACRES",
+   "use": "PROP_CLASS"
+  },
+  "as_of": "2026-12"
  }
 }

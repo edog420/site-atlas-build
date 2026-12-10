@@ -1044,6 +1044,8 @@ def sales(ctx):
         mdy = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})$", date)
         if mdy:  # text dates (Jefferson TN CAMA): 12/31/2024
             date = f"{mdy[3]}-{int(mdy[1]):02d}-{int(mdy[2]):02d}"
+        if date and date > time.strftime("%Y-%m-%d"):
+            continue  # keyed-in deed dates in the future (Pickens SC: 2032, 5555) are typos, not sales
         if sr.get("months") and date and date < time.strftime("%Y-%m-%d", time.gmtime(time.time() - sr["months"] * 30.4 * 86400)):
             continue  # text-dated layers can't filter by date on the server
         def _n(v):

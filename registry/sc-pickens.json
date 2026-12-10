@@ -31,5 +31,17 @@
    "sale_date": "SALEDT"
   },
   "as_of": "2026-12"
+ },
+ "sales": {
+  "url": "https://services1.arcgis.com/59960rq18IxUcAVI/arcgis/rest/services/Pickens_Open_data/FeatureServer/6",
+  "price": "SALEP",
+  "date": "SALEDT",
+  "acres": "ACRES",
+  "address": "LOCADD",
+  "type": "IMPVAC",
+  "improved_type": "Improved",
+  "months": 36,
+  "min_price": 20000,
+  "note": "Pickens County open-data parcels carry the last deed (SALEDT, SALEP). Recording runs behind: 1,678 sales in 2024, 668 in 2025, newest February 2026."
  }
 }

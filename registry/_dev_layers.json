@@ -535,6 +535,28 @@
     35.443
    ],
    "covers": "unincorporated Henderson County"
+  },
+  {
+   "kind": "cases",
+   "label": "York County rezonings",
+   "juris": "York County",
+   "url": "https://services1.arcgis.com/2AGLxyiJoNiVHKwq/arcgis/rest/services/York%20County%20Zoning%20(regions)/FeatureServer/0",
+   "page": "https://www.yorkcountysc.gov/",
+   "where": "RezoningCaseNumber IS NOT NULL",
+   "fields": {
+    "id": "RezoningCaseNumber",
+    "to": "zone",
+    "hearing": "CouncilAdoptionDate"
+   },
+   "note": "The county zoning map tags each district polygon with the rezoning case and council adoption date that created it, so only adopted cases appear (no pending or denied ones). County jurisdiction only.",
+   "bbox": [
+    -81.49,
+    34.82,
+    -80.86,
+    35.17
+   ],
+   "covers": "unincorporated York County",
+   "status_default": "Approved"
   }
  ]
 }
