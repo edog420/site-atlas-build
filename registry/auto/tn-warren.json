@@ -44,5 +44,19 @@
  "municipal": {
   "url": "https://services3.arcgis.com/u2GVj9XBeyjTKkMn/arcgis/rest/services/Admin_shp/FeatureServer/0",
   "field": "NAME"
+ },
+ "sales": {
+  "url": "https://services3.arcgis.com/u2GVj9XBeyjTKkMn/arcgis/rest/services/2026_Update_McMinnville_TN_Zoning/FeatureServer/0",
+  "price": "PRICE",
+  "date": "SALEDATE",
+  "acres": "CALC_ACRE",
+  "address": "ADDRESS",
+  "type": "VI",
+  "year_built": "YRBLT",
+  "size": "SFLA",
+  "months": 36,
+  "where": "PRICE >= 20000 AND SALEYEAR >= '{since_year}'",
+  "improved_type": "I",
+  "note": "Warren County assessor CAMA fields on the parcel layer (text dates, latest sale per parcel); sales through 2026."
  }
 }

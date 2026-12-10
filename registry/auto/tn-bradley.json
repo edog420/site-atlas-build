@@ -53,5 +53,19 @@
  "municipal": {
   "url": "https://services1.arcgis.com/Ev0M319ggvf3XvKr/arcgis/rest/services/Municipal_Boundary/FeatureServer/0",
   "field": "NAME"
+ },
+ "sales": {
+  "url": "https://gis.clevelandtn.gov/arcgis/rest/services/Floodplain/Floodplain/MapServer/4",
+  "price": "PRICE",
+  "date": "SALEDATE",
+  "acres": "CALC_ACRE",
+  "address": "ADDRESS",
+  "type": "VI",
+  "year_built": "YRBLT",
+  "size": "SFLA",
+  "months": 36,
+  "where": "PRICE >= 20000 AND SALEYEAR >= '{since_year}'",
+  "improved_type": "I",
+  "note": "Bradley County assessor CAMA fields on the parcel layer (text dates, latest sale per parcel); sales through 2026."
  }
 }

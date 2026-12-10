@@ -40,5 +40,19 @@
   },
   "as_of": "2026-12",
   "auto": true
+ },
+ "sales": {
+  "url": "https://services9.arcgis.com/ce7KWJtkyRqyMe6X/arcgis/rest/services/Parcels_Update/FeatureServer/0",
+  "price": "PRICE",
+  "date": "SALEDATE",
+  "acres": "CALC_ACRE",
+  "address": "ADDRESS",
+  "type": "VI",
+  "year_built": "YRBLT",
+  "size": "SFLA",
+  "months": 36,
+  "where": "PRICE >= 20000 AND SALEYEAR >= '{since_year}'",
+  "improved_type": "I",
+  "note": "Monroe County assessor CAMA fields on the parcel layer (text dates, latest sale per parcel); sales through 2026."
  }
 }

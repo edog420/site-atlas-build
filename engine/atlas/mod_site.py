@@ -1053,7 +1053,7 @@ def sales(ctx):
                 return float(str(v).replace(",", "")) if v not in (None, "", " ") else None
             except ValueError:
                 return None
-        yb = _n(a.get(sr.get("year_built", "")))
+        yb = _n(a.get(sr.get("year_built", ""))) or None  # 0 = not recorded (TN CAMA), so the improved flag still decides
         ad = sr.get("address", "")
         addr = " ".join(str(a.get(k) or "").strip() for k in ad if str(a.get(k) or "").strip()) if isinstance(ad, list) else str(a.get(ad) or "").strip()
         tn = re.match(r"([A-Za-z].*?)\s+(\d+[A-Z]?)$", addr)
