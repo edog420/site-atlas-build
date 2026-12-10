@@ -8,7 +8,7 @@ import re
 import time
 from collections import Counter
 
-from .core import (arc_paths, arc_query, bbox_of, centroid as cen, dist_to_paths_mi, dist_to_rings_mi, envelope, get_json, grid_in, hav_mi,
+from .core import (arc_paths, arc_query, sale_price, bbox_of, centroid as cen, dist_to_paths_mi, dist_to_rings_mi, envelope, get_json, grid_in, hav_mi,
                    overpass, pmap, point_in_rings, ring_area_acres, simplify, unmerc)
 from .maps import BASES, frame, frame_for_rings
 
@@ -1017,7 +1017,7 @@ def sales(ctx):
         where = (sr.get("where") or "1=1").replace("{since_year}", str(int(time.strftime("%Y")) - round(sr.get("months", 36) / 12)))
         if sr.get("months") and not sr.get("where"):  # parcel layers that carry the last deed (SC): only recent, priced sales
             since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - sr["months"] * 30.4 * 86400))
-            where = f"{sr['date']} >= DATE '{since}' AND {sr['price']} >= {sr.get('min_price', 20000)}"
+            where = f"{sr['date']} >= DATE '{since}'" + ("" if sr.get("price_encoding") else f" AND {sr['price']} >= {sr.get('min_price', 20000)}")
         f = arc_query(sr["url"], point=(c["lon"], c["lat"]), miles=5.0, fields="*", geometry=True, count=2000, timeout=120, where=where)
     except Exception as e:
         return R("error", note=str(e))
@@ -1025,7 +1025,7 @@ def sales(ctx):
     for x in f:
         a = x["attributes"]
         try:
-            price = float(a.get(sr["price"]) or 0)
+            price = sale_price(a.get(sr["price"]), sr) or 0
             ac = float(a.get(sr.get("acres", ""), None) or 0)
         except (TypeError, ValueError):
             continue

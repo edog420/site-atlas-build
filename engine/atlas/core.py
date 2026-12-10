@@ -537,3 +537,18 @@ def compress_image(b: bytes, quality: int = 82) -> tuple[bytes, str]:
         return out.getvalue(), "jpg"
     except Exception:
         return b, "png" if b[:4] == b"\x89PNG" else "jpg"
+
+
+def sale_price(v, cfg: dict):
+    """A sale price as stored. Some county layers (Spartanburg CAMA) hold the 32-bit float's bit pattern in an integer
+    field ($10.00 is 1092616192): registry 'price_encoding': 'float32_bits' decodes it."""
+    import struct
+    if v in (None, "", " "):
+        return None
+    try:
+        n = float(str(v).replace(",", ""))
+    except ValueError:
+        return None
+    if cfg.get("price_encoding") == "float32_bits" and n >= 2 ** 24:
+        n = struct.unpack("<f", struct.pack("<i", int(n)))[0]
+    return n

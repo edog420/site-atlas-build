@@ -29,7 +29,7 @@ import sys
 import time
 from datetime import date, datetime, timedelta, timezone
 
-from .core import arc_paths, centroid, get_json, hav_mi, key, osm_point, overpass, pmap, qs, rings_area_acres, save_json
+from .core import arc_paths, centroid, sale_price, get_json, hav_mi, key, osm_point, overpass, pmap, qs, rings_area_acres, save_json
 from .locate import load_county
 from .reliability import rate
 
@@ -263,7 +263,7 @@ def sales_for_county(state: str, county: str, sub: dict, miles: float, months: i
         if not p:
             continue
         if cfg.get("price"):
-            price = _num(a.get(cfg["price"]))
+            price = sale_price(a.get(cfg["price"]), cfg)
         else:
             stamps = _num(a.get(cfg["stamps"]))
             price = stamps * 500 if stamps else None    # NC excise stamps: $1 per $500 of price
