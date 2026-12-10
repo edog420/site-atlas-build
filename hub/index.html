@@ -168,6 +168,7 @@ button.lrow.sel{background:var(--accent-soft)}
 .prow{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid var(--hair)}
 .prow:first-child{border-top:0}
 .prow .nm{font-weight:600}
+a.prow.go{grid-template-columns:auto 1fr auto auto;color:inherit;text-decoration:none;cursor:pointer;transition:background .2s}a.prow.go:hover{background:var(--fill)}.prow .gochev{color:var(--ink-3);display:flex}.prow .gochev svg{width:15px;height:15px}
 .prow .mt{font-size:13px;color:var(--ink-2)}
 .prow .av{width:36px;height:36px;font-size:13px;margin:0;border:0}
 .num{text-align:right}
@@ -846,8 +847,9 @@ function readers() {
   const people = new Set(all.map(v => v.name)).size, hot = all.filter(v => heat(v)[0] === "Hot").length;
   const tiles = `<div class="stats fade">${[[fi(people), people === 1 ? "Reader" : "Readers"], [fi(visits.filter(x => new Date(x.at) > wk).length), "Visits, last 7 days"], [mins(all.reduce((t, v) => t + (+v.seconds || 0), 0)), "Read in all"], [fi(hot), "Hot leads"]].map(([b, l]) => `<div class="stat"><b>${b}</b><span>${l}</span></div>`).join("")}</div>`;
   const copyList = C.length ? `<h3 class="sub">Client copies</h3><div class="box fade">${C.map(c => { const u = safe(c.url);
-    return `<div class="prow"><span class="sic ${c.readers ? "ok" : ""}">${ic(c.readers ? "eye" : "link")}</span><div><div class="nm">${esc(c.client)}</div><div class="mt">${esc(c.rtitle)}, sent ${esc(ago(c.made))}</div></div>
-    <div class="num">${c.readers ? `<b>${mins(c.seconds)}</b><span>${fi(c.readers)} ${c.readers === 1 ? "reader" : "readers"}, ${esc(ago(c.last))}</span>` : `<b style="font-size:14px;color:var(--ink-2)">Not opened yet</b>${u ? `<span><button class="lnk" data-copytext="${esc(u)}" data-msg="Link copied">Copy link</button></span>` : ""}`}</div></div>`; }).join("")}</div>` : "";
+    const tag = u ? `a class="prow go" href="${esc(u)}" target="_blank" rel="noopener" title="Open ${esc(c.client)}'s copy"` : `div class="prow"`;
+    return `<${tag}><span class="sic ${c.readers ? "ok" : ""}">${ic(c.readers ? "eye" : "link")}</span><div><div class="nm">${esc(c.client)}</div><div class="mt">${esc(c.rtitle)}, sent ${esc(ago(c.made))}</div></div>
+    <div class="num">${c.readers ? `<b>${mins(c.seconds)}</b><span>${fi(c.readers)} ${c.readers === 1 ? "reader" : "readers"}, ${esc(ago(c.last))}</span>` : `<b style="font-size:14px;color:var(--ink-2)">Not opened yet</b>${u ? `<span><button class="lnk" data-copytext="${esc(u)}" data-msg="Link copied">Copy link</button></span>` : ""}`}</div>${u ? `<span class="gochev">${ic("open")}</span></a>` : "</div>"}`; }).join("")}</div>` : "";
   const F = [["all", "Everyone"], ["hot", "Hot"], ["back", "Came back"], ["pdf", "Saved PDF"]];
   const pick = all.filter(v => aud.f === "all" || (aud.f === "hot" && heat(v)[0] === "Hot") || (aud.f === "back" && v.opens > 1) || (aud.f === "pdf" && v.pdf));
   const ppl = `<h3 class="sub">Readers</h3><div class="chips" style="margin-bottom:12px">${F.map(([k, l]) => `<button data-audf="${k}" class="${aud.f === k ? "on" : ""}">${l}</button>`).join("")}</div>
@@ -1102,7 +1104,7 @@ document.addEventListener("click", e => {
   const ak = t.closest("[data-ask]"); if (ak) { ask(ak.dataset.ask, ak.dataset.q); return; }
   const as = t.closest("[data-asksend]"); if (as) { const inp = document.querySelector(`[data-askin="${as.dataset.asksend}"]`); const v = inp.value; inp.value = ""; ask(as.dataset.asksend, v); return; }
   const inst = t.closest("[data-install]"); if (inst) { const d = CAP.desktop?.install; (inst.dataset.install === "installed" ? d?.open?.() : d?.request?.())?.then(r => { if (r === "installed" || r === "opened") inst.remove(); }).catch(() => {}); return; }
-  const c = t.closest("[data-copytext]"); if (c) { copy(c.dataset.copytext, c.dataset.msg); return; }
+  const c = t.closest("[data-copytext]"); if (c) { e.preventDefault(); copy(c.dataset.copytext, c.dataset.msg); return; }
   const af = t.closest("[data-audf]"); if (af) { aud.f = af.dataset.audf; render(false); return; }
   const ar = t.closest("[data-aud]"); if (ar) { aud.open = aud.open === ar.dataset.aud ? null : ar.dataset.aud; render(false); return; }
   const sy = t.closest("[data-sync]"); if (sy) { syncReads(sy); return; }
