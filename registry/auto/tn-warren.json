@@ -9,6 +9,14 @@
  },
  "zoning": [
   {
+   "name": "City of McMinnville",
+   "url": "https://services3.arcgis.com/u2GVj9XBeyjTKkMn/arcgis/rest/services/2026_Update_McMinnville_TN_Zoning/FeatureServer/0",
+   "field": "ZONING",
+   "as_of": "2026-10",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', '0')",
+   "note": "City of McMinnville zoning by parcel (2026 update). A second code such as H-1 is an overlay."
+  },
+  {
    "name": "Morrison Zoning",
    "url": "https://services1.arcgis.com/EMZFDxQzNQloLbAf/arcgis/rest/services/Morrison_Zoning/FeatureServer/0",
    "field": "Zone",
@@ -19,10 +27,26 @@
   }
  ],
  "overlays": [],
- "sewer_lines": [],
+ "sewer_lines": [
+  {
+   "name": "McMinnville sewer gravity mains",
+   "url": "https://services3.arcgis.com/u2GVj9XBeyjTKkMn/arcgis/rest/services/SewerNetwork/FeatureServer/8",
+   "size_field": "DIAMETER"
+  }
+ ],
  "water_lines": [],
- "manholes": [],
- "hydrants": [],
+ "manholes": [
+  {
+   "name": "McMinnville sewer manholes",
+   "url": "https://services3.arcgis.com/u2GVj9XBeyjTKkMn/arcgis/rest/services/SewerNetwork/FeatureServer/4"
+  }
+ ],
+ "hydrants": [
+  {
+   "name": "McMinnville hydrants",
+   "url": "https://services3.arcgis.com/u2GVj9XBeyjTKkMn/arcgis/rest/services/Water_Distribution/FeatureServer/1"
+  }
+ ],
  "parcels": {
   "url": "https://services3.arcgis.com/u2GVj9XBeyjTKkMn/arcgis/rest/services/2026_Update_McMinnville_TN_Zoning/FeatureServer/0",
   "source": "Warren County parcels (found automatically, services3.arcgis.com)",

@@ -9,6 +9,14 @@
  },
  "zoning": [
   {
+   "name": "City of Cleveland",
+   "url": "https://gis.clevelandtn.gov/arcgis/rest/services/Permits/PermitInformation/MapServer/13",
+   "field": "ZONECLASS",
+   "as_of": "2026-12",
+   "where": "ZONECLASS IS NOT NULL AND ZONECLASS NOT IN ('', ' ')",
+   "note": "City of Cleveland zoning districts (city GIS)."
+  },
+  {
    "name": "Bradley Zoning District",
    "url": "https://services1.arcgis.com/Ev0M319ggvf3XvKr/arcgis/rest/services/Bradley_Zoning_District/FeatureServer/0",
    "field": "ZoneClass",
