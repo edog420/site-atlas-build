@@ -195,5 +195,27 @@
    "pin": "PIN"
   },
   "note": "Assessor land use 1182, 1183 and 122 hold the county's apartment communities."
+ },
+ "new_homes": {
+  "kind": "plats",
+  "source": "Greenville County subdivision plats (recorded date) and tax parcels",
+  "url": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/FeatureServer/11",
+  "plats_url": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/FeatureServer/11",
+  "plat_name": "SUBDIV",
+  "plat_date": "REC_DATE",
+  "parcels_url": "https://www.gcgis.org/arcgis3/rest/services/GCGIA/GCGIA_FeatureAccess/FeatureServer/10",
+  "improved_if": "SQFEET",
+  "parcels_map": {
+   "pin": "PIN",
+   "subdivision": "SUBDIV",
+   "total_value": "FAIRMKTVAL",
+   "use": "LANDUSE",
+   "acres": "TACRES",
+   "address": [
+    "STRNUM",
+    "LOCATE"
+   ]
+  },
+  "note": "Greenville parcels have no year built. Homes in plats recorded in the last six years are new construction; the plat's year stands in for year built."
  }
 }

@@ -36,7 +36,9 @@
    "land_value": "LANDVAL",
    "sale_price": "PRICE",
    "sale_date": "SALEDATE",
-   "use": "LANDUSE"
+   "use": "LANDUSE",
+   "year_built": "YRBLT",
+   "subdivision": "SUBDIV"
   },
   "as_of": "2026-12",
   "auto": true

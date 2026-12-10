@@ -249,12 +249,13 @@ def sales_for_county(state: str, county: str, sub: dict, miles: float, months: i
     if not cfg:
         return [], None
     since = TODAY - timedelta(days=30 * months)
-    if cfg.get("date_format") == "yyyymmdd":
-        where = f"{cfg['date']} >= '{since.strftime('%Y%m%d')}'"
+    cw = (cfg.get("where") or "").replace("{since_year}", str(since.year))
+    if isinstance(cfg["date"], list) or "{since_year}" in (cfg.get("where") or ""):
+        where = cw or "1=1"  # text or year-and-month dates (TN CAMA, Cabarrus): the layer's own year filter, then dates checked here
+    elif cfg.get("date_format") == "yyyymmdd":
+        where = f"{cfg['date']} >= '{since.strftime('%Y%m%d')}'" + (f" AND ({cw})" if cw else "")
     else:
-        where = f"{cfg['date']} >= DATE '{since.isoformat()}'"
-    if cfg.get("where"):
-        where += f" AND ({cfg['where']})"
+        where = f"{cfg['date']} >= DATE '{since.isoformat()}'" + (f" AND ({cw})" if cw else "")
     feats = _arc_all(cfg["url"], where, point=(sub["lon"], sub["lat"]), miles=miles, geometry=True, max_rows=20000, timeout=180)
     rows = []
     for f in feats:
@@ -267,8 +268,12 @@ def sales_for_county(state: str, county: str, sub: dict, miles: float, months: i
         else:
             stamps = _num(a.get(cfg["stamps"]))
             price = stamps * 500 if stamps else None    # NC excise stamps: $1 per $500 of price
-        d = _date(a.get(cfg["date"]))
-        if not price or not d:
+        if isinstance(cfg["date"], list):
+            y, mo = (_num(a.get(k)) for k in cfg["date"][:2])
+            d = date(int(y), int(mo), 1) if y and mo and 1900 < y < 2100 and 1 <= mo <= 12 else None
+        else:
+            d = _date(a.get(cfg["date"]))
+        if not price or not d or d < since or d > TODAY:  # future deed dates are typos (Pickens SC)
             continue
         addr = a.get(cfg.get("address")) if isinstance(cfg.get("address"), str) else \
             " ".join(str(a.get(k) or "").strip() for k in cfg.get("address", []) if a.get(k))
@@ -277,7 +282,9 @@ def sales_for_county(state: str, county: str, sub: dict, miles: float, months: i
             "acres": _num(a.get(cfg.get("acres"))) or (round(rings_area_acres(arc_paths(f.get("geometry"))), 2) or None),
             "address": _addr(addr, a.get(cfg.get("pin"))), "owner": str(a.get(cfg.get("owner")) or "").strip(),
             "year_built": int(_num(a.get(cfg.get("year_built"))) or 0) or None, "sqft": _num(a.get(cfg.get("size"))),
-            "vacant": (str(a.get(cfg["type"])).upper() == cfg.get("vacant_value", "LAND ONLY")) if cfg.get("type")
+            "vacant": (str(a.get(cfg["type"]) or "").strip().upper() != cfg["improved_type"].upper()) if cfg.get("type") and cfg.get("improved_type")
+            else ((_num(a.get(cfg["improved_if"])) or 0) <= 0) if cfg.get("improved_if")
+            else (str(a.get(cfg["type"])).upper() == cfg.get("vacant_value", "LAND ONLY")) if cfg.get("type")
             else (str(a.get(cfg.get("improved"))).upper() == "N") if cfg.get("improved")
             else ((_num(a.get(cfg["vacant_if_zero"])) or 0) == 0) if cfg.get("vacant_if_zero") else None,
             "qual_flag": str(a.get(cfg.get("qual")) or "").strip() if cfg.get("qual") else "",
@@ -301,8 +308,9 @@ def _addr(addr, pin) -> str:
 def onemap_open() -> bool:
     """NC OneMap's statewide parcels began asking for a login in late 2026; probe before leaning on it."""
     try:
-        j = get_json(ONEMAP + "?f=json", ttl=3600, timeout=20)
-        return isinstance(j, dict) and not j.get("error")
+        # a real (empty) query, not the service page: the page can answer while queries are refused or time out
+        j = get_json(ONEMAP + "/query?" + qs({"where": "1=0", "returnCountOnly": "true", "f": "json"}), ttl=3600, timeout=20)
+        return isinstance(j, dict) and not j.get("error") and "count" in j
     except Exception:
         return False
 
@@ -318,7 +326,7 @@ def county_parcels_as_onemap(sub: dict, where_role: str, where_sql, miles: float
     for stt, cn in sub.get("_counties") or [(sub["state"], sub.get("county"))]:
         nh = (_registry(stt, cn) or {}).get("new_homes")
         if nh and where_role == "year_built":
-            got = _new_homes_joined(nh, where_sql, sub, miles, cn.replace(" County", ""), max_rows)
+            got = (_new_homes_plats if nh.get("kind") == "plats" else _new_homes_joined)(nh, where_sql, sub, miles, cn.replace(" County", ""), max_rows)
             if got is not None:
                 out += got
                 srcs.append(_src(nh["source"], nh["url"]))
@@ -334,6 +342,9 @@ def county_parcels_as_onemap(sub: dict, where_role: str, where_sql, miles: float
         try:
             feats = _arc_all(pm["url"], where_sql(m[where_role]), point=(sub["lon"], sub["lat"]), miles=miles,
                              fields=",".join(sorted(set(roles.values()))), centroid_=True, max_rows=max_rows)
+            if feats and not any(_pt(f) for f in feats[:20]):  # MapServer layers ignore returnCentroid (Bradley TN): take the outlines
+                feats = _arc_all(pm["url"], where_sql(m[where_role]), point=(sub["lon"], sub["lat"]), miles=miles,
+                                 fields=",".join(sorted(set(roles.values()))), geometry=True, max_rows=max_rows)
         except Exception:
             continue
         name = cn.replace(" County", "")
@@ -388,6 +399,45 @@ def _new_homes_joined(nh: dict, where_sql, sub: dict, miles: float, county: str,
                                    "parusedesc": " ".join(str(x) for x in (pa.get(pmap.get("use")), a.get(m.get("type"))) if x),
                                    "gisacres": _num(pa.get(pmap.get("acres"))), "recareano": None, "siteadd": a.get(m.get("address"))},
                     "centroid": {"x": g["x"], "y": g["y"]}, "geometry": g})
+    return out
+
+
+def _new_homes_plats(nh: dict, where_sql, sub: dict, miles: float, county: str, max_rows: int) -> list[dict] | None:
+    """Counties with no year built anywhere (Greenville SC): subdivision plats recorded in the last six years, then the
+    improved parcels in them. A house in a plat recorded that recently is new construction, so the plat's year stands in
+    for year built. OneMap field names out. None if a layer fails."""
+    since = YEAR - 6
+    try:
+        plats = _arc_all(nh["plats_url"], f"{nh['plat_date']} >= DATE '{since}-01-01'", point=(sub["lon"], sub["lat"]), miles=miles,
+                         fields=f"{nh['plat_name']},{nh['plat_date']}", max_rows=max_rows)
+    except Exception:
+        return None
+    first: dict[str, int] = {}
+    for f in plats:
+        a = f["attributes"]
+        name, d = str(a.get(nh["plat_name"]) or "").strip().upper(), a.get(nh["plat_date"])
+        if not name or not isinstance(d, (int, float)):
+            continue
+        y = datetime.fromtimestamp(d / 1000, tz=timezone.utc).year
+        first[name] = min(first.get(name, y), y)
+    pm = nh["parcels_map"]
+    out, names = [], sorted(first)
+    for i in range(0, len(names), 100):
+        chunk = ",".join("'" + n.replace("'", "''") + "'" for n in names[i:i + 100])
+        try:
+            feats = _arc_all(nh["parcels_url"], f"UPPER({pm['subdivision']}) IN ({chunk}) AND {nh['improved_if']} > 0",
+                             point=(sub["lon"], sub["lat"]), miles=miles, fields="*", geometry=True, max_rows=max_rows)
+        except Exception:
+            return None
+        for f in feats:
+            a = f["attributes"]
+            sd = str(a.get(pm["subdivision"]) or "").strip().upper()
+            ad = pm.get("address")
+            addr = " ".join(str(a.get(k) or "").strip() for k in ad if str(a.get(k) or "").strip()) if isinstance(ad, list) else a.get(ad)
+            out.append({"attributes": {"parno": a.get(pm.get("pin")), "subdivisio": sd or None, "structyear": first.get(sd),
+                                       "cntyname": county, "parval": _num(a.get(pm.get("total_value"))), "parusedesc": str(a.get(pm.get("use")) or ""),
+                                       "gisacres": _num(a.get(pm.get("acres"))), "recareano": None, "siteadd": addr or None},
+                        "geometry": f.get("geometry")})
     return out
 
 
@@ -653,7 +703,7 @@ def norm_sub(s: str) -> str:
     s = re.sub(r"\s+", " ", (s or "").upper()).strip()
     s = re.sub(r"^(MAJOR|MINOR)\s+SUBDIVISION\s+(OF\s+)?", "", s)
     s = re.sub(r"\s+[\d.]+\s+ACRES?$", "", s)
-    s = re.sub(r"\s+(SDV|SUBDIVISION|S/D|SUB)\b.*$", "", s)  # York SC: "WINDELL WOODS SDV PHASE 1, SECTION MAP 2"
+    s = re.sub(r"\s+(SDV|SUBDIVISION|SUBD|S/D|SUB)\b.*$", "", s)  # York SC: "WINDELL WOODS SDV PHASE 1, SECTION MAP 2"
     s = re.sub(r"(\s+|,\s*)(PHASE|PH|SECTION|SEC|MAP)\.?\s*[\w-]+$", "", s)
     s = re.sub(r"(\s+|,\s*)(PHASE|PH|SECTION|SEC|MAP)\.?\s*[\w-]+$", "", s)
     s = re.sub(r"\s+(LOTS?|LT)\s*[\d-]+.*$", "", s)
@@ -670,11 +720,19 @@ def communities(sub: dict, miles: float, sales_rows: list[dict], obs: dict) -> d
             listed = listed_communities(sub, miles, obs, set())
             return {"picks": [], "all": [], "listed": listed, "sources": [],
                     "gaps": ["Recorded new-home closings by community need a parcel layer with year built and subdivision, which no county here publishes, so this area shows asking prices only."]}
-    elif onemap_open():
-        feats = _arc_all(ONEMAP, f"structyear >= {since}", point=(sub["lon"], sub["lat"]), miles=miles,
-                         fields="parno,subdivisio,structyear,cntyname,parval,parusedesc,gisacres,recareano,siteadd", centroid_=True, max_rows=20000)
-        com_src = [_src("NC OneMap statewide parcels (year built, subdivision)", ONEMAP)]
+        if any("plats" in (x.get("name") or "") for x in com_src):
+            gaps.append("The county publishes no year built, so new homes are the improved parcels in subdivision plats recorded since "
+                        f"{since}; a community's years are its plat years, and only each home's latest sale is on record.")
     else:
+        feats = None
+        if onemap_open():
+            try:  # the service page can answer while queries fail or time out
+                feats = _arc_all(ONEMAP, f"structyear >= {since}", point=(sub["lon"], sub["lat"]), miles=miles,
+                                 fields="parno,subdivisio,structyear,cntyname,parval,parusedesc,gisacres,recareano,siteadd", centroid_=True, max_rows=20000)
+                com_src = [_src("NC OneMap statewide parcels (year built, subdivision)", ONEMAP)]
+            except Exception:
+                feats = None
+    if feats is None:
         feats, com_src = county_parcels_as_onemap(sub, "year_built", lambda f: f"{f} >= {since}", miles)
         feats = [f for f in feats if f["attributes"].get("structyear") and f["attributes"].get("subdivisio")]
         gaps.append("NC OneMap's statewide parcels now need a login, so new-home closings come from county parcel layers that carry year built.")

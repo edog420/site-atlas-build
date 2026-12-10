@@ -157,7 +157,9 @@
    "land_value": "Land_Value",
    "sale_price": "Sales_Price",
    "sale_date": "Sale_Date",
-   "use": "Land_Use_Code"
+   "use": "Land_Use_Code",
+   "year_built": "AYB",
+   "subdivision": "SD_Name"
   },
   "as_of": "2026-12"
  },
