@@ -70,7 +70,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .bar .t{font-size:15px;font-weight:600;opacity:0;transition:opacity .2s}
 .bar.stuck .t{opacity:1}
 .bar .tools{margin-left:auto;display:flex;gap:8px;align-items:center}
-.htools{margin-left:auto;align-self:center;display:flex;gap:10px;align-items:center}
+.htools{margin-left:auto;align-self:flex-start;margin-top:8px;display:flex;gap:10px;align-items:center}.htools .asof{font-size:12px;color:var(--ink-3)}
 .newp{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 14px 0 10px;border-radius:15px;background:var(--accent-fill);color:#fff;font-size:13px;font-weight:600;transition:filter .15s}.newp:hover{filter:brightness(1.08)}.newp svg{width:15px;height:15px;stroke-width:2.2}
 .seg{display:inline-flex;background:var(--fill-2);border-radius:9px;padding:2px}
 .seg button{display:grid;place-items:center;width:32px;height:26px;border-radius:7px;color:var(--ink-2)}
@@ -841,7 +841,7 @@ function syncBtn() { return `<button class="btn sm" data-sync>${ic("refresh")}Re
 function readers() {
   const all = audRows(), C = copies(), wk = Date.now() - 7 * 864e5;
   const visits = all.flatMap(v => (v.visits || []).map(x => ({...x, name: v.name, rtitle: v.rtitle, copy: v.copy}))).sort((a, b) => String(b.at).localeCompare(String(a.at)));
-  const head = `<div class="head"><div><h1>Audience</h1><p class="lede">Who opened your reports and client copies, what they read, and who came back.${H.synced ? ` Reads as of ${esc(ago(H.synced))}.` : ""}</p></div><div class="acts">${syncBtn()}</div></div>`;
+  const head = `<div class="head"><div><h1>Audience</h1><p class="lede">Who opened your reports, what they read, and who came back.</p></div><div class="htools">${H.synced ? `<span class="asof">Updated ${esc(ago(H.synced))}</span>` : ""}${syncBtn()}</div></div>`;
   if (!all.length && !C.length) return head + empty("eye", "No readers yet", "Make a locked client copy from a site, share it with the client (Can interact for people in your Claude organization, Editor for anyone outside it), and their reads show up here: visits, minutes, chapters, PDF downloads and returns.", "Make a locked client copy of my latest report for ");
   const people = new Set(all.map(v => v.name)).size, hot = all.filter(v => heat(v)[0] === "Hot").length;
   const tiles = `<div class="stats fade">${[[fi(people), people === 1 ? "Reader" : "Readers"], [fi(visits.filter(x => new Date(x.at) > wk).length), "Visits, last 7 days"], [mins(all.reduce((t, v) => t + (+v.seconds || 0), 0)), "Read in all"], [fi(hot), "Hot leads"]].map(([b, l]) => `<div class="stat"><b>${b}</b><span>${l}</span></div>`).join("")}</div>`;
