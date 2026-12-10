@@ -218,16 +218,21 @@ def _fetch_net(url, host, data, h, timeout, retries, ttl, binary, path):
 
 def get_json(url: str, **kw) -> Any:
     t = fetch(url, **kw)
-    try:
-        return json.loads(t)
-    except json.JSONDecodeError:
-        # Never keep an error page in the cache: the next run should ask again.
+
+    def _forget():  # never keep an error answer in the cache: the next run should ask again
         d = kw.get("data")
         try:
             os.remove(_cache_path(url + (hashlib.sha1(d).hexdigest() if d else "")))
         except OSError:
             pass
+    try:
+        j = json.loads(t)
+    except json.JSONDecodeError:
+        _forget()
         raise FetchError(f"{urllib.parse.urlsplit(url).netloc}: not JSON ({t[:80]!r})")
+    if isinstance(j, dict) and isinstance(j.get("error"), dict):
+        _forget()  # ArcGIS reports a failed query (timeout, busy server) as HTTP 200 with an error body (Cabarrus NC)
+    return j
 
 
 def qs(params: dict) -> str:

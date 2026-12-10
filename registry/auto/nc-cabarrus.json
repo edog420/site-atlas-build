@@ -137,5 +137,36 @@
  "municipal": {
   "url": "https://services2.arcgis.com/0esqB0FgvL32hAbY/arcgis/rest/services/GeocortexZoningStaff_WFL1/FeatureServer/82",
   "field": "Municipality"
+ },
+ "parcels": {
+  "url": "https://location.cabarruscounty.us/arcgisservices/rest/services/OpenData/Tax_Parcels/MapServer/1",
+  "source": "Cabarrus County tax parcels (county open data, location.cabarruscounty.us)",
+  "pin": [
+   "PIN14",
+   "PropertyReal_ID"
+  ],
+  "map": {
+   "owner": "AcctName1",
+   "acres": "CALCULATED_ACREAGE",
+   "total_value": "MarketValue",
+   "land_value": "LandValue",
+   "sale_price": "SalePrice",
+   "subdivision": "SUBDIV_NAME"
+  },
+  "as_of": "2026-12"
+ },
+ "sales": {
+  "url": "https://location.cabarruscounty.us/arcgisservices/rest/services/OpenData/Tax_Parcels/MapServer/1",
+  "price": "SalePrice",
+  "date": [
+   "SaleYear",
+   "SaleMonth"
+  ],
+  "acres": "CALCULATED_ACREAGE",
+  "type": "VacantOrImproved",
+  "improved_type": "I",
+  "months": 30,
+  "where": "SalePrice >= 20000 AND QualifiedCode = 'Q' AND SaleYear >= {since_year}",
+  "note": "Cabarrus tax parcels carry the last sale as year and month only (dated to the 1st) with the assessor's qualified flag; only qualified sales are read. No site address or building size on this layer."
  }
 }

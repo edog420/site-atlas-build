@@ -136,5 +136,48 @@
  "municipal": {
   "url": "https://maps.iredellcountync.gov/server/rest/services/Data/CityLimits/MapServer/0",
   "field": "NAME"
+ },
+ "parcels": {
+  "url": "https://maps.iredellcountync.gov/server/rest/services/Data/TaxSQL_Parcels/FeatureServer/0",
+  "source": "Iredell County tax parcels (county GIS, maps.iredellcountync.gov)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "Name",
+   "address": [
+    "HouseNumber",
+    "SDIR",
+    "STREET",
+    "STYPE"
+   ],
+   "city": "CityLocationDescription",
+   "acres": "TaxAcres",
+   "total_value": "Total_Value",
+   "land_value": "Land_Value",
+   "sale_price": "Sales_Price",
+   "sale_date": "Sale_Date",
+   "use": "Land_Use_Code"
+  },
+  "as_of": "2026-12"
+ },
+ "sales": {
+  "url": "https://maps.iredellcountync.gov/server/rest/services/Data/TaxSQL_Parcels/FeatureServer/0",
+  "price": "Sales_Price",
+  "date": "Sale_Date",
+  "acres": "TaxAcres",
+  "address": [
+   "HouseNumber",
+   "SDIR",
+   "STREET",
+   "STYPE"
+  ],
+  "year_built": "AYB",
+  "size": "Actual_Heated_Area",
+  "type": "Sale_Is_Improved",
+  "improved_type": "I",
+  "months": 30,
+  "where": "Sales_Price >= 20000 AND QualifiedCode = 'Q' AND Sale_Yr >= {since_year}",
+  "note": "Iredell tax parcels carry the last sale with the assessor's qualified flag; only qualified (arm's-length) sales are read."
  }
 }

@@ -1039,8 +1039,12 @@ def sales(ctx):
             lon, lat = g["x"], g["y"]  # sale points (Rutherford): no parcel shape, acreage from the deed
         else:
             continue
-        d = a.get(sr["date"])
-        date = time.strftime("%Y-%m-%d", time.gmtime(d / 1000)) if isinstance(d, (int, float)) else (str(d)[:10] if d else "")
+        if isinstance(sr["date"], list):  # year and month in separate fields (Cabarrus NC: SaleYear, SaleMonth)
+            y, mo = (a.get(k) for k in sr["date"][:2])
+            date = f"{int(y):04d}-{int(mo):02d}-01" if isinstance(y, (int, float)) and isinstance(mo, (int, float)) and y > 1900 and 1 <= mo <= 12 else ""
+        else:
+            d = a.get(sr["date"])
+            date = time.strftime("%Y-%m-%d", time.gmtime(d / 1000)) if isinstance(d, (int, float)) else (str(d)[:10] if d else "")
         mdy = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})$", date)
         if mdy:  # text dates (Jefferson TN CAMA): 12/31/2024
             date = f"{mdy[3]}-{int(mdy[1]):02d}-{int(mdy[2]):02d}"
