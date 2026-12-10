@@ -26,6 +26,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 
 from .core import key, now_iso
@@ -33,8 +34,8 @@ from .core import key, now_iso
 ROOT = os.environ.get("SYNC_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 STATE = os.path.join(ROOT, ".sync.json")
 REPO = os.environ.get("SYNC_REPO") or "edog420/site-atlas"
-SKIP = {".git", ".cache", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules", ".sync.json", "sync.json", ".DS_Store", "proposed"}
-SKIP_GLOBS = ("*.pyc", "*.tmp", "*~")
+SKIP = {".git", ".cache", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules", ".sync.json", "sync.json", ".DS_Store", "proposed", ".sync.lock"}
+SKIP_GLOBS = ("*.pyc", "*.tmp", "*~", "*.synctmp")
 DATA = ("reports/", "site/", "hub/hub.json", "hub/thumbs/", "hub/digest/")  # private: only through a private repo
 MAX_FILE = 95 * 1024 * 1024  # GitHub's hard limit is 100 MB
 # Handoff zips were stamped with a branch commit that was then squash-merged; same tree, this main commit.
@@ -42,10 +43,17 @@ BUILD_ALIAS = {"42c6204": "cab540c", "fe6b68b": "b6211a1"}
 
 
 def state() -> dict:
-    try:
-        return json.load(open(STATE))
-    except (OSError, ValueError):
+    """{} only when .sync.json does not exist. If it exists but cannot be read (network share hiccup), stop:
+    guessing would give this install a new name and no base, and a base-less sync must never overwrite main."""
+    if not os.path.exists(STATE):
         return {}
+    for i in range(4):
+        try:
+            with open(STATE) as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            time.sleep(1 + i)
+    raise SystemExit("sync: .sync.json exists but could not be read; not syncing (retry).")
 
 
 def _save_state(s: dict) -> None:
@@ -126,6 +134,130 @@ def _tracked(cwd: str, rev: str = "HEAD") -> set[str]:
 def _copy(src: str, dst: str, rel: str) -> None:
     os.makedirs(os.path.dirname(os.path.join(dst, rel)) or dst, exist_ok=True)
     shutil.copy2(os.path.join(src, rel), os.path.join(dst, rel))
+
+
+# ---------------------------------------------------------------- verification: never push or land a damaged file
+
+def _read_stable(path: str) -> bytes:
+    """Read until two reads agree (a network share can return short or garbled reads)."""
+    last = None
+    for i in range(5):
+        with open(path, "rb") as f:
+            b = f.read()
+        if b == last:
+            return b
+        if last is not None:
+            time.sleep(0.5 + i)
+        last = b
+        with open(path, "rb") as f:
+            b2 = f.read()
+        if b2 == b:
+            return b
+        last = b2
+    raise OSError(f"unstable reads: {path}")
+
+
+def _problem(rel: str, data: bytes, old: bytes | None) -> str | None:
+    if not data and old:
+        return "empty"
+    if old and len(old) > 2048 and len(data) < len(old) // 2 and os.environ.get("SYNC_ALLOW_SHRINK") != "1":
+        return f"shrank {len(old)} -> {len(data)} bytes"
+    if rel.endswith(".py"):
+        try:
+            compile(data, rel, "exec")
+        except (SyntaxError, ValueError) as e:
+            return f"does not compile: {e}"
+    if rel.endswith(".json"):
+        try:
+            json.loads(data or b"null")
+        except ValueError as e:
+            return f"bad JSON: {e}"
+    if rel.endswith(".html") and old and b"</html>" in old.lower() and b"</html>" not in data.lower():
+        return "HTML cut off"
+    return None
+
+
+def _take(src_root: str, w: str, rel: str, held: list) -> None:
+    """Copy one file of this install into the work tree, unless it looks damaged (then the committed copy stays)."""
+    dst = os.path.join(w, rel)
+    try:
+        data = _read_stable(os.path.join(src_root, rel))
+    except OSError as e:
+        held.append(f"{rel}: unreadable ({e})")
+        return
+    old = open(dst, "rb").read() if os.path.isfile(dst) else None
+    why = _problem(rel, data, old)
+    if why:
+        held.append(f"{rel}: {why}")
+        return
+    os.makedirs(os.path.dirname(dst) or w, exist_ok=True)
+    with open(dst, "wb") as f:
+        f.write(data)
+
+
+def _put(w: str, rel: str) -> None:
+    """Land a file in this install atomically and check it reads back identical."""
+    src, dst = os.path.join(w, rel), os.path.join(ROOT, rel)
+    data = open(src, "rb").read()
+    os.makedirs(os.path.dirname(dst) or ROOT, exist_ok=True)
+    tmp = dst + ".synctmp"
+    for i in range(4):
+        with open(tmp, "wb") as f:
+            f.write(data)
+        os.replace(tmp, dst)
+        try:
+            if _read_stable(dst) == data:
+                return
+        except OSError:
+            pass
+        time.sleep(1 + i)
+    raise SystemExit(f"sync: could not write {rel} intact; run `atlas sync` again.")
+
+
+def _check_tree(w: str, since: str) -> list[str]:
+    """Check what this sync would change in the shared copy (files already there are not this sync's doing)."""
+    bad = []
+    for rel in _git(["diff", "--name-only", "--diff-filter=AM", since, "HEAD"], w).splitlines():
+        if rel.endswith((".py", ".json")):
+            why = _problem(rel, open(os.path.join(w, rel), "rb").read(), None)
+            if why:
+                bad.append(f"{rel}: {why}")
+    return bad
+
+
+class _Lock:
+    """One sync at a time per install (hourly task, hub button and autosync can fire together)."""
+    path = os.path.join(ROOT, ".sync.lock")
+
+    def __init__(self, wait: float = 120):
+        self.wait, self.ok = wait, False
+
+    def __enter__(self):
+        end = time.time() + self.wait
+        while True:
+            try:
+                fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                os.write(fd, f"{os.getpid()} {now_iso()}".encode())
+                os.close(fd)
+                self.ok = True
+                return self
+            except FileExistsError:
+                try:
+                    if time.time() - os.path.getmtime(self.path) > 20 * 60:  # stale: its sync died
+                        os.remove(self.path)
+                        continue
+                except OSError:
+                    continue
+                if time.time() > end:
+                    return self
+                time.sleep(2)
+
+    def __exit__(self, *a):
+        if self.ok:
+            try:
+                os.remove(self.path)
+            except OSError:
+                pass
 
 
 # ---------------------------------------------------------------- hub.json, card by card
@@ -212,12 +344,19 @@ def sync(name: str | None = None, dry: bool = False) -> dict:
     _git(["checkout", "-q", "-b", "local", base or remote_head], w)
     before = _tracked(w)
     mine = _files(ROOT, data)
+    held: list[str] = []
     if base:  # deletions count only after a first sync
-        for rel in before - mine:
-            if data or not _is_data(rel):
-                os.remove(os.path.join(w, rel))
+        gone = [rel for rel in before - mine if (data or not _is_data(rel)) and not os.path.exists(os.path.join(ROOT, rel))]
+        cap = max(25, len(before) // 10)
+        if len(gone) > cap and os.environ.get("SYNC_ALLOW_MASS_DELETE") != "1":
+            held += [f"{rel}: deletion held ({len(gone)} files missing here; over {cap})" for rel in gone]
+            gone = []
+        for rel in gone:
+            os.remove(os.path.join(w, rel))
     for rel in mine:
-        _copy(ROOT, w, rel)
+        if not base and rel in before:
+            continue  # no shared history (a new or unnamed copy): never overwrite the shared copy, only add new files
+        _take(ROOT, w, rel, held)
     _git(["add", "-A"], w)
     changed_local = bool(_git(["status", "--porcelain"], w).strip())
     if changed_local:
@@ -252,6 +391,10 @@ def sync(name: str | None = None, dry: bool = False) -> dict:
             if _git(["status", "--porcelain"], w).strip():
                 _git(["commit", "-qm", f"Sync hub from {me}"], w)
     merged = _git(["rev-parse", "HEAD"], w).strip()
+    bad = _check_tree(w, remote_head)
+    if bad:
+        shutil.rmtree(work, ignore_errors=True)
+        raise SystemExit("sync: the merged copy has damaged files; not pushing:\n  " + "\n  ".join(bad[:20]))
 
     # 3. Push, unless nothing to push or only looking.
     pushed = False
@@ -289,13 +432,13 @@ def sync(name: str | None = None, dry: bool = False) -> dict:
             if _skip(rel) or (_is_data(rel) and not data):
                 continue
             src, dst = os.path.join(w, rel), os.path.join(ROOT, rel)
-            if not os.path.exists(dst) or open(src, "rb").read() != open(dst, "rb").read():
-                _copy(w, ROOT, rel)
+            if not os.path.exists(dst) or open(src, "rb").read() != _read_stable(dst):
+                _put(w, rel)
                 incoming.append(rel)
         if base:
             for rel in _tracked(w, base) - after:
                 p = os.path.join(ROOT, rel)
-                if os.path.isfile(p) and (data or not _is_data(rel)):
+                if os.path.isfile(p) and (data or not _is_data(rel)) and not any(h.startswith(rel + ":") for h in held):
                     os.remove(p)
                     incoming.append(rel + " (deleted)")
         if data:
@@ -313,7 +456,7 @@ def sync(name: str | None = None, dry: bool = False) -> dict:
     need = [c["id"] for c in (json.load(open(hubj)).get("reports", []) if os.path.exists(hubj) else []) if not c.get("url")]
     touched = pulled + incoming
     out = {
-        "install": me, "repo": REPO, "private": private, "data_synced": data, "pushed": pushed,
+        "install": me, "repo": REPO, "private": private, "data_synced": data, "pushed": pushed, "held": held,
         "pulled": sorted(set(x for x in touched if not x.endswith("(deleted)")))[:200],
         "deleted": sorted(x[:-10] for x in touched if x.endswith("(deleted)")),
         "publish_reports": need,
@@ -338,23 +481,38 @@ def _stamp(r: dict) -> None:
 
 def sync_retry(name: str | None = None, dry: bool = False, tries: int = 4) -> dict:
     """sync(), retried: another install pushing at the same moment, or a network blip, heals on the next pass."""
-    import time
     err = None
-    for i in range(tries):
-        try:
-            r = sync(name, dry)
-            if not dry:
-                _stamp(r)
-            return r
-        except SystemExit as e:
-            err = e
-            time.sleep(2 + 3 * i)
+    if os.path.isdir(os.path.join(ROOT, ".git")) and not os.environ.get("SYNC_REMOTE") and not os.environ.get("SYNC_ROOT"):
+        # A git checkout of the repo (a coding session's clone) is not an install: it has no .sync.json and would push
+        # as a nameless copy. Installs live in the project files; commit code there or sync from there.
+        return {"install": None, "skipped": "this folder is a git checkout, not an install (sync from the project files copy)",
+                "private": None, "pushed": False, "held": [], "pulled": [], "deleted": [], "publish_reports": [],
+                "republish_hub": False, "template_changed": False, "engine_changed": False, "site_changed": False}
+    with _Lock() as lk:
+        if not lk.ok:
+            return {"install": state().get("install"), "skipped": "another sync is running", "private": None, "pushed": False,
+                    "held": [], "pulled": [], "deleted": [], "publish_reports": [], "republish_hub": False,
+                    "template_changed": False, "engine_changed": False, "site_changed": False}
+        for i in range(tries):
+            try:
+                r = sync(name, dry)
+                if not dry:
+                    _stamp(r)
+                return r
+            except (SystemExit, OSError) as e:
+                err = e if isinstance(e, SystemExit) else SystemExit(f"sync: file error: {e}")
+                time.sleep(2 + 3 * i)
     raise err
 
 
 def cli(a) -> int:
     r = sync_retry(a.name, a.status)
     print(json.dumps(r, indent=1))
+    if r.get("skipped"):
+        print("sync: " + r["skipped"] + "; it will bring everything in.", file=sys.stderr)
+        return 0
+    if r.get("held"):
+        print("sync: held back (looked damaged or unreadable here; the shared copy was kept): " + "; ".join(r["held"][:20]), file=sys.stderr)
     if r["private"] is not True:
         print("\nsync: the repo is not private (or its visibility could not be read), so reports, the hub and client links stayed on "
               "this install. Code, templates and counties synced. Make the repo private to sync everything.", file=sys.stderr)

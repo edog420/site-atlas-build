@@ -648,9 +648,10 @@ function quickBar() {
 let JOBS = [], QNOTE = "", jobT = 0, QFACTS = null;
 const JOB_LABEL = {sent: "Sent to Claude", running: "Building", done: "Ready", failed: "Needs a look"};
 function jobsStrip() {
-  const js = JOBS.filter(j => j.status !== "done" || Date.now() - new Date(j.updated || j.at).getTime() < 36e5).slice(0, 6);
+  // Reports and client copies being built. Refreshing reads is not a site: its progress shows on the Audience page.
+  const js = JOBS.filter(j => j.kind !== "sync" && (j.status !== "done" || Date.now() - new Date(j.updated || j.at).getTime() < 36e5)).slice(0, 6);
   if (!js.length) return "";
-  return `<div class="jobs">${js.map(j => `<div class="job ${esc(j.status)}"><span class="dot"></span><div><b>${esc(j.kind === "copy" ? "Client copy: " + j.address : j.kind === "sync" ? "Refreshing reads" : j.address)}</b><span>${esc(j.kind ? "" : title(j.type || ""))}${j.client ? (j.kind ? "for " : " for ") + esc(j.client) : ""}, ${esc(JOB_LABEL[j.status] || j.status)}${j.note ? ", " + esc(j.note) : ""}</span></div>${j.status === "done" && /^https:\/\//.test(j.url || "") ? `<a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">Open</a>` : `<span class="s">${esc(ago(j.at))}</span>`}</div>`).join("")}</div>`;
+  return `<div class="jobs">${js.map(j => `<div class="job ${esc(j.status)}"><span class="dot"></span><div><b>${esc(j.kind === "copy" ? "Client copy: " + j.address : j.address)}</b><span>${esc([j.kind ? "" : title(j.type || ""), j.client ? "for " + j.client : "", JOB_LABEL[j.status] || j.status, j.note || ""].filter(Boolean).join(", ").replace(/^for /, j.kind ? "For " : "for "))}</span></div>${j.status === "done" && /^https:\/\//.test(j.url || "") ? `<a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">Open</a>` : `<span class="s">${esc(ago(j.at))}</span>`}</div>`).join("")}</div>`;
 }
 async function loadJobs() {
   const db = CAP.db; if (!db) return;
@@ -659,6 +660,7 @@ async function loadJobs() {
 function applyJobs(q) {
   try { const rows = (q.docs || q || []).map(d => ({id: d.id, ...(typeof d.data === "function" ? d.data() : d.data ?? d)}));
     JOBS = rows.filter(j => j && j.address).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    if (view === "readers") { const a = $(".htools .asof"); if (a && syncing() !== (a.textContent === "Refreshing…")) render(false); }
     if (view === "sites") { const s = $(".jobs"), html = jobsStrip(); if (s) s.outerHTML = html || "<span></span>"; else if (html) $("#qnote")?.insertAdjacentHTML("afterend", html); }
     clearTimeout(jobT); if (JOBS.some(j => j.status === "sent" || j.status === "running")) jobT = setTimeout(loadJobs, 45000);
     if (JOBS.some(j => j.status === "done" && !H.reports.some(r => r.id === j.report_id)) && Date.now() - lastLive > 20000) goLive();
@@ -765,7 +767,7 @@ async function makeCopy(f) {
 }
 async function syncReads(btn) {
   const id = "j" + Date.now().toString(36), job = {kind: "sync", address: "Audience", status: "sent", at: new Date().toISOString()};
-  btn.disabled = true; await sendJob(id, job, `Refresh the reads for every report and client copy in the hub. Job ${id}.`, btn); btn.disabled = false;
+  btn.disabled = true; await sendJob(id, job, `Refresh the reads for every report and client copy in the hub. Job ${id}.`, btn); btn.disabled = false; if (view === "readers") render(false);
 }
 function htools(sortable) { return `<div class="htools">${sortable ? `<select class="sort" id="sort" aria-label="Sort">${[["new", "Newest"], ["score", "Best score"], ["read", "Most read"], ["acres", "Largest"], ["name", "Name"]].map(([v, l]) => `<option value="${v}" ${sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>
     <div class="seg" role="group" aria-label="Layout"><button data-layout="grid" class="${layout === "grid" ? "on" : ""}" aria-label="Grid">${ic("grid")}</button><button data-layout="list" class="${layout === "list" ? "on" : ""}" aria-label="List">${ic("list")}</button></div>` : ""}<button class="newp" data-new aria-label="New report" title="New report">${ic("plus")}<span>New</span></button></div>`; }
@@ -839,11 +841,12 @@ function copies() {
     out.push({...e, rid: r.id, rtitle: r.title, readers: vw.length, seconds: vw.reduce((t, v) => t + (+v.seconds || 0), 0), last: vw.map(v => v.last).sort().pop() || null, opens: vw.reduce((t, v) => t + (+v.opens || 0), 0)}); }
   return out.sort((a, b) => String(b.last || b.made).localeCompare(String(a.last || a.made)));
 }
+const syncing = () => JOBS.some(j => j.kind === "sync" && (j.status === "sent" || j.status === "running") && Date.now() - new Date(j.at).getTime() < 2 * 36e5);
 function syncBtn() { return `<button class="btn sm" data-sync>${ic("refresh")}Refresh reads</button>`; }
 function readers() {
   const all = audRows(), C = copies(), wk = Date.now() - 7 * 864e5;
   const visits = all.flatMap(v => (v.visits || []).map(x => ({...x, name: v.name, rtitle: v.rtitle, copy: v.copy}))).sort((a, b) => String(b.at).localeCompare(String(a.at)));
-  const head = `<div class="head"><div><h1>Audience</h1><p class="lede">Who opened your reports, what they read, and who came back.</p></div><div class="htools">${H.synced ? `<span class="asof">Updated ${esc(ago(H.synced))}</span>` : ""}${syncBtn()}</div></div>`;
+  const head = `<div class="head"><div><h1>Audience</h1><p class="lede">Who opened your reports, what they read, and who came back.</p></div><div class="htools">${syncing() ? `<span class="asof">Refreshing…</span>` : H.synced ? `<span class="asof">Updated ${esc(ago(H.synced))}</span>` : ""}${syncBtn()}</div></div>`;
   if (!all.length && !C.length) return head + empty("eye", "No readers yet", "Make a locked client copy from a site, share it with the client (Can interact for people in your Claude organization, Editor for anyone outside it), and their reads show up here: visits, minutes, chapters, PDF downloads and returns.", "Make a locked client copy of my latest report for ");
   const people = new Set(all.map(v => v.name)).size, hot = all.filter(v => heat(v)[0] === "Hot").length;
   const tiles = `<div class="stats fade">${[[fi(people), people === 1 ? "Reader" : "Readers"], [fi(visits.filter(x => new Date(x.at) > wk).length), "Visits, last 7 days"], [mins(all.reduce((t, v) => t + (+v.seconds || 0), 0)), "Read in all"], [fi(hot), "Hot leads"]].map(([b, l]) => `<div class="stat"><b>${b}</b><span>${l}</span></div>`).join("")}</div>`;
