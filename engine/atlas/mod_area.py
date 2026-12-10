@@ -868,6 +868,11 @@ def access(ctx):
     o = (c["lon"], c["lat"])
     out, src = {}, [S("OpenStreetMap"), S("OSRM road routing (OpenStreetMap)")]
     hosp, hosp_err = [], None
+    from concurrent.futures import ThreadPoolExecutor
+    _bg = ThreadPoolExecutor(max_workers=1)  # the interchange lookup (slowest call here) runs while hospitals load
+    ix_job = _bg.submit(overpass, f'[out:json][timeout:80];node(around:40000,{c["lat"]},{c["lon"]})["highway"="motorway_junction"];'
+                        'foreach(out;way(bn)["highway"="motorway"];out tags;);')
+    _bg.shutdown(wait=False)
     try:  # HIFLD hospitals (federal, with beds, type and trauma level); OpenStreetMap only if it fails
         seen = set()
         for f in arc_query(HIFLD_HOSP, point=o, miles=40, where="STATUS='OPEN'",
@@ -920,8 +925,7 @@ def access(ctx):
     # interstate access: nearest interchange on each interstate (junction node, then the motorway it sits on)
     ix = []
     try:
-        els = overpass(f'[out:json][timeout:80];node(around:40000,{c["lat"]},{c["lon"]})["highway"="motorway_junction"];'
-                       'foreach(out;way(bn)["highway"="motorway"];out tags;);')
+        els = ix_job.result()
         cur = None
         for e in els:
             if e["type"] == "node":
