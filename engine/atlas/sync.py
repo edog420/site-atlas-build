@@ -34,9 +34,12 @@ from .core import key, now_iso
 ROOT = os.environ.get("SYNC_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 STATE = os.path.join(ROOT, ".sync.json")
 REPO = os.environ.get("SYNC_REPO") or "edog420/site-atlas"
-SKIP = {".git", ".cache", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules", ".sync.json", "sync.json", ".DS_Store", "proposed", ".sync.lock"}
+SKIP = {".git", ".cache", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules", ".sync.json", "sync.json", ".DS_Store", "proposed", ".sync.lock", ".shared"}
 SKIP_GLOBS = ("*.pyc", "*.tmp", "*~", "*.synctmp")
 DATA = ("reports/", "site/", "hub/hub.json", "hub/thumbs/", "hub/digest/")  # private: only through a private repo
+# Website keys travel through the private repo only, so any install (or Claude thread) can deploy the reports website.
+SHARED_KEYS = ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "SITE_ADMIN_KEY")
+SHARED_FILE = ".shared/site-keys.env"
 MAX_FILE = 95 * 1024 * 1024  # GitHub's hard limit is 100 MB
 # Handoff zips were stamped with a branch commit that was then squash-merged; same tree, this main commit.
 BUILD_ALIAS = {"42c6204": "cab540c", "fe6b68b": "b6211a1"}
@@ -195,6 +198,14 @@ def _take(src_root: str, w: str, rel: str, held: list) -> None:
         f.write(data)
 
 
+def _stat(p: str):
+    try:
+        st = os.stat(p)
+        return (st.st_size, st.st_mtime_ns)
+    except OSError:
+        return None
+
+
 def _put(w: str, rel: str) -> None:
     """Land a file in this install atomically and check it reads back identical."""
     src, dst = os.path.join(w, rel), os.path.join(ROOT, rel)
@@ -258,6 +269,47 @@ class _Lock:
                 os.remove(self.path)
             except OSError:
                 pass
+
+
+def _local_keys_file() -> str:
+    from .core import KEY_FILES
+    for p in KEY_FILES:
+        if p and os.path.isfile(p):
+            return p
+    return KEY_FILES[1]
+
+
+def _share_keys(w: str) -> None:
+    """Write this install's website keys, merged with the shared ones (this install's values win), into the work tree."""
+    from .core import _key_lines
+    shared = _key_lines(os.path.join(w, SHARED_FILE)) if os.path.isfile(os.path.join(w, SHARED_FILE)) else {}
+    mine = _key_lines(_local_keys_file())
+    merged = {k: (mine.get(k) or shared.get(k)) for k in SHARED_KEYS if mine.get(k) or shared.get(k)}
+    if not merged:
+        return
+    os.makedirs(os.path.join(w, ".shared"), exist_ok=True)
+    with open(os.path.join(w, SHARED_FILE), "w") as f:
+        f.write("# Website keys shared by every Site Atlas install through the private repo. Never publish.\n"
+                + "".join(f"{k}={merged[k]}\n" for k in SHARED_KEYS if k in merged))
+
+
+def _take_keys(w: str) -> list[str]:
+    """Add website keys this install lacks from the shared copy to its private keys file. Returns names added."""
+    from .core import _key_lines
+    src = os.path.join(w, SHARED_FILE)
+    if not os.path.isfile(src):
+        return []
+    dest = _local_keys_file()
+    have = _key_lines(dest) if os.path.isfile(dest) else {}
+    new = {k: v for k, v in _key_lines(src).items() if k in SHARED_KEYS and not have.get(k)}
+    if new:
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        old = open(dest).read() if os.path.isfile(dest) else ""
+        with open(dest, "w") as f:
+            f.write(old + ("" if not old or old.endswith("\n") else "\n") + "".join(f"{k}={v}\n" for k, v in new.items()))
+        for k, v in new.items():
+            os.environ.setdefault(k, v)
+    return sorted(new)
 
 
 # ---------------------------------------------------------------- hub.json, card by card
@@ -345,8 +397,9 @@ def sync(name: str | None = None, dry: bool = False) -> dict:
     before = _tracked(w)
     mine = _files(ROOT, data)
     held: list[str] = []
+    snap = {rel: _stat(os.path.join(ROOT, rel)) for rel in mine}  # a file edited while this sync runs is never overwritten
     if base:  # deletions count only after a first sync
-        gone = [rel for rel in before - mine if (data or not _is_data(rel)) and not os.path.exists(os.path.join(ROOT, rel))]
+        gone = [rel for rel in before - mine if (data or not _is_data(rel)) and not _skip(rel) and not os.path.exists(os.path.join(ROOT, rel))]
         cap = max(25, len(before) // 10)
         if len(gone) > cap and os.environ.get("SYNC_ALLOW_MASS_DELETE") != "1":
             held += [f"{rel}: deletion held ({len(gone)} files missing here; over {cap})" for rel in gone]
@@ -357,6 +410,8 @@ def sync(name: str | None = None, dry: bool = False) -> dict:
         if not base and rel in before:
             continue  # no shared history (a new or unnamed copy): never overwrite the shared copy, only add new files
         _take(ROOT, w, rel, held)
+    if data:
+        _share_keys(w)
     _git(["add", "-A"], w)
     changed_local = bool(_git(["status", "--porcelain"], w).strip())
     if changed_local:
@@ -391,6 +446,7 @@ def sync(name: str | None = None, dry: bool = False) -> dict:
             if _git(["status", "--porcelain"], w).strip():
                 _git(["commit", "-qm", f"Sync hub from {me}"], w)
     merged = _git(["rev-parse", "HEAD"], w).strip()
+    keys_added = _take_keys(w) if data and not dry else []
     bad = _check_tree(w, remote_head)
     if bad:
         shutil.rmtree(work, ignore_errors=True)
@@ -426,19 +482,23 @@ def sync(name: str | None = None, dry: bool = False) -> dict:
 
     # 4. Bring the merged copy into this install.
     after = _tracked(w)
-    incoming = []
+    incoming, busy = [], []
     if not dry:
         for rel in sorted(after):
             if _skip(rel) or (_is_data(rel) and not data):
                 continue
             src, dst = os.path.join(w, rel), os.path.join(ROOT, rel)
+            if _stat(dst) != snap.get(rel):  # edited (or made) here while this sync ran: keep it; the next sync sends it
+                busy.append(rel)
+                continue
             if not os.path.exists(dst) or open(src, "rb").read() != _read_stable(dst):
                 _put(w, rel)
                 incoming.append(rel)
         if base:
             for rel in _tracked(w, base) - after:
                 p = os.path.join(ROOT, rel)
-                if os.path.isfile(p) and (data or not _is_data(rel)) and not any(h.startswith(rel + ":") for h in held):
+                if os.path.isfile(p) and (data or not _is_data(rel)) and not any(h.startswith(rel + ":") for h in held) \
+                        and _stat(p) == snap.get(rel):
                     os.remove(p)
                     incoming.append(rel + " (deleted)")
         if data:
@@ -456,7 +516,7 @@ def sync(name: str | None = None, dry: bool = False) -> dict:
     need = [c["id"] for c in (json.load(open(hubj)).get("reports", []) if os.path.exists(hubj) else []) if not c.get("url")]
     touched = pulled + incoming
     out = {
-        "install": me, "repo": REPO, "private": private, "data_synced": data, "pushed": pushed, "held": held,
+        "install": me, "repo": REPO, "private": private, "data_synced": data, "pushed": pushed, "held": held, "kept_newer": busy[:50], "keys_added": keys_added,
         "pulled": sorted(set(x for x in touched if not x.endswith("(deleted)")))[:200],
         "deleted": sorted(x[:-10] for x in touched if x.endswith("(deleted)")),
         "publish_reports": need,
@@ -479,6 +539,17 @@ def _stamp(r: dict) -> None:
         pass
 
 
+def _site_live() -> dict:
+    """Every install with the website keys keeps the client links current (rebuild, deploy, verify) as part of sync."""
+    if os.environ.get("SYNC_SITE") == "0" or os.environ.get("SYNC_REMOTE"):
+        return {"site": "skipped"}
+    try:
+        from .site import live
+        return live()
+    except (Exception, SystemExit) as e:
+        return {"site": f"error: {str(e).splitlines()[0] if str(e) else type(e).__name__}"}
+
+
 def sync_retry(name: str | None = None, dry: bool = False, tries: int = 4) -> dict:
     """sync(), retried: another install pushing at the same moment, or a network blip, heals on the next pass."""
     err = None
@@ -497,6 +568,9 @@ def sync_retry(name: str | None = None, dry: bool = False, tries: int = 4) -> di
             try:
                 r = sync(name, dry)
                 if not dry:
+                    r["site"] = _site_live()
+                    if r["site"].get("rebuilt"):  # rebuilt client copies go to the other installs at once
+                        r["pushed"] = sync(name, dry)["pushed"] or r["pushed"]
                     _stamp(r)
                 return r
             except (SystemExit, OSError) as e:
@@ -522,6 +596,11 @@ def cli(a) -> int:
         print("sync: republish the hub page.", file=sys.stderr)
     if r["template_changed"]:
         print("sync: the report design changed; republish this install's report artifacts so they show it.", file=sys.stderr)
+    site = r.get("site") or {}
+    if site.get("deployed"):
+        print("sync: the reports website was redeployed and checked live.", file=sys.stderr)
+    if str(site.get("site", "")).startswith(("error", "deployed, but")):
+        print("sync: reports website: " + site["site"], file=sys.stderr)
     if r["site_changed"]:
         print("sync: the reports website changed; run `atlas site deploy` if this install deploys it.", file=sys.stderr)
     return 0

@@ -6,6 +6,10 @@
   python3 -m atlas site deploy                                  publish the site (run after add / off)
   python3 -m atlas site views                                   copy every reader's visits into the hub
   python3 -m atlas site list                                    every link
+  python3 -m atlas site live                                    rebuild stale copies, deploy if the live site differs, verify
+
+`atlas sync` runs `site live` on every install that has the website keys, so a report or template change reaches every
+client link within the same step, from whichever install or thread made it.
 
 The site is static files on Cloudflare Pages plus three small functions (web/site/functions): /r/<link>/ serves the
 client's copy and tells the page who it is for, /api/v/<link> stores that reader's visits in D1, /api/views hands
@@ -190,10 +194,94 @@ def _build_dir(c: dict, links: dict | None = None) -> str:
             shutil.copytree(src, os.path.join(b, "public", "e", v["e"]))
     with open(os.path.join(b, "functions", "_links.js"), "w") as f:
         f.write("export default " + json.dumps({k: {"e": v["e"], "report": v["report"], "client": v["client"]} for k, v in live.items()}) + ";\n")
+    os.makedirs(os.path.join(b, "public"), exist_ok=True)
+    with open(os.path.join(b, "public", "atlas-build.txt"), "w") as f:  # what `site live` compares with the live site
+        f.write(build_hash(links))
     with open(os.path.join(b, "wrangler.toml"), "w") as f:
         f.write(f'name = "{c["project"]}"\npages_build_output_dir = "public"\ncompatibility_date = "2026-11-01"\n\n'
                 f'[[d1_databases]]\nbinding = "DB"\ndatabase_name = "atlas-views"\ndatabase_id = "{c.get("d1_id", "local")}"\n')
     return b
+
+
+def _tree_hash(paths: list[str]) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    for top in paths:
+        if os.path.isfile(top):
+            h.update(os.path.relpath(top, ROOT).encode() + b"\0" + open(top, "rb").read())
+            continue
+        for d, dirs, files in os.walk(top):
+            dirs.sort()
+            for f in sorted(files):
+                if f.endswith((".pyc", ".tmp", ".synctmp")) or f == ".DS_Store":
+                    continue
+                p = os.path.join(d, f)
+                h.update(os.path.relpath(p, top).encode() + b"\0" + open(p, "rb").read())
+    return h.hexdigest()[:20]
+
+
+def build_hash(links: dict | None = None) -> str:
+    """One fingerprint of everything the website serves: its code, the live link table and every live client copy."""
+    import hashlib
+    links = _load("links.json", {}) if links is None else links
+    live = {k: v for k, v in sorted(links.items()) if not v.get("off")}
+    pub = os.path.join(DATA, "public", "e")
+    paths = [CODE] + [os.path.join(pub, v["e"]) for v in live.values() if os.path.isdir(os.path.join(pub, v["e"]))]
+    table = hashlib.sha256(json.dumps({k: [v["e"], v["report"], v["client"]] for k, v in live.items()}, sort_keys=True).encode())
+    return _tree_hash(paths) + "-" + table.hexdigest()[:8]
+
+
+def _live_build() -> str | None:
+    try:
+        req = urllib.request.Request(f"{base_url()}/atlas-build.txt?t={secrets.token_hex(4)}",
+                                     headers={"cache-control": "no-cache", "user-agent": "SiteAtlas"})
+        return urllib.request.urlopen(req, timeout=30).read().decode().strip()
+    except Exception:
+        return None
+
+
+def live() -> dict:
+    """Keep every client link showing the latest: rebuild a copy whose report or report design changed, deploy when the
+    live site's fingerprint differs from this build, then check the live site serves it."""
+    c = config() if os.path.exists(os.path.join(DATA, "config.json")) else {}
+    if not c.get("project"):
+        return {"site": "not set up here"}
+    if not (key("CLOUDFLARE_API_TOKEN") and key("CLOUDFLARE_ACCOUNT_ID")):
+        return {"site": "no website keys on this install yet (they arrive with the next sync from an install that has them)"}
+    tpl = _tree_hash([os.path.join(ROOT, "web", "report"), os.path.join(ROOT, "web", "shared")])
+    links = _load("links.json", {})
+    before = json.dumps(links, sort_keys=True)
+    rebuilt = []
+    for t in list(links):
+        l = links[t]
+        rdir = os.path.join(ROOT, "reports", l["report"])
+        if l.get("off") or not os.path.isfile(os.path.join(rdir, "report.json")):
+            continue
+        src = _tree_hash([os.path.join(rdir, "report.json")])
+        if l.get("tpl") is None:  # copies made before fingerprints: take them as current
+            l.update({"tpl": tpl, "src": src})
+        elif l.get("tpl") != tpl or l.get("src") != src:
+            _save("links.json", links)
+            add(rdir, l["client"], None)
+            links = _load("links.json", {})
+            links[t].update({"tpl": tpl, "src": src})
+            rebuilt.append(f'{l["client"]}: {l.get("title", l["report"])}')
+    if json.dumps(links, sort_keys=True) != before:  # untouched otherwise, so a running sync never sees it change
+        _save("links.json", links)
+    want, have = build_hash(), _live_build()
+    out = {"site": "live", "build": want, "rebuilt": rebuilt, "deployed": False}
+    if have != want:
+        deploy()
+        out["deployed"] = True
+        import time
+        for i in range(8):
+            have = _live_build()
+            if have == want:
+                break
+            time.sleep(5 + 5 * i)
+        if have != want:
+            out["site"] = f"deployed, but the live site still reports build {have}; run `atlas site live` again"
+    return out
 
 
 def deploy() -> None:
@@ -254,3 +342,6 @@ def cli(a):
         return views()
     if a.site_cmd == "list":
         return list_links()
+    if a.site_cmd == "live":
+        print(json.dumps(live(), indent=1))
+        return 0

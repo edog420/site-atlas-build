@@ -11,6 +11,7 @@ from collections import Counter
 from .core import (arc_paths, arc_query, sale_price, bbox_of, centroid as cen, dist_to_paths_mi, dist_to_rings_mi, envelope, get_json, grid_in, hav_mi,
                    overpass, pmap, point_in_rings, ring_area_acres, simplify, unmerc)
 from .maps import BASES, frame, frame_for_rings
+from . import zoning_cache
 
 NFHL = "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer"
 NHD = "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer"
@@ -694,9 +695,29 @@ def zoning(ctx):
     hits, src = [], []
     down = []
     place = re.sub(r"\s+(city|town|village|CDP)$", "", str(((ctx["site"].get("census") or {}).get("place") or {}).get("name") or ""), flags=re.I).strip().lower()
+    saved = {}  # layers answered from the saved copy: url -> its date
+
+    def zq(z, **kw):
+        """The live layer, or its saved copy (zoning_cache) when the live one does not answer."""
+        if z["url"] not in saved:
+            try:
+                return arc_query(z["url"], where=z.get("where", "1=1"), **kw)
+            except Exception:
+                if not zoning_cache.fetched(z["url"]):
+                    raise
+                saved[z["url"]] = zoning_cache.fetched(z["url"])
+        return zoning_cache.query(z["url"], point=kw.get("point"), rings=kw.get("rings"), env=kw.get("env"), miles=kw.get("miles"), count=kw.get("count"))
+
+    def via_copy(z, hit):
+        if z["url"] in saved:
+            d = saved[z["url"]]
+            hit["as_of"] = d
+            hit["caveat"] = " ".join(x for x in [hit.get("caveat"), f"{z['name']}'s map server did not answer, so this comes from a saved copy of its zoning map dated {d}. Confirm with the planning department."] if x)
+        return hit
+
     for z in reg.get("zoning", []):
         try:
-            f = arc_query(z["url"], where=z.get("where", "1=1"), point=(c["lon"], c["lat"]), fields="*")
+            f = zq(z, point=(c["lon"], c["lat"]), fields="*")
         except Exception:
             down.append(z["name"])
             continue
@@ -711,7 +732,7 @@ def zoning(ctx):
         share = None
         if rings:
             try:
-                ff = arc_query(z["url"], where=z.get("where", "1=1"), rings=rings, fields=fld, geometry=True)
+                ff = zq(z, rings=rings, fields=fld, geometry=True)
                 pts = grid_in(rings, 10)
                 cnt = Counter()
                 for x, y in pts:
@@ -721,9 +742,9 @@ def zoning(ctx):
                 share = [{"code": k, "pct": round(v * 100 / len(pts))} for k, v in cnt.most_common()]
             except Exception:
                 pass
-        hits.append({"jurisdiction": str(a.get(z.get("name_field", "")) or "").strip() or z["name"], "code": str(code).strip(), "split": share, "ordinance": a.get(z.get("link_field", "")) or z.get("code"), "layer": z["url"],
-                     "caveat": z.get("caveat"), "as_of": z.get("as_of")})
-        src.append(S(f"{z['name']} zoning", z["url"], z.get("as_of")))
+        hits.append(via_copy(z, {"jurisdiction": str(a.get(z.get("name_field", "")) or "").strip() or z["name"], "code": str(code).strip(), "split": share, "ordinance": a.get(z.get("link_field", "")) or z.get("code"), "layer": z["url"],
+                     "caveat": z.get("caveat"), "as_of": z.get("as_of")}))
+        src.append(S(f"{z['name']} zoning" + (" (saved copy)" if z["url"] in saved else ""), z["url"], saved.get(z["url"]) or z.get("as_of")))
         break  # first jurisdiction that covers the point governs
     if not hits and not rings:  # no parcel outline and the address point fell between districts (usually in the street)
         best = None
@@ -731,7 +752,7 @@ def zoning(ctx):
             if z.get("parcel_based"):  # one polygon per parcel: the nearest one is a neighbour's record, not this site's district
                 continue
             try:
-                ff = arc_query(z["url"], where=z.get("where", "1=1"), point=(c["lon"], c["lat"]), miles=120 / 5280, fields="*", geometry=True, count=20)
+                ff = zq(z, point=(c["lon"], c["lat"]), miles=120 / 5280, fields="*", geometry=True, count=20)
             except Exception:
                 continue
             for g in ff:
@@ -745,10 +766,10 @@ def zoning(ctx):
                     best = (d, z, code)
         if best:
             d, z, code = best
-            hits.append({"jurisdiction": z["name"], "code": code, "split": None, "ordinance": z.get("code"), "layer": z["url"], "as_of": z.get("as_of"),
+            hits.append(via_copy(z, {"jurisdiction": z["name"], "code": code, "split": None, "ordinance": z.get("code"), "layer": z["url"], "as_of": z.get("as_of"),
                          "near_ft": round(d), "caveat": f"No parcel outline was found, and the address point sits {round(d)} ft outside the nearest district "
-                         "(usually in the street). This is the closest district; confirm it against the parcel."})
-            src.append(S(f"{z['name']} zoning", z["url"], z.get("as_of")))
+                         "(usually in the street). This is the closest district; confirm it against the parcel."}))
+            src.append(S(f"{z['name']} zoning" + (" (saved copy)" if z["url"] in saved else ""), z["url"], saved.get(z["url"]) or z.get("as_of")))
     overlays = []
     for o in reg.get("overlays", []):
         try:
@@ -774,7 +795,7 @@ def zoning(ctx):
         if hits and z["url"] not in layer_urls and drawn > 0:
             continue
         try:
-            ff = arc_query(z["url"], where=z.get("where", "1=1"), env=[*e0, *e1], fields="*", geometry=True, count=1500, timeout=90)
+            ff = zq(z, env=[*e0, *e1], fields="*", geometry=True, count=1500, timeout=90)
         except Exception:
             continue
         for g in ff:

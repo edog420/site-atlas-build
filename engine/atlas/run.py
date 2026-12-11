@@ -356,6 +356,8 @@ def _main(argv=None):
     ob.add_argument("--county", required=True); ob.add_argument("--state", required=True); ob.add_argument("--budget", type=float, default=150)
     pc = sub.add_parser("parcels-cache", help="save a local copy of the statewide parcel layer for our counties (used when the state host is down); refresh monthly")
     pc.add_argument("state"); pc.add_argument("counties", nargs="*", help="default: every county with a registry file")
+    zc = sub.add_parser("zoning-cache", help="save a copy of every registry zoning layer (used when a town's GIS is down); refresh weekly")
+    zc.add_argument("files", nargs="*", help="registry files like nc-buncombe (default: all)")
     dr = sub.add_parser("doctor", help="check this project's setup: Python, packages, keys, network access")
     dr.add_argument("--quick", action="store_true", help="skip the network test")
     br = sub.add_parser("brand", help="set the firm branding every open report and the hub follow live (hub/brand.json)")
@@ -375,7 +377,7 @@ def _main(argv=None):
     x = ss.add_parser("setup"); x.add_argument("--domain"); x.add_argument("--project", default="impact-site-reports")
     x = ss.add_parser("add"); x.add_argument("dir"); x.add_argument("--client", required=True); x.add_argument("--custom")
     x = ss.add_parser("off"); x.add_argument("which", help="a link token or a client name")
-    ss.add_parser("deploy"); ss.add_parser("views"); ss.add_parser("list")
+    ss.add_parser("deploy"); ss.add_parser("views"); ss.add_parser("list"); ss.add_parser("live")
     a = _ARGS = ap.parse_args(argv)
     d = getattr(a, "dir", None)
     if d and a.cmd != "run" and not os.path.exists(os.path.join(d, "report.json")):
@@ -386,6 +388,12 @@ def _main(argv=None):
     for f in (getattr(a, "file", None), getattr(a, "obs", None)):
         if f and f != "live" and not os.path.exists(f):
             raise SystemExit(f"atlas {a.cmd}: file not found: {f}")
+    if a.cmd == "zoning-cache":
+        from . import zoning_cache
+        res = zoning_cache.build_all(a.files or None)
+        bad = [u for u, v in res.items() if isinstance(v, str)]
+        print(json.dumps({"layers": len(res), "saved": len(res) - len(bad), "failed": bad}, indent=1))
+        return
     if a.cmd == "parcels-cache":
         from . import parcel_cache
         from .locate import REG_DIR, load_state

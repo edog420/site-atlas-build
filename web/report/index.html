@@ -406,6 +406,24 @@ footer .flogo{height:22px;margin-bottom:14px;display:block}
 .sheet .x{width:30px;height:30px}
 .sheet .x:focus:not(:focus-visible){outline:none;box-shadow:none}
 .sheet .stage{aspect-ratio:3/2}
+/* The subject parcel rises off the map on hover. Fourteen outlines shaded dark to light fan out into its wall one after another,
+   a soft shadow settles on the ground beneath, the top surface lifts with a crisp bright rim, and a glow in the site colour breathes around it */
+.ext>path{pointer-events:none;transition:transform .7s var(--spring),fill .5s var(--spring),stroke .5s var(--spring),opacity .45s var(--spring)}
+.ext>.top{pointer-events:auto}.ext>.hold{pointer-events:auto;opacity:1}
+.ext>.wall,.ext>.glow,.ext>.hi,.ext>.shade{opacity:0}
+.ext>.cut{pointer-events:none;opacity:0;transition:transform .7s var(--spring),opacity .3s var(--spring)}
+.ext>.wall{transition-delay:calc(var(--i) * 12ms)}
+.ext>.shade{filter:blur(9px);transform:translate(5px,7px)}
+.ext>.glow{filter:blur(7px)}
+@keyframes extpulse{0%,100%{opacity:.5}50%{opacity:.95}}
+@media(hover:hover){.ext:hover>.wall{opacity:1;transform:translateY(calc(var(--i) * -1.3px))}
+.ext:hover>.shade{opacity:.8}
+.ext:hover>.cut{opacity:1;transform:translateY(-18px)}
+.ext:hover>.top{transform:translateY(-18px);fill:var(--lit);stroke:var(--rim)}
+.ext:hover>.hi{opacity:.9;transform:translateY(-18px)}
+.ext:hover>.glow{opacity:.75;transform:translateY(-18px);animation:extpulse 2.6s ease-in-out .7s infinite}}
+@media(prefers-reduced-motion:reduce){.ext>path{transition-duration:.01s!important;transition-delay:0s!important}.ext:hover>.glow{animation:none}}
+body.pdf .ext>path{transform:none!important;transition:none!important;animation:none!important}body.pdf .ext>.wall,body.pdf .ext>.glow,body.pdf .ext>.hi,body.pdf .ext>.shade,body.pdf .ext>.cut{display:none}
 /* insight cards */
 .ins-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .card-i{background:var(--tile);border-radius:var(--r-lg);padding:22px;box-shadow:var(--shadow);transition:transform .6s var(--spring),box-shadow .6s var(--spring);will-change:transform;backface-visibility:hidden}
@@ -504,6 +522,22 @@ body.cusing #app .sec:hover>.cq,body.cusing #app .mini:hover>.cq,.cq:focus-withi
 @media(hover:none){body.cusing #app .sec>.cq,body.cusing #app .mini>.cq{opacity:1;pointer-events:auto;transform:none}}
 @media print{.cq{display:none!important}}
 .flash{animation:flash 1.4s var(--ease)}@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--action);border-radius:18px}100%{box-shadow:0 0 0 3px transparent}}
+/* Edit text: quiet until asked for. In the mode every editable line shows a soft wash on hover, the one being edited gets a focus ring, and edited words keep a small accent marker */
+body.txed #app [data-tx]{cursor:text;border-radius:6px;transition:background-color .25s var(--spring),box-shadow .25s var(--spring);outline:none}
+body.txed #app [data-tx]:hover{background:color-mix(in srgb,var(--action,#0071e3) 7%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--action,#0071e3) 7%,transparent)}
+body.txed #app [data-tx]:focus{background:light-dark(#fff,#1c1c1e);color:var(--ink);box-shadow:0 0 0 2px var(--action,#0071e3),0 0 0 6px color-mix(in srgb,var(--action,#0071e3) 18%,transparent);text-shadow:none}
+body.txed #app .txd{box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--action,#0071e3) 55%,transparent)}
+body.txed #app .txhint{background:color-mix(in srgb,var(--action,#0071e3) 12%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--action,#0071e3) 12%,transparent)}
+body.txed .reveal{opacity:1!important;transform:none!important}
+.txdock{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));z-index:68;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:999px;background:light-dark(rgba(255,255,255,.86),rgba(44,44,46,.86));backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);box-shadow:0 0 0 .5px light-dark(rgba(0,0,0,.1),rgba(255,255,255,.14)),0 18px 50px -12px rgba(0,0,0,.35);transform:translate(-50%,24px) scale(.96);opacity:0;pointer-events:none;transition:transform .5s var(--spring),opacity .3s var(--spring);max-width:calc(100vw - 24px)}
+.txdock.on{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
+.txdock .dot{width:8px;height:8px;border-radius:50%;background:var(--action,#0071e3);box-shadow:0 0 0 4px color-mix(in srgb,var(--action,#0071e3) 22%,transparent);flex:none}
+.txdock .tt{display:flex;flex-direction:column;min-width:0;margin-right:4px}.txdock .tt b{font-size:13px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}.txdock .tt small{font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.txdock .btn{height:32px;padding:0 14px;font-size:13px}.txdock .ic{width:32px;height:32px;border-radius:50%;border:0;background:var(--fill-2);color:var(--ink);display:grid;place-items:center;cursor:pointer}.txdock .ic:disabled{opacity:.35;cursor:default}
+@media(max-width:560px){.txdock .tt small{display:none}}
+.cus .txcard{display:flex;gap:14px;align-items:center;margin:14px 0 6px;padding:14px 14px 14px 16px;border-radius:14px;background:color-mix(in srgb,var(--action,#0071e3) 8%,var(--fill-2))}
+.cus .txcard b{font-size:14px;font-weight:600;letter-spacing:-.01em}.cus .txcard p{margin:3px 0 0;font-size:12.5px;line-height:1.4;color:var(--ink-2)}.cus .txcard .btn{flex:none}
+body.pdf .txd{box-shadow:none!important}
 .tg{appearance:none;width:34px;height:20px;border-radius:10px;background:var(--fill-2);position:relative;cursor:pointer;transition:background .2s;flex:none;margin:0}
 .tg::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s var(--ease)}
 .tg:checked{background:var(--green)}.tg:checked::after{transform:translateX(14px)}
@@ -740,6 +774,9 @@ const featAt = f => f.k === "point" ? f.c : (() => { const r = (f.c && Array.isA
 const miles = (a, b) => { const R0 = 3958.8, t = Math.PI / 180, dl = (b[1] - a[1]) * t, dn = (b[0] - a[0]) * t; const h = Math.sin(dl / 2) ** 2 + Math.cos(a[1] * t) * Math.cos(b[1] * t) * Math.sin(dn / 2) ** 2; return 2 * R0 * Math.asin(Math.sqrt(h)); };
 function scaleBar(mi) { const nice = [0.02, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50].find(v => v >= mi / 6) || 50;
   return `<i style="width:${(nice / mi * 100).toFixed(2)}%;min-width:30px"></i>${nice < 1 ? fi(nice * 5280) + " ft" : nice + " mi"}`; }
+const EXT = {parcel: {lo: "#5c4700", hi: "#f0c400", lit: "rgba(255,226,70,.08)", rim: "#fff07a", glow: "#ffd60a"},
+  "parcel-light": {lo: "#636366", hi: "#f2f2f7", lit: "rgba(255,255,255,.08)", rim: "#ffffff", glow: "#ffffff"}};
+const mixHex = (a, b, t) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, "0")).join("");
 function mapHTML(id, opts = {}) {
   const m = R.maps?.[id]; if (!m) return "";
   const k = "m" + (++mapSeq) + "-" + id;
@@ -756,7 +793,20 @@ function mapHTML(id, opts = {}) {
     if (f.k === "polygon" || f.k === "line") {
       const rings = f.c, d = path(rings) + (f.k === "polygon" ? "Z" : "");
       if (t.halo) halos += `<path ${g} d="${d}" fill="none" stroke="${t.halo === "dark" ? "rgba(0,0,0,.55)" : "rgba(255,255,255,.9)"}" stroke-width="${((t.w || 1) + 3) * sc}" stroke-linejoin="round" stroke-linecap="round" style="pointer-events:none;--sw:${((t.w || 1) + 3) * sc}"/>`;
-      shapes += `<path class="fx hov" ${g}${tp} d="${d}" fill="${f.k === "polygon" ? (t.f || "none") : "none"}" fill-rule="evenodd" stroke="${t.s}" stroke-width="${(t.w || 1) * sc}" style="--sw:${(t.w || 1) * sc}"${t.d ? ` stroke-dasharray="${t.d}"` : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
+      const ext = f.k === "polygon" && EXT[f.s];
+      const top = `<path class="fx${ext ? " top" : " hov"}" ${g}${tp} d="${d}" fill="${f.k === "polygon" ? (t.f || "none") : "none"}" fill-rule="evenodd" stroke="${t.s}" stroke-width="${(t.w || 1) * sc}" style="--sw:${(t.w || 1) * sc}"${t.d ? ` stroke-dasharray="${t.d}"` : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
+      // the subject parcel is drawn as a slab: eight outlines in its shade that fan out into a wall when it lifts on hover
+      if (ext) { const w = (t.w || 1) * sc, P0 = `d="${d}" stroke-linejoin="round" vector-effect="non-scaling-stroke"`;
+        shapes += `<g class="ext" data-g="${esc(f.s)}" style="--lit:${ext.lit};--rim:${ext.rim}">`
+          + `<path class="shade" ${P0} fill="rgba(0,0,0,.38)" fill-rule="evenodd" stroke="rgba(0,0,0,.55)" stroke-width="${w * 2}"/>`
+          + `<path class="hold" ${P0} fill="transparent" stroke="none"/>`
+          + [...Array(14)].map((_, i) => `<path class="wall" ${P0} fill="none" stroke="${mixHex(ext.lo, ext.hi, i / 13)}" stroke-width="${w}" style="--i:${i};--sw:${w}"/>`).join("")
+          + `<path class="glow" ${P0} fill="none" stroke="${ext.glow}" stroke-width="${w * 3}" style="--sw:${w * 3}"/>`
+          // the picture inside the boundary, cut out along it, rises with the top surface
+          + `<clipPath id="${k}-cut${fi0}"><path d="${d}" clip-rule="evenodd"/></clipPath><g class="cut" clip-path="url(#${k}-cut${fi0})">${m.layers.map((l, i) => l.file ? `<image data-layer="${i}" href="${esc(l.file)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice" style="opacity:${l.opacity ?? 1}${l.blend ? ";mix-blend-mode:" + esc(l.blend) : ""}"${l.on === false ? ' class="off"' : ""}/>` : "").join("")}</g>`
+          + top
+          + `<path class="hi" ${P0} fill="none" stroke="rgba(255,255,255,.95)" stroke-width="1"/></g>`;
+      } else shapes += top;
       if (f.k === "line" && info) hits += `<path class="hit" ${g}${tp} d="${d}" fill="none" stroke="transparent" stroke-width="16" style="--sw:16" stroke-linecap="round" pointer-events="stroke"/>`;
       if (f.k === "polygon" && f.l && /^(z-|ring-)/.test(f.s)) {
         let bx = Infinity, by = Infinity, bX = -Infinity, bY = -Infinity;
@@ -832,11 +882,11 @@ document.addEventListener("click", e => {
     const st = document.getElementById(c.dataset.map); if (!st) return;
     const on = c.getAttribute("aria-pressed") !== "true";
     c.setAttribute("aria-pressed", on); c.classList.toggle("dim", !on);
-    if (c.dataset.layer !== undefined) st.querySelector(`img[data-layer="${c.dataset.layer}"]`)?.classList.toggle("off", !on);
+    if (c.dataset.layer !== undefined) st.querySelectorAll(`img[data-layer="${c.dataset.layer}"],image[data-layer="${c.dataset.layer}"]`).forEach(n => n.classList.toggle("off", !on));
     else st.querySelectorAll(`[data-g="${CSS.escape(c.dataset.g)}"]`).forEach(n => n.style.display = on ? "" : "none");
     for (const i of (c.dataset.layers || "").split(",").filter(Boolean)) { // a shared picture stays while any of its items is on
       const any = [...c.parentNode.querySelectorAll(".chip[data-layers]")].some(b => b.dataset.layers.split(",").includes(i) && b.getAttribute("aria-pressed") === "true");
-      st.querySelector(`img[data-layer="${i}"]`)?.classList.toggle("off", !any); }
+      st.querySelectorAll(`img[data-layer="${i}"],image[data-layer="${i}"]`).forEach(n => n.classList.toggle("off", !any)); }
     closePop();
     track("toggle"); return;
   }
@@ -1057,7 +1107,7 @@ let CUR = "";
 const HOUSE = {firm: "Impact Real Estate Group", logo: "brand/logo.png", logoDark: "brand/logo-dark.png"};
 const houseLogo = () => !safeLogo(CFG.logo) && (!CFG.firm || CFG.firm === HOUSE.firm);
 const logoPair = cls => `<span class="${cls}"><img class="lgo l" src="${HOUSE.logo}" alt="${HOUSE.firm}"><img class="lgo d" src="${HOUSE.logoDark}" alt=""></span>`;
-const CFG0 = {hidden: [], order: [], sorder: {}, notes: {}, client: "", firm: HOUSE.firm, logo: "", accent: "", title: "", headline: "", cover_note: "", preset: ""};
+const CFG0 = {hidden: [], order: [], sorder: {}, notes: {}, client: "", firm: HOUSE.firm, logo: "", accent: "", title: "", headline: "", cover_note: "", preset: "", text: {}};
 let CFG = {...CFG0};
 let CHAPS = [];     // chapters as built: {id, name}
 const ALL = [];     // every section that could show: {chapter, id, lab}
@@ -1842,17 +1892,18 @@ const SWATCH = ["#007aff", "#2e3860", "#af52de", "#ff2d55", "#ff3b30", "#ff9500"
 const SVG = (d, w = 15) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I_UP = SVG('<path d="M12 19V5M6 11l6-6 6 6"/>', 13), I_DN = SVG('<path d="M12 5v14M6 13l6 6 6-6"/>', 13), I_CHEV = SVG('<path d="m9 6 6 6-6 6"/>', 14),
   I_NOTE = SVG('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', 14), I_UNDO = SVG('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', 16),
-  I_FIND = SVG('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', 14);
+  I_FIND = SVG('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', 14),
+  I_TEXT = SVG('<path d="M4 7V5h11v2M9.5 5v14M7 19h5"/><path d="M17 10v10M15 10h4M15 20h4"/>', 16);
 let cusRef = null, saveT = 0, previewT = 0, cusTab = "secs", cusQ = "", resetArm = 0;
 const HIST = [];  // undo stack of earlier settings, newest last
 async function loadCustom() {
   if (LOCKED()) return null;
   try { db = db || await claude.use("db"); if (!db) return null; return docData(await db.doc("custom/report").get()); } catch { return null; }
 }
-function setCFG(x) { CFG = {...CFG0, ...(R.meta.custom || {}), ...(x || {})}; CFG.hidden = [...(CFG.hidden || [])]; CFG.order = [...(CFG.order || [])]; CFG.sorder = Object.fromEntries(Object.entries(CFG.sorder || {}).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, [...v]])); CFG.notes = {...(CFG.notes || {})}; }
+function setCFG(x) { CFG = {...CFG0, ...(R.meta.custom || {}), ...(x || {})}; CFG.hidden = [...(CFG.hidden || [])]; CFG.order = [...(CFG.order || [])]; CFG.sorder = Object.fromEntries(Object.entries(CFG.sorder || {}).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, [...v]])); CFG.notes = {...(CFG.notes || {})}; CFG.text = Object.fromEntries(Object.entries(CFG.text && typeof CFG.text === "object" ? CFG.text : {}).filter(([, v]) => typeof v === "string")); }
 function rebuild() {
   const anchor = [...document.querySelectorAll("[data-sec]")].find(e => e.getBoundingClientRect().bottom > 80), id = anchor?.id, off = anchor ? anchor.getBoundingClientRect().top : 0;
-  build(); observeSecs(); decorate();
+  build(); observeSecs(); decorate(); applyText();
   const el = id && document.getElementById(id); if (el) scrollTo({top: scrollY + el.getBoundingClientRect().top - off, behavior: "instant"});
   document.querySelectorAll(".reveal").forEach(e => e.classList.add("in"));
   document.querySelectorAll("[data-pdf]").forEach(b => { if (PDFREADY) b.hidden = false; });
@@ -1908,14 +1959,16 @@ function drawCus() {
     <h5>Accent color</h5><div class="sw">${SWATCH.map(c => `<button data-ac="${c}" class="${(CFG.accent || "#007aff").toLowerCase() === c ? "on" : ""}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${(CFG.accent || "#007aff").toLowerCase() === c}"></button>`).join("")}<input type="color" id="acC" value="${/^#[0-9a-f]{6}$/i.test(CFG.accent) ? CFG.accent : "#007aff"}" aria-label="Pick any color" title="Pick any color"></div>
     <p class="hint">New reports start with the branding on the hub's Branding page. Changes here apply to this report only.</p>`;
   const notes = Object.keys(CFG.notes).map(id => ({id, x: ALL.find(a => a.id === id)})).filter(o => o.x);
-  const wordsTab = `<h5>Cover</h5>
+  const nTx = Object.keys(CFG.text || {}).length;
+  const wordsTab = `<div class="txcard"><div><b>Edit any words on the page</b><p>Click a heading, sentence, label or number in the report and type. ${nTx ? `${fi(nTx)} ${nTx === 1 ? "edit" : "edits"} so far.` : "Your edits save for everyone who opens this report."}</p></div><button class="btn blue" id="txGo">${nTx ? "Edit again" : "Start editing"}</button></div>
+    <h5>Cover</h5>
     <label class="f">Title<input type="text" data-f="title" value="${esc(CFG.title)}" placeholder="${esc(R.meta.title)}" maxlength="160"></label>
     <label class="f">Headline<input type="text" data-f="headline" value="${esc(CFG.headline)}" placeholder="${esc(RS("story").headline || "One line under the title")}" maxlength="160"></label>
     <label class="f">Note to the reader<textarea data-f="cover_note" placeholder="A few lines for your client. Shows on the cover and in the PDF." maxlength="1200">${esc(CFG.cover_note)}</textarea></label>
     <h5>Notes on sections<small>${notes.length ? fi(notes.length) : ""}</small></h5>
     ${notes.length ? notes.map(({id, x}) => `<div class="nl"><div class="nh"><span>${esc(x.lab)}</span><button class="lk" data-go="${esc(id)}">Show</button><button class="lk" data-nx="${esc(id)}">Remove</button></div><textarea class="sn" data-note="${esc(id)}">${esc(CFG.notes[id])}</textarea></div>`).join("")
       : `<p class="empty">No notes yet. Add one with the pencil next to any section on the Sections tab, or point at a section in the report and press Note.</p>`}`;
-  p.innerHTML = `<div class="ch"><div class="tt"><h4>Customize</h4><p class="cs">${fi(n.on)} of ${fi(n.all)} sections showing</p></div><button class="ic" id="cusU" ${HIST.length ? "" : "disabled"} aria-label="Undo" title="Undo">${I_UNDO}</button><button class="btn blue" id="cusX">Done</button></div>
+  p.innerHTML = `<div class="ch"><div class="tt"><h4>Customize</h4><p class="cs">${fi(n.on)} of ${fi(n.all)} sections showing</p></div><button class="ic" id="txGo" aria-label="Edit text on the page" title="Edit text on the page">${I_TEXT}</button><button class="ic" id="cusU" ${HIST.length ? "" : "disabled"} aria-label="Undo" title="Undo">${I_UNDO}</button><button class="btn blue" id="cusX">Done</button></div>
     <div class="tabs" role="tablist">${[["secs", "Sections"], ["brand", "Branding"], ["words", "Words"]].map(([k, l]) => `<button role="tab" data-tab="${k}" class="${cusTab === k ? "on" : ""}" aria-selected="${cusTab === k}">${l}</button>`).join("")}</div>
     <div class="cb">${cusTab === "brand" ? brandTab : cusTab === "words" ? wordsTab : secsTab}</div>
     <div class="cf"><span class="st" id="cusSt">${saveT ? "Saving" : "Changes save as you go."}</span><button class="btn${resetArm ? " warn" : ""}" id="cusR">${resetArm ? "Reset everything?" : "Reset"}</button></div>`;
@@ -1942,6 +1995,83 @@ function decorate() {
   document.querySelectorAll("#app .sec[data-sec], #app .mini[data-sec]").forEach(el => { if (!ids.has(el.dataset.sec)) return;
     const d = document.createElement("div"); d.className = "cq";
     d.innerHTML = `<button data-cq="note">${CFG.notes[el.dataset.sec] ? "Edit note" : "Note"}</button><button class="h" data-cq="hide">Hide</button>`; el.appendChild(d); });
+}
+// ---------- Edit text: every word on the page can be rewritten in place, only while the owner asks for it ----------
+// Each piece of text is known by its section and a fingerprint of the words the report was built with, so an edit
+// follows its sentence when sections move, and quietly lets go if a rebuild changes that sentence.
+const TX_SEL = "h1,h2,h3,h4,h5,p,li,dt,dd,td,th,figcaption,blockquote,.tv,.tl,.tr,.lab,.eyebrow,.k,.q,.a,.cap b,.cap span,.spec b,.spec span,.score span,.score em";
+const TX_SKIP = "nav,button,input,textarea,select,label,svg,canvas,.cq,#cus,.stage,.maptools,.mpop,.sheet,.zctl,.txdock,.tip,.chart,.bar,.chip,[data-pdf],footer .lgo,[hidden]";
+const TX_BLOCK = "a,button,input,select,textarea,svg,canvas,img,table,div,p,ul,ol,section,h1,h2,h3,h4,h5,figure,details,summary";
+let txOn = false, txCur = null, txWas = "";
+const txNorm = t => String(t || "").replace(/\s+/g, " ").trim();
+const txHash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
+function applyText() {
+  const root = $("#app"); if (!root) return;
+  const seen = {}, T = CFG.text || {};
+  const plainKid = c => !c.getAttribute("style") && (!c.className || c.className === "nw");
+  // a line led by an icon (a check, a warning) keeps its icon: only the words after it are editable
+  root.querySelectorAll("li,p,dd,td").forEach(el => { const k = [...el.children]; if (!k.length || k[0].tagName.toLowerCase() !== "svg" || el.closest(TX_SKIP) || el.querySelector(".txw")) return;
+    const rest = [...el.childNodes].slice([...el.childNodes].indexOf(k[0]) + 1); if (!rest.length || rest.some(n => n.nodeType === 1 && (n.matches(TX_BLOCK) || !plainKid(n)))) return;
+    const w = document.createElement("span"); w.className = "txw"; rest.forEach(n => w.appendChild(n)); el.appendChild(w); });
+  root.querySelectorAll(TX_SEL + ",.txw").forEach(el => {
+    if (el.closest("[data-tx]") || el.closest(TX_SKIP) || el.querySelector(TX_BLOCK) || [...el.querySelectorAll("*")].some(c => !plainKid(c))) return;  // styled pieces inside (a badge, a coloured figure) stay their own
+    const t0 = txNorm(el.textContent); if (!t0 || t0.length > 1500) return;
+    const sec = el.closest("[data-sec]")?.dataset.sec || el.closest("[id]")?.id || "page", base = sec + "|" + txHash(t0), n = seen[base] = (seen[base] || 0) + 1;
+    const key = n > 1 ? base + "|" + n : base;
+    el.dataset.tx = key; el._tx0 = t0;
+    if (typeof T[key] === "string") { el.textContent = T[key]; el.classList.add("txd"); }
+  });
+  if (txOn) txArm(true);
+}
+function txArm(on) {
+  document.querySelectorAll("#app [data-tx]").forEach(el => { if (on) { el.setAttribute("contenteditable", "plaintext-only"); if (el.contentEditable !== "plaintext-only") el.setAttribute("contenteditable", "true"); el.spellcheck = true; } else el.removeAttribute("contenteditable"); });
+}
+function txCount() { return Object.keys(CFG.text || {}).length; }
+function txDock() {
+  let d = $("#txdock"); if (!txOn) { d?.classList.remove("on"); return; }
+  if (!d) { d = document.createElement("div"); d.id = "txdock"; d.className = "txdock"; d.setAttribute("role", "toolbar"); d.setAttribute("aria-label", "Edit text"); document.body.appendChild(d); }
+  const n = txCount(), cur = txCur && typeof CFG.text[txCur.dataset.tx] === "string";
+  d.innerHTML = `<span class="dot"></span><span class="tt"><b>Editing text</b><small id="txSt">${txCur ? (cur ? "Edited. Return to keep, Esc to step back." : "Type to change it. Return to keep.") : n ? `${fi(n)} ${n === 1 ? "edit" : "edits"} · click any words to change them` : "Click any words in the report to change them"}</small></span>`
+    + (cur ? `<button class="btn" data-tx-do="revert">Original</button>` : "")
+    + `<button class="ic" data-tx-do="undo" ${HIST.length ? "" : "disabled"} aria-label="Undo" title="Undo">${I_UNDO}</button><button class="btn blue" data-tx-do="done">Done</button>`;
+  requestAnimationFrame(() => d.classList.add("on"));
+}
+function txMode(on) {
+  if (LOCKED()) return;
+  txOn = on; document.body.classList.toggle("txed", on);
+  if (on) { if ($("#cus")?.classList.contains("on")) openCus(false); }
+  else { document.activeElement?.closest?.("[data-tx]")?.blur(); txCur = null; }
+  txArm(on); txDock();
+  if (on) { const first = [...document.querySelectorAll("#app [data-tx]")].find(e => { const r = e.getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight; }); first?.classList.add("txhint"); setTimeout(() => first?.classList.remove("txhint"), 1600); }
+}
+function txCommit(el) {
+  const key = el.dataset.tx, v = txNorm(el.innerText).slice(0, 1500);
+  if (!v || v === el._tx0) { el.textContent = el._tx0; if (key in CFG.text) { delete CFG.text[key]; el.classList.remove("txd"); changed(false, "Back to the original words."); } return; }
+  if (CFG.text[key] === v) { el.textContent = v; return; }
+  CFG.text[key] = v; el.textContent = v; el.classList.add("txd"); changed(false, "Saved.");
+}
+function setupTextEdit() {
+  if (LOCKED()) return;
+  const app = $("#app");
+  // In edit mode a click places the cursor; it never follows a link or opens a card.
+  app.addEventListener("click", e => { if (txOn && e.target.closest("[data-tx]")) { e.preventDefault(); e.stopPropagation(); } }, true);
+  app.addEventListener("focusin", e => { const el = e.target.closest?.("[data-tx]"); if (!txOn || !el) return; txCur = el; txWas = el.textContent; snap(); txDock(); });
+  app.addEventListener("focusout", e => { const el = e.target.closest?.("[data-tx]"); if (!txOn || !el) return; txCommit(el); if (txCur === el) txCur = null; setTimeout(txDock, 0); });
+  app.addEventListener("keydown", e => { const el = e.target.closest?.("[data-tx]"); if (!txOn || !el) return;
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); el.blur(); }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); el.textContent = txWas; HIST.pop(); el.blur(); } });
+  app.addEventListener("paste", e => { const el = e.target.closest?.("[data-tx]"); if (!txOn || !el) return; e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData?.getData("text/plain") || "").replace(/\s+/g, " ")); });
+  document.addEventListener("click", e => { const b = e.target.closest?.("[data-tx-do]"); if (!b) return;
+    const k = b.dataset.txDo;
+    if (k === "done") return txMode(false);
+    if (k === "undo") { const back = HIST[HIST.length - 1]; if (!back) return; setCFG(JSON.parse(HIST.pop())); changed(true, "Undone."); return; }
+    if (k === "revert" && txCur) { const el = txCur; el.textContent = el._tx0; delete CFG.text[el.dataset.tx]; el.classList.remove("txd"); changed(false, "Back to the original words."); el.blur(); }
+  });
+  // The dock's buttons act on the text being edited, so pressing them must not take focus away first.
+  document.addEventListener("mousedown", e => { if (e.target.closest?.("[data-tx-do=revert]")) e.preventDefault(); });
+  document.addEventListener("keydown", e => { if (!txOn) return;
+    if (e.key === "Escape" && !e.target.closest?.("[data-tx],input,textarea")) txMode(false);
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "z" && !e.target.closest?.("[data-tx],input,textarea")) { e.preventDefault(); if (HIST.length) { setCFG(JSON.parse(HIST.pop())); changed(true, "Undone."); } } });
 }
 function openNote(id) {
   const x = ALL.find(a => a.id === id); if (!x) return;
@@ -1981,6 +2111,7 @@ function setupCustomize() {
     if (t.id !== "cusR" && resetArm) { resetArm = 0; const r = $("#cusR"); if (r) { r.classList.remove("warn"); r.textContent = "Reset"; } }
     if (t.id === "cusX") return openCus(false);
     if (t.id === "cusU") return undo();
+    if (t.id === "txGo") return txMode(true);
     if (t.id === "cusR") { if (!resetArm) { resetArm = 1; t.classList.add("warn"); t.textContent = "Reset everything?"; return; }
       resetArm = 0; snap(); setCFG({}); return changed(true, "Back to the report as built. Undo brings your changes back."); }
     if (t.dataset.tab) { cusTab = t.dataset.tab; p.querySelector(".cb").scrollTop = 0; return drawCus(); }
@@ -2209,6 +2340,7 @@ window.atlasPDF = () => buildPDF();
 let liveSig = "", brandSeen = "";
 function applyRemote(c) {
   if (!c || typeof c !== "object") return;
+  if (document.activeElement?.matches?.("[data-tx][contenteditable]")) return;  // never pull words out from under the cursor
   const sig = JSON.stringify(c); if (sig === liveSig) return; liveSig = sig;
   if (saveT) return;  // our own edit is on its way out; don't fight it
   const next = {...CFG0, ...(R.meta.custom || {}), ...c};
@@ -2257,7 +2389,7 @@ fetch("report.json").then(r => { if (!r.ok) throw new Error(r.status); return r.
     // Use the owner's saved layout when it arrives quickly; otherwise draw now and redraw once it lands.
     const cp = loadCustom(); const first = LOCKED() ? null : await Promise.race([cp, new Promise(r => setTimeout(() => r(undefined), 1800))]);
     if (first) setCFG(first);
-    build(); setupTracking(); setupPDF(); setupCustomize();
+    build(); applyText(); setupTracking(); setupPDF(); setupCustomize(); setupTextEdit();
     if (first === undefined) cp.then(c => { if (c && JSON.stringify(c) !== JSON.stringify(CFG)) { setCFG(c); rebuild(); } });
     goLive(); })
   .catch(e => { console.error(e); $("#app").innerHTML = `<div class="loading">This report could not be loaded.</div>`; });

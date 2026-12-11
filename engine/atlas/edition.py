@@ -22,7 +22,7 @@ from .core import now_iso
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TEMPLATE = os.path.join(ROOT, "web", "report")
-KEYS = ("hidden", "order", "sorder", "notes", "client", "firm", "logo", "accent", "title", "headline", "cover_note", "preset")
+KEYS = ("hidden", "order", "sorder", "notes", "client", "firm", "logo", "accent", "title", "headline", "cover_note", "preset", "text")
 LOGO = re.compile(r"^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$")
 
 
@@ -39,6 +39,7 @@ def clean_custom(c: dict | None, client: str) -> dict:
     out["order"] = [str(x) for x in out.get("order") or []]
     out["sorder"] = {str(k): [str(x) for x in v] for k, v in (out.get("sorder") or {}).items() if isinstance(v, list)}
     out["notes"] = {str(k): str(v)[:1200] for k, v in (out.get("notes") or {}).items() if str(v).strip()}
+    out["text"] = {str(k)[:200]: str(v)[:1500] for k, v in list((out.get("text") or {}).items())[:800] if isinstance(v, str) and v.strip()} if isinstance(out.get("text"), dict) else {}
     if out.get("logo") and not LOGO.match(out["logo"]):
         out["logo"] = ""
     if out.get("accent") and not re.match(r"^#[0-9a-fA-F]{6}$", out["accent"]):
