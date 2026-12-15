@@ -27,9 +27,42 @@ def _load():
 
 def _save(h):
     h["updated"] = now_iso()
+    h["building"] = building(h)
     os.makedirs(HUB, exist_ok=True)
     save_json(os.path.join(HUB, "hub.json"), h, indent=1)
     print(f"hub: {len(h['reports'])} reports → {HUB}/hub.json", file=sys.stderr)
+
+
+BUILDING_DAYS = 3
+
+
+def building(h: dict, by=None) -> list:
+    """Reports started on any install (the engine has run, so reports/<id>/report.json exists) that have no hub card yet.
+    The hub lists them as "Building" so a report started on another account shows the moment its first sync lands,
+    not only once it is published. One entry per address (a re-run replaces the older one); older than 3 days drops off."""
+    import datetime as _dt
+    rd = os.path.join(os.path.dirname(HUB), "reports")
+    have = {r["id"] for r in h.get("reports", [])}
+    titles = {(r.get("title") or "").lower() for r in h.get("reports", [])}
+    cut = (_dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(days=BUILDING_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    out = {}
+    for rid in sorted(os.listdir(rd)) if os.path.isdir(rd) else []:
+        p = os.path.join(rd, rid, "report.json")
+        if rid in have or not os.path.isfile(p):
+            continue
+        try:
+            m = json.load(open(p)).get("meta") or {}
+        except Exception:
+            continue
+        t, c = m.get("title") or rid, m.get("created") or ""
+        if c < cut or t.lower() in titles:
+            continue
+        who = m.get("by") or (by(rid) if by else None)
+        e = {"id": rid, "title": t, "subtitle": m.get("subtitle", ""), "type": m.get("project_type", ""), "created": c, "by": who}
+        k = t.lower()
+        if k not in out or c > out[k]["created"]:
+            out[k] = e
+    return sorted(out.values(), key=lambda e: e["created"], reverse=True)
 
 
 def _find(h, rid):
@@ -94,6 +127,7 @@ def add(dirp: str, url: str | None, slug: str | None = None):
     if not _find(h, rid):
         h["reports"].insert(0, card)
     overview_map(h)
+    detail_maps(h)
     _save(h)
 
 
@@ -133,19 +167,19 @@ def overview_map(h):
         xs = [REGION[0], REGION[2]] + [r["center"]["lon"] for r in h["reports"] if r.get("center")]
         ys = [REGION[1], REGION[3]] + [r["center"]["lat"] for r in h["reports"] if r.get("center")]
         x0, y0 = merc(min(xs) - .1, min(ys) - .1); x1, y1 = merc(max(xs) + .1, max(ys) + .1)
-        w, hh = 2400, 1500
+        w, hh = 3200, 2000
         cx, cy, half_w, half_h = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
         if half_w / half_h < w / hh: half_w = half_h * w / hh
         else: half_h = half_w * hh / w
         bbox = [cx - half_w, cy - half_h, cx + half_w, cy + half_h]
-        if (h.get("map") or {}).get("v") == 2 and (h.get("map") or {}).get("bbox") == [round(v, 1) for v in bbox] and os.path.exists(os.path.join(HUB, h["map"]["light"])):
+        if (h.get("map") or {}).get("v") == 3 and (h.get("map") or {}).get("bbox") == [round(v, 1) for v in bbox] and os.path.exists(os.path.join(HUB, h["map"]["light"])):
             return
-        out = {"bbox": [round(v, 1) for v in bbox], "w": w, "h": hh, "v": 2}
+        out = {"bbox": [round(v, 1) for v in bbox], "w": w, "h": hh, "v": 3}
         for k in ("light", "dark"):
-            b = export(BASES[k], bbox, size=(w, hh))
+            b = export(BASES["streets" if k == "light" else k], bbox, size=(w, hh))  # light: roads, towns and terrain
             if not b:
                 return
-            ref = export(BASES[k + "_ref"], bbox, size=(w, hh), transparent=True)
+            ref = export(BASES[k + "_ref"], bbox, size=(w, hh), transparent=True) if k == "dark" else None
             from PIL import Image
             import io
             im = Image.open(io.BytesIO(b)).convert("RGB")
@@ -158,6 +192,54 @@ def overview_map(h):
         h["map"] = out
     except Exception as e:
         print(f"hub: overview map skipped ({e})", file=sys.stderr)
+
+
+DETAIL_MILES, DETAIL_SIZE = 6, (1600, 1000)  # each site's close-up: 6 mi from center to top edge, about 20 m a pixel
+
+
+def detail_maps(h, force: bool = False):
+    """A sharp close-up basemap per site (light: streets and terrain; dark: dark canvas), which the hub's map fades in as you zoom toward a site."""
+    from .maps import export, BASES, frame
+    from PIL import Image
+    import io
+    os.makedirs(os.path.join(HUB, "mapd"), exist_ok=True)
+    for r in h["reports"]:
+        c = r.get("center")
+        if not c:
+            continue
+        bbox = [round(v, 1) for v in frame(c["lon"], c["lat"], DETAIL_MILES, DETAIL_SIZE[0] / DETAIL_SIZE[1])]
+        old = r.get("mapd") or {}
+        if not force and old.get("bbox") == bbox and all(os.path.exists(os.path.join(HUB, old.get(k) or "-")) for k in ("light", "dark")):
+            continue
+        out = {"bbox": bbox}
+        try:
+            for k, layers in (("light", ("streets",)), ("dark", ("dark", "dark_ref"))):
+                base = export(BASES[layers[0]], bbox, size=DETAIL_SIZE)
+                if not base:
+                    raise RuntimeError(f"{k} basemap did not load")
+                im = Image.open(io.BytesIO(base)).convert("RGB")
+                for lay in layers[1:]:
+                    b = export(BASES[lay], bbox, size=DETAIL_SIZE, transparent=True)
+                    if b:
+                        ov = Image.open(io.BytesIO(b)).convert("RGBA")
+                        im.paste(ov, (0, 0), ov)
+                fn = f"mapd/{r['id']}-{k}.jpg"
+                im.save(os.path.join(HUB, fn), "JPEG", quality=82, optimize=True, progressive=True)
+                out[k] = fn
+            r["mapd"] = out
+        except Exception as e:
+            print(f"hub: close-up map for {r['id']} skipped ({e})", file=sys.stderr)
+
+
+def refresh_map(force: bool = False):
+    """Redraw the region map and every site's close-up."""
+    h = _load()
+    if force:
+        h.pop("map", None)
+    overview_map(h)
+    detail_maps(h, force)
+    _save(h)
+    print(json.dumps({"map": h.get("map"), "close_ups": sum(1 for r in h["reports"] if r.get("mapd"))}, indent=1))
 
 
 def edition(rid: str, client: str, url: str, slug: str | None = None, web: bool = False):
@@ -266,6 +348,8 @@ def cli(a):
         sync_list()
     elif a.hub_cmd == "matches":
         matches(a.id, a.file, a.picks)
+    elif a.hub_cmd == "map":
+        refresh_map(a.force)
 
 
 def _logo_data_url(path: str) -> str:

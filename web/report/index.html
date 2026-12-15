@@ -513,6 +513,21 @@ footer{padding:48px 0 72px;color:var(--ink-3);font-size:12px;line-height:1.5;bor
 .cus .hint{font-size:12px;color:var(--ink-2);line-height:1.45;margin:16px 0 0;padding:10px 12px;border-radius:12px;background:var(--fill)}
 .cus .empty{font-size:13px;color:var(--ink-2);padding:12px 0}
 .cus [hidden]{display:none!important}
+/* files the owner adds (site plans, photos, PDFs): every page shown whole, tap for full size */
+.afile{display:grid;gap:14px}.afile.multi{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}.afile.multi .pg:first-child{grid-column:1/-1}
+.afile .pg{margin:0;position:relative;border-radius:18px;overflow:hidden;background:light-dark(#fff,#1c1c1e);box-shadow:0 0 0 .5px var(--hair-2),0 8px 30px -14px rgba(0,0,0,.18);cursor:zoom-in}
+.afile .pg img{display:block;width:100%;height:auto;max-height:min(1100px,150vh);object-fit:contain}
+.afile .pg figcaption{position:absolute;left:10px;bottom:10px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff}
+.lbx{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;overflow:auto;cursor:zoom-in;opacity:0;transition:opacity .25s}.lbx.on{opacity:1}
+.lbx img{max-width:96vw;max-height:94vh;object-fit:contain;background:#fff;border-radius:6px}.lbx.big{display:block;cursor:zoom-out}.lbx.big img{max-width:none;max-height:none;margin:20px}
+.lbx .x{position:fixed;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:20px;cursor:pointer}
+.cus .drop.fd{flex-direction:column;text-align:center;padding:22px 14px}.cus .drop.fd p{flex:none}
+.cus .fl{border:1px solid var(--hair-2);border-radius:14px;padding:12px;margin:0 0 10px}
+.cus .fl .fh{display:flex;gap:12px;align-items:flex-start}.cus .fl .fh img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:var(--fill-2);flex:none}
+.cus .fl .fh .fm{flex:1;min-width:0}.cus .fl .fh .fm b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cus .fl .fh .fm small{font-size:12px;color:var(--ink-2)}
+.cus .fl .fa{display:flex;gap:12px;align-items:center;margin-top:8px}.cus .fl .fa .x{color:var(--red)}
+.cus select{display:block;width:100%;margin-top:4px;padding:8px 10px;border-radius:10px;border:1px solid var(--hair-2);background:light-dark(#fff,rgba(255,255,255,.06));color:var(--ink);font:inherit;font-size:14px}
+.cus .fl label.f{margin:10px 0 0}
 /* in-report quick edit while Customize is open */
 body.cusing #app .sec,body.cusing #app .mini{position:relative}
 .cq{position:absolute;top:10px;right:10px;z-index:5;display:flex;gap:6px;opacity:0;transform:translateY(-4px);transition:opacity .15s,transform .15s;pointer-events:none}
@@ -1107,7 +1122,7 @@ let CUR = "";
 const HOUSE = {firm: "Impact Real Estate Group", logo: "brand/logo.png", logoDark: "brand/logo-dark.png"};
 const houseLogo = () => !safeLogo(CFG.logo) && (!CFG.firm || CFG.firm === HOUSE.firm);
 const logoPair = cls => `<span class="${cls}"><img class="lgo l" src="${HOUSE.logo}" alt="${HOUSE.firm}"><img class="lgo d" src="${HOUSE.logoDark}" alt=""></span>`;
-const CFG0 = {hidden: [], order: [], sorder: {}, notes: {}, client: "", firm: HOUSE.firm, logo: "", accent: "", title: "", headline: "", cover_note: "", preset: "", text: {}};
+const CFG0 = {hidden: [], order: [], sorder: {}, notes: {}, client: "", firm: HOUSE.firm, logo: "", accent: "", title: "", headline: "", cover_note: "", preset: "", text: {}, files: []};
 let CFG = {...CFG0};
 let CHAPS = [];     // chapters as built: {id, name}
 const ALL = [];     // every section that could show: {chapter, id, lab}
@@ -1136,6 +1151,32 @@ const brandLine = () => { const logo = safeLogo(CFG.logo) ? `<img src="${safeLog
 function applyAccent() { const a = /^#[0-9a-f]{6}$/i.test(CFG.accent || "") && !["#2e3860", "#007aff"].includes(CFG.accent.toLowerCase()) ? CFG.accent : "", st = document.documentElement.style;
   // A custom accent keeps its colour by day and is lifted toward white at night so links stay readable on black.
   if (a) { st.setProperty("--blue", `light-dark(${a}, color-mix(in srgb, ${a} 55%, white))`); st.setProperty("--action", a); } else { st.removeProperty("--blue"); st.removeProperty("--action"); } }
+/* Files the owner adds: site plans, photos, PDFs (each PDF page is a picture). Each is a section of its own in the chapter
+   the owner picks, moved with the same arrows as any section. Pages live as artifact assets (/_blob/<id>); a client copy
+   carries them as files/<id>.jpg. */
+const CHAP_NAMES = {land: "The land", risk: "Risk", utilities: "Utilities", market: "Market", people: "People", location: "Location", more: "Incentives"};
+const okPage = g => g && typeof g === "object" && ((typeof g.a === "string" && /^[A-Za-z0-9_-]{8,80}$/.test(g.a)) || (typeof g.p === "string" && /^files\/[\w.-]+\.(jpe?g|png|webp)$/i.test(g.p)));
+function cleanFiles(list) {
+  return (Array.isArray(list) ? list : []).filter(f => f && typeof f.id === "string" && /^f-[a-z0-9]{4,24}$/.test(f.id) && Array.isArray(f.pages) && f.pages.length)
+    .slice(0, 40).map(f => ({id: f.id, kind: f.kind === "pdf" ? "pdf" : "image", name: String(f.name || "").slice(0, 160), title: String(f.title || "").slice(0, 160), caption: String(f.caption || "").slice(0, 1200),
+      ch: CHAP_NAMES[f.ch] ? f.ch : "land", pages: f.pages.filter(okPage).slice(0, 40).map(g => ({...(g.p ? {p: g.p} : {a: g.a}), w: +g.w || 0, h: +g.h || 0})), of: +f.of || 0}))
+    .filter(f => f.pages.length);
+}
+const pageSrc = g => g.p || "/_blob/" + g.a;
+const allFiles = () => [...cleanFiles(R.files), ...CFG.files];
+const fileLab = f => f.kind === "pdf" ? (f.pages.length > 1 ? `Document, ${f.pages.length} pages` : "Document") : "Picture";
+function fileSecs(ch) {
+  return allFiles().filter(f => f.ch === ch).map(f => sec(f.id, fileLab(f), esc(f.title || f.name || "Added file"), {lede: esc(f.caption),
+    vis: `<div class="afile${f.pages.length > 1 ? " multi" : ""}">${f.pages.map((g, i) => `<figure class="pg" data-lbx="${esc(pageSrc(g))}"><img src="${esc(pageSrc(g))}" alt="${esc((f.title || f.name || "File") + (f.pages.length > 1 ? ", page " + (i + 1) : ""))}" loading="eager"${g.w && g.h ? ` width="${g.w}" height="${g.h}"` : ""}>${f.pages.length > 1 ? `<figcaption>Page ${i + 1}</figcaption>` : ""}</figure>`).join("")}</div>${f.of > f.pages.length ? `<p class="note">The first ${fi(f.pages.length)} of ${fi(f.of)} pages are shown.</p>` : ""}`}));
+}
+function lightbox(src) {
+  const d = document.createElement("div"); d.className = "lbx"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Full size");
+  d.innerHTML = `<img alt=""><button class="x" aria-label="Close">×</button>`; d.querySelector("img").src = src;
+  const close = () => { d.classList.remove("on"); removeEventListener("keydown", key); setTimeout(() => d.remove(), 250); }, key = e => { if (e.key === "Escape") close(); };
+  d.addEventListener("click", e => { if (e.target.closest(".x") || e.target === d && !d.classList.contains("big")) return close(); if (e.target.tagName === "IMG") d.classList.toggle("big"); else close(); });
+  addEventListener("keydown", key); document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("on"));
+}
+document.addEventListener("click", e => { const f = e.target.closest?.("[data-lbx]"); if (!f || document.body.classList.contains("txed") || e.target.closest(".cq")) return; lightbox(f.dataset.lbx); });
 const noteHTML = id => CFG.notes?.[id] ? `<div class="onote"><span>${esc(CFG.firm ? "Note from " + CFG.firm : "Note")}</span><p>${esc(CFG.notes[id])}</p></div>` : "";
 // A primary section: the visual leads, three or four numbers under it, the rest behind "Show details".
 function sec(id, lab, h, {vis = "", stats: st = [], lede = "", details = "", sources = [], tone = ""} = {}) {
@@ -1172,6 +1213,24 @@ function research(k, lab, {vis = ""} = {}) {
   return sec("r-" + k, lab, esc(r.headline || R.research[k].title), {vis: vis + b, stats: (r.metrics || []).slice(0, 4).map(m => [esc(m.value), m.label]), lede: esc(r.summary || ""), details: d, sources: r.sources});
 }
 
+/* The zoning ordinance's own charts (atlas ordinance): its allowed-use table and its density table, each page a picture
+   with the site's district column or row shaded. Left out when the ordinance has none. */
+function ordSec() {
+  const o = R.ordinance; if (!o || o.status !== "done" || !(o.charts || []).length) return "";
+  const u = safeUrl(o.url), dist = o.district, name = o.title || (o.jurisdiction ? o.jurisdiction + " zoning ordinance" : "Zoning ordinance");
+  const okF = f => typeof f === "string" && /^maps\/ord-[\w.-]+\.(jpe?g|png|webp)$/i.test(f);
+  const marked = o.charts.some(c => c.pages.some(g => g.mark));
+  const head = o.charts.map(c => c.kind === "uses" ? "allowed uses" : "density").join(" and ");
+  const vis = o.charts.map(c => { const pg = c.pages.filter(g => okF(g.file)); if (!pg.length) return "";
+    const span = pg.length > 1 ? `pages ${pg[0].n} to ${pg[pg.length - 1].n}` : `page ${pg[0].n}`;
+    return `<div class="panel ordc"><h4>${esc(c.table || c.title)} <small>${esc(span)}${u ? ` · <a href="${esc(u)}#page=${pg[0].n}" target="_blank" rel="noopener">open in the ordinance</a>` : ""}</small></h4>
+      <div class="afile ordp${pg.length > 1 ? " multi" : ""}">${pg.map(g => `<figure class="pg${g.mark ? " hit" : ""}" data-lbx="${esc(g.file)}"><img src="${esc(g.file)}" alt="${esc((c.table || c.title) + ", page " + g.n)}" loading="eager"${g.w && g.h ? ` width="${g.w}" height="${g.h}"` : ""}><figcaption>Page ${esc(g.n)}${g.mark && dist ? " · " + esc(dist) : ""}</figcaption></figure>`).join("")}</div></div>`; }).join("");
+  if (!vis) return "";
+  return sec("ordinance", "Zoning ordinance", `The ordinance's ${esc(head)} ${o.charts.length > 1 ? "charts" : "chart"}`, {
+    lede: `Straight from the ${esc(name)}${marked && dist ? `, with the ${esc(dist)} district shaded` : ""}. Tap a page to see it full size.`,
+    vis: `<div style="display:grid;gap:16px">${vis}</div>`,
+    sources: o.sources || [{name, url: u, asOf: o.read}]});
+}
 
 /* Street view: turn a cylindrical 360° strip on a 2D canvas. Column by column, each screen column is one strip column
    scaled to its true height, so straight lines stay straight while you drag. */
@@ -1392,7 +1451,7 @@ function build() {
 
   /* ---------- chapters (built first so the glance and index can point into them) ---------- */
   const chapters = [];
-  const chap = (id, k, name, intro, parts, minis = []) => { parts = arrangeHTML(parts, CFG.sorder[id]); minis = arrangeHTML(minis, CFG.sorder[id]); const body = parts.join(""), mm = minis.join("");
+  const chap = (id, k, name, intro, parts, minis = []) => { CUR = id; parts = arrangeHTML([...parts, ...fileSecs(id)], CFG.sorder[id]); minis = arrangeHTML(minis, CFG.sorder[id]); const body = parts.join(""), mm = minis.join("");
     if (!body && !mm) return;
     if (hid("ch:" + id)) return;
     const mapM = minis.filter(m => m && m.includes('class="mapwrap"')), plainM = minis.filter(m => m && !m.includes('class="mapwrap"'));
@@ -1440,6 +1499,7 @@ function build() {
       stats: (zr.metrics || []).slice(0, 4).map(m => [esc(m.value), m.label]),
       details: (zr.tables || []).map(t => table(t.columns.map((c, i) => ({l: c, n: (t.numeric || []).includes(i)})), t.rows.map(r => r.map(v => typeof v === "object" && v ? (safeUrl(v.url) ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.text)}</a>` : esc(v.text)) : esc(v))), {title: t.title})).join("") + ((zr.points || []).length ? `<ul class="note" style="margin:0;padding-left:18px;font-size:14px">${zr.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""),
       sources: [...(S("zoning").sources || []), ...(zr.sources || [])], tone: density && density < 6 ? "watch" : ""}) : "",
+    ordSec(),
     engView("yield", "Units that fit"),
     engView("land_budget", "Land budget per unit"),
     engView("rezonings", "Rezonings and hearings"),
@@ -1894,13 +1954,14 @@ const I_UP = SVG('<path d="M12 19V5M6 11l6-6 6 6"/>', 13), I_DN = SVG('<path d="
   I_NOTE = SVG('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', 14), I_UNDO = SVG('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', 16),
   I_FIND = SVG('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', 14),
   I_TEXT = SVG('<path d="M4 7V5h11v2M9.5 5v14M7 19h5"/><path d="M17 10v10M15 10h4M15 20h4"/>', 16);
+let ASSETS = null, upBusy = 0;  // the assets store, for owners and editors only
 let cusRef = null, saveT = 0, previewT = 0, cusTab = "secs", cusQ = "", resetArm = 0;
 const HIST = [];  // undo stack of earlier settings, newest last
 async function loadCustom() {
   if (LOCKED()) return null;
   try { db = db || await claude.use("db"); if (!db) return null; return docData(await db.doc("custom/report").get()); } catch { return null; }
 }
-function setCFG(x) { CFG = {...CFG0, ...(R.meta.custom || {}), ...(x || {})}; CFG.hidden = [...(CFG.hidden || [])]; CFG.order = [...(CFG.order || [])]; CFG.sorder = Object.fromEntries(Object.entries(CFG.sorder || {}).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, [...v]])); CFG.notes = {...(CFG.notes || {})}; CFG.text = Object.fromEntries(Object.entries(CFG.text && typeof CFG.text === "object" ? CFG.text : {}).filter(([, v]) => typeof v === "string")); }
+function setCFG(x) { CFG = {...CFG0, ...(R.meta.custom || {}), ...(x || {})}; CFG.hidden = [...(CFG.hidden || [])]; CFG.order = [...(CFG.order || [])]; CFG.sorder = Object.fromEntries(Object.entries(CFG.sorder || {}).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, [...v]])); CFG.notes = {...(CFG.notes || {})}; CFG.text = Object.fromEntries(Object.entries(CFG.text && typeof CFG.text === "object" ? CFG.text : {}).filter(([, v]) => typeof v === "string")); CFG.files = cleanFiles(CFG.files); }
 function rebuild() {
   const anchor = [...document.querySelectorAll("[data-sec]")].find(e => e.getBoundingClientRect().bottom > 80), id = anchor?.id, off = anchor ? anchor.getBoundingClientRect().top : 0;
   build(); observeSecs(); decorate(); applyText();
@@ -1958,6 +2019,21 @@ function drawCus() {
     <h5>Logo</h5><div class="drop" id="logoD">${safeLogo(CFG.logo) ? `<img src="${safeLogo(CFG.logo)}" alt="Logo">` : houseLogo() ? `<img src="${HOUSE.logo}" alt="${esc(HOUSE.firm)}">` : ""}<p>${safeLogo(CFG.logo) ? "Your logo shows on the cover, the nav and the PDF." : houseLogo() ? "The house logo shows until you add another. Drop an image here." : "Drop a PNG, JPG or WebP here, or choose one."}</p><button class="btn" id="logoB">${CFG.logo ? "Change" : "Choose"}</button>${CFG.logo ? `<button class="btn" id="logoX">Remove</button>` : ""}<input type="file" id="logoF" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></div>
     <h5>Accent color</h5><div class="sw">${SWATCH.map(c => `<button data-ac="${c}" class="${(CFG.accent || "#007aff").toLowerCase() === c ? "on" : ""}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${(CFG.accent || "#007aff").toLowerCase() === c}"></button>`).join("")}<input type="color" id="acC" value="${/^#[0-9a-f]{6}$/i.test(CFG.accent) ? CFG.accent : "#007aff"}" aria-label="Pick any color" title="Pick any color"></div>
     <p class="hint">New reports start with the branding on the hub's Branding page. Changes here apply to this report only.</p>`;
+  const chOpts = cur => Object.entries(CHAP_NAMES).map(([k, v]) => `<option value="${k}" ${cur === k ? "selected" : ""}>${esc((CHAPS.find(c => c.id === k)?.name || v).replace(/\.$/, ""))}</option>`).join("");
+  const own = CFG.files, eng = cleanFiles(R.files);
+  const fileRow = (f, mine) => { const c = chapterList().find(x => x.id === f.ch), ids = c ? c.main.map(x => x.id) : [], i = ids.indexOf(f.id);
+    return `<div class="fl" data-fid="${esc(f.id)}"><div class="fh"><img src="${esc(pageSrc(f.pages[0]))}" alt=""><div class="fm"><b>${esc(f.title || f.name || "Added file")}</b><small>${esc(fileLab(f))}${hid(f.id) ? " · hidden" : ""}</small></div>
+      <span class="mvs"><button class="mv" data-fmv="-1" ${i > 0 ? "" : "disabled"} aria-label="Move up">${I_UP}</button><button class="mv" data-fmv="1" ${i >= 0 && i < ids.length - 1 ? "" : "disabled"} aria-label="Move down">${I_DN}</button></span></div>
+      ${mine ? `<label class="f">Title<input type="text" data-ff="title" value="${esc(f.title)}" placeholder="${esc(f.name || "Site plan")}" maxlength="160"></label>
+      <label class="f">Caption<textarea data-ff="caption" placeholder="A line or two under the title" maxlength="1200">${esc(f.caption)}</textarea></label>
+      <label class="f">Chapter<select data-ff="ch">${chOpts(f.ch)}</select></label>` : ""}
+      <div class="fa"><button class="lk" data-go="${esc(f.id)}">Show in report</button>${mine ? `<button class="lk x" data-fx="${esc(f.id)}">Remove</button>` : ""}</div></div>`; };
+  const filesTab = `<h5>Add a site plan, photo or PDF</h5>
+    ${ASSETS ? `<div class="drop fd" id="fileD"><p>Drop pictures or PDFs here. Each one becomes its own section, and every page of a PDF shows.</p><button class="btn blue" id="fileB">Choose files</button><input type="file" id="fileF" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,.pdf" multiple hidden></div>`
+      : `<p class="empty">Adding files needs edit rights on this report. Ask the owner, or send the file to Claude.</p>`}
+    <h5>In this report<small>${own.length + eng.length ? fi(own.length + eng.length) : ""}</small></h5>
+    ${own.length + eng.length ? [...eng.map(f => fileRow(f, false)), ...own.map(f => fileRow(f, true))].join("") : `<p class="empty">Nothing added yet.</p>`}
+    <p class="hint">A new file goes to the end of its chapter. Use the arrows to move it, the Chapter box to put it in another part of the report, and the Sections tab to move whole chapters.</p>`;
   const notes = Object.keys(CFG.notes).map(id => ({id, x: ALL.find(a => a.id === id)})).filter(o => o.x);
   const nTx = Object.keys(CFG.text || {}).length;
   const wordsTab = `<div class="txcard"><div><b>Edit any words on the page</b><p>Click a heading, sentence, label or number in the report and type. ${nTx ? `${fi(nTx)} ${nTx === 1 ? "edit" : "edits"} so far.` : "Your edits save for everyone who opens this report."}</p></div><button class="btn blue" id="txGo">${nTx ? "Edit again" : "Start editing"}</button></div>
@@ -1969,8 +2045,8 @@ function drawCus() {
     ${notes.length ? notes.map(({id, x}) => `<div class="nl"><div class="nh"><span>${esc(x.lab)}</span><button class="lk" data-go="${esc(id)}">Show</button><button class="lk" data-nx="${esc(id)}">Remove</button></div><textarea class="sn" data-note="${esc(id)}">${esc(CFG.notes[id])}</textarea></div>`).join("")
       : `<p class="empty">No notes yet. Add one with the pencil next to any section on the Sections tab, or point at a section in the report and press Note.</p>`}`;
   p.innerHTML = `<div class="ch"><div class="tt"><h4>Customize</h4><p class="cs">${fi(n.on)} of ${fi(n.all)} sections showing</p></div><button class="ic" id="txGo" aria-label="Edit text on the page" title="Edit text on the page">${I_TEXT}</button><button class="ic" id="cusU" ${HIST.length ? "" : "disabled"} aria-label="Undo" title="Undo">${I_UNDO}</button><button class="btn blue" id="cusX">Done</button></div>
-    <div class="tabs" role="tablist">${[["secs", "Sections"], ["brand", "Branding"], ["words", "Words"]].map(([k, l]) => `<button role="tab" data-tab="${k}" class="${cusTab === k ? "on" : ""}" aria-selected="${cusTab === k}">${l}</button>`).join("")}</div>
-    <div class="cb">${cusTab === "brand" ? brandTab : cusTab === "words" ? wordsTab : secsTab}</div>
+    <div class="tabs" role="tablist">${[["secs", "Sections"], ["files", "Files"], ["brand", "Branding"], ["words", "Words"]].map(([k, l]) => `<button role="tab" data-tab="${k}" class="${cusTab === k ? "on" : ""}" aria-selected="${cusTab === k}">${l}</button>`).join("")}</div>
+    <div class="cb">${cusTab === "brand" ? brandTab : cusTab === "words" ? wordsTab : cusTab === "files" ? filesTab : secsTab}</div>
     <div class="cf"><span class="st" id="cusSt">${saveT ? "Saving" : "Changes save as you go."}</span><button class="btn${resetArm ? " warn" : ""}" id="cusR">${resetArm ? "Reset everything?" : "Reset"}</button></div>`;
   p.querySelector(".cb").scrollTop = st;
   filterCus();
@@ -2092,6 +2168,7 @@ function openCus(on) {
 function setupCustomize() {
   if (LOCKED()) { $("#cusBtn").remove(); $("#cus").remove(); return; }
   const p = $("#cus");
+  (async () => { try { ASSETS = await claude.use("assets"); } catch {} if (ASSETS && cusTab === "files") drawCus(); })();
   $("#cusBtn").addEventListener("click", () => openCus(!p.classList.contains("on")));
   document.addEventListener("keydown", e => { if (!p.classList.contains("on")) return;
     if (e.key === "Escape" && !e.target.closest?.("input,textarea")) { openCus(false); $("#cusBtn")?.focus(); }
@@ -2102,9 +2179,11 @@ function setupCustomize() {
     if (b.dataset.cq === "hide") { snap(); CFG.hidden = CFG.hidden.filter(x => x !== id); CFG.hidden.push(id); CFG.preset = ""; changed(true, `${lab} hidden. Undo brings it back.`); }
     else openNote(id); });
   // Drop a logo anywhere on the Branding tab's drop area.
-  p.addEventListener("dragover", e => { const d = e.target.closest?.("#logoD"); if (!d) return; e.preventDefault(); d.classList.add("over"); });
-  p.addEventListener("dragleave", e => e.target.closest?.("#logoD")?.classList.remove("over"));
-  p.addEventListener("drop", e => { const d = e.target.closest?.("#logoD"); if (!d) return; e.preventDefault(); d.classList.remove("over"); const f = e.dataTransfer.files?.[0]; if (f) useLogo(f); });
+  p.addEventListener("dragover", e => { const d = e.target.closest?.("#logoD,#fileD"); if (!d) return; e.preventDefault(); d.classList.add("over"); });
+  p.addEventListener("dragleave", e => e.target.closest?.("#logoD,#fileD")?.classList.remove("over"));
+  p.addEventListener("drop", e => { const d = e.target.closest?.("#logoD,#fileD"); if (!d) return; e.preventDefault(); d.classList.remove("over");
+    if (d.id === "fileD") return addFiles([...(e.dataTransfer.files || [])]);
+    const f = e.dataTransfer.files?.[0]; if (f) useLogo(f); });
   p.addEventListener("click", e => {
     if (e.target.closest("input,textarea,label")) return;
     const t = e.target.closest("button,[data-exp]"); if (!t) return;
@@ -2118,6 +2197,12 @@ function setupCustomize() {
     if (t.id === "cusAll") { snap(); CFG.hidden = CFG.hidden.filter(x => x.startsWith("show:")); CFG.preset = ""; return changed(true, "Every section is on."); }
     if (t.id === "cusExp") { const all = [...p.querySelectorAll(".chr[data-ch]:not(.grp)")], openAll = all.some(c => !c.classList.contains("open")); all.forEach(c => c.classList.toggle("open", openAll)); t.textContent = openAll ? "Close all chapters" : "Open all chapters"; return; }
     if (t.id === "logoB") return $("#logoF").click();
+    if (t.id === "fileB") return $("#fileF").click();
+    if (t.dataset.fx) { snap(); const f = CFG.files.find(x => x.id === t.dataset.fx); CFG.files = CFG.files.filter(x => x.id !== t.dataset.fx); CFG.hidden = CFG.hidden.filter(x => x !== t.dataset.fx); delete CFG.notes[t.dataset.fx];
+      return changed(true, `${f?.title || f?.name || "File"} removed. Undo brings it back.`); }
+    if (t.dataset.fmv) { const id = t.closest("[data-fid]").dataset.fid, f = allFiles().find(x => x.id === id), c = f && chapterList().find(x => x.id === f.ch); if (!c) return;
+      const ids = c.main.map(x => x.id), i = ids.indexOf(id), j = i + +t.dataset.fmv; if (i < 0 || j < 0 || j >= ids.length) return;
+      snap(); [ids[i], ids[j]] = [ids[j], ids[i]]; CFG.sorder = {...CFG.sorder, [c.id]: [...ids, ...c.minis.map(x => x.id)]}; return changed(); }
     if (t.id === "logoX") { snap(); CFG.logo = ""; return changed(); }
     if (t.dataset.pre) { snap(); const k = t.dataset.pre; CFG.preset = k; CFG.hidden = [...presetHide(k), ...CFG.hidden.filter(x => x.startsWith("show:") && !presetHide(k).includes(x.slice(5)))]; return changed(true, `${k} layout.`); }
     if (t.dataset.ac) { snap(); CFG.accent = t.dataset.ac === "#007aff" ? "" : t.dataset.ac; return changed(); }
@@ -2138,15 +2223,63 @@ function setupCustomize() {
       t.closest(".sr")?.classList.toggle("off", !t.checked); t.closest(".chr")?.classList.toggle("off", k.startsWith("ch:") && !t.checked); return changed(); }
     if (t.id === "acC") { snap(); CFG.accent = t.value; return changed(); }
     if (t.id === "logoF" && t.files[0]) useLogo(t.files[0]);
+    if (t.id === "fileF" && t.files.length) { addFiles([...t.files]); t.value = ""; }
+    if (t.dataset.ff === "ch") { const f = CFG.files.find(x => x.id === t.closest("[data-fid]").dataset.fid); if (!f) return; snap(); f.ch = CHAP_NAMES[t.value] ? t.value : "land"; return changed(true, `Moved to ${CHAP_NAMES[f.ch]}.`); }
   });
   // One undo step per field edit, not per keystroke.
-  p.addEventListener("focusin", e => { if (e.target.dataset?.f || e.target.dataset?.note) snap(); });
+  p.addEventListener("focusin", e => { if (e.target.dataset?.f || e.target.dataset?.note || (e.target.dataset?.ff && e.target.dataset.ff !== "ch")) snap(); });
   p.addEventListener("input", e => { const t = e.target;
     if (t.id === "cusQ") { cusQ = t.value; return filterCus(); }
     if (t.dataset.f) { CFG[t.dataset.f] = t.value.slice(0, t.dataset.f === "cover_note" ? 1200 : 160); changed(false); clearTimeout(previewT); previewT = setTimeout(rebuild, 350); return; }
     if (t.dataset.note) { CFG.notes[t.dataset.note] = t.value.slice(0, 1200); changed(false); clearTimeout(previewT); previewT = setTimeout(rebuild, 350); }
+    if (t.dataset.ff && t.dataset.ff !== "ch") { const f = CFG.files.find(x => x.id === t.closest("[data-fid]").dataset.fid); if (!f) return; f[t.dataset.ff] = t.value.slice(0, t.dataset.ff === "caption" ? 1200 : 160); changed(false); clearTimeout(previewT); previewT = setTimeout(rebuild, 350); }
   });
   p.addEventListener("focusout", e => { const t = e.target; if (t.dataset.note && !t.value.trim() && !e.relatedTarget?.closest?.(`[data-nt="${CSS.escape(t.dataset.note)}"]`)) { delete CFG.notes[t.dataset.note]; changed(); } });
+}
+/* Adding files: a picture is saved as is (scaled to at most 2400 px), a PDF is drawn page by page (pdf.js, first 30 pages).
+   Each page is stored as an artifact asset; the report's settings keep only their ids. */
+const fid = () => "f-" + Math.random().toString(36).slice(2, 10);
+const canvasBlob = (c, type = "image/jpeg", q = .86) => new Promise(ok => c.toBlob(ok, type, q));
+function flat(src, w, h) { const k = Math.min(1, 2400 / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height); return c; }
+async function imagePages(file) {
+  const url = URL.createObjectURL(file);
+  try { const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const c = flat(img, img.naturalWidth, img.naturalHeight); return {pages: [{blob: await canvasBlob(c), w: c.width, h: c.height}], of: 1}; }
+  finally { URL.revokeObjectURL(url); }
+}
+async function pdfPages(file, note) {
+  await loadJS("lib/pdf.min.js"); const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.js";
+  const doc = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false}).promise, n = Math.min(doc.numPages, 30), out = [];
+  for (let i = 1; i <= n; i++) { note(`Reading page ${i} of ${n}`);
+    const pg = await doc.getPage(i), v0 = pg.getViewport({scale: 1}), v = pg.getViewport({scale: Math.min(4, 2400 / Math.max(v0.width, v0.height))});
+    const c = document.createElement("canvas"); c.width = Math.round(v.width); c.height = Math.round(v.height); const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    await pg.render({canvasContext: g, viewport: v}).promise; out.push({blob: await canvasBlob(c), w: c.width, h: c.height}); pg.cleanup(); }
+  doc.destroy(); return {pages: out, of: doc.numPages};
+}
+async function addFiles(list) {
+  if (!ASSETS) return status("Adding files needs edit rights on this report.");
+  list = list.filter(f => f && f.size); if (!list.length) return;
+  if (upBusy) return status("Still adding the last file. Try again in a moment.");
+  upBusy = 1; let added = 0;
+  try {
+    for (const file of list) {
+      const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name), nm = file.name.replace(/\.[^.]+$/, "");
+      if (!isPdf && !/^image\//.test(file.type)) { status(`${file.name} is not a picture or a PDF.`); continue; }
+      if (file.size > 60e6) { status(`${file.name} is too large (over 60 MB).`); continue; }
+      status(`Reading ${file.name}`);
+      let got; try { got = isPdf ? await pdfPages(file, m => status(`${file.name}: ${m}`)) : await imagePages(file); }
+      catch { status(`${file.name} could not be read. Try a JPG, PNG or PDF.`); continue; }
+      const pages = [];
+      for (let i = 0; i < got.pages.length; i++) { status(`Saving ${file.name}${got.pages.length > 1 ? `, page ${i + 1} of ${got.pages.length}` : ""}`);
+        const r = await ASSETS.upload(new File([got.pages[i].blob], `${nm}-${i + 1}.jpg`, {type: "image/jpeg"})); pages.push({a: r.id, w: got.pages[i].w, h: got.pages[i].h}); }
+      snap(); const ch = CFG.files.length ? CFG.files[CFG.files.length - 1].ch : "land";
+      CFG.files = [...CFG.files, {id: fid(), kind: isPdf ? "pdf" : "image", name: file.name.slice(0, 160), title: nm.replace(/[_-]+/g, " ").trim().slice(0, 160), caption: "", ch, pages, of: got.of}]; added++;
+      changed(true, `${file.name} added to ${CHAP_NAMES[ch]}.`);
+    }
+  } catch (e) { status(e?.message ? `Could not save the file: ${e.message}` : "Could not save the file."); }
+  finally { upBusy = 0; }
+  if (added) { cusTab = "files"; setTimeout(() => { const last = CFG.files[CFG.files.length - 1]; drawCus(); goTo(last.id); }, 400); }
 }
 function useLogo(f) { readLogo(f).then(u => { if (u) { snap(); CFG.logo = u; changed(true, "Logo added."); } else status("That image could not be used. Try a PNG or JPG."); }); }
 function readLogo(file) {

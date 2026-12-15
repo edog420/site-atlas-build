@@ -37,7 +37,10 @@
       "name": "Buncombe County",
       "url": "https://gis.buncombenc.gov/arcgis/rest/services/opendata/MapServer/5",
       "field": "ZoningCode",
-      "code": "https://library.municode.com/nc/buncombe_county/codes/code_of_ordinances?nodeId=PTIICOOR_CH78ZO"
+      "code": "https://library.municode.com/nc/buncombe_county/codes/code_of_ordinances?nodeId=PTIICOOR_CH78ZO",
+      "ordinance_pdf": "https://media.buncombenc.gov/common/planning/zoning/zoning-ordinance.pdf",
+      "ordinance_title": "Buncombe County Zoning Ordinance",
+      "ordinance_pages": {"uses": "33-39", "density": "40-43"}
     },
     {
       "name": "Town of Black Mountain",

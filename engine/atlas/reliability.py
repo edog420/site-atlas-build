@@ -20,6 +20,7 @@ RULES: list[tuple[str, int, str]] = [
     (r"nlcd|land cover", 4, "USGS 30 m satellite classification"),
     (r"national register|historic places", 5, "Official federal register (NPS)"),
     (r"recorded sales|register of deeds", 5, "Official recorded deeds"),
+    (r"ordinance|unified development (code|ordinance)|land development code", 5, "The local government's adopted ordinance"),
     (r"zoning|municipal|jurisdiction|land use plan|rezoning|fire district", 5, "Official local government map"),
     (r"onemap|property boundaries|parcel", 5, "Official county tax parcels"),
     (r"sewer|water main|hydrant|manhole|utilit|\bmsd\b", 4, "Utility map; new lines can lag"),

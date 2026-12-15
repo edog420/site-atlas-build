@@ -218,7 +218,7 @@ def topography(ctx):
         "slope_p90_pct": round(slopes[int(len(slopes) * .9)], 1) if slopes else None,
         "gentle_share_pct": gentle,
         "steep_share_pct": round(100 * sum(1 for s in slopes if s > 25) / len(slopes)) if slopes else None,
-        "buildable_acres_est": round((ctx["site"].get("acres_gis") or 0) * (gentle or 0) / 100, 1) if gentle is not None else None,
+        "buildable_acres_est": round((ctx["site"].get("acres_gis") or ctx["site"].get("acres_recorded") or 0) * (gentle or 0) / 100, 1) if gentle is not None else None,
         "profile": profile, "profile_axis": "west to east" if horiz else "south to north",
         "high": {"lon": hi[0][0], "lat": hi[0][1], "ft": round(hi[1])}, "low": {"lon": lo[0][0], "lat": lo[0][1], "ft": round(lo[1])},
     }
@@ -743,7 +743,8 @@ def zoning(ctx):
             except Exception:
                 pass
         hits.append(via_copy(z, {"jurisdiction": str(a.get(z.get("name_field", "")) or "").strip() or z["name"], "code": str(code).strip(), "split": share, "ordinance": a.get(z.get("link_field", "")) or z.get("code"), "layer": z["url"],
-                     "caveat": z.get("caveat"), "as_of": z.get("as_of")}))
+                     "caveat": z.get("caveat"), "as_of": z.get("as_of"),
+                     **{k: z[k] for k in ("ordinance_pdf", "ordinance_title", "ordinance_pages") if z.get(k)}}))
         src.append(S(f"{z['name']} zoning" + (" (saved copy)" if z["url"] in saved else ""), z["url"], saved.get(z["url"]) or z.get("as_of")))
         break  # first jurisdiction that covers the point governs
     if not hits and not rings:  # no parcel outline and the address point fell between districts (usually in the street)

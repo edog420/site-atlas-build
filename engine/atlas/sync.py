@@ -36,7 +36,7 @@ STATE = os.path.join(ROOT, ".sync.json")
 REPO = os.environ.get("SYNC_REPO") or "edog420/site-atlas"
 SKIP = {".git", ".cache", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules", ".sync.json", "sync.json", ".DS_Store", "proposed", ".sync.lock", ".shared"}
 SKIP_GLOBS = ("*.pyc", "*.tmp", "*~", "*.synctmp")
-DATA = ("reports/", "site/", "hub/hub.json", "hub/thumbs/", "hub/digest/")  # private: only through a private repo
+DATA = ("reports/", "site/", "hub/hub.json", "hub/thumbs/", "hub/digest/", "hub/mapd/")  # private: only through a private repo
 # Website keys travel through the private repo only, so any install (or Claude thread) can deploy the reports website.
 SHARED_KEYS = ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "SITE_ADMIN_KEY")
 SHARED_FILE = ".shared/site-keys.env"
@@ -438,6 +438,7 @@ def sync(name: str | None = None, dry: bool = False) -> dict:
             h = merge_hub(lh or {"reports": []}, rh or {"reports": []}, bh, me)
             # the shared copy keeps every install's links; `url` there is the last writer's
             shared = json.loads(json.dumps(h))
+            shared.pop("building", None)  # worked out per install from reports/ (hub.building), never shared
             for c in shared["reports"]:
                 c["url"] = c["urls"].get(me) or next(iter(c["urls"].values()), None)
             with open(os.path.join(w, "hub/hub.json"), "w") as f:
@@ -507,6 +508,7 @@ def sync(name: str | None = None, dry: bool = False) -> dict:
                 h = json.load(open(local_hub))
                 for c in h.get("reports", []):
                     c["url"] = (c.get("urls") or {}).get(me)
+                h["building"] = _building(h, w)
                 with open(local_hub, "w") as f:
                     json.dump(h, f, indent=1)
         s.update({"base": merged, "last": now_iso(), "repo": REPO})
@@ -527,6 +529,21 @@ def sync(name: str | None = None, dry: bool = False) -> dict:
     }
     shutil.rmtree(work, ignore_errors=True)
     return out
+
+
+def _building(h: dict, w: str) -> list:
+    """Reports started on any install but not yet in the hub (see hub.building); the install that started one is
+    read from its meta, or from who first synced its report.json."""
+    from .hub import building
+
+    def by(rid: str):
+        a = _git(["log", "--diff-filter=A", "--format=%an", "--", f"reports/{rid}/report.json"], w, check=False).strip().splitlines()
+        m = a[-1] if a else ""
+        return m[m.find("(") + 1:m.rfind(")")] if "(" in m else None
+    try:
+        return building(h, by)
+    except Exception:
+        return h.get("building") or []
 
 
 def _stamp(r: dict) -> None:

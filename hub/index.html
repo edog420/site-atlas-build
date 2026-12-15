@@ -139,7 +139,8 @@ button.lrow.sel{background:var(--accent-soft)}
 .mapwrap .stage{position:relative;aspect-ratio:16/10}
 .mapwrap .stage{overflow:hidden;cursor:grab;touch-action:none}
 .mapwrap .stage.drag{cursor:grabbing}
-.mapwrap .pan{position:absolute;inset:0;transform-origin:0 0;--z:1;will-change:transform}
+.mapwrap .pan{position:absolute;inset:0;transform-origin:0 0;--z:1}
+.mapwrap .stage.drag .pan{will-change:transform}  /* only while dragging: a standing layer would be drawn once and blur when zoomed */
 .mapwrap .pan.anim{transition:transform .45s var(--ease)}
 .mapwrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .zoom{position:absolute;right:14px;top:14px;z-index:3;display:flex;flex-direction:column;background:light-dark(rgba(255,255,255,.72),rgba(44,44,46,.72));backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.14),inset 0 0 0 .5px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12));overflow:hidden}
@@ -157,6 +158,18 @@ button.lrow.sel{background:var(--accent-soft)}
 .pin .lb{position:absolute;bottom:calc(100% + 6px);white-space:nowrap;font-size:12px;font-weight:600;padding:5px 10px;border-radius:9px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);opacity:0;transform:translateY(4px);transition:.2s var(--ease);pointer-events:none}
 .pin:hover .lb,.pin.sel .lb{opacity:1;transform:none}
 .mapnote{font-size:12px;color:var(--ink-3);margin-top:10px}
+.mapwrap .stage:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.mapwrap img.det{inset:auto;object-fit:fill;opacity:0;transition:opacity .35s var(--ease)}
+.mapwrap img.det.on{opacity:1}
+.rings{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
+.rings ellipse{fill:color-mix(in srgb,var(--accent) 6%,transparent);stroke:var(--accent);stroke-width:calc(1.5px / var(--z));vector-effect:non-scaling-stroke}
+.ring{position:absolute;width:0;height:0;pointer-events:none;z-index:1}
+.ring span{position:absolute;left:0;top:0;transform:translate(-50%,-50%) scale(calc(1 / var(--z)));font-size:11px;font-weight:600;color:var(--accent);background:var(--card);padding:2px 7px;border-radius:8px;box-shadow:var(--shadow);white-space:nowrap}
+.mapfoot{position:absolute;left:12px;bottom:12px;right:70px;z-index:3;display:flex;align-items:flex-end;gap:10px;pointer-events:none}
+.scale,.mapfoot .hint{background:light-dark(rgba(255,255,255,.78),rgba(44,44,46,.78));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:9px;font-size:11px;color:var(--ink-2);padding:5px 9px;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.scale{display:flex;align-items:center;gap:7px}.scale i{display:block;height:6px;border:1.5px solid var(--ink-2);border-top:0}
+.stage.deep .pin .lb,.pin.hl .lb{opacity:1;transform:none}
+.pin.hl .dot{transform:rotate(-45deg) scale(1.15)}
 .maplist{display:flex;gap:12px;overflow-x:auto;padding:16px 4px 12px;margin:0 -4px;scrollbar-width:none}
 .maplist .mini{flex:0 0 260px;display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:var(--card-2)}
 .maplist .mini:hover,.maplist .mini.sel{background:var(--accent-soft)}
@@ -611,7 +624,7 @@ function regionName() {
 }
 function go(v) {
   if (v === view) { $("#content").scrollTo({top: 0, behavior: "smooth"}); return; }
-  const apply = () => { view = v; if (innerWidth <= 760 || !["sites", "map"].includes(view)) { sel = null; $("#main").classList.remove("open"); } render(); };
+  const apply = () => { if (v === "map") mapKept = false; view = v; if (innerWidth <= 760 || !["sites", "map"].includes(view)) { sel = null; $("#main").classList.remove("open"); } render(); };
   if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(apply); else apply();
 }
 const msearch = () => `<label class="msearch search" style="position:relative">${`<svg class="i" viewBox="0 0 24 24" data-sf="magnifyingglass" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ink-3)"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/></svg>`}<input data-q type="search" placeholder="Search sites" value="${esc(q)}" aria-label="Search sites"></label>`;
@@ -649,7 +662,13 @@ let JOBS = [], QNOTE = "", jobT = 0, QFACTS = null;
 const JOB_LABEL = {sent: "Sent to Claude", running: "Building", done: "Ready", failed: "Needs a look"};
 function jobsStrip() {
   // Reports and client copies being built. Refreshing reads is not a site: its progress shows on the Audience page.
-  const js = JOBS.filter(j => j.kind !== "sync" && (j.status !== "done" || Date.now() - new Date(j.updated || j.at).getTime() < 36e5)).slice(0, 6);
+  const own = JOBS.filter(j => j.kind !== "sync" && (j.status !== "done" || Date.now() - new Date(j.updated || j.at).getTime() < 36e5));
+  // Reports started on any account (this one or another) whose engine run has synced but which are not in the hub yet.
+  const key = t => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").slice(0, 3).join(" ");
+  const seen = new Set(own.map(j => key(j.address)));
+  const bld = (H?.building || []).filter(b => !seen.has(key(b.title)) && !(H.reports || []).some(r => r.id === b.id))
+    .map(b => ({address: b.title, type: b.type, status: "running", at: b.created, note: b.by ? "started by " + b.by : ""}));
+  const js = [...own, ...bld].sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 6);
   if (!js.length) return "";
   return `<div class="jobs">${js.map(j => `<div class="job ${esc(j.status)}"><span class="dot"></span><div><b>${esc(j.kind === "copy" ? "Client copy: " + j.address : j.address)}</b><span>${esc([j.kind ? "" : title(j.type || ""), j.client ? "for " + j.client : "", JOB_LABEL[j.status] || j.status, j.note || ""].filter(Boolean).join(", ").replace(/^for /, j.kind ? "For " : "for "))}</span></div>${j.status === "done" && /^https:\/\//.test(j.url || "") ? `<a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">Open</a>` : `<span class="s">${esc(ago(j.at))}</span>`}</div>`).join("")}</div>`;
 }
@@ -783,47 +802,94 @@ function sites() {
     : `<div class="grid fade">${R.map(card).join("")}</div>`;
   return head + (q ? "" : quickBar() + stats()) + body;
 }
+/* ---------- map: region basemap, a sharp close-up per site that fades in as you zoom, 2/5/10 mi rings, scale bar ---------- */
+const MR = 6378137, M_MI = 1609.344;
+const mLat = y => Math.atan(Math.sinh(y / MR)) * 180 / Math.PI;
+const mX = lon => lon * 20037508.34 / 180, mY = lat => Math.log(Math.tan((90 + lat) * Math.PI / 360)) / (Math.PI / 180) * 20037508.34 / 180;
 function mapView() {
   const R = reports().filter(r => r.center), M = H.map;
-  const head = `<div class="head"><div><h1>Map</h1></div>${htools(false)}</div>`;
+  const head = `<div class="head"><div><h1>Map</h1><p class="lede">${R.length} ${R.length === 1 ? "site" : "sites"}. Pick one to fly to it, with its 2, 5 and 10 mile rings.</p></div>${htools(false)}</div>`;
   if (!M) return head + empty("map", "Map not ready", "Ask Claude to refresh the hub and it will draw the region map.", "Refresh the hub.");
-  const [x0, y0, x1, y1] = M.bbox, mx = lon => lon * 20037508.34 / 180, my = lat => Math.log(Math.tan((90 + lat) * Math.PI / 360)) / (Math.PI / 180) * 20037508.34 / 180;
-  const pins = R.map(r => { const px = (mx(r.center.lon) - x0) / (x1 - x0) * 100, py = (y1 - my(r.center.lat)) / (y1 - y0) * 100;
-    return `<button class="pin ${sel === r._i ? "sel" : ""}" data-i="${r._i}" style="left:${px.toFixed(2)}%;top:${py.toFixed(2)}%" aria-label="${esc(r.title)}"><span class="lb">${esc(r.title)}</span><span class="dot">${ic("pin")}</span></button>`; }).join("");
-  return head + `<div class="mapwrap fade"><div class="stage" id="stage"><div class="pan" id="pan"><img class="lt" src="${esc(img(M.light))}" alt="Map of the region"><img class="dk" src="${esc(img(M.dark || M.light))}" alt="">${pins}</div>
-   <div class="zoom"><button data-zoom="1.6" aria-label="Zoom in">${ic("plus", "i", ' data-sf-size="21" data-sf-weight="500"')}</button><button data-zoom="0.625" aria-label="Zoom out">${ic("minus", "i", ' data-sf-size="21" data-sf-weight="500"')}</button><button data-zoom="fit" aria-label="Fit all sites">${ic("locate")}</button></div></div></div>
+  const [x0, y0, x1, y1] = M.bbox, fx = x => (x - x0) / (x1 - x0) * 100, fy = y => (y1 - y) / (y1 - y0) * 100;
+  const dets = R.filter(r => r.mapd?.bbox && r.mapd.light).map(r => { const [a, b, c, d] = r.mapd.bbox, st = `left:${fx(a).toFixed(3)}%;top:${fy(d).toFixed(3)}%;width:${(fx(c) - fx(a)).toFixed(3)}%;height:${(fy(b) - fy(d)).toFixed(3)}%`;
+    return `<img class="det lt" data-det="${r._i}" src="${esc(img(r.mapd.light))}" style="${st}" alt=""><img class="det dk" data-det="${r._i}" src="${esc(img(r.mapd.dark || r.mapd.light))}" style="${st}" alt="">`; }).join("");
+  const s = R.find(r => r._i === sel), rings = s ? (() => { const cx = mX(s.center.lon), cy = mY(s.center.lat), k = 1 / Math.cos(s.center.lat * Math.PI / 180);
+    const R3 = [10, 5, 2].map(mi => [mi, mi * M_MI * k]);
+    return `<svg class="rings" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${R3.map(([, rm]) => `<ellipse cx="${fx(cx).toFixed(4)}" cy="${fy(cy).toFixed(4)}" rx="${(rm / (x1 - x0) * 100).toFixed(4)}" ry="${(rm / (y1 - y0) * 100).toFixed(4)}"/>`).join("")}</svg>`
+      + R3.map(([mi, rm]) => `<div class="ring" style="left:${fx(cx + rm).toFixed(3)}%;top:${fy(cy).toFixed(3)}%"><span>${mi} mi</span></div>`).join(""); })() : "";
+  const pins = R.map(r => `<button class="pin ${sel === r._i ? "sel" : ""}" data-i="${r._i}" style="left:${fx(mX(r.center.lon)).toFixed(3)}%;top:${fy(mY(r.center.lat)).toFixed(3)}%" aria-label="${esc(r.title)}"><span class="lb">${esc(r.title)}</span><span class="dot">${ic("pin")}</span></button>`).join("");
+  return head + `<div class="mapwrap fade"><div class="stage" id="stage" tabindex="0" aria-label="Map. Drag to move, scroll or pinch to zoom, plus and minus keys zoom."><div class="pan" id="pan"><img class="lt" src="${esc(img(M.light))}" alt="Map of the region"><img class="dk" src="${esc(img(M.dark || M.light))}" alt="">${dets}${rings}${pins}</div>
+   <div class="zoom"><button data-zoom="2" aria-label="Zoom in" title="Zoom in (+)">${ic("plus", "i", ' data-sf-size="21" data-sf-weight="500"')}</button><button data-zoom="0.5" aria-label="Zoom out" title="Zoom out (−)">${ic("minus", "i", ' data-sf-size="21" data-sf-weight="500"')}</button><button data-zoom="fit" aria-label="Show all sites" title="Show all sites (0)">${ic("locate")}</button></div>
+   <div class="mapfoot"><div class="scale" id="mscale"><i></i><span></span></div>${pref("maphint", "") ? "" : `<span class="hint" id="mhint">Drag to move. Scroll or pinch to zoom. Pick a pin to fly to it.</span>`}</div></div></div>
    <div class="maplist">${R.map(r => `<button class="mini ${sel === r._i ? "sel" : ""}" data-i="${r._i}"><span class="th" style="${r.thumb ? `background-image:url('${esc(img(r.thumb))}')` : ""}"></span><span><b>${esc(r.title)}</b><span>${esc(r.subtitle)}</span></span></button>`).join("")}</div>
-   <p class="mapnote">Basemap: Esri Light and Dark Gray Canvas.</p>`;
+   <p class="mapnote">Basemaps: Esri World Street Map and Dark Gray Canvas. Zoom toward a site for its close-up map.</p>`;
 }
-const MV = {z: 1, x: 0, y: 0};
+const MV = {z: 1, x: 0, y: 0}; let mapKept = false, mapRO = null, mapFly = null, mapGlide = 0;
+function mapMax(W) {  // deep enough that each close-up shows at full sharpness
+  let z = 8; for (const d of document.querySelectorAll("#pan img.det.lt")) z = Math.max(z, 1600 / (parseFloat(d.style.width) / 100 * W) * 1.3); return Math.min(z, 160); }
 function mapApply(anim) {
   const pan = $("#pan"), st = $("#stage"); if (!pan) return;
-  const W = st.clientWidth, Hh = st.clientHeight;
-  MV.z = Math.min(8, Math.max(1, MV.z)); MV.x = Math.min(0, Math.max(W - W * MV.z, MV.x)); MV.y = Math.min(0, Math.max(Hh - Hh * MV.z, MV.y));
+  const W = st.clientWidth, Hh = st.clientHeight; if (!W) return;
+  MV.z = Math.min(mapMax(W), Math.max(1, MV.z)); MV.x = Math.min(0, Math.max(W - W * MV.z, MV.x)); MV.y = Math.min(0, Math.max(Hh - Hh * MV.z, MV.y));
   pan.classList.toggle("anim", !!anim); pan.style.setProperty("--z", MV.z); pan.style.transform = `translate(${MV.x}px,${MV.y}px) scale(${MV.z})`;
+  for (const d of pan.querySelectorAll("img.det")) d.classList.toggle("on", parseFloat(d.style.width) / 100 * W * MV.z > 420);
+  st.classList.toggle("deep", MV.z > 6);
+  const sc = $("#mscale"), M = H?.map; if (sc && M) {  // ground meters per screen pixel at the middle of the view
+    const [x0, y0, x1, y1] = M.bbox, my = y1 - (Hh / 2 - MV.y) / (Hh * MV.z) * (y1 - y0), mpp = (x1 - x0) / (W * MV.z) * Math.cos(mLat(my) * Math.PI / 180);
+    const mi = [0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50, 100].filter(v => v * M_MI / mpp <= 110).pop() || 0.1;
+    sc.querySelector("i").style.width = (mi * M_MI / mpp).toFixed(0) + "px"; sc.querySelector("span").textContent = `${mi} mi`; }
 }
 function zoomAt(f, cx, cy, anim) { const st = $("#stage"); if (!st) return; cx ??= st.clientWidth / 2; cy ??= st.clientHeight / 2;
-  const nz = Math.min(8, Math.max(1, MV.z * f)), k = nz / MV.z; MV.x = cx - (cx - MV.x) * k; MV.y = cy - (cy - MV.y) * k; MV.z = nz; mapApply(anim); }
+  const nz = Math.min(mapMax(st.clientWidth), Math.max(1, MV.z * f)), k = nz / MV.z; MV.x = cx - (cx - MV.x) * k; MV.y = cy - (cy - MV.y) * k; MV.z = nz; mapApply(anim); }
 function mapFit(anim) {
   const st = $("#stage"); if (!st) return; const P = [...st.querySelectorAll(".pin")].map(p => [parseFloat(p.style.left) / 100, parseFloat(p.style.top) / 100]);
   if (!P.length) { MV.z = 1; MV.x = MV.y = 0; return mapApply(anim); }
   const xs = P.map(p => p[0]), ys = P.map(p => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
-  MV.z = Math.min(2.5, 1 / Math.max(w * 1.6, h * 1.8, 1 / 2.5)); const W = st.clientWidth, Hh = st.clientHeight;
-  MV.x = W / 2 - (Math.min(...xs) + w / 2) * W * MV.z; MV.y = Hh * .58 - (Math.min(...ys) + h / 2) * Hh * MV.z; mapApply(anim);
+  MV.z = Math.min(12, 1 / Math.max(w * 1.6, h * 1.8, 1 / 12)); const W = st.clientWidth, Hh = st.clientHeight;
+  MV.x = W / 2 - (Math.min(...xs) + w / 2) * W * MV.z; MV.y = Hh * .55 - (Math.min(...ys) + h / 2) * Hh * MV.z; mapApply(anim);
 }
+function mapFlyTo(i, anim = true) {  // center a site with its 5 mile ring filling most of the view
+  const st = $("#stage"), r = H.reports[i], M = H.map; if (!st || !r?.center || !M) return;
+  const [x0, y0, x1, y1] = M.bbox, W = st.clientWidth, Hh = st.clientHeight, ring = 2 * 5 * M_MI / Math.cos(r.center.lat * Math.PI / 180) / (y1 - y0);
+  MV.z = Math.min(mapMax(W), Math.max(1, .8 / ring)); const px = (mX(r.center.lon) - x0) / (x1 - x0), py = (y1 - mY(r.center.lat)) / (y1 - y0);
+  MV.x = W / 2 - px * W * MV.z; MV.y = Hh / 2 - py * Hh * MV.z; MV.touched = true; mapApply(anim);
+}
+function mapHint() { const h = $("#mhint"); if (h) { h.remove(); save("maphint", "1"); } }
+// Picking a site on the map or in the strip under it flies there once the view redraws.
+document.addEventListener("click", e => { if (view !== "map") return; const s = e.target.closest(".pin[data-i],.maplist [data-i]"); if (s) mapFly = +s.dataset.i; }, true);
 function mapWire() {
-  const st = $("#stage"); if (!st) return; mapFit(false); requestAnimationFrame(() => mapFit(false));
-  st.querySelector("img.lt")?.addEventListener("load", () => mapFit(false), {once: true});
-  const pts = new Map(); let last = null, moved = 0;
-  st.addEventListener("wheel", e => { e.preventDefault(); const r = st.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * .0025), e.clientX - r.left, e.clientY - r.top); }, {passive: false});
-  st.addEventListener("pointerdown", e => { if (e.target.closest(".zoom")) return; pts.set(e.pointerId, [e.clientX, e.clientY]); last = null; moved = 0; st.classList.add("drag"); });
+  const st = $("#stage"); if (!st) return;
+  // Fit only on first entry to the map; a re-render (pin pick, background refresh) keeps the person's zoom and pan.
+  if (!mapKept) { mapFit(false); requestAnimationFrame(() => mapFit(false)); st.querySelector("img.lt")?.addEventListener("load", () => { if (!MV.touched) mapFit(false); }, {once: true}); mapKept = true; MV.touched = false; }
+  else mapApply(false);
+  if (mapFly != null) { const i = mapFly; mapFly = null; if (sel === i) requestAnimationFrame(() => mapFlyTo(i)); }
+  mapRO?.disconnect(); if (window.ResizeObserver) { let w0 = st.clientWidth; mapRO = new ResizeObserver(() => { const w = st.clientWidth; if (!w || w === w0) return; const k = w / w0; w0 = w; MV.x *= k; MV.y *= k; mapApply(false); }); mapRO.observe(st); }
+  const pts = new Map(); let last = null, moved = 0, vel = [0, 0], tLast = 0;
+  const stop = () => cancelAnimationFrame(mapGlide);
+  st.addEventListener("wheel", e => { e.preventDefault(); stop(); mapHint(); MV.touched = true; const r = st.getBoundingClientRect(), k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+    if (e.ctrlKey) return zoomAt(Math.exp(-e.deltaY * k * .01), e.clientX - r.left, e.clientY - r.top);  // trackpad pinch
+    if (e.deltaMode === 0 && (e.deltaX !== 0 || Math.abs(e.deltaY) < 40)) { MV.x -= e.deltaX; MV.y -= e.deltaY; return mapApply(); }  // trackpad two-finger scroll pans
+    zoomAt(Math.exp(-e.deltaY * k * .0025), e.clientX - r.left, e.clientY - r.top); }, {passive: false});  // mouse wheel zooms
+  st.addEventListener("pointerdown", e => { moved = 0; stop(); if (e.button > 0 || e.target.closest(".zoom")) return; MV.touched = true; pts.set(e.pointerId, [e.clientX, e.clientY]); last = null; vel = [0, 0]; tLast = performance.now(); st.classList.add("drag"); });
   st.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return; const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pts.size === 1) { const dx = e.clientX - prev[0], dy = e.clientY - prev[1]; moved += Math.abs(dx) + Math.abs(dy); if (moved > 4) { MV.x += dx; MV.y += dy; mapApply(); st.setPointerCapture?.(e.pointerId); } }
-    else if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); moved = 99; if (last) { const r = st.getBoundingClientRect(); zoomAt(d / last, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); } last = d; } });
-  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) last = null; if (!pts.size) st.classList.remove("drag"); };
+    if (pts.size === 1) { const dx = e.clientX - prev[0], dy = e.clientY - prev[1], now = performance.now(), dt = Math.max(1, now - tLast); tLast = now; moved += Math.abs(dx) + Math.abs(dy);
+      if (moved > 4) { MV.x += dx; MV.y += dy; vel = [vel[0] * .5 + dx / dt * 8, vel[1] * .5 + dy / dt * 8]; mapApply(); mapHint(); st.setPointerCapture?.(e.pointerId); } }
+    else if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); moved = 99; vel = [0, 0]; if (last) { const r = st.getBoundingClientRect(); zoomAt(d / last, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); } last = d; } });
+  const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (pts.size < 2) last = null; if (pts.size) return; st.classList.remove("drag");
+    // Let a flick glide to a stop, as in Maps.
+    if (moved > 4 && performance.now() - tLast < 80 && Math.hypot(...vel) > 2 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const step = () => { vel = [vel[0] * .92, vel[1] * .92]; MV.x += vel[0]; MV.y += vel[1]; mapApply(); if (Math.hypot(...vel) > .3) mapGlide = requestAnimationFrame(step); }; mapGlide = requestAnimationFrame(step); } };
   st.addEventListener("pointerup", up); st.addEventListener("pointercancel", up);
-  st.addEventListener("click", e => { if (moved > 4) { e.stopPropagation(); e.preventDefault(); } }, true);
-  st.addEventListener("dblclick", e => { const r = st.getBoundingClientRect(); zoomAt(2, e.clientX - r.left, e.clientY - r.top, true); });
+  st.addEventListener("pointerleave", e => { if (!e.buttons) up(e); });  // released outside the map
+  st.addEventListener("click", e => { if (moved > 4 && !e.target.closest(".zoom")) { e.stopPropagation(); e.preventDefault(); } }, true);
+  st.addEventListener("dblclick", e => { if (e.target.closest(".zoom, .pin")) return; MV.touched = true; const r = st.getBoundingClientRect(); zoomAt(2, e.clientX - r.left, e.clientY - r.top, true); });
+  st.addEventListener("keydown", e => { const k = e.key, n = 80;
+    const act = {"+": () => zoomAt(2, null, null, true), "=": () => zoomAt(2, null, null, true), "-": () => zoomAt(.5, null, null, true), "_": () => zoomAt(.5, null, null, true), "0": () => mapFit(true),
+      ArrowLeft: () => { MV.x += n; mapApply(true); }, ArrowRight: () => { MV.x -= n; mapApply(true); }, ArrowUp: () => { MV.y += n; mapApply(true); }, ArrowDown: () => { MV.y -= n; mapApply(true); }}[k];
+    if (act && !e.metaKey && !e.ctrlKey) { e.preventDefault(); MV.touched = true; mapHint(); act(); } });
+  // Hovering a site in the strip lights its pin.
+  document.querySelectorAll(".maplist [data-i]").forEach(b => { const p = st.querySelector(`.pin[data-i="${b.dataset.i}"]`); if (!p) return;
+    b.addEventListener("mouseenter", () => p.classList.add("hl")); b.addEventListener("mouseleave", () => p.classList.remove("hl")); });
 }
 /* ---------- audience: every reader of every report and client copy, filed by client (reads arrive from each page's db through Claude's sync) ---------- */
 let aud = {f: "all", open: null};
@@ -1090,7 +1156,7 @@ function render(top = true) {
   if (view === "map") mapWire();
 }
 let tt;
-function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1600); }
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), Math.max(1600, m.length * 45)); }
 function copy(text, msg) { (navigator.clipboard?.writeText(text) || Promise.reject()).then(() => toast(msg || "Copied"), () => toast("Select and copy the text")); }
 function req() {
   const a = $("#f-addr").value.trim(), c = $("#f-county").value.trim(), s = $("#f-state").value, t = $("#f-type").value;
@@ -1104,7 +1170,7 @@ document.addEventListener("click", e => {
   const l = t.closest("[data-layout]"); if (l) { layout = l.dataset.layout; save("layout", layout); render(false); return; }
   if (t.closest("[data-match]")) { findFits(); return; }
   if (t.closest("[data-upclear]")) { upl = null; render(false); return; }
-  const zm = t.closest("[data-zoom]"); if (zm) { zm.dataset.zoom === "fit" ? mapFit(true) : zoomAt(+zm.dataset.zoom, null, null, true); return; }
+  const zm = t.closest("[data-zoom]"); if (zm) { MV.touched = true; zm.dataset.zoom === "fit" ? mapFit(true) : zoomAt(+zm.dataset.zoom, null, null, true); return; }
   const ak = t.closest("[data-ask]"); if (ak) { ask(ak.dataset.ask, ak.dataset.q); return; }
   const as = t.closest("[data-asksend]"); if (as) { const inp = document.querySelector(`[data-askin="${as.dataset.asksend}"]`); const v = inp.value; inp.value = ""; ask(as.dataset.asksend, v); return; }
   const inst = t.closest("[data-install]"); if (inst) { const d = CAP.desktop?.install; (inst.dataset.install === "installed" ? d?.open?.() : d?.request?.())?.then(r => { if (r === "installed" || r === "opened") inst.remove(); }).catch(() => {}); return; }
@@ -1188,7 +1254,7 @@ async function goLive() {
       // Nothing changed since the last check: leave the page alone so typing, focus and scroll are never disturbed.
       if (was && txt === hubTxt) return;
       if (!H || String(j.updated) >= String(H.updated)) { H = j; hubTxt = txt; } else return;
-      await Promise.all([...H.reports.map(x => x.thumb), H.map?.light, H.map?.dark].filter(p => p && !blobs[p] && !/^blob:/.test(p)).map(async p => {
+      await Promise.all([...H.reports.map(x => x.thumb), ...H.reports.flatMap(x => [x.mapd?.light, x.mapd?.dark]), H.map?.light, H.map?.dark].filter(p => p && !blobs[p] && !/^blob:/.test(p)).map(async p => {
         try { const rb = await f.read(root + p); blobs[p] = URL.createObjectURL(new Blob([rb.bytes], {type: /png$/.test(p) ? "image/png" : "image/jpeg"})); } catch {} }));
       if (H.map) { if (blobs[H.map.light]) H.map.light = blobs[H.map.light]; if (H.map.dark && blobs[H.map.dark]) H.map.dark = blobs[H.map.dark]; }
       bgRender(); return;
@@ -1246,15 +1312,21 @@ let liveDenied = false;
 let SYNC = null, syncAsked = 0;
 async function readSync() { const f = CAP.files; if (!f || !root) return; try { SYNC = JSON.parse(new TextDecoder().decode((await f.read(root + "sync.json")).bytes)); } catch { SYNC = SYNC || {}; } updLabel(); }
 async function syncNow(force) {
-  const cm = CAP.comments, db = CAP.db; if (!cm || Date.now() - syncAsked < 60000) return;
+  // A press of Sync now always shows a result: sent, already sent, or the request copied to paste into a chat.
+  const say = m => { if (force) toast(m); };
+  if (Date.now() - syncAsked < (force ? 15000 : 60000)) { say("Sync already sent to Claude"); return; }
   const last = Date.parse(SYNC?.last || 0) || 0; if (!force && Date.now() - last < 600000) return;
-  try { if (db && !force) { const s = await db.doc("sync/request").get(); const v = typeof s?.data === "function" ? s.data() : s?.data; if (v?.at && Date.now() - Date.parse(v.at) < 600000) return; } } catch {}
-  try { if ((await cm.canSendToClaude()) !== "available") return; syncAsked = Date.now();
-    const id = "s" + Date.now().toString(36);
-    await cm.sendToClaude({anchor: await cm.anchorFor($("#upd")), text: `Sync Site Atlas with every other install now: run atlas sync and do what it prints (PLAYBOOK, Every install stays connected). Job ${id}.`});
-    try { if (db) await db.doc("sync/request").set({at: new Date().toISOString(), id}); } catch {}
-    if (force) toast("Syncing with the other installs"); updLabel();
-  } catch (e) { console.warn(e); }
+  try { if (CAP.db && !force) { const s = await CAP.db.doc("sync/request").get(); const v = typeof s?.data === "function" ? s.data() : s?.data; if (v?.at && Date.now() - Date.parse(v.at) < 600000) return; } } catch {}
+  const id = "s" + Date.now().toString(36);
+  const text = `Sync Site Atlas with every other install now: run atlas sync and do what it prints (PLAYBOOK, Every install stays connected). Job ${id}.`;
+  let sent = false, cm = CAP.comments;
+  if (!cm && force && window.claude?.use) { try { cm = CAP.comments = await window.claude.use("comments"); } catch {} }
+  try { if (cm && (await cm.canSendToClaude()) === "available") {
+    syncAsked = Date.now(); updLabel();
+    await cm.sendToClaude({anchor: await cm.anchorFor($("#upd") || document.body), text}); sent = true; } } catch (e) { console.warn(e); syncAsked = 0; }
+  if (sent) { try { if (CAP.db) await CAP.db.doc("sync/request").set({at: new Date().toISOString(), id}); } catch {} say("Syncing with the other installs"); }
+  else if (force) copy(text, "Claude can't be reached from this window. Sync request copied: paste it into a chat in this project.");
+  updLabel(); if (force) { lastLive = 0; goLive(); readSync(); }
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-syncnow]")) syncNow(true); });
 function updLabel() { const u = $("#upd"); if (!u || !H) return;

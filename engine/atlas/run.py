@@ -180,10 +180,16 @@ def run(args) -> str:
                               "note": f"The source did not answer within {budget // 60} minutes. Run `atlas refresh` with this module later."}
                 print(f"  timed out   {m}", file=sys.stderr)
     ex.shutdown(wait=False, cancel_futures=True)
+    def _by():
+        try:
+            from .sync import install
+            return install()
+        except Exception:
+            return None
     research = {k: {"group": g, "title": t, "status": "todo"} for k, (g, t, types) in RESEARCH.items() if args.type in types}
     report = {
         "meta": {"id": rid, "engine": VERSION, "created": now_iso(), "project_type": args.type, "project_type_asked": args.type_asked, "title": args.title or site["label"],
-                 "subtitle": f"{site['county']} County, {site['state']}", "seconds": round(time.time() - t0)},
+                 "subtitle": f"{site['county']} County, {site['state']}", "seconds": round(time.time() - t0), "by": _by()},
         "site": {k: v for k, v in site.items() if k != "parcels"},
         "catalog": {k: {"group": v[0], "title": v[1]} for k, v in CATALOG.items() if k in mods},
         "sections": {m: results[m] for m in mods if m in results},
@@ -197,6 +203,14 @@ def run(args) -> str:
     report["insights"] = build_insights(report)
     annotate(report)
     save_json(os.path.join(out, "report.json"), report, separators=(",", ":"))
+    zd = ((report["sections"].get("zoning") or {}).get("data") or {}).get("district") or {}
+    if zd.get("ordinance_pdf"):  # the ordinance's own allowed-use and density charts, when the registry knows where they are
+        try:
+            from . import ordinance
+            pg = zd.get("ordinance_pages") or {}
+            ordinance.build(out, zd["ordinance_pdf"], pg.get("uses"), pg.get("density"), None, zd.get("ordinance_title"))
+        except Exception as e:
+            print(f"  ordinance charts: {type(e).__name__}: {e} (run `atlas ordinance` in the research step)", file=sys.stderr)
     print(f"Done in {time.time() - t0:.0f}s → {out}/report.json", file=sys.stderr)
     return out
 
@@ -282,6 +296,7 @@ def render_pdf(d):
     tpl = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "web", "report", "index.html")
     if os.path.exists(tpl):
         shutil.copy(tpl, os.path.join(d, "index.html"))  # print from the current template
+        shutil.copytree(os.path.join(os.path.dirname(tpl), "lib"), os.path.join(d, "lib"), dirs_exist_ok=True)  # PDF button and Files tab libraries
     js = os.path.join(os.path.dirname(tpl), "..", "..", "scripts", "render_pdf.js")
     code = subprocess.call(["node", os.path.normpath(js), d])
     if code:
@@ -358,6 +373,13 @@ def _main(argv=None):
     pc.add_argument("state"); pc.add_argument("counties", nargs="*", help="default: every county with a registry file")
     zc = sub.add_parser("zoning-cache", help="save a copy of every registry zoning layer (used when a town's GIS is down); refresh weekly")
     zc.add_argument("files", nargs="*", help="registry files like nc-buncombe (default: all)")
+    od = sub.add_parser("ordinance", help="put the zoning ordinance's allowed-use and density charts in a report (see engine/atlas/ordinance.py)")
+    od.add_argument("dir"); od.add_argument("--pdf", help="the ordinance: a PDF URL or file, or an HTML code page")
+    od.add_argument("--uses", help="pages of the allowed-use table, like 33-39 (found from the text when left out)")
+    od.add_argument("--density", help="pages of the density / dimensional table, like 40-43")
+    od.add_argument("--district", help="district to shade (default: the report's zoning district)")
+    od.add_argument("--title", help="the ordinance's name, like 'Buncombe County Zoning Ordinance'")
+    od.add_argument("--none", metavar="WHY", help="record that the ordinance has no such charts")
     dr = sub.add_parser("doctor", help="check this project's setup: Python, packages, keys, network access")
     dr.add_argument("--quick", action="store_true", help="skip the network test")
     br = sub.add_parser("brand", help="set the firm branding every open report and the hub follow live (hub/brand.json)")
@@ -369,6 +391,8 @@ def _main(argv=None):
     x = hs.add_parser("edition"); x.add_argument("id"); x.add_argument("--client", required=True); x.add_argument("--url", required=True); x.add_argument("--slug")
     x = hs.add_parser("views"); x.add_argument("id"); x.add_argument("file"); x.add_argument("--copy", help="client name of the locked copy these reads came from")
     hs.add_parser("sync-list", help="list every report and client copy artifact to read views from")
+    hm = hs.add_parser("map", help="redraw the region map and each site's close-up map")
+    hm.add_argument("--force", action="store_true", help="redraw even when nothing moved")
     x = hs.add_parser("matches"); x.add_argument("id"); x.add_argument("file"); x.add_argument("--picks")
     x = sub.add_parser("sync", help="keep every install a one-to-one copy through the shared private repo (see engine/atlas/sync.py)")
     x.add_argument("--name", help="name this install once, e.g. ethan or client"); x.add_argument("--status", action="store_true", help="merge and report, push nothing")
@@ -468,6 +492,14 @@ def _main(argv=None):
     if a.cmd == "rpr":
         from .rpr import cli as rpr_cli
         return rpr_cli(a)
+    if a.cmd == "ordinance":
+        from . import ordinance
+        if a.none:
+            ordinance.none(a.dir, a.none); return
+        if not a.pdf:
+            raise SystemExit("atlas ordinance: give --pdf <url or file>, or --none \"why\"")
+        e = ordinance.build(a.dir, a.pdf, a.uses, a.density, a.district, a.title)
+        sys.exit(0 if e.get("charts") else 3)
     if a.cmd == "mls":
         from .mls import cli as mls_cli
         return mls_cli(a)
