@@ -1491,13 +1491,41 @@ function build() {
           + ((ho.parcels || []).length ? table([{l: "Parcel"}, {l: "Owner"}, {l: "Address"}, {l: "Acres", n: 1}, {l: "Assessed", n: 1}, {l: "Found by"}], ho.parcels.map(r => [esc(r.pin || ""), nm(r.owner), esc(title(r.address || "")), f1(r.acres), money(r.total_value), esc(r.matched_by || "")]), {title: `Other land held by ${title(ho.owner || "")}`}) : "")
           + `<p class="note" style="margin:12px 0 0">${esc(nb.note || "")}${ho.note ? " " + esc(ho.note) : ""}</p>`,
         sources: [...(S("neighbors").sources || [])]}); })() : "",
+    ok("owner_contacts") && (D("owner_contacts").owners || []).length ? (() => { const oc = D("owner_contacts"), os = oc.owners || [];
+      const lk = (l, cls = "") => safeUrl(l.url) ? `<a class="pill ${cls}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"${l.copy ? ` title="Search for: ${esc(l.copy)}"` : ""}>${esc(l.site)}</a>` : "";
+      const ph = p => `<span style="white-space:nowrap">${p.dnc || p.litigator ? `<s style="color:var(--ink-2)">${esc(p.display)}</s>` : `<a href="tel:+1${esc(p.number)}">${esc(p.display)}</a>`}${p.type ? ` <small style="color:var(--ink-2)">${esc(p.type)}</small>` : ""}${p.dnc ? ` <span class="pill bad">DNC</span>` : ""}${p.litigator ? ` <span class="pill bad">TCPA litigator</span>` : ""}${(p.sources || []).length > 1 ? ` <span class="pill good" title="${esc(p.sources.join(", "))}">${p.sources.length} sources</span>` : ""}</span>`;
+      const facts = o => [o.age ? `Age ${fi(o.age)}` : "", o.years_owned != null ? `Owned ${o.years_owned ? fi(o.years_owned) + " yrs" : "under a year"}${o.owned_since ? ` (since ${esc(o.owned_since.slice(0, 4))})` : ""}` : "",
+        o.acres ? `${f1(o.acres)} ac${o.parcels > 1 ? ` in ${fi(o.parcels)} parcels` : ""}` : "", o.total_value ? `${money(o.total_value)} assessed` : ""].filter(Boolean).join(" · ");
+      const who = o => `<b>${esc(title(o.entity?.name || String(o.owner || "").split(";")[0]))}</b> <span class="pill ${o.role === "Site owner" ? "info" : ""}">${esc(o.role)}</span>${o.out_of_state ? ` <span class="pill watch">Out of state</span>` : ""}`
+        + (o.mail ? `<br><small style="color:var(--ink-2)">Tax bill: ${esc(o.mail)}</small>` : "")
+        + ((o.addresses || []).length ? `<br><small style="color:var(--ink-2)">Also at: ${o.addresses.slice(0, 2).map(a => esc(a.line)).join("; ")}</small>` : "")
+        + (facts(o) ? `<br><small>${facts(o)}</small>` : "")
+        + ((o.flags || []).includes("deceased") ? ` <span class="pill bad">Reported deceased</span>` : "")
+        + ((o.people || []).length && o.kind !== "person" ? `<br><small>${o.people.slice(0, 3).map(p => esc(p.name)).join(", ")}${o.people.length > 3 ? ` and ${o.people.length - 3} more` : ""}</small>` : "")
+        + ((o.traced || []).length ? `<br><small>Behind it: ${o.traced.map(esc).join(", ")}</small>` : "")
+        + (o.entity?.registry ? `<br><small>${esc(o.entity.registry.status || "")}${o.entity.registry.agent ? ` · Agent: ${esc(o.entity.registry.agent)}` : ""}${(o.entity.registry.officers || []).length ? ` · ${o.entity.registry.officers.slice(0, 3).map(f => esc(f.name) + (f.role ? ` (${esc(f.role)})` : "")).join(", ")}` : ""}</small>` : "")
+        + (o.note ? `<br><small style="color:var(--ink-2)">${esc(o.note)}</small>` : "");
+      const links = o => [...(o.people || []).slice(0, 2).flatMap(p => (p.links || []).slice(0, 3).map(l => lk({...l, site: (o.people.length > 1 ? p.first + ": " : "") + l.site}))),
+        ...(o.address_links || []).slice(0, 2).map(l => lk(l)), ...(o.entity?.links || []).slice(0, 3).map(l => lk(l, "info"))].join(" ");
+      const top = os.slice(0, 8);
+      return sec("owner_contacts", "Owner contacts", oc.with_phone ? `Phone numbers for ${fi(oc.with_phone)} of ${fi(oc.count)} owners` : `${fi(oc.count)} owners to reach, with one-click lookups`, {
+        lede: oc.setup ? esc(oc.setup) : `Best number first. Struck-through numbers are on the Do Not Call list or belong to known TCPA litigators.`,
+        vis: `<div class="panel">${table([{l: "Owner"}, {l: "Phones"}, {l: "Emails"}, {l: "Look up"}], top.map(o => [who(o),
+          (o.phones || []).length ? o.phones.slice(0, 3).map(ph).join("<br>") : `<small style="color:var(--ink-2)">${(o.searched || []).length ? "None found" : "Not searched"}</small>`,
+          (o.emails || []).slice(0, 2).map(e => `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>`).join("<br>") || "–",
+          `<div style="display:flex;flex-wrap:wrap;gap:6px">${links(o)}</div>`]))}</div>`,
+        stats: [[fi(oc.count), "Owners"], [fi(oc.with_phone), "With a phone"], [fi(oc.with_email), "With an email"], oc.entities ? [fi(oc.entities), "Companies and groups"] : [fi(oc.out_of_state), "Out-of-state owners"]],
+        details: (os.length > 8 ? table([{l: "Owner"}, {l: "Phones"}, {l: "Emails"}, {l: "Look up"}], os.slice(8).map(o => [who(o), (o.phones || []).map(ph).join("<br>") || "–", (o.emails || []).map(e => esc(e.email)).join("<br>") || "–", `<div style="display:flex;flex-wrap:wrap;gap:6px">${links(o)}</div>`]), {title: "More owners"}) : "")
+          + `<p class="note" style="margin:12px 0 0">${esc(oc.note || "")}${oc.searched_with?.length ? ` Searched with ${esc(oc.searched_with.join(", "))}.` : ""}</p>`,
+        sources: S("owner_contacts").sources || []}); })() : "",
     ok("zoning") ? sec("zoning", "Zoning", `${esc(zone || "Zoning")}${z.district?.jurisdiction ? `, ${esc(z.district.jurisdiction)}` : ""}`, {
       vis: `<div class="vis two">${mapHTML("zoning")}<div class="panel"><h4>What it allows</h4>${density ? `<div class="tv" style="font:600 44px/1 var(--display);letter-spacing:-.035em">${f1(density)}<small style="font-size:17px;color:var(--ink-2);font-weight:500"> units an acre</small></div>` : ""}
         ${z.district?.caveat ? `<p class="note" style="margin:0 0 12px;color:var(--orange)">${esc(z.district.caveat)}</p>` : ""}${zr.summary ? `<p class="note" style="font-size:15px;margin:14px 0 0">${esc(zr.summary)}</p>` : ""}
         ${(z.overlays || []).length ? `<div style="margin-top:18px">${table([{l: "Overlay"}, {l: "On this site"}], (z.overlays || []).map(o => [esc(o.name), esc(o.value || "None")]), {stack: false})}</div>` : ""}
-        ${safeUrl(z.district?.ordinance) ? `<a class="btn" style="margin-top:16px" href="${esc(z.district.ordinance)}" target="_blank" rel="noopener">Open the ordinance</a>` : ""}</div></div>`,
+        ${safeUrl(z.district?.ordinance) ? `<a class="btn" style="margin-top:16px" href="${esc(z.district.ordinance)}" target="_blank" rel="noopener">Open the ordinance</a>` : ""}</div></div>`
+        + ((zr.tables || []).length ? `<div class="vis zrt" style="display:grid;gap:16px;margin-top:24px">${(zr.tables || []).map(t => `<div class="panel">${table(t.columns.map((c, i) => ({l: c, n: (t.numeric || []).includes(i)})), t.rows.map(r => r.map(v => typeof v === "object" && v ? (safeUrl(v.url) ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.text)}</a>` : esc(v.text)) : esc(v))), {title: t.title})}</div>`).join("")}</div>` : ""),
       stats: (zr.metrics || []).slice(0, 4).map(m => [esc(m.value), m.label]),
-      details: (zr.tables || []).map(t => table(t.columns.map((c, i) => ({l: c, n: (t.numeric || []).includes(i)})), t.rows.map(r => r.map(v => typeof v === "object" && v ? (safeUrl(v.url) ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.text)}</a>` : esc(v.text)) : esc(v))), {title: t.title})).join("") + ((zr.points || []).length ? `<ul class="note" style="margin:0;padding-left:18px;font-size:14px">${zr.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""),
+      details: ((zr.points || []).length ? `<ul class="note" style="margin:0;padding-left:18px;font-size:14px">${zr.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""),
       sources: [...(S("zoning").sources || []), ...(zr.sources || [])], tone: density && density < 6 ? "watch" : ""}) : "",
     ordSec(),
     engView("yield", "Units that fit"),

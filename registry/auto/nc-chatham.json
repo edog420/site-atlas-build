@@ -1,0 +1,89 @@
+{
+ "county": "Chatham",
+ "state": "NC",
+ "fips": "37037",
+ "auto": {
+  "generated": "2026-12-17",
+  "services_checked": 497,
+  "layers_checked": 468
+ },
+ "zoning": [
+  {
+   "name": "Node Zoning - Municipal",
+   "url": "https://gisservices.chathamcountync.gov/projects/rest/services/Planning/Chatham_NodeAnalysis/MapServer/2",
+   "field": "ZoningClassification",
+   "as_of": null,
+   "where": "ZoningClassification IS NOT NULL AND ZoningClassification NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gisservices.chathamcountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Cary Zoning",
+   "url": "https://gisservices.chathamcountync.gov/opendataagol/rest/services/LandUsePlanning/Chatham_CaryZoning/MapServer/0",
+   "field": "ZoningClassification",
+   "as_of": null,
+   "where": "ZoningClassification IS NOT NULL AND ZoningClassification NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gisservices.chathamcountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Siler City Zoning",
+   "url": "https://gisservices.chathamcountync.gov/opendataagol/rest/services/LandUsePlanning/Chatham_SilerCityZoning/MapServer/0",
+   "field": "ZoningClassification",
+   "as_of": null,
+   "where": "ZoningClassification IS NOT NULL AND ZoningClassification NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gisservices.chathamcountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Pittsboro Zoning",
+   "url": "https://gisservices.chathamcountync.gov/opendataagol/rest/services/LandUsePlanning/Chatham_PittsboroZoning/MapServer/0",
+   "field": "ZoningClassification",
+   "as_of": null,
+   "where": "ZoningClassification IS NOT NULL AND ZoningClassification NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gisservices.chathamcountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Node Zoning - County",
+   "url": "https://gisservices.chathamcountync.gov/projects/rest/services/Planning/Chatham_NodeAnalysis/MapServer/1",
+   "field": "ZoningClassification",
+   "as_of": null,
+   "where": "ZoningClassification IS NOT NULL AND ZoningClassification NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gisservices.chathamcountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "County Zoning",
+   "url": "https://gisservices.chathamcountync.gov/opendataagol/rest/services/LandUsePlanning/Chatham_CountyZoning/MapServer/0",
+   "field": "ZoningClassification",
+   "as_of": null,
+   "where": "ZoningClassification IS NOT NULL AND ZoningClassification NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gisservices.chathamcountync.gov; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "parcels": {
+  "url": "https://gisservices.chathamcountync.gov/opendataagol/rest/services/Cadastral/Chatham_PropertyImprovements/MapServer/0",
+  "source": "Chatham County parcels (found automatically, gisservices.chathamcountync.gov)",
+  "pin": [
+   "parcel_number"
+  ],
+  "map": {
+   "owner": "jan1_owners",
+   "address": "physical_street_address",
+   "use": "land_use"
+  },
+  "as_of": null,
+  "auto": true
+ },
+ "municipal": {
+  "url": "https://gisservices.chathamcountync.gov/webapps/rest/services/DedicatedDatasets/LandUsePlanning/MapServer/2",
+  "field": "NAME"
+ }
+}

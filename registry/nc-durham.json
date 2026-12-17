@@ -1,0 +1,38 @@
+{
+ "county": "Durham",
+ "state": "NC",
+ "fips": "37063",
+ "gis_home": "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services",
+ "note": "City of Durham and Durham County share one Unified Development Ordinance (2006 UDO). The proposed Land Development Code (LDC) and its 2026 zoning map are on hold since February 2026.",
+ "zoning": [
+  {
+   "name": "Durham City-County (UDO)",
+   "url": "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/Planning/FeatureServer/12",
+   "field": "UDO",
+   "code": "https://udo.durhamnc.gov/udo/",
+   "source": "Durham City-County Planning"
+  }
+ ],
+ "overlays": [
+  {"name": "Proposed LDC zoning (adoption on hold)", "url": "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/LDC_Zoning_Map_2026_Public_View/FeatureServer/5", "label": "{Zoning}, {NewZoneNam}", "note": "Draft 2026 Land Development Code map; not in effect"},
+  {"name": "Development tier", "url": "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/Planning/FeatureServer/5", "label": "{NAME}"},
+  {"name": "Comprehensive Plan place type", "url": "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/Planning/FeatureServer/25", "label": "{PlaceTypeName}"},
+  {"name": "Watershed protection overlay", "url": "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/Planning/FeatureServer/3", "label": "{NAME}"},
+  {"name": "Neighborhood protection overlay", "url": "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/Planning/FeatureServer/0"},
+  {"name": "Airport overlay", "url": "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/Planning/FeatureServer/6"},
+  {"name": "Major transportation corridor", "url": "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/Planning/FeatureServer/8"},
+  {"name": "Local historic district", "url": "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/Planning/FeatureServer/10"},
+  {"name": "Urban growth boundary", "url": "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/Land_Development/FeatureServer/24", "label": "{NAME}"}
+ ],
+ "municipal": {"url": "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/CoD_Boundary/FeatureServer/1", "field": "LOCALGOV"},
+ "parcels": {
+  "url": "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/Parcels_NEW/FeatureServer/0",
+  "source": "Durham County parcels",
+  "pin": ["PIN"],
+  "map": {"owner": "PROPERTY_OWNER", "address": "LOCATION_ADDR", "city": "CITY", "acres": "ACREAGE", "sale_date": "DEED_DATE", "land_value": "TOTAL_LAND_VALUE_ASSESSED", "total_value": "TOTAL_PROP_VALUE", "use": "LAND_CLASS"}
+ },
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": []
+}

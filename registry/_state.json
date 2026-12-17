@@ -22,6 +22,10 @@
     "year_built": "structyear",
     "deed_acres": "recareano",
     "mail": "mailadd",
+        "mail_unit": "munit",
+        "mail_city": "mcity",
+        "mail_state": "mstate",
+        "mail_zip": "mzip",
     "updated": "revdatetx"
    }
   },

@@ -33,11 +33,23 @@ def _num(v):
         return None
 
 
+def full_mail(p: dict) -> str | None:
+    """The tax bill's mailing address in one line. Layers that split it (NC OneMap: mailadd, munit, mcity, mstate, mzip)
+    are joined; a line that already ends in a state and ZIP is kept as is."""
+    m = re.sub(r"\s+", " ", str(p.get("mail") or "")).strip(" ,")
+    if not m:
+        return None
+    if re.search(r"\b[A-Z]{2}[\s,]+\d{5}(-?\d{4})?$", m.upper()):
+        return m
+    tail = " ".join(str(p.get(k) or "").strip() for k in ("mail_unit", "mail_city", "mail_state", "mail_zip") if str(p.get(k) or "").strip())
+    return f"{m} {tail}".strip() if tail else m
+
+
 def _row(p: dict) -> dict:
     acres = _num(p.get("acres")) or _num(p.get("deed_acres")) or p.get("gis_acres")
     return {"pin": p.get("pin"), "owner": p.get("owner"), "address": p.get("address"), "use": p.get("use"),
             "acres": round(acres, 2) if acres else None, "total_value": _num(p.get("total_value")),
-            "land_value": _num(p.get("land_value")), "sale_date": p.get("sale_date"), "mail": p.get("mail")}
+            "land_value": _num(p.get("land_value")), "sale_date": p.get("sale_date"), "mail": p.get("mail"), "mail_full": full_mail(p)}
 
 
 def _owner_key(o) -> str:
@@ -78,7 +90,7 @@ def neighbors(ctx):
     by_owner: dict[str, dict] = {}
     for r in rows:
         k = _group_key(r)
-        o = by_owner.setdefault(k, {"_key": k, "owner": r["owner"] or "Owner not listed", "parcels": 0, "acres": 0.0, "total_value": 0.0, "mail": r["mail"], "same_owner": r["same_owner"]})
+        o = by_owner.setdefault(k, {"_key": k, "owner": r["owner"] or "Owner not listed", "parcels": 0, "acres": 0.0, "total_value": 0.0, "mail": r["mail"], "mail_full": r.get("mail_full"), "same_owner": r["same_owner"]})
         o["parcels"] += 1
         o["acres"] += r["acres"] or 0
         o["total_value"] += r["total_value"] or 0

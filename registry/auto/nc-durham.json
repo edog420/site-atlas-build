@@ -1,0 +1,55 @@
+{
+ "county": "Durham",
+ "state": "NC",
+ "fips": "37063",
+ "auto": {
+  "generated": "2026-12-17",
+  "services_checked": 526,
+  "layers_checked": 489
+ },
+ "zoning": [
+  {
+   "name": "Durham Zoning Half Mile",
+   "url": "https://services1.arcgis.com/ySdDRRYRdCC5uUJz/arcgis/rest/services/Interjurisdictional_Comment_Map_WFL1/FeatureServer/21",
+   "field": "ZONE_CODE",
+   "as_of": "2024-11",
+   "where": "ZONE_CODE IS NOT NULL AND ZONE_CODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services1.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Zoning Enforcement Districts",
+   "url": "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/Planning/FeatureServer/12",
+   "field": "ZONE_CODE",
+   "as_of": "2026-12",
+   "where": "ZONE_CODE IS NOT NULL AND ZONE_CODE NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services2.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "parcels": {
+  "url": "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/Parcels_NEW/FeatureServer/0",
+  "source": "Durham County parcels (found automatically, services2.arcgis.com)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "PROPERTY_OWNER",
+   "address": "LOCATION_ADDR",
+   "city": "CITY",
+   "acres": "ACREAGE",
+   "sale_date": "DEED_DATE"
+  },
+  "as_of": "2026-12",
+  "auto": true
+ },
+ "municipal": {
+  "url": "https://services2.arcgis.com/U37S3OTVbnXXjTBq/arcgis/rest/services/Cary_NC_City_Limits/FeatureServer/0",
+  "field": "name"
+ }
+}

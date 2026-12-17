@@ -11,7 +11,7 @@ import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout, as_completed
 
-from . import mod_area, mod_dev, mod_econ, mod_extra, mod_more, mod_owners, mod_site, mod_streetview, mod_terrain
+from . import mod_area, mod_contacts, mod_dev, mod_econ, mod_extra, mod_more, mod_owners, mod_site, mod_streetview, mod_terrain
 from .derive import DERIVED, derive
 from .check import main as check_main, run_checks
 from .core import FetchError, now_iso, save_json
@@ -43,6 +43,7 @@ CATALOG = {
     "incentives":   ("Site", "Opportunity Zone, QCT and DDA", mod_site.incentives, ALL),
     "neighbors":    ("Site", "Adjoining owners", mod_owners.neighbors, ALL),
     "holdings":     ("Site", "Owner's other land", mod_owners.holdings, ALL),
+    "owner_contacts": ("Site", "Owner contacts", mod_contacts.contacts, ALL),
     "sales":        ("Market", "Recorded sales nearby", mod_site.sales, ALL),
     "demographics": ("People", "Demographics (2, 5, 10 miles)", mod_area.demographics, ALL),
     "growth":       ("People", "Growth and migration", mod_area.growth, ALL),
@@ -69,6 +70,9 @@ CATALOG = {
     "permits":      ("Market", "Building permits nearby", mod_dev.permits, ALL),
     "apt_trends":   ("Market", "Apartment vacancy and absorption", mod_dev.apt_trends, ["multifamily", "mixed-use", "land"]),
 }
+
+# Modules that read other modules' results (ctx["results"]): run after the parallel pass, in this order.
+AFTER = ["owner_contacts"]
 
 # Research sections Claude completes with the web (see PLAYBOOK.md). Listed here so the page knows the order.
 RESEARCH = {
@@ -148,7 +152,7 @@ def run(args) -> str:
     mods = [m for m in mods if m in CATALOG]
     if "overview" not in mods:
         mods.insert(0, "overview")
-    ctx = {"site": site, "reg": load_county(site["state"], site["county"]), "st": load_state(site["state"]), "maps": MapSet(out), "type": args.type}
+    ctx = {"site": site, "reg": load_county(site["state"], site["county"]), "st": load_state(site["state"]), "maps": MapSet(out), "type": args.type, "dir": out}
     results = {}
     def go(m):
         s = time.time()
@@ -167,7 +171,7 @@ def run(args) -> str:
     # A slow federal server must never hold the whole report: modules still running after the budget are marked and skipped.
     budget = getattr(args, "budget", None) or 300
     ex = ThreadPoolExecutor(max_workers=args.workers)
-    futs = {ex.submit(go, m): m for m in mods}
+    futs = {ex.submit(go, m): m for m in mods if m not in AFTER}
     try:
         for f in as_completed(futs, timeout=budget):
             m, r = f.result()
@@ -180,6 +184,11 @@ def run(args) -> str:
                               "note": f"The source did not answer within {budget // 60} minutes. Run `atlas refresh` with this module later."}
                 print(f"  timed out   {m}", file=sys.stderr)
     ex.shutdown(wait=False, cancel_futures=True)
+    ctx["results"] = results
+    for m in [m for m in AFTER if m in mods]:
+        m, r = go(m)
+        results[m] = r
+        print(f"  {r['status']:<11} {m:<13} {r['ms'] / 1000:5.1f}s  {r.get('note') or ''}", file=sys.stderr)
     def _by():
         try:
             from .sync import install
@@ -255,8 +264,10 @@ def refresh(args):
         rep = json.load(f)
     site = dict(rep["site"]); site.setdefault("parcels", (rep.get("sections", {}).get("overview", {}).get("data") or {}).get("parcels") or [])
     mods = [m for m in args.modules.split(",") if m in CATALOG and m != "overview"]
+    mods.sort(key=lambda m: AFTER.index(m) + 1 if m in AFTER else 0)  # contacts last: it reads the fresh neighbors
     ms = MapSet(args.dir); ms.maps = rep.get("maps", {})
-    ctx = {"site": site, "reg": load_county(site["state"], site["county"]), "st": load_state(site["state"]), "maps": ms, "type": rep["meta"].get("project_type", "multifamily")}
+    ctx = {"site": site, "reg": load_county(site["state"], site["county"]), "st": load_state(site["state"]), "maps": ms, "type": rep["meta"].get("project_type", "multifamily"),
+           "results": rep["sections"], "dir": args.dir}
     for m in mods:
         s = time.time()
         old = [x["file"] for x in ms.maps.get(m, {}).get("layers", [])]
@@ -335,6 +346,11 @@ def _main(argv=None):
     rf = sub.add_parser("refresh", help="re-run engine modules on an existing report")
     rf.add_argument("dir"); rf.add_argument("--modules", required=True, help="comma list")
     rf.add_argument("--no-pdf", action="store_true", help="skip re-printing report.pdf")
+    oc = sub.add_parser("contacts", help="look up phones and emails for the site owner and the largest neighbors")
+    oc.add_argument("dir")
+    oc.add_argument("--manual", help="JSON of contacts read off a people-finder page: {owner or person: {phones, emails, source}}")
+    oc.add_argument("--max", type=int, default=None, help="owners looked up per paid source (default 12, or ATLAS_CONTACTS_MAX)")
+    oc.add_argument("--no-paid", action="store_true", help="links and manual finds only: no paid lookups")
     c = sub.add_parser("check", help="verify sources and figures in a report")
     c.add_argument("dir")
     mm = sub.add_parser("mls", help="read an MLS export (CSV or Excel) into comps for a report")
@@ -367,6 +383,7 @@ def _main(argv=None):
     ed.add_argument("--custom", help="the working report's custom/report db doc, saved as JSON")
     ed.add_argument("--name", help="folder name under editions/ (default: from the client name)")
     ed.add_argument("--pdf", action="store_true", help="also render report.pdf from the locked layout")
+    ed.add_argument("--keep-contacts", action="store_true", help="keep the owner contacts section (left out of client copies by default)")
     ob = sub.add_parser("onboard", help="find a new county's open GIS layers (zoning, sales, utilities) and write registry/auto/<st>-<county>.json")
     ob.add_argument("--county", required=True); ob.add_argument("--state", required=True); ob.add_argument("--budget", type=float, default=150)
     pc = sub.add_parser("parcels-cache", help="save a local copy of the statewide parcel layer for our counties (used when the state host is down); refresh monthly")
@@ -500,6 +517,9 @@ def _main(argv=None):
             raise SystemExit("atlas ordinance: give --pdf <url or file>, or --none \"why\"")
         e = ordinance.build(a.dir, a.pdf, a.uses, a.density, a.district, a.title)
         sys.exit(0 if e.get("charts") else 3)
+    if a.cmd == "contacts":
+        from .mod_contacts import cli as contacts_cli
+        return contacts_cli(a)
     if a.cmd == "mls":
         from .mls import cli as mls_cli
         return mls_cli(a)

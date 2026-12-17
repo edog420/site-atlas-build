@@ -48,7 +48,11 @@ KEYS = [("CENSUS_API_KEY", "block-group demographics (tract-level without it)"),
         ("HUD_API_TOKEN", "HUD rents and income limits"), ("BLS_API_KEY", "higher BLS limits"),
         ("RPR_EMAIL", "RPR market data (owner's project only)"),
         ("GITHUB_SYNC_TOKEN", "keeps this install in sync with every other (atlas sync)"),
-        ("CLOUDFLARE_API_TOKEN", "reports website (WEBSITE-SETUP.md)"), ("CLOUDFLARE_ACCOUNT_ID", "reports website")]
+        ("CLOUDFLARE_API_TOKEN", "reports website (WEBSITE-SETUP.md)"), ("CLOUDFLARE_ACCOUNT_ID", "reports website"),
+        ("BATCHDATA_API_KEY", "owner phones and emails (skip trace, paid per match; links only without it)"),
+        ("ENFORMION_AP_NAME", "owner phones and emails (EnformionGO, paid per match; with ENFORMION_AP_PASSWORD)"),
+        ("ENFORMION_AP_PASSWORD", "EnformionGO password for the access profile above"),
+        ("OPENCORPORATES_API_TOKEN", "who is behind an owner LLC (officers, registered agent)")]
 
 
 def _reach(host: str) -> tuple[str, str | None]:

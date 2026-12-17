@@ -106,7 +106,10 @@ def localize_files(dirp: str, out: str, custom: dict) -> list[str]:
     return missing
 
 
-def make(dirp: str, client: str, custom_path: str | None, pdf: bool, name: str | None) -> str:
+INTERNAL = ("owner_contacts",)  # sections that stay in the working report: owners' phones and emails never go to a client
+
+
+def make(dirp: str, client: str, custom_path: str | None, pdf: bool, name: str | None, keep_contacts: bool = False) -> str:
     rep = json.load(open(os.path.join(dirp, "report.json")))
     if rep["meta"].get("locked"):
         raise SystemExit("That folder is already a client copy. Point at the working report.")
@@ -120,6 +123,10 @@ def make(dirp: str, client: str, custom_path: str | None, pdf: bool, name: str |
         shutil.rmtree(out)
         raise SystemExit("edition: these added files are not saved locally yet. Read each with read_asset on the working report's artifact "
                          "and save it as " + os.path.join(dirp, "files", "<asset id>.jpg") + ", then run this again:\n  " + "\n  ".join(missing))
+    if not keep_contacts:
+        for k in INTERNAL:
+            rep.get("sections", {}).pop(k, None)
+            rep.get("catalog", {}).pop(k, None)
     rep["meta"]["custom"] = custom
     rep["meta"]["locked"] = True
     rep["meta"]["edition"] = {"client": client, "made": now_iso(), "from": rep["meta"]["id"]}
@@ -144,4 +151,4 @@ def make(dirp: str, client: str, custom_path: str | None, pdf: bool, name: str |
 
 
 def cli(a):
-    make(a.dir, a.client, a.custom, a.pdf, a.name)
+    make(a.dir, a.client, a.custom, a.pdf, a.name, keep_contacts=getattr(a, "keep_contacts", False))
