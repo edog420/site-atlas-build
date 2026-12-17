@@ -90,6 +90,10 @@ def unit_yield(rep: dict) -> dict | None:
     steep = steep_pct / 100 if steep_pct is not None else None
     lost = 1 - (1 - (flood or 0)) * (1 - (steep or 0))   # flood and slope counted once where they overlap, assuming they are independent
     net = round(gross * (1 - lost), 2)
+    bd = _g(S, "buildable", "data") or {}
+    mapped = _g(S, "buildable", "status") in ("done", "partial") and _n(bd.get("net_acres")) is not None
+    if mapped:  # the cell-by-cell map (setbacks, buffers, floodplain, slope) beats the parcel-wide shares
+        net = round(_n(bd["net_acres"]) * gross / (_n(bd.get("parcel_acres")) or gross), 2)
     dens = _n(zr.get("density_units_per_acre")) if zr_ok else None
     min_lot = _n(zr.get("min_lot_sqft")) if zr_ok else None
     height = _n(zr.get("max_height_ft")) if zr_ok else None
@@ -103,7 +107,7 @@ def unit_yield(rep: dict) -> dict | None:
                     "Use the ordinance's height and density for the real number.")
     if _g(S, "water", "data", "wetlands_on_site"):
         warn.append("Mapped wetlands touch the parcel; their area is not subtracted here, and a delineation will set it.")
-    if wa.get("stream_on_site"):
+    if wa.get("stream_on_site") and not mapped:
         warn.append("A stream crosses the parcel; its buffer (often 30 to 100 feet each side) comes off the developable land.")
     rows, out = [], {}
     for k in BY_TYPE.get(ptype, ["sf", "th", "apt"]):
@@ -132,7 +136,7 @@ def unit_yield(rep: dict) -> dict | None:
         out["building_sqft"] = {"sqft": bldg, "coverage": cov, "how": f"{cov:.0%} building coverage of the developable land, typical for {what}"}
     data = {"gross_acres": gross, "flood_pct": round(flood * 100, 1) if flood is not None else None, "steep_pct": steep_pct, "steep_basis": steep_basis,
             "net_acres": net, "density_units_per_acre": dens, "min_lot_sqft": min_lot, "max_height_ft": height, "zone": zone,
-            "zoning_read": bool(dens or min_lot), "products": out, "warnings": warn}
+            "zoning_read": bool(dens or min_lot), "products": out, "warnings": warn, "from_map": mapped}
     best = max((v for v in out.values() if isinstance(v, dict) and "units" in v), key=lambda v: v["units"], default=None)
     view = {"metrics": [{"label": "Parcel acres", "value": _ac(gross)},
                         {"label": "Developable acres", "value": _ac(net), "tone": "watch" if net < gross * 0.7 else ""}],
@@ -153,17 +157,29 @@ def unit_yield(rep: dict) -> dict | None:
         view["headline"] = f"About {bldg:,.0f} sq ft of building fits on {_ac(net)} developable acres"
     fl_txt = ("the floodplain (not measured)" if flood is None else "nothing for floodplain" if not flood else f"{_pct(data['flood_pct'])} in the 100-year floodplain")
     sl_txt = ("slopes (not measured)" if steep_pct is None else "nothing for steep ground" if not steep_pct else f"{_pct(steep_pct)} {steep_basis.split(' (')[0]}")
-    view["lede"] = (f"Starts from {gross:,.2f} acres, takes out {fl_txt} and {sl_txt}, then lays out each product at a typical density. "
-                    + ("Zoning allows " + (f"{dens:g} units an acre" if dens else "") + (" and " if dens and min_lot else "") + (f"{min_lot:,.0f} sq ft minimum lots" if min_lot else "") + " (from the ordinance)."
+    view["lede"] = (f"Starts from the {_ac(net)} buildable acres on the Where to build map (setbacks, buffers, floodplain and slope already out), then lays out each product at a typical density. "
+                    if mapped else f"Starts from {gross:,.2f} acres, takes out {fl_txt} and {sl_txt}, then lays out each product at a typical density. ")
+    view["lede"] += (
+                    ("Zoning allows " + (f"{dens:g} units an acre" if dens else "") + (" and " if dens and min_lot else "") + (f"{min_lot:,.0f} sq ft minimum lots" if min_lot else "") + " (from the ordinance)."
                        if (dens or min_lot) else "The ordinance's density has not been read yet, so these are physical fits; zoning may allow fewer."))
     if any(isinstance(v, dict) and "physical" in v for v in out.values()):
         view["tables"].append({"title": "What fits, by product", "columns": ["Product", "Fits on the land", "Range", "Zoning allows", "Yield", "Limited by"], "numeric": [1, 3, 4],
                                "rows": rows})
-    view["tables"].append({"title": "How the developable land is figured", "columns": ["Step", "Acres", "Source"], "numeric": [1],
-                           "rows": [["Parcel", f"{gross:,.2f}", _src(rep, "overview")],
-                                    [f"Less 100-year floodplain ({_pct(data['flood_pct'])})", f"{gross * (flood or 0):,.2f}", _src(rep, "flood")],
-                                    [f"Less ground {steep_basis.split(' (')[0]} ({_pct(steep_pct)})", f"{gross * (1 - (flood or 0)) * (steep or 0):,.2f}", _src(rep, "topography")],
-                                    ["Developable", f"{net:,.2f}", "Parcel less both, overlap counted once"]]})
+    if mapped:
+        rm = bd.get("removed") or {}
+        k_ = gross / (_n(bd.get("parcel_acres")) or gross)
+        names = {"setback": "property line setback", "flood": "100-year floodplain and buffer", "water": "streams, ponds, wetlands and buffer",
+                 "power": "power lines and buffer", "steep": "steep slopes", "slope": "moderate slopes", "small": "slivers too small to build"}
+        view["tables"].append({"title": "How the developable land is figured", "columns": ["Step", "Acres", "Source"], "numeric": [1],
+                               "rows": [["Parcel", f"{gross:,.2f}", _src(rep, "overview")]]
+                               + [[f"Less {names.get(k2, k2)}", f"{_n(v) * k_:,.2f}", "Where to build map"] for k2, v in rm.items() if (_n(v) or 0) >= 0.01]
+                               + [["Developable", f"{net:,.2f}", "Where to build map, each cell counted once"]]})
+    else:
+        view["tables"].append({"title": "How the developable land is figured", "columns": ["Step", "Acres", "Source"], "numeric": [1],
+                               "rows": [["Parcel", f"{gross:,.2f}", _src(rep, "overview")],
+                                        [f"Less 100-year floodplain ({_pct(data['flood_pct'])})", f"{gross * (flood or 0):,.2f}", _src(rep, "flood")],
+                                        [f"Less ground {steep_basis.split(' (')[0]} ({_pct(steep_pct)})", f"{gross * (1 - (flood or 0)) * (steep or 0):,.2f}", _src(rep, "topography")],
+                                        ["Developable", f"{net:,.2f}", "Parcel less both, overlap counted once"]]})
     for k, v in out.items():
         if isinstance(v, dict) and v.get("how"):
             view["points"].append(f"{v.get('label', 'Building')}: {v['how']}.")
@@ -333,6 +349,37 @@ def land_budget(rep: dict) -> dict | None:
 DERIVED = {"yield": ("Site", "Units that fit", unit_yield), "land_budget": ("Site", "Land budget per unit", land_budget)}
 
 
+def pad_units(rep: dict) -> None:
+    """Share the unit yield (zoning cap and all) out over the Where to build pads, by acreage, so the two sections agree."""
+    S = rep.get("sections") or {}
+    bd, y = _g(S, "buildable", "data"), _g(S, "yield", "data")
+    if not bd or not y or not bd.get("pads") or not _n(bd.get("net_acres")):
+        return
+    prods = [v for v in (y.get("products") or {}).values() if isinstance(v, dict) and "units" in v]
+    best = max(prods, key=lambda v: v["units"], default=None)
+    bs = (y.get("products") or {}).get("building_sqft")
+    if best:
+        total, what, metric = best["units"], best["label"].split(",")[0], f"{best['label'].split(',')[0]} that fit"
+    elif bs:
+        total, what, metric = bs["sqft"], "Building, sq ft", "Building that fits, sq ft"
+    else:
+        return
+    net = _n(bd["net_acres"])
+    for p in bd["pads"]:
+        p["fits"], p["fits_what"] = math.floor(total * p["acres"] / net), what
+    v = bd.get("view") or {}
+    for t in v.get("tables") or []:
+        if t.get("title", "").startswith("Buildable pads"):
+            t["columns"][-1] = what
+            for row, p in zip(t["rows"], bd["pads"]):
+                row[-1] = f"{p['fits']:,}"
+    ms = [m for m in v.get("metrics") or [] if not m.get("label", "").endswith(("that fit", "fits, sq ft"))]
+    v["metrics"] = (ms + [{"label": metric, "value": f"{total:,.0f}"}])[:4]
+    b = bd["pads"][0]
+    v["points"] = [f"Start with {b['name']}: {b['acres']:.1f} acres at about {b['slope_pct']:g}% average slope, room for about {b['fits']:,} {what.lower()}."
+                   if i == 0 and str(pt).startswith("Start with") and b.get("slope_pct") is not None and "sq ft" not in what else pt for i, pt in enumerate(v.get("points") or [])]
+
+
 def derive(rep: dict) -> None:
     """Fill the derived sections in place (yield first: the land budget divides by it)."""
     rep.setdefault("sections", {})
@@ -346,3 +393,7 @@ def derive(rep: dict) -> None:
         r["ms"] = 0
         rep["sections"][k] = r
         rep.setdefault("catalog", {})[k] = {"group": g, "title": t}
+    try:
+        pad_units(rep)
+    except Exception:  # never breaks the report
+        pass

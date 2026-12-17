@@ -11,7 +11,7 @@ import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout, as_completed
 
-from . import mod_area, mod_contacts, mod_dev, mod_econ, mod_extra, mod_more, mod_owners, mod_site, mod_streetview, mod_terrain
+from . import mod_area, mod_buildable, mod_contacts, mod_dev, mod_econ, mod_extra, mod_more, mod_owners, mod_site, mod_streetview, mod_terrain
 from .derive import DERIVED, derive
 from .check import main as check_main, run_checks
 from .core import FetchError, now_iso, save_json
@@ -31,6 +31,7 @@ CATALOG = {
     "topography":   ("Site", "Topography and slope", mod_site.topography, ALL),
     "streetview":   ("Site", "Street view", mod_streetview.streetview, ALL),
     "terrain":      ("Site", "3D terrain", mod_terrain.terrain, ALL),
+    "buildable":    ("Site", "Where to build", mod_buildable.buildable, ALL),
     "flood":        ("Site", "Flood zones", mod_site.flood, ALL),
     "water":        ("Site", "Streams and wetlands", mod_site.water, ALL),
     "soils":        ("Site", "Soils", mod_site.soils, ALL),
@@ -72,7 +73,7 @@ CATALOG = {
 }
 
 # Modules that read other modules' results (ctx["results"]): run after the parallel pass, in this order.
-AFTER = ["owner_contacts"]
+AFTER = ["buildable", "owner_contacts"]  # buildable reads the flood, water and power answers from the cache
 
 # Research sections Claude completes with the web (see PLAYBOOK.md). Listed here so the page knows the order.
 RESEARCH = {
@@ -152,7 +153,8 @@ def run(args) -> str:
     mods = [m for m in mods if m in CATALOG]
     if "overview" not in mods:
         mods.insert(0, "overview")
-    ctx = {"site": site, "reg": load_county(site["state"], site["county"]), "st": load_state(site["state"]), "maps": MapSet(out), "type": args.type, "dir": out}
+    ctx = {"site": site, "reg": load_county(site["state"], site["county"]), "st": load_state(site["state"]), "maps": MapSet(out), "type": args.type, "dir": out,
+           "buildable_rules": getattr(args, "buildable", None)}
     results = {}
     def go(m):
         s = time.time()
@@ -267,7 +269,9 @@ def refresh(args):
     mods.sort(key=lambda m: AFTER.index(m) + 1 if m in AFTER else 0)  # contacts last: it reads the fresh neighbors
     ms = MapSet(args.dir); ms.maps = rep.get("maps", {})
     ctx = {"site": site, "reg": load_county(site["state"], site["county"]), "st": load_state(site["state"]), "maps": ms, "type": rep["meta"].get("project_type", "multifamily"),
-           "results": rep["sections"], "dir": args.dir}
+           "results": rep["sections"], "dir": args.dir, "research": rep.get("research"),
+           # keep the rules this report was run with unless new ones are given
+           "buildable_rules": getattr(args, "buildable", None) or ((rep["sections"].get("buildable") or {}).get("data") or {}).get("rules")}
     for m in mods:
         s = time.time()
         old = [x["file"] for x in ms.maps.get(m, {}).get("layers", [])]
@@ -339,6 +343,7 @@ def _main(argv=None):
     r.add_argument("--out", default="reports")
     r.add_argument("--workers", type=int, default=12)
     r.add_argument("--budget", type=int, default=300, help="seconds to wait for all modules before skipping stragglers")
+    r.add_argument("--buildable", help='where-to-build rules over the defaults, e.g. "setback=40,buffer=50,slope=20,steep=25,width=40,pad=0.25"')
     r.add_argument("-v", "--verbose", action="store_true")
     m = sub.add_parser("merge", help="merge research JSON into a report")
     m.add_argument("dir"); m.add_argument("file")
@@ -346,6 +351,7 @@ def _main(argv=None):
     rf = sub.add_parser("refresh", help="re-run engine modules on an existing report")
     rf.add_argument("dir"); rf.add_argument("--modules", required=True, help="comma list")
     rf.add_argument("--no-pdf", action="store_true", help="skip re-printing report.pdf")
+    rf.add_argument("--buildable", help="where-to-build rules, as for run")
     oc = sub.add_parser("contacts", help="look up phones and emails for the site owner and the largest neighbors")
     oc.add_argument("dir")
     oc.add_argument("--manual", help="JSON of contacts read off a people-finder page: {owner or person: {phones, emails, source}}")

@@ -249,6 +249,10 @@ Never join two phrases with a middle dot (·) or a bullet: it reads as lazy AI d
 
 Every design comment the owner leaves on any report applies to every report: fix it in the shared template (`web/report/index.html`) or the engine, never in one report alone, then republish every current report. Future reports inherit it from the template. The same goes for the hub. The one exception: a comment that asks for something specific to that report only (a custom touch for that site or client) stays in that report, through its Customize settings.
 
+## Where to build (buildable area)
+
+Every report has a **Where to build** section (`buildable` module, `engine/atlas/mod_buildable.py`): a map of the parcel colored cell by cell (1.5 to 5 m) with what a builder can use. It takes out 30 ft off every property line; the 100-year floodplain and floodway plus 30 ft; streams, ponds and wetlands plus 30 ft; power lines plus 30 ft; ground over 15% slope from USGS 3DEP lidar (15 to 25% shown orange, over 25% red); then strips under 40 ft wide and pockets under a quarter acre. What is left is grouped into pads (Pad A is the best: biggest and flattest), and the unit yield is shared out over them, so **Units that fit** and the land budget start from the mapped buildable acres. When the owner gives different rules for a site ("use 50 ft stream buffers", "builders here go to 20%"), re-run with `python3 -m atlas refresh reports/<id> --modules buildable --buildable "buffer=50,slope=20"` (keys: setback, buffer, slope, steep, width, pad); the rules stay with the report.
+
 ## Updating an existing report
 
 To re-pull some data without redoing the research, run

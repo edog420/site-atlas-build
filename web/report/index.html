@@ -751,7 +751,11 @@ const STY = {
   "poi-health": {p: "#ff453a", r: 3.5}, "poi-fitness": {p: "#64d2ff", r: 3.5}, "sale-land": {p: "#ff9f0a", r: 5}, "sale-home": {p: "#64d2ff", r: 4.5}, "comp": {p: "#ff9f0a", r: 6, lab: 1}, "dev-apt": {p: "#bf5af2", r: 7, lab: 1}, "dev-home": {p: "#30d158", r: 6, lab: 1},
   "permit-sf": {p: "#30d158", r: 3.5}, "permit-mf": {p: "#bf5af2", r: 5}, "permit-com": {p: "#ff9f0a", r: 4.5},
   "case-open": {s: "#ff9f0a", w: 2.5, f: "rgba(255,159,10,.32)"}, "case-done": {s: "#636366", w: 2, f: "rgba(99,99,102,.22)"},
-  "case-open-pt": {p: "#ff9f0a", r: 9, ring: 1}, "case-done-pt": {p: "#636366", r: 8, ring: 1}
+  "case-open-pt": {p: "#ff9f0a", r: 9, ring: 1}, "case-done-pt": {p: "#636366", r: 8, ring: 1},
+  // Where to build: the engine paints the cells; these give the legend its swatches and the pads their pins
+  "bld-ok": {s: "#30d158", w: 1, f: "rgba(48,209,88,.65)"}, "bld-slope": {s: "#ff9f0a", w: 1, f: "rgba(255,159,10,.55)"}, "bld-steep": {s: "#ff453a", w: 1, f: "rgba(255,69,58,.6)"},
+  "bld-flood": {s: "#0a84ff", w: 1, f: "rgba(10,132,255,.6)"}, "bld-water": {s: "#64d2ff", w: 1, f: "rgba(100,210,255,.6)"}, "bld-power": {s: "#bf5af2", w: 1, f: "rgba(191,90,242,.6)"},
+  "bld-setback": {s: "#e5e5ea", w: 1, f: "rgba(229,229,234,.5)"}, "bld-small": {s: "#a8e6b8", w: 1, f: "rgba(48,209,88,.25)"}, "pad": {p: "#ffffff", r: 7, lab: 1}
 };
 const NLCD = {};
 const swatch = s => { if (s.startsWith("nlcd-")) return NLCD[s] || "#999"; const t = STY[s] || {}; return t.p || t.pill || t.s || "#888"; };
@@ -1528,6 +1532,7 @@ function build() {
       details: ((zr.points || []).length ? `<ul class="note" style="margin:0;padding-left:18px;font-size:14px">${zr.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""),
       sources: [...(S("zoning").sources || []), ...(zr.sources || [])], tone: density && density < 6 ? "watch" : ""}) : "",
     ordSec(),
+    engView("buildable", "Where to build"),
     engView("yield", "Units that fit"),
     engView("land_budget", "Land budget per unit"),
     engView("rezonings", "Rezonings and hearings"),
@@ -1759,7 +1764,9 @@ function build() {
     ? `<a class="tile map${w2 ? " w2" : ""} reveal" href="#${href}">${mapHTML(map, {bare: true})}<div class="tl"><span>${esc(lab)}</span>${toneTag(tone)}</div><div class="cap"><div class="tv${plain(value).length > 9 ? " long" : ""}" style="margin-top:0">${value}</div><p class="tr">${read}</p></div></a>`
     : `<a class="tile${w2 ? " w2" : ""} reveal" href="#${href}"><div class="tl"><span>${esc(lab)}</span>${toneTag(tone)}</div><div class="tv">${value}</div><p class="tr">${read}</p>${viz ? `<div class="viz">${viz}</div>` : ""}<span class="go">${chev}</span></a>`);
   if (ok("zoning")) tile("zoning", "Zoning", esc(zone), density ? `Up to ${f1(density)} units an acre${IN.unit_yield ? `, about ${fi(IN.unit_yield.value)} units here` : ""}.` : esc(z.district?.name || ""), {map: "zoning", w2: true, tone: density && density < 6 ? "watch" : ""});
-  if (ok("topography")) tile("topography", "Buildable land", `${f1(tp.buildable_acres_est ?? acres)}<small>acres</small>`, `Of ${f1(acres)} acres. ${pct(gentle)} of the site is under 15% slope. Typical slope ${pct(tp.slope_median_pct)}.`, {viz: `<div class="ringv">${ring(gentle, gentle >= 70 ? "var(--green)" : "var(--orange)", 64, pct(gentle))}<span>Gentle ground</span></div>`, tone: metricTone(gentle, 70, 40, false)});
+  const bld = ok("buildable") ? D("buildable") : null;
+  if (bld) tile("buildable", "Where to build", `${f1(bld.net_acres)}<small>buildable acres</small>`, `Of ${f1(bld.parcel_acres)} acres, in ${fi((bld.pads || []).length)} pad${(bld.pads || []).length === 1 ? "" : "s"}, after setbacks, buffers, floodplain and slopes over ${fi(bld.rules?.max_slope_pct ?? 15)}%.`, {map: "buildable", w2: true, tone: bld.share_pct >= 60 ? "good" : bld.share_pct >= 30 ? "watch" : "bad"});
+  else if (ok("topography")) tile("topography", "Buildable land", `${f1(tp.buildable_acres_est ?? acres)}<small>acres</small>`, `Of ${f1(acres)} acres. ${pct(gentle)} of the site is under 15% slope. Typical slope ${pct(tp.slope_median_pct)}.`, {viz: `<div class="ringv">${ring(gentle, gentle >= 70 ? "var(--green)" : "var(--orange)", 64, pct(gentle))}<span>Gentle ground</span></div>`, tone: metricTone(gentle, 70, 40, false)});
   if (ok("flood")) tile("flood", "Flood", fl.sfha_pct ? pct(fl.sfha_pct) : "None", fl.sfha_pct ? "of the site is in the 100-year floodplain." : "of the site is in the 100-year floodplain.", {viz: meter(fl.sfha_pct || 0, "var(--blue)") + `<div class="seglab"><span style="--c:var(--blue)">Floodplain</span><span style="--c:var(--fill-2)">Dry ground</span></div>`, tone: fl.sfha_pct ? "watch" : "good"});
   if (sewer) tile("utilities", "Sewer", ft(sewer.nearest_ft), `to the nearest public sewer main${sewer.size_in ? ` (${fi(sewer.size_in)}″)` : ""}.`, {viz: distViz(sewer.nearest_ft, Math.max(5280, sewer.nearest_ft * 1.15), ["Site", sewer.nearest_ft * 1.15 > 5280 ? fi(Math.max(5280, sewer.nearest_ft * 1.15) / 5280 * 10) / 10 + " mi" : "1 mi"]), tone: metricTone(sewer.nearest_ft, 1000, 3000)});
   if (rc) { const mk = rc.inputs?.find(x => /rent/i.test(x.label) && /zillow|typical|market/i.test(x.label + x.source)); const mv = mk?.value ?? lastv(rn);

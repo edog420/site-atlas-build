@@ -925,7 +925,7 @@ PREMIUM = {"pool", "fitness", "gym", "clubhouse", "garage", "garages", "dog park
 def apartment_inventory(sub: dict, miles: float) -> tuple[list[dict], list[dict], list[str]]:
     gaps, srcs, props = [], [], {}
     if sub["state"] == "NC" and onemap_open():
-        feats = _arc_all(ONEMAP, "(UPPER(parusedesc) LIKE '%APART%') AND parval >= 1500000", point=(sub["lon"], sub["lat"]), miles=miles,
+        feats = _arc_all(ONEMAP, "(UPPER(parusedesc) LIKE '%APART%' OR UPPER(parusedesc) LIKE '%APT-%' OR UPPER(parusedesc) LIKE '%APT %') AND parval >= 1500000", point=(sub["lon"], sub["lat"]), miles=miles,
                          fields="parno,ownname,parval,improvval,siteadd,gisacres,recareano,structyear,cntyname,sourcedatx", centroid_=True, max_rows=5000)
         for f in feats:
             a, p = f["attributes"], _pt(f)

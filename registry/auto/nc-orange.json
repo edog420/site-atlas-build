@@ -1,0 +1,75 @@
+{
+ "county": "Orange",
+ "state": "NC",
+ "fips": "37135",
+ "auto": {
+  "generated": "2026-12-17",
+  "services_checked": 377,
+  "layers_checked": 714
+ },
+ "zoning": [
+  {
+   "name": "Zoning Layers II",
+   "url": "https://services5.arcgis.com/m711BZ7Df3seMOYp/arcgis/rest/services/ZoningLayersII/FeatureServer/3",
+   "field": "ZoningType",
+   "as_of": "2023-11",
+   "where": "ZoningType IS NOT NULL AND ZoningType NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services5.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Zoning Districts Lookup",
+   "url": "https://services2.arcgis.com/7KRXAKALbBGlCW77/arcgis/rest/services/Zoning_Lookup_Map__2026__WFL1/FeatureServer/8",
+   "field": "ZONING",
+   "as_of": "2026-02",
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services2.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Zoning Districts (Orange County area)",
+   "url": "https://gis-portal.townofchapelhill.org/server/rest/services/OpenData/Zoning_Districts/MapServer/0",
+   "field": "ZONING",
+   "as_of": null,
+   "where": "ZONING IS NOT NULL AND ZONING NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from gis-portal.townofchapelhill.org; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  },
+  {
+   "name": "Orange County Zoning",
+   "url": "https://services9.arcgis.com/B3YuzcpeophF9xOv/arcgis/rest/services/Orange_County_2025_Zoning/FeatureServer/0",
+   "field": "Zoning",
+   "as_of": "2025-08",
+   "where": "Zoning IS NOT NULL AND Zoning NOT IN ('', ' ', 'None', 'CITY', 'City')",
+   "caveat": "Found automatically from services9.arcgis.com; confirm the district with the jurisdiction before relying on it.",
+   "auto": true
+  }
+ ],
+ "overlays": [],
+ "sewer_lines": [],
+ "water_lines": [],
+ "manholes": [],
+ "hydrants": [],
+ "parcels": {
+  "url": "https://services1.arcgis.com/ue5fMdTkPeHLCobS/arcgis/rest/services/Orange_County_NC_Parcels_Atlas_Demo/FeatureServer/0",
+  "source": "Orange County parcels (found automatically, services1.arcgis.com)",
+  "pin": [
+   "PIN"
+  ],
+  "map": {
+   "owner": "OWNER1",
+   "address": "SITE_ADDRESS",
+   "city": "SITE_CITY",
+   "acres": "CALC_ACRES",
+   "land_value": "LANDVALUE",
+   "sale_price": "SALE_PRICE",
+   "use": "LAND_USE"
+  },
+  "as_of": "2026-12",
+  "auto": true
+ },
+ "municipal": {
+  "url": "https://services2.arcgis.com/U37S3OTVbnXXjTBq/arcgis/rest/services/Orange_County_NC_Municipal_Boundaries/FeatureServer/0",
+  "field": "NAME"
+ }
+}

@@ -909,6 +909,8 @@ def contacts(ctx, max_lookups: int | None = None, paid: bool = True, manual: dic
         mail_u = re.sub(r"[^A-Z0-9]", "", str(r.get("mail") or "").upper())[:12]
         r["addresses"] = [a for a in (r.get("addresses") or []) if re.sub(r"[^A-Z0-9]", "", a["line"].upper())[:12] != mail_u][:3]
         r["best_phone"] = next((p["display"] for p in r["phones"] if not p.get("dnc") and not p.get("litigator")), None)
+    if all(r["kind"] == "unknown" for r in out_rows):
+        return {"status": "error", "data": {}, "sources": [], "note": "No owner names on record for the site or its neighbors."}
     with_phone = sum(1 for r in out_rows if r["phones"])
     with_email = sum(1 for r in out_rows if r["emails"])
     dnc = sum(1 for r in out_rows for p in r["phones"] if p.get("dnc"))
