@@ -109,6 +109,10 @@ def unit_yield(rep: dict) -> dict | None:
         warn.append("Mapped wetlands touch the parcel; their area is not subtracted here, and a delineation will set it.")
     if wa.get("stream_on_site") and not mapped:
         warn.append("A stream crosses the parcel; its buffer (often 30 to 100 feet each side) comes off the developable land.")
+    # An approval on the land can limit it more than the district does (a conditional zoning that bars apartments, a unit cap).
+    note = zr.get("yield_note") if zr_ok else None
+    if note:
+        warn.insert(0, note)
     rows, out = [], {}
     for k in BY_TYPE.get(ptype, ["sf", "th", "apt"]):
         P = PRODUCTS[k]
@@ -162,6 +166,8 @@ def unit_yield(rep: dict) -> dict | None:
     view["lede"] += (
                     ("Zoning allows " + (f"{dens:g} units an acre" if dens else "") + (" and " if dens and min_lot else "") + (f"{min_lot:,.0f} sq ft minimum lots" if min_lot else "") + " (from the ordinance)."
                        if (dens or min_lot) else "The ordinance's density has not been read yet, so these are physical fits; zoning may allow fewer."))
+    if note:
+        view["lede"] += " " + note
     if any(isinstance(v, dict) and "physical" in v for v in out.values()):
         view["tables"].append({"title": "What fits, by product", "columns": ["Product", "Fits on the land", "Range", "Zoning allows", "Yield", "Limited by"], "numeric": [1, 3, 4],
                                "rows": rows})

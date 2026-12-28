@@ -1112,8 +1112,53 @@ const relMeter = r => r && r.score ? `<span class="rel r${r.score >= 4 ? "hi" : 
 const ALLSRC = new Map();
 const srcs = (list, where = "") => { list = (list || []).filter(Boolean); if (!list.length) return "";
   for (const s of list) { const e = ALLSRC.get(s.name) || {...s, used: new Set()}; if (where) e.used.add(where); ALLSRC.set(s.name, e); }
+  if (noSrc()) return "";
   const seen = new Set(); return `<div class="src">${list.filter(s => !seen.has(s.name) && seen.add(s.name)).map(s => { const u = safeUrl(s.url); return "<span>" + relMeter(s.reliability) + "<span>" + (u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name)) + (s.asOf ? `<span style="white-space:nowrap">, ${esc(fmtDate(s.asOf))}</span>` : "") + "</span></span>"; }).join("")}</div>`; };
 const more = (inner, label = "Details") => inner && inner.replace(/<[^>]+>/g, "").trim() ? `<details class="more"><summary><span class="o">Show ${esc(label.toLowerCase())}</span><span class="c">Hide ${esc(label.toLowerCase())}</span>${chev}</summary><div class="in">${inner}</div></details>` : "";
+
+/* Sources off: takes out of the built page what names or links to where a figure was found: source columns in tables,
+   links out from figures and names, and provider credits inside sentences and chart tips. Words the owner wrote
+   (notes, added files, the cover, Edit text) are theirs and stay, and so does the Google mark its photos must carry. */
+const SRC_COL = /^(data )?sources?( agree| link)?$|^read( on)?$|^(outlet|publication|publisher)$/i;
+const SRC_WHO = "RPR|NARRPR|Zillow|Redfin|Realtor\\.com|CoStar(?: News)?|LoopNet|Crexi|MLS|NewHomeSource|apartments\\.com|Apartment List|ApartmentList|RentCafe|HotPads|Rent\\.com|Niche|Stacker|GreatSchools|FRED|BLS|BEA|FHFA|FEMA|EPA|USGS|USDA|HUD|FCC|NCES|NCDOT|SCDOT|TDOT|Census|OpenStreetMap|OSM|Esri|CBRE|NAHB";
+const SRC_CUT = [
+  [new RegExp(`\\s*\\((?:from |via |per |source: ?)?(?:the )?(?:${SRC_WHO})\\b[^()]*\\)`, "gi"), ""],            // "(Redfin)", "(Zillow typical rent, county)"
+  [new RegExp(`,? (?:via|per|according to) (?:the )?(?:${SRC_WHO})\\b(?:'s)?(?: (?:data|estimates?|map|record|records|listings?))?(?=[.,;)]|$)`, "gi"), ""],
+  [new RegExp(`, (?:${SRC_WHO})(?: estimate)?(?: \\d{4}-\\d{2}-\\d{2})?(?=$|[.;])`, "gi"), ""],                     // chart tips: "12 of 168 units listed, apartments.com 2026-10-17"
+  [new RegExp(`,? from (?:${SRC_WHO})(?=[:.,;])`, "g"), ""],
+  [/, (?:per|according to) (?:the |[A-Z])[^.;,()]{3,120}(?=[.;,]|$)/g, ""],
+  // sentences that only say where or how the figures were gathered
+  [/(^|\s)(?:RPR draws on|Pool: |Not in this pool: |What is measured: |Nothing here is modeled|Census survey data for|School assignment from|Homes built counts come from|Add from MLS|These figures come from|The list is from).*?\.(?=\s|$)/g, "$1"],
+  [/^.*\bsources (?:differ by|confirm each other)\b.*$/, ""],
+  // the engine's own wording, said without the provider
+  [/\bRPR's (?=median|typical)/g, "The "], [/What the MLS shows right now for/g, "The housing market right now in"],
+  [/No local permit map covers this site(?:'s jurisdiction)?, so this is the Census count of/g, "This is the count of"], [/\bthe Census count\b/g, "the count"],
+  [/NAHB's \d{4} builder survey puts the finished lot at/g, "A finished lot typically runs"], [/ \(?in the USGS inventory\)?/g, ""], [/\bthe USGS national\b/g, "a national"],
+  [/\breported to EPA\b/g, "reported"], [/ in EPA's (?:latest |own )?(?:record|report)s?\b/g, ""], [/\bBLS reports (?=[A-Z])/g, ""], [/\bApartments\.com lists\b/g, "Listings show"],
+  [/(^|[.!?] )?\bEPA's (?:service area )?record (?:places|puts) the site (?:inside|in)\b/g, (m, at) => at === undefined ? "the site is inside" : at + "The site is inside"],
+  [/^From the [^:.]{5,90}: /, ""], [/ from the [^:.]{5,90}(?:report cards|list|map): /g, ": "],
+  [/,? from the [^.;:]{5,90}(?:list|profile)(?: \([^)]*\))?(?=\.(?:\s|$))/g, ""], [/ \(from the ordinance\)/g, ""], [/, measured from the state's own map/g, ""],
+  [/Attendance zones from the [^;.]*; zones change/g, "Attendance zones change"], [/Hearing dates come from [^;.]*; confirm the date/g, "Hearing dates can change; confirm the date"],
+  [/FEMA national percentile/g, "National percentile"], [/Colors follow FEMA ratings: /g, "Colors follow the risk rating: "],
+];
+const cutSources = t => SRC_CUT.reduce((x, [re, to]) => x.replace(re, to), t);
+function hideSources(root) {
+  root.querySelectorAll(".tbl table").forEach(tb => {
+    const cut = [...tb.querySelectorAll("thead th")].map((th, i) => SRC_COL.test(th.textContent.trim()) ? i : -1).filter(i => i >= 0).reverse();
+    tb.querySelectorAll("tr").forEach(tr => cut.forEach(i => tr.children[i]?.remove())); });
+  root.querySelectorAll(".tbl").forEach(t => { if (/\bby source\b/i.test(t.querySelector("h5")?.textContent || "")) t.remove(); });  // the source-by-source cross-check
+  root.querySelectorAll("small").forEach(e => { if (new RegExp(`^(?:${SRC_WHO})$`, "i").test(e.textContent.trim())) e.remove(); });       // a chart's credit
+  root.querySelectorAll("a[href^='http']").forEach(a => { if (!a.closest("#owner_contacts, #streetview")) a.replaceWith(...a.childNodes); });
+  root.normalize();
+  const own = ".hero, .onote, .onote-s, .cnote, footer, [data-sec^='f-'], #owner_contacts, #streetview .cr";
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), hits = [];
+  while (walk.nextNode()) { const n = walk.currentNode, t = cutSources(n.data); if (t !== n.data && !n.parentElement.closest(own)) hits.push([n, t]); }
+  for (const [n, t] of hits) { const el = n.parentElement.closest(TX_SEL);
+    if (el && typeof CFG.text[(el.closest("[data-sec]")?.dataset.sec || el.closest("[id]")?.id || "page") + "|" + txHash(txNorm(el.textContent))] === "string") continue;  // rewritten by the owner
+    if (el && !el._txk) el._txk = txNorm(el.textContent);  // Edit text still finds its sentence by the original words
+    n.data = t; if (!t.trim()) { const box = n.parentElement.closest("li,p"); if (box && !box.textContent.trim()) box.remove(); } }
+  root.querySelectorAll("[data-tip]").forEach(e => { if (!e.closest(own)) e.dataset.tip = cutSources(e.dataset.tip); });
+}
 
 /* ---------- report model ---------- */
 const S = k => R.sections?.[k] || {}, D = k => S(k).data || {}, ok = k => (S(k).status === "done" || S(k).status === "partial");
@@ -1133,6 +1178,9 @@ const ALL = [];     // every section that could show: {chapter, id, lab}
 // The question index is off unless the owner turns it on (the top nav already does its job): stored as "show:atlas".
 const OPT_IN = new Set(["atlas"]);
 const hid = id => OPT_IN.has(id) ? !CFG.hidden.includes("show:" + id) : CFG.hidden.includes(id);
+// Sources off (Customize, Opening pages) means off everywhere: no Sources section, and nothing else in the report says
+// where a figure came from. The builders drop their source lines; hideSources() then takes out what is left in the page.
+const noSrc = () => hid("sources");
 // Section order inside a chapter (CFG.sorder[chapter] = [ids]). Ids the saved order does not know (a section added later) keep their place after the section they followed.
 function arrangeIds(ids, ord) {
   if (!ord?.length) return [...ids];
@@ -1227,11 +1275,11 @@ function ordSec() {
   const head = o.charts.map(c => c.kind === "uses" ? "allowed uses" : "density").join(" and ");
   const vis = o.charts.map(c => { const pg = c.pages.filter(g => okF(g.file)); if (!pg.length) return "";
     const span = pg.length > 1 ? `pages ${pg[0].n} to ${pg[pg.length - 1].n}` : `page ${pg[0].n}`;
-    return `<div class="panel ordc"><h4>${esc(c.table || c.title)} <small>${esc(span)}${u ? ` · <a href="${esc(u)}#page=${pg[0].n}" target="_blank" rel="noopener">open in the ordinance</a>` : ""}</small></h4>
+    return `<div class="panel ordc"><h4>${esc(c.table || c.title)} <small>${esc(span)}${u && !noSrc() ? ` · <a href="${esc(u)}#page=${pg[0].n}" target="_blank" rel="noopener">open in the ordinance</a>` : ""}</small></h4>
       <div class="afile ordp${pg.length > 1 ? " multi" : ""}">${pg.map(g => `<figure class="pg${g.mark ? " hit" : ""}" data-lbx="${esc(g.file)}"><img src="${esc(g.file)}" alt="${esc((c.table || c.title) + ", page " + g.n)}" loading="eager"${g.w && g.h ? ` width="${g.w}" height="${g.h}"` : ""}><figcaption>Page ${esc(g.n)}${g.mark && dist ? " · " + esc(dist) : ""}</figcaption></figure>`).join("")}</div></div>`; }).join("");
   if (!vis) return "";
   return sec("ordinance", "Zoning ordinance", `The ordinance's ${esc(head)} ${o.charts.length > 1 ? "charts" : "chart"}`, {
-    lede: `Straight from the ${esc(name)}${marked && dist ? `, with the ${esc(dist)} district shaded` : ""}. Tap a page to see it full size.`,
+    lede: `${noSrc() ? (marked && dist ? `The ${esc(dist)} district is shaded` : "The full chart") : `Straight from the ${esc(name)}${marked && dist ? `, with the ${esc(dist)} district shaded` : ""}`}. Tap a page to see it full size.`,
     vis: `<div style="display:grid;gap:16px">${vis}</div>`,
     sources: o.sources || [{name, url: u, asOf: o.read}]});
 }
@@ -1481,9 +1529,9 @@ function build() {
     ok("streetview") ? (() => { const v = D("streetview"), ph = v.photos || [], live = safeUrl(v.live_url);
       if (!ph.length) return live ? mini("streetview", "Street view", `<a href="${esc(live)}" target="_blank" rel="noopener">Open live Street View</a>`, "At the road in front of the site.", {sources: S("streetview").sources}) : "";
       return sec("streetview", "Street view", `From ${esc(roadName(v.road))}, looking ${esc(v.facing)} at the site`, {
-        lede: `Photos by Google Street View, ${esc(fmtDate(v.captured))}.`,
+        lede: noSrc() ? `Photographed ${esc(fmtDate(v.captured))}.` : `Photos by Google Street View, ${esc(fmtDate(v.captured))}.`,
         vis: `<div class="sv360" id="sv360"><canvas aria-label="Street view from ${esc(roadName(v.road))}, drag to look around"></canvas><span class="hint">Drag to look around</span>
-          ${live ? `<div class="ui"><a href="${esc(live)}" target="_blank" rel="noopener">Open in Google Maps</a></div>` : ""}<span class="cr">${esc(v.copyright || "© Google")}</span></div>
+          ${live && !noSrc() ? `<div class="ui"><a href="${esc(live)}" target="_blank" rel="noopener">Open in Google Maps</a></div>` : ""}<span class="cr">${esc(v.copyright || "© Google")}</span></div>
           <div class="svph">${ph.map((p, i) => `<figure data-h="${i}"><img src="${esc(p.file)}" alt="${esc(p.label)}, looking ${esc(p.facing)}" loading="eager"><figcaption>${esc(p.label)}</figcaption></figure>`).join("")}</div>`,
         sources: S("streetview").sources}); })() : "",
     ok("neighbors") && D("neighbors").count ? (() => { const nb = D("neighbors"), ho = ok("holdings") ? D("holdings") : {}, nm = o => esc(title(o || "Owner not listed").split(";")[0]);
@@ -1526,7 +1574,7 @@ function build() {
       vis: `<div class="vis two">${mapHTML("zoning")}<div class="panel"><h4>What it allows</h4>${density ? `<div class="tv" style="font:600 44px/1 var(--display);letter-spacing:-.035em">${f1(density)}<small style="font-size:17px;color:var(--ink-2);font-weight:500"> units an acre</small></div>` : ""}
         ${z.district?.caveat ? `<p class="note" style="margin:0 0 12px;color:var(--orange)">${esc(z.district.caveat)}</p>` : ""}${zr.summary ? `<p class="note" style="font-size:15px;margin:14px 0 0">${esc(zr.summary)}</p>` : ""}
         ${(z.overlays || []).length ? `<div style="margin-top:18px">${table([{l: "Overlay"}, {l: "On this site"}], (z.overlays || []).map(o => [esc(o.name), esc(o.value || "None")]), {stack: false})}</div>` : ""}
-        ${safeUrl(z.district?.ordinance) ? `<a class="btn" style="margin-top:16px" href="${esc(z.district.ordinance)}" target="_blank" rel="noopener">Open the ordinance</a>` : ""}</div></div>`
+        ${safeUrl(z.district?.ordinance) && !noSrc() ? `<a class="btn" style="margin-top:16px" href="${esc(z.district.ordinance)}" target="_blank" rel="noopener">Open the ordinance</a>` : ""}</div></div>`
         + ((zr.tables || []).length ? `<div class="vis zrt" style="display:grid;gap:16px;margin-top:24px">${(zr.tables || []).map(t => `<div class="panel">${table(t.columns.map((c, i) => ({l: c, n: (t.numeric || []).includes(i)})), t.rows.map(r => r.map(v => typeof v === "object" && v ? (safeUrl(v.url) ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.text)}</a>` : esc(v.text)) : esc(v))), {title: t.title})}</div>`).join("")}</div>` : ""),
       stats: (zr.metrics || []).slice(0, 4).map(m => [esc(m.value), m.label]),
       details: ((zr.points || []).length ? `<ul class="note" style="margin:0;padding-left:18px;font-size:14px">${zr.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""),
@@ -1614,7 +1662,7 @@ function build() {
     ok("broadband") ? mini("broadband", "Broadband", pct(bb.served_pct), `of homes in this block get 100/20 Mbps or faster from ${fi((bb.wired_100_20 || []).length)} wired providers${bb.fiber_available ? ", fiber included" : ""}`, {tone: bb.served_pct >= 80 ? "good" : bb.served_pct >= 50 ? "watch" : "bad",
       viz: segbar([{l: "Served", v: bb.served_pct, c: "var(--green)"}, {l: "Underserved", v: bb.underserved_pct, c: "var(--orange)"}, {l: "Unserved", v: bb.unserved_pct, c: "var(--red)"}]),
       details: table([{l: "Provider"}, {l: "Type"}, {l: "Covers", n: 1}], (bb.providers || []).slice(0, 8).map(p => [esc(p.name), esc(p.technology), pct(p.coverage_pct)]), {stack: false}), sources: S("broadband").sources}) : "",
-    ok("grid_capacity") ? mini("grid_capacity", "Grid room for solar", esc(gc.site_limit_mw ? (gc.site_limit || "").replace(/ Site Limit/, "") : "–"), esc(gc.constrained ? "The local grid is constrained" : "Not constrained, per Duke's guidance map"), {map: "grid_capacity", tone: S("grid_capacity").summary?.tone, sources: S("grid_capacity").sources, details: `<p class="note">${esc(S("grid_capacity").note || "")}</p>`}) : "",
+    ok("grid_capacity") ? mini("grid_capacity", "Grid room for solar", esc(gc.site_limit_mw ? (gc.site_limit || "").replace(/ Site Limit/, "") : "–"), esc(gc.constrained ? "The local grid is constrained" : noSrc() ? "Not constrained" : "Not constrained, per Duke's guidance map"), {map: "grid_capacity", tone: S("grid_capacity").summary?.tone, sources: S("grid_capacity").sources, details: `<p class="note">${esc(S("grid_capacity").note || "")}</p>`}) : "",
   ];
   chap("utilities", "03", "Utilities.", "How far to water, sewer, power and fast internet.", utilParts, utilMinis);
 
@@ -1670,7 +1718,7 @@ function build() {
     ok("demographics") && rk.length ? sec("people", "Who lives here", `${fi(d5.population)} people within 5 miles, earning ${money(d5.median_income)} a household`, {
       vis: `<div class="vis two">${mapHTML("region")}<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px"><h4 style="margin:0">Age and income</h4><div class="seg" id="ringSeg">${rk.map(k => `<button data-ring="${k}" class="${k === "5" ? "on" : ""}">${k} mi</button>`).join("")}</div></div><div id="ages"></div><div id="incs" style="margin-top:22px"></div></div></div>`,
       stats: [[fi(d5.population), "People, 5 miles"], [money(d5.median_income), "Household income"], [pct(d5.renter_pct), "Rent their home"], [f1(d5.median_age), "Median age"]],
-      lede: `${esc(dm.survey || "")}. ${esc(dm.method || "")}.`,
+      lede: noSrc() ? "" : `${esc(dm.survey || "")}. ${esc(dm.method || "")}.`,
       details: table([{l: ""}, ...rk.map(k => ({l: k + " mi", n: 1}))], [
         ["Population", ...rk.map(k => fi(dm.rings[k].population))], ["Households", ...rk.map(k => fi(dm.rings[k].households))],
         ["Median household income", ...rk.map(k => usd(dm.rings[k].median_income))], ["Median age", ...rk.map(k => f1(dm.rings[k].median_age))],
@@ -1754,9 +1802,9 @@ function build() {
 
   /* ---------- by the numbers (cross-source insights) ---------- */
   const fmtV = i => i.unit === "$/mo" ? usd(i.value) : i.unit === "×" ? f1(i.value) + "×" : typeof i.value === "number" ? (Math.abs(i.value) < 100 && i.value % 1 ? f1(i.value) : fi(i.value)) : esc(title(i.value));
-  const insights = (R.insights || []).length ? `<section class="band" id="numbers" data-sec="numbers"><div class="wrap"><div class="band-head"><p class="eyebrow blue">By the numbers</p><h2>Read together, the data says.</h2><p>Simple arithmetic across sources. Open any card to see the formula and where each number comes from.</p></div>
+  const insights = (R.insights || []).length ? `<section class="band" id="numbers" data-sec="numbers"><div class="wrap"><div class="band-head"><p class="eyebrow blue">By the numbers</p><h2>Read together, the data says.</h2><p>${noSrc() ? "Simple arithmetic on the figures in this report. Open any card to see the formula." : "Simple arithmetic across sources. Open any card to see the formula and where each number comes from."}</p></div>
     <div class="ins-grid">${R.insights.map(i => `<details class="card-i reveal"><summary><span class="l2">${esc(i.label)}</span><b>${fmtV(i)}${i.unit && !["$/mo", "×", ""].includes(i.unit) ? ` <small>${esc(i.unit)}</small>` : ""}</b><p>${esc(i.read)}</p><span class="how">How this is figured ›</span></summary>
-      <div class="calc"><p class="note">${esc(i.formula)}</p>${(i.inputs || []).map(x => `<div class="inp"><span>${esc(x.label)}</span><b>${x.unit === "$" ? usd(x.value) : x.unit === "%" ? pct(x.value) : typeof x.value === "number" ? (x.value % 1 ? f1(x.value) : fi(x.value)) : esc(x.value)}</b><em>${esc(x.source)}</em></div>`).join("")}</div></details>`).join("")}</div></div></section>` : "";
+      <div class="calc"><p class="note">${esc(i.formula)}</p>${(i.inputs || []).map(x => `<div class="inp"><span>${esc(x.label)}</span><b>${x.unit === "$" ? usd(x.value) : x.unit === "%" ? pct(x.value) : typeof x.value === "number" ? (x.value % 1 ? f1(x.value) : fi(x.value)) : esc(x.value)}</b>${noSrc() ? "" : `<em>${esc(x.source)}</em>`}</div>`).join("")}</div></details>`).join("")}</div></div></section>` : "";
 
   /* ---------- at a glance ---------- */
   const T = [];
@@ -1827,7 +1875,7 @@ function build() {
   const names = Object.fromEntries(chapters.map(c => [c.id, c.name.replace(/\.$/, "")]));
   const atlas = `<section class="band alt" id="atlas" data-sec="atlas"><div class="wrap"><div class="band-head"><p class="eyebrow blue">Inside this report</p><h2>Where to find everything.</h2><p>Every question this report answers, with the short answer. Tap one to go straight there.</p></div>
     <div class="atlas">${chapters.map(c => `<div class="chapcard reveal"><h3><small>${c.k}</small>${esc(names[c.id])}</h3>${INDEX.filter(x => x.chapter === c.id).map(x => `<a href="#${esc(x.id)}"><span class="q">${esc(x.q)}</span><span class="ans">${esc(x.a.length > 90 ? x.a.slice(0, 88).replace(/\s+\S*$/, "") + "…" : x.a)}</span><span class="ch">${chev}</span></a>`).join("")}</div>`).join("")}
-    <div class="chapcard reveal"><h3><small>${String(chapters.length + 1).padStart(2, "0")}</small>Sources</h3><a href="#sources"><span class="q">Every source, rated</span><span class="ans">Reliability from 1 to 5 for each dataset used.</span><span class="ch">${chev}</span></a>${insights ? `<a href="#numbers"><span class="q">By the numbers</span><span class="ans">Cross-source math with every input shown.</span><span class="ch">${chev}</span></a>` : ""}</div></div></div></section>`;
+    ${noSrc() && !insights ? "" : `<div class="chapcard reveal"><h3><small>${String(chapters.length + 1).padStart(2, "0")}</small>${noSrc() ? "By the numbers" : "Sources"}</h3>${noSrc() ? "" : `<a href="#sources"><span class="q">Every source, rated</span><span class="ans">Reliability from 1 to 5 for each dataset used.</span><span class="ch">${chev}</span></a>`}${insights ? `<a href="#numbers"><span class="q">By the numbers</span><span class="ans">${noSrc() ? "The math, with every input shown." : "Cross-source math with every input shown."}</span><span class="ch">${chev}</span></a>` : ""}</div>`}</div></div></section>`;
 
   /* ---------- chapters html ---------- */
   const chHTML = chapters.map((c, i) => `<div class="${i % 2 ? "band chb alt" : "band chb"}" style="padding-top:0" id="c-${c.id}" data-group="${c.id}"><div class="wrap"><header class="chap"><p class="k">${c.k}</p><h2>${esc(c.name)}</h2><p class="i">${esc(c.intro)}</p></header>${c.html}</div></div>`).join("");
@@ -1846,8 +1894,9 @@ function build() {
   }
 
   h += (hid("glance") ? "" : glance) + (hid("story") ? "" : verdict) + (hid("numbers") ? "" : insights) + (hid("atlas") ? "" : atlas) + chHTML + (hid("sources") ? "" : sources);
-  h += `<footer><div class="wrap">${houseLogo() ? logoPair("flogo") : ""}Prepared by ${esc(CFG.firm || HOUSE.firm)} on ${esc(fmtDate(R.meta.created))}${R.meta.updated ? `, updated ${esc(fmtDate(R.meta.updated))}` : ""}, from public records and the live sources listed in each section. Figures are estimates. Confirm before relying on them.<br><span id="trackNote"></span></div></footer>`;
+  h += `<footer><div class="wrap">${houseLogo() ? logoPair("flogo") : ""}Prepared by ${esc(CFG.firm || HOUSE.firm)} on ${esc(fmtDate(R.meta.created))}${R.meta.updated ? `, updated ${esc(fmtDate(R.meta.updated))}` : ""}${noSrc() ? "" : ", from public records and the live sources listed in each section"}. Figures are estimates. Confirm before relying on them.<br><span id="trackNote"></span></div></footer>`;
   $("#app").innerHTML = h;
+  if (noSrc()) hideSources($("#app"));
   // A two- or three-up row with one thing left in it shows that thing full width, not beside a hole.
   document.querySelectorAll("#app .vis.half, #app .vis.two, #app .vis.three").forEach(v => { if (v.children.length === 1) v.classList.remove("half", "two", "three"); });
   if ($("#sv360") && D("streetview").pano360) try { streetView360($("#sv360"), D("streetview")); } catch (e) { console.error(e); }
@@ -2127,7 +2176,7 @@ function applyText() {
   root.querySelectorAll(TX_SEL + ",.txw").forEach(el => {
     if (el.closest("[data-tx]") || el.closest(TX_SKIP) || el.querySelector(TX_BLOCK) || [...el.querySelectorAll("*")].some(c => !plainKid(c))) return;  // styled pieces inside (a badge, a coloured figure) stay their own
     const t0 = txNorm(el.textContent); if (!t0 || t0.length > 1500) return;
-    const sec = el.closest("[data-sec]")?.dataset.sec || el.closest("[id]")?.id || "page", base = sec + "|" + txHash(t0), n = seen[base] = (seen[base] || 0) + 1;
+    const sec = el.closest("[data-sec]")?.dataset.sec || el.closest("[id]")?.id || "page", base = sec + "|" + txHash(el._txk || (el.classList.contains("txw") && el.parentElement._txk) || t0), n = seen[base] = (seen[base] || 0) + 1;
     const key = n > 1 ? base + "|" + n : base;
     el.dataset.tx = key; el._tx0 = t0;
     if (typeof T[key] === "string") { el.textContent = T[key]; el.classList.add("txd"); }
@@ -2442,7 +2491,7 @@ async function makePDF(btn) {
     pdfProgress(true, 97, "Finishing");
     const n = pdf.internal.getNumberOfPages(), head = runHead();
     for (let p = 2; p <= n; p++) { pdf.setPage(p); pdf.setFont("helvetica", "normal"); pdf.setFontSize(8); pdf.setTextColor(134, 134, 139);
-      pdf.text(head, M, 26); pdf.text(`${p} of ${n}`, PW - M, PH - 20, {align: "right"}); pdf.text("Figures are estimates from public sources. Confirm before relying on them.", M, PH - 20); }
+      pdf.text(head, M, 26); pdf.text(`${p} of ${n}`, PW - M, PH - 20, {align: "right"}); pdf.text(noSrc() ? "Figures are estimates. Confirm before relying on them." : "Figures are estimates from public sources. Confirm before relying on them.", M, PH - 20); }
     return pdf.output("blob");
   } finally {
     document.body.classList.remove("pdf"); if (prevTheme) root.dataset.theme = prevTheme; else delete root.dataset.theme;

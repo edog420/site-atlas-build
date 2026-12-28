@@ -23,7 +23,7 @@ const server = http.createServer((req, res) => {
     const page = await browser.newPage({ viewport: { width: 1100, height: 1400 } });
     page.on("pageerror", e => console.error("page error:", String(e).slice(0, 300)));
     await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: "networkidle", timeout: 120000 });
-    await page.waitForSelector("#sources", { timeout: 60000 });
+    await page.waitForSelector("#app footer", { timeout: 60000 });
     // Show everything: reveal animations, closed details, lazy images.
     await page.evaluate(async () => {
       document.querySelectorAll(".reveal").forEach(e => e.classList.add("in"));
