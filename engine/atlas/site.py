@@ -240,6 +240,22 @@ def _live_build() -> str | None:
         return None
 
 
+def _sent_layout(l: dict) -> str | None:
+    """The layout a client copy was sent with (hidden sections, sources off, notes, branding), as a file for add().
+    A rebuild must keep it, or anything the owner turned off would come back."""
+    try:
+        with open(os.path.join(DATA, "public", "e", l["e"], "report.json")) as f:
+            custom = json.load(f)["meta"].get("custom")
+    except (OSError, ValueError, KeyError):
+        return None
+    if not custom:
+        return None
+    fd, path = tempfile.mkstemp(prefix="atlas-layout-", suffix=".json")
+    with os.fdopen(fd, "w") as f:
+        json.dump(custom, f)
+    return path
+
+
 def live() -> dict:
     """Keep every client link showing the latest: rebuild a copy whose report or report design changed, deploy when the
     live site's fingerprint differs from this build, then check the live site serves it."""
@@ -262,7 +278,7 @@ def live() -> dict:
             l.update({"tpl": tpl, "src": src})
         elif l.get("tpl") != tpl or l.get("src") != src:
             _save("links.json", links)
-            add(rdir, l["client"], None)
+            add(rdir, l["client"], _sent_layout(l))
             links = _load("links.json", {})
             links[t].update({"tpl": tpl, "src": src})
             rebuilt.append(f'{l["client"]}: {l.get("title", l["report"])}')
